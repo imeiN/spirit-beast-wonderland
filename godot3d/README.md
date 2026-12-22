@@ -80,6 +80,7 @@ godot --headless --path . --script tests/p2_vol2_expansion.gd --quit-after 30
 godot --headless --path . --script tests/p2_vol3_expansion.gd --quit-after 30
 godot --headless --path . --script tests/p2_vol4_finale.gd --quit-after 30
 godot --headless --path . --script tests/polish_sensory_a11y.gd --quit-after 120
+godot --headless --path . --script tests/p3_living_archipelago.gd --quit-after 120
 mkdir -p build
 touch build/.gdignore
 godot --headless --path . --export-release Web build/index.html
@@ -92,6 +93,7 @@ python3 tools/serve.py
 GAME_URL="http://$(ipconfig getifaddr en0):5210/" SHOTS=/tmp/g3 node tests/web.mjs
 GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_v2_slices.mjs
 GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_vol4_e2e.mjs
+GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_p3_living_world.mjs
 ```
 
 ## 更新源素材

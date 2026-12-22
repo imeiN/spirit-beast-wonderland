@@ -79,6 +79,46 @@ static func _default_profile(display_name: String = "小探险家", avatar: Stri
 			"field_notes": {}
 		},
 		"sanctuary_bookmarks": {},
+		"living_world": {
+			"calendar": {
+				"year": 1,
+				"month": 1,
+				"outing_count": 0,
+				"outing_keys": [],
+				"completed_months": {},
+				"wind_rule_sent": {},
+				"weather_replay": "sunny",
+				"stroll_mode": false,
+				"rubbings": []
+			},
+			"post_office": {
+				"completed_orders": {},
+				"mail_log": [],
+				"custom_puzzles": [],
+				"xp_awarded": 0
+			},
+			"night_market": {
+				"completed_orders": {},
+				"ledger_runs": [],
+				"street_layout": {},
+				"installed_facilities": []
+			},
+			"garden_shifts": {
+				"completed_orders": {},
+				"care_mode": "window_quiet",
+				"saved_plans": {}
+			},
+			"delegation": {
+				"stations": {},
+				"shift_log": [],
+				"pending_proposals": []
+			},
+			"commissions": {
+				"completed_ids": {},
+				"active_id": "",
+				"seen_fingerprints": []
+			}
+		},
 		"learning_ledger": {
 			"clusters": {},
 			"evidence_log": [],
@@ -318,6 +358,10 @@ func _validate_and_normalize_v2(raw: Dictionary) -> Dictionary:
 			p.ecology.merge(src.ecology, true)
 		if src.has("sanctuary_bookmarks") and src.sanctuary_bookmarks is Dictionary:
 			p.sanctuary_bookmarks = src.sanctuary_bookmarks.duplicate(true)
+		if src.has("living_world") and src.living_world is Dictionary:
+			for lk in p.living_world:
+				if src.living_world.has(lk) and src.living_world[lk] is Dictionary:
+					p.living_world[lk].merge(src.living_world[lk].duplicate(true), true)
 		if src.has("learning_ledger") and src.learning_ledger is Dictionary:
 			p.learning_ledger.merge(src.learning_ledger, true)
 

@@ -195,8 +195,12 @@ func switch_tab(tab_idx: int):
 	for i in tab_buttons.size():
 		var on := i == active_tab
 		var tb: Button = tab_buttons[i]
-		tb.add_theme_stylebox_override("normal", _style_box(GOLD if on else SEA, 16))
-		tb.add_theme_color_override("font_color", INK if on else PAPER)
+		var tab_bg: Color = GOLD if on else SEA
+		var tab_fg: Color = INK if on else PAPER
+		for sk in ["normal", "hover", "pressed"]:
+			tb.add_theme_stylebox_override(sk, _style_box(tab_bg.lightened(0.06) if sk == "hover" else tab_bg, 16))
+		for ck in ["font_color", "font_hover_color", "font_pressed_color"]:
+			tb.add_theme_color_override(ck, tab_fg)
 	_clear_columns()
 	if book == null:
 		return
@@ -226,6 +230,7 @@ func _build_tab_voyage():
 	left_list.add_child(_btn("EP01 · 棱镜蝶四步观察缔约", MINT, INK, func(): vertical_slice_requested.emit("EP01"), Vector2(240, 56)))
 	left_list.add_child(_btn("WE02 · 三潮 (3,5,7) 紧界反证", GOLD, INK, func(): vertical_slice_requested.emit("WE02"), Vector2(240, 56)))
 	left_list.add_child(_btn("CX01 · 双职融合筹码工坊", SEA, GOLD, func(): vertical_slice_requested.emit("CX01"), Vector2(240, 56)))
+	left_list.add_child(_btn("★ 第三阶段 · 活态群岛长期日常", GOLD, INK, func(): vertical_slice_requested.emit("LIVING_WORLD"), Vector2(240, 56)))
 
 	right_detail.add_child(_lbl("第二部 · 连续剧场与进阶试炼（不挤压左侧列表）", SEA, 21))
 	right_detail.add_child(_btn("▶ 第二部 Vol.1《潮汐初信》六章剧场（WJ01–06）", GOLD, INK, func(): vertical_slice_requested.emit("VOL1"), Vector2(360, 56), 18))
@@ -347,6 +352,7 @@ func _build_tab_craft():
 		var tier_n: int = clampi(int(rec.get("tier", 1)), 1, 5)
 		right_detail.add_child(_lbl("• %s %s（%d阶 · 器械：%s）" % [pr_id, str(meta.name), tier_n, str(meta.tool)], SEA, 17))
 	right_detail.add_child(_btn("打开双职融合筹码工坊（CX01–CX12 全十二项）", GOLD, INK, func(): vertical_slice_requested.emit("CX01"), Vector2(300, 54), 18))
+	right_detail.add_child(_btn("进入活态群岛长期日常（邮局/四季/夜市/花圃/代班）", MINT, INK, func(): vertical_slice_requested.emit("LIVING_WORLD"), Vector2(300, 54), 18))
 
 func _build_tab_growth():
 	var lv: int = book.level()
