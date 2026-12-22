@@ -148,6 +148,10 @@ var rd06_crystal_core: MeshInstance3D = null
 var rd07_wind_core: MeshInstance3D = null
 var rd08_abyss_core: MeshInstance3D = null
 var rd02_lamp_bulbs: Array = []
+var rd03_scale_beam: MeshInstance3D = null
+var rd07_glide_vane: MeshInstance3D = null
+var rd08_buoyancy_dais: MeshInstance3D = null
+var rd08_wing_fins: Array = []
 var animated_props: Array = [] # Array[{node: Node3D, base_y: float, spin: float, bob: float, phase: float}]
 var active_theme: Dictionary = {}
 var reduced_motion: bool = false
@@ -193,6 +197,10 @@ func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved
 	room_states.clear()
 	room_interactables.clear()
 	rd02_lamp_bulbs.clear()
+	rd08_wing_fins.clear()
+	rd03_scale_beam = null
+	rd07_glide_vane = null
+	rd08_buoyancy_dais = null
 	animated_props.clear()
 	anim_time = 0.0
 
@@ -509,7 +517,7 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 			})
 		"RD03_R01":
 			_make_cylinder(r_root, Vector3(0.0, 0.6, -2.0), 0.28, 1.2, Color("6c88c4"), 0.2, 0.4)
-			_make_prop(r_root, Vector3(0.0, 1.26, -2.0), Vector3(4.4, 0.22, 0.35), Color("ffce68"), 0.35)
+			rd03_scale_beam = _make_prop(r_root, Vector3(0.0, 1.26, -2.0), Vector3(4.4, 0.22, 0.35), Color("ffce68"), 0.35)
 			_make_cylinder(r_root, Vector3(-1.85, 0.88, -2.0), 0.65, 0.16, Color("8af2ff"), 0.4)
 			_make_cylinder(r_root, Vector3(1.85, 0.88, -2.0), 0.65, 0.16, Color("8af2ff"), 0.4)
 			var r03_crown := _make_prism(r_root, Vector3(0.0, 2.2, -2.0), Vector3(0.55, 0.78, 0.55), Color("8af2ff"), 0.55)
@@ -635,8 +643,8 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD07_R02":
-			var vane := _make_prop(r_root, Vector3(0.0, 1.45, -2.0), Vector3(3.6, 0.18, 0.72), Color("a4f4ce"), 0.45)
-			animated_props.append({"node": vane, "base_y": 1.45, "spin": 0.55, "bob": 0.12, "phase": 0.5})
+			rd07_glide_vane = _make_prop(r_root, Vector3(0.0, 1.45, -2.0), Vector3(3.6, 0.18, 0.72), Color("a4f4ce"), 0.45)
+			animated_props.append({"node": rd07_glide_vane, "base_y": 1.45, "spin": 0.55, "bob": 0.12, "phase": 0.5})
 			_make_cylinder(r_root, Vector3(0.0, 0.65, -2.0), 0.25, 1.3, Color("d9e7f0"))
 			_register_interactable(rid, {
 				"id": "rd07_glide_console",
@@ -654,8 +662,8 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 			})
 		"RD08_R01":
 			_make_water_column(r_root, Vector3(0.0, 0.24, -2.0), 1.9, 0.42, Color("46d8f0"))
-			var dais := _make_cylinder(r_root, Vector3(0.0, 0.68, -2.0), 1.25, 0.34, Color("e8f4f6"), 0.2, 0.2)
-			animated_props.append({"node": dais, "base_y": 0.68, "spin": 0.15, "bob": 0.08, "phase": 0.2})
+			rd08_buoyancy_dais = _make_cylinder(r_root, Vector3(0.0, 0.68, -2.0), 1.25, 0.34, Color("e8f4f6"), 0.2, 0.2)
+			animated_props.append({"node": rd08_buoyancy_dais, "base_y": 0.68, "spin": 0.15, "bob": 0.08, "phase": 0.2})
 			_register_interactable(rid, {
 				"id": "rd08_buoyancy_platform",
 				"kind": "rd08_buoyancy",
@@ -663,11 +671,13 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD08_R02":
+			rd08_wing_fins.clear()
 			_make_cylinder(r_root, Vector3(0.0, 0.52, -2.0), 0.72, 1.04, Color("cfe6ea"), 0.2, 0.25)
 			for w_idx in 4:
 				var ang: float = float(w_idx) * PI * 0.5
 				var wing_pos := Vector3(cos(ang) * 1.45, 1.15, -2.0 + sin(ang) * 0.95)
-				_make_prop(r_root, wing_pos, Vector3(0.82, 0.24, 0.48), Color("ffce68"), 0.45)
+				var wf := _make_prop(r_root, wing_pos, Vector3(0.82, 0.24, 0.48), Color("62a8ba"), 0.25)
+				rd08_wing_fins.append(wf)
 			_register_interactable(rid, {
 				"id": "rd08_wings_panel",
 				"kind": "rd08_wings",
@@ -978,6 +988,7 @@ func solve_rd02_crt(t_val: int) -> Dictionary:
 	st.dial_t = clampi(t_val, 1, 12)
 	var ok: bool = (int(st.dial_t) % 3 == 2) and (int(st.dial_t) % 4 == 1)
 	st.crt_solved = ok
+	SfxScript.play("chime_ok" if ok else "click")
 	return {"ok": ok, "dial_t": st.dial_t, "mod3": st.dial_t % 3, "mod4": st.dial_t % 4}
 
 # RD02_R02 奇偶不变量灯厅（每次必须翻 2 盏灯 -> 亮灯数永远为偶数，5 盏全亮不可能，4 盏偶达标！）
@@ -1054,6 +1065,7 @@ func build_rd02_euler_bridge() -> Dictionary:
 	var after := evaluate_euler_graph(4, after_edges)
 	room_states["RD02_R03"].extra_bridge_added = true
 	room_states["RD02_R03"].euler_solved = bool(after.has_euler_path)
+	SfxScript.play("chime_ok" if bool(after.has_euler_path) else "chime_hint")
 	return {"ok": bool(after.has_euler_path), "before_odd": int(before.odd_count), "after_odd": int(after.odd_count), "connected": bool(after.connected)}
 
 func activate_rd02_hub() -> Dictionary:
@@ -1100,6 +1112,8 @@ func solve_rd03_ternary_scale(split: Array) -> Dictionary:
 	st.total_weighings = int(ev.total_weighings)
 	st.ternary_solved = bool(ev.solved_in_two)
 	ev["ok"] = bool(ev.solved_in_two)
+	_sync_3d_props()
+	SfxScript.play("chime_ok" if bool(ev.solved_in_two) else "chime_hint")
 	return ev
 
 # RD03_R02 SECDED 奇偶校验廊（d=3 仅单纠会误纠双错；d=4 单纠双检不误纠！）
@@ -1121,6 +1135,7 @@ func solve_rd03_secded(min_dist: int) -> Dictionary:
 	st.min_distance = min_dist
 	st.secded_solved = bool(ev.secded_valid)
 	ev["ok"] = bool(ev.secded_valid)
+	SfxScript.play("chime_ok" if bool(ev.secded_valid) else "chime_hint")
 	return ev
 
 func activate_rd03_hub() -> Dictionary:
@@ -1165,6 +1180,7 @@ func solve_rd04_parity(removed_cells: Array) -> Dictionary:
 	st.removed_cells = removed_cells.duplicate(true)
 	st.parity_solved = bool(ev.balanced)
 	ev["ok"] = bool(ev.balanced)
+	SfxScript.play("chime_ok" if bool(ev.balanced) else "chime_hint")
 	return ev
 
 # RD04_R02 4×4 蛇形哈密顿闭环校验（OM07：每格恰好走一次且首尾正交相邻成环）
@@ -1217,6 +1233,7 @@ func solve_rd04_hamilton(path: Array = []) -> Dictionary:
 	st.cycle_verified = bool(ev.valid_cycle)
 	st.path_len = int(ev.visited_count)
 	ev["ok"] = bool(ev.valid_cycle)
+	SfxScript.play("chime_ok" if bool(ev.valid_cycle) else "chime_hint")
 	return ev
 
 func activate_rd04_hub() -> Dictionary:
@@ -1263,6 +1280,7 @@ func solve_rd05_paths(guess: int) -> Dictionary:
 	var st: Dictionary = room_states["RD05_R01"]
 	st.selected_count = guess
 	st.paths_solved = ok
+	SfxScript.play("chime_ok" if ok else "chime_hint")
 	return {"ok": ok, "guess": guess, "exact": exact}
 
 # RD05_R02 三杯等差配露不变量（EP03：公差 d=2 时三杯和必为中间杯 3 倍；14 勺无整解，12 勺为 [2,4,6]）
@@ -1281,6 +1299,7 @@ func solve_rd05_dew(total_spoons: int) -> Dictionary:
 	st.total_spoons = total_spoons
 	st.dew_solved = bool(ev.solvable)
 	ev["ok"] = bool(ev.solvable)
+	SfxScript.play("chime_ok" if bool(ev.solvable) else "chime_hint")
 	return ev
 
 func activate_rd05_hub() -> Dictionary:
@@ -1307,6 +1326,7 @@ func solve_rd06_pigeonhole(probe_rounds: int) -> Dictionary:
 	st.probe_rounds = probe_rounds
 	st.pigeonhole_solved = bool(ev.unique_possible)
 	ev["ok"] = bool(ev.unique_possible)
+	SfxScript.play("chime_ok" if bool(ev.unique_possible) else "chime_hint")
 	return ev
 
 # RD06_R02 弹性星潮通式区间（OM05：T=12+e，12/(12+e) ≥ 3/4 ⇔ 48 ≥ 36+3e ⇔ e ≤ 4，且 e ≥ 1）
@@ -1330,6 +1350,7 @@ func solve_rd06_elastic(e: int) -> Dictionary:
 	st.elastic_e = e
 	st.elastic_solved = bool(ev.valid)
 	ev["ok"] = bool(ev.valid)
+	SfxScript.play("chime_ok" if bool(ev.valid) else "chime_hint")
 	return ev
 
 func activate_rd06_hub() -> Dictionary:
@@ -1405,6 +1426,7 @@ func solve_rd07_shortest(chosen_path: Array) -> Dictionary:
 	st.chosen_path = chosen_path.duplicate()
 	st.cost = total_cost if valid_edges else -1
 	st.shortest_solved = ok
+	SfxScript.play("chime_ok" if ok else "chime_hint")
 	return {"ok": ok, "cost": st.cost, "optimal_distance": int(opt.distance), "optimal_path": opt.path}
 
 # RD07_R02 高低双层顺逆风滑翔换层（EC30：爬升耗 2 拍 + 高空顺风速 2 格/拍）
@@ -1429,6 +1451,8 @@ func solve_rd07_glide(mode: String) -> Dictionary:
 	st.glide_solved = ok
 	ev["ok"] = ok
 	ev["mode"] = mode
+	_sync_3d_props()
+	SfxScript.play("chime_ok" if ok else "chime_hint")
 	return ev
 
 func activate_rd07_hub() -> Dictionary:
@@ -1459,6 +1483,8 @@ func solve_rd08_buoyancy(salt_load: int) -> Dictionary:
 	st.salt_load = salt_load
 	st.buoyancy_solved = bool(ev.balanced)
 	ev["ok"] = bool(ev.balanced)
+	_sync_3d_props()
+	SfxScript.play("chime_ok" if bool(ev.balanced) else "chime_hint")
 	return ev
 
 # RD08_R02 零号星锚四翼区间约束与总和配平（MP07：每翼 ∈ [4, 7] 且总和 == 22，多解共存！）
@@ -1482,6 +1508,8 @@ func solve_rd08_four_wings(wings: Array) -> Dictionary:
 	st.wings = wings.duplicate()
 	st.wings_solved = bool(ev.valid)
 	ev["ok"] = bool(ev.valid)
+	_sync_3d_props()
+	SfxScript.play("chime_ok" if bool(ev.valid) else "chime_hint")
 	return ev
 
 func activate_rd08_hub() -> Dictionary:
@@ -1602,6 +1630,32 @@ func _sync_3d_props():
 	if r05_mirror_disc != null and is_instance_valid(r05_mirror_disc):
 		var a5: bool = bool(room_states.get("RD01_R05", {}).get("aligned", false))
 		r05_mirror_disc.rotation.y = deg_to_rad(45.0) if a5 else 0.0
+	if rd03_scale_beam != null and is_instance_valid(rd03_scale_beam):
+		var t3: bool = bool(room_states.get("RD03_R01", {}).get("ternary_solved", false))
+		rd03_scale_beam.rotation.z = 0.0 if t3 else 0.22
+	if rd07_glide_vane != null and is_instance_valid(rd07_glide_vane):
+		var g7: bool = bool(room_states.get("RD07_R02", {}).get("glide_solved", false))
+		var target_y7: float = 2.08 if g7 else 1.38
+		for ap in animated_props:
+			if ap.node == rd07_glide_vane:
+				ap.base_y = target_y7
+		rd07_glide_vane.position.y = target_y7
+	if rd08_buoyancy_dais != null and is_instance_valid(rd08_buoyancy_dais):
+		var b8: bool = bool(room_states.get("RD08_R01", {}).get("buoyancy_solved", false))
+		var target_y8: float = 0.80 if b8 else 0.44
+		for ap in animated_props:
+			if ap.node == rd08_buoyancy_dais:
+				ap.base_y = target_y8
+		rd08_buoyancy_dais.position.y = target_y8
+	if not rd08_wing_fins.is_empty():
+		var w8: bool = bool(room_states.get("RD08_R02", {}).get("wings_solved", false))
+		for wf in rd08_wing_fins:
+			if is_instance_valid(wf):
+				var wmat: StandardMaterial3D = wf.mesh.material
+				wmat.albedo_color = Color("ffce68") if w8 else Color("62a8ba")
+				wmat.emission_enabled = true
+				wmat.emission = wmat.albedo_color
+				wmat.emission_energy_multiplier = 1.35 if w8 else 0.22
 	_set_beacon_lit(r06_core_beacon, bool(room_states.get("RD01_R06", {}).get("harmonic_lit", false)))
 	_set_beacon_lit(rd02_bell_core, bool(room_states.get("RD02_R04", {}).get("bell_lit", false)))
 	_set_beacon_lit(rd03_prism_core, bool(room_states.get("RD03_R03", {}).get("prism_lit", false)))

@@ -49,12 +49,30 @@ func run():
 		sc._process(0.5)
 		assert(is_zero_approx(visible_anim.rotation.y), "%s reduced_motion 下步进不应发生位移/旋转" % sid)
 
-		# 额外验证 RD02_R02 五灯实景灯泡同步点亮
+		# 额外验证 RD02_R02 五灯实景灯泡同步点亮，以及 RD03/RD07/RD08 动态 3D 机关响应
 		if sid == "RD02":
 			assert(sc.rd02_lamp_bulbs.size() == 5, "RD02 应构建 5 枚实景风灯球")
 			sc.flip_rd02_lamp_pair(0, 1)
 			var b0_mat: StandardMaterial3D = sc.rd02_lamp_bulbs[0].mesh.material
 			assert(b0_mat.emission_energy_multiplier > 1.0, "RD02 翻转风灯后 3D 灯泡应实时发亮")
+		elif sid == "RD03":
+			sc.solve_rd03_ternary_scale([4, 4, 1])
+			assert(absf(sc.rd03_scale_beam.rotation.z) > 0.1, "RD03 未解时天平梁应倾斜")
+			sc.solve_rd03_ternary_scale([3, 3, 3])
+			assert(is_zero_approx(sc.rd03_scale_beam.rotation.z), "RD03 三分法解开后天平梁应归平")
+		elif sid == "RD07":
+			sc.solve_rd07_glide("low")
+			var low_y: float = sc.rd07_glide_vane.position.y
+			sc.solve_rd07_glide("high")
+			assert(sc.rd07_glide_vane.position.y > low_y + 0.5, "RD07 切换高空滑翔后风翼应显著升高")
+		elif sid == "RD08":
+			sc.solve_rd08_buoyancy(14)
+			var sink_y: float = sc.rd08_buoyancy_dais.position.y
+			sc.solve_rd08_buoyancy(12)
+			assert(sc.rd08_buoyancy_dais.position.y > sink_y + 0.25, "RD08 浮力配平后盐晶台应上浮")
+			sc.solve_rd08_four_wings([6, 5, 5, 6])
+			var w0_mat: StandardMaterial3D = sc.rd08_wing_fins[0].mesh.material
+			assert(w0_mat.emission_energy_multiplier > 1.0, "RD08 四翼配平后 4 枚晶翼应发金光")
 
 		sc.queue_free()
 		await process_frame

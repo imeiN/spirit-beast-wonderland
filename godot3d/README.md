@@ -90,6 +90,8 @@ python3 tools/serve.py
 
 ```sh
 GAME_URL="http://$(ipconfig getifaddr en0):5210/" SHOTS=/tmp/g3 node tests/web.mjs
+GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_v2_slices.mjs
+GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_vol4_e2e.mjs
 ```
 
 ## 更新源素材
