@@ -194,11 +194,14 @@ func irrigate():
 	var initial_try=grove.attempts==0
 	var ok=grove.submit()
 	if not spec.has("demo") and not spec.has("replay") and not used_help and initial_try and (ok or grove.attempts>0):
-		journal.record(grove.TOPICS[current],ok)
+		journal.record(grove.TOPICS[current%grove.TOPICS.size()],ok)
 		changed=true
 	if ok:
 		index=grove.stage
-		if index==grove.TITLES.size(): status="won"
+		if index==grove.stage_count():
+			status="won"
+			if not spec.has("demo") and not spec.has("replay"):
+				journal.set_memory_choice("A02","upper_ladder" if grove.upper_grade else "main_channel")
 	return ok
 
 func next():

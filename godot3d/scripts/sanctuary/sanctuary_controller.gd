@@ -28,6 +28,10 @@ var opened_shortcuts: Array = []
 var camera_arm: SpringArm3D
 var sanctuary_cam: Camera3D
 var hidden_outdoor_nodes: Array = []
+var r01_water_column: MeshInstance3D = null
+var r03_water_column: MeshInstance3D = null
+var r03_anchor_gem: MeshInstance3D = null
+var r02_niche_meshes: Array = []
 
 func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved_bookmark: Dictionary = {}) -> bool:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(dsl_path))
@@ -58,7 +62,8 @@ func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved
 	# 弹簧臂室内防穿模镜头
 	camera_arm = SpringArm3D.new()
 	camera_arm.name = "IndoorSpringArm"
-	camera_arm.spring_length = 6.5
+	camera_arm.spring_length = 7.8
+	camera_arm.rotation_degrees = Vector3(-24.0, 0.0, 0.0)
 	camera_arm.collision_mask = 1
 	add_child(camera_arm)
 
@@ -66,6 +71,11 @@ func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved
 	sanctuary_cam.name = "SanctuaryCamera"
 	sanctuary_cam.fov = 48.0
 	camera_arm.add_child(sanctuary_cam)
+
+	var indoor_light := DirectionalLight3D.new()
+	indoor_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	indoor_light.light_energy = 0.85
+	add_child(indoor_light)
 
 	if not saved_bookmark.is_empty():
 		restore_bookmark(saved_bookmark)
@@ -120,7 +130,68 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 		w_shape.position = ws[0]
 		body.add_child(w_shape)
 
+	# 各楼层专属 3D 实体机关模型（水柱 / 七座暗龛 / 虹吸古星锚）
+	var rid := str(room_def.room_id)
+	if rid == "RD01_R01":
+		r01_water_column = _make_prop(r_root, Vector3(0.0, 0.6, -2.5), Vector3(1.6, 0.4, 1.6), Color("46d8f0"))
+		for vi in 3:
+			_make_prop(r_root, Vector3((vi - 1) * 2.4, 0.6, -0.5), Vector3(0.7, 1.2, 0.7), Color("ffce68"))
+	elif rid == "RD01_R02":
+		r02_niche_meshes.clear()
+		for ni in 7:
+			var n_box := _make_prop(r_root, Vector3((ni - 3) * 1.65, 1.1, -3.2), Vector3(0.95, 2.2, 0.8), Color("4f749c"))
+			r02_niche_meshes.append(n_box)
+	elif rid == "RD01_R03":
+		r03_water_column = _make_prop(r_root, Vector3(-2.4, 0.6, -2.2), Vector3(1.6, 0.4, 1.6), Color("46d8f0"))
+		r03_anchor_gem = _make_prop(r_root, Vector3(2.2, 1.6, -2.2), Vector3(1.2, 1.2, 1.2), Color("798a92"))
+
 	return r_root
+
+func _make_prop(parent: Node3D, at: Vector3, dims: Vector3, col: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = dims
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
+	mat.roughness = 0.45
+	bm.material = mat
+	mi.mesh = bm
+	mi.position = at
+	parent.add_child(mi)
+	return mi
+
+func activate_camera(outdoor_cam: Camera3D = null):
+	if outdoor_cam != null:
+		outdoor_cam.current = false
+	if sanctuary_cam != null:
+		sanctuary_cam.current = true
+
+func restore_camera(outdoor_cam: Camera3D = null):
+	if sanctuary_cam != null:
+		sanctuary_cam.current = false
+	if outdoor_cam != null:
+		outdoor_cam.current = true
+
+func _sync_3d_props():
+	var w1: int = int(room_states.get("RD01_R01", {}).get("water_level", 0))
+	if r01_water_column != null and is_instance_valid(r01_water_column):
+		var h1 := 0.25 + float(w1) * 0.42
+		r01_water_column.scale.y = h1 / 0.4
+		r01_water_column.position.y = h1 * 0.5
+	var w3: int = int(room_states.get("RD01_R03", {}).get("observed_water_level", 0))
+	var aligned: bool = bool(room_states.get("RD01_R03", {}).get("anchor_aligned", false))
+	if r03_water_column != null and is_instance_valid(r03_water_column):
+		var h3 := 0.25 + float(w3) * 0.42
+		r03_water_column.scale.y = h3 / 0.4
+		r03_water_column.position.y = h3 * 0.5
+	if r03_anchor_gem != null and is_instance_valid(r03_anchor_gem):
+		var mat: StandardMaterial3D = r03_anchor_gem.mesh.material
+		mat.albedo_color = Color("ffce68") if aligned else Color("798a92")
+	var unlocked2: bool = bool(room_states.get("RD01_R02", {}).get("unlocked", false))
+	for nm in r02_niche_meshes:
+		if is_instance_valid(nm):
+			var nmat: StandardMaterial3D = nm.mesh.material
+			nmat.albedo_color = Color("a4f4ce") if unlocked2 else Color("4f749c")
 
 func restore_outdoor_vegetation():
 	for node in hidden_outdoor_nodes:
@@ -187,6 +258,7 @@ func set_r01_valve(valve_idx: int, value: int) -> Dictionary:
 		r3.observed_water_level = sum_val
 		r3.anchor_aligned = (sum_val == int(r3.target_water_level))
 	cross_floor_signal_emitted.emit("upper_water_level_delta", {"source": "RD01_R01", "target": "RD01_R03", "water_level": sum_val})
+	_sync_3d_props()
 	_refresh_proxy_reading()
 	return {"ok": true, "valves": valves.duplicate(), "water_level": sum_val, "aligned": bool(room_states["RD01_R03"].anchor_aligned)}
 
@@ -222,6 +294,7 @@ func solve_r02_sonar(probe_sets: Array) -> Dictionary:
 		room_states["RD01_R02"].probes_binary = probe_sets.duplicate(true)
 		if eval.unique_identifiable:
 			room_states["RD01_R02"].unlocked = true
+	_sync_3d_props()
 	return eval
 
 func reset_current_room() -> bool:
@@ -233,6 +306,7 @@ func reset_current_room() -> bool:
 		room_states["RD01_R03"].observed_water_level = 0
 		room_states["RD01_R03"].anchor_aligned = false
 		_refresh_proxy_reading()
+	_sync_3d_props()
 	return true
 
 func export_bookmark() -> Dictionary:

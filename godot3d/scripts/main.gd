@@ -10,6 +10,10 @@ const BoardBattleScript=preload("res://scripts/core/board_battle_engine.gd")
 const HudScene=preload("res://ui/hud_layer.tscn")
 const HandbookScene=preload("res://ui/handbook_2.tscn")
 const WorkbenchScene=preload("res://ui/workbench_layer.tscn")
+const BossBoardScene=preload("res://ui/boss_board_layer.tscn")
+const SanctuaryPanelScene=preload("res://ui/sanctuary_panel_layer.tscn")
+const BlindAssessmentScene=preload("res://ui/blind_assessment_layer.tscn")
+const EcologyObserveScene=preload("res://ui/ecology_observe_layer.tscn")
 const INK=Color("153c45")
 const SEA=Color("155d60")
 const PAPER=Color("fff9e6")
@@ -80,8 +84,14 @@ var ui_v2_layer:CanvasLayer=null
 var hud_layer=null
 var handbook_2=null
 var workbench_layer=null
+var boss_board_layer=null
+var sanctuary_panel_layer=null
+var blind_assessment_layer=null
+var ecology_observe_layer=null
 var sanctuary_ctrl=null
 var board_battle=null
+var boss_waiting_workbench:bool=false
+var handbook_v2_button=null
 var active_preview_frame:Control=null
 var use_hud_v2:bool=false
 var w:float:
@@ -207,21 +217,82 @@ func _setup_modular_v2():
 			persist()
 	)
 	handbook_2.vertical_slice_requested.connect(_on_vertical_slice_requested)
+	handbook_2.blind_assessment_requested.connect(func(cid):
+		handbook_2.close_handbook()
+		open_blind_assessment(cid)
+	)
+	handbook_2.hud_mode_toggled.connect(func(use_v2):
+		enable_hud_v2(use_v2)
+	)
 
 	workbench_layer=WorkbenchScene.instantiate()
 	ui_v2_layer.add_child(workbench_layer)
 	workbench_layer.submitted.connect(_on_workbench_submitted)
 	workbench_layer.dismissed.connect(_on_workbench_dismissed)
 
+	boss_board_layer=BossBoardScene.instantiate()
+	ui_v2_layer.add_child(boss_board_layer)
+	boss_board_layer.workbench_requested.connect(func(_wid):
+		boss_waiting_workbench=true
+		open_workbench()
+	)
+	boss_board_layer.hud_update_requested.connect(func(snap):
+		if game_root: game_root.publish_hud_snapshot(snap)
+	)
+	boss_board_layer.closed.connect(_on_boss_board_closed)
+
+	sanctuary_panel_layer=SanctuaryPanelScene.instantiate()
+	ui_v2_layer.add_child(sanctuary_panel_layer)
+	sanctuary_panel_layer.anchor_completed.connect(func(sid):
+		book.grant_badge(sid+"_ANCHOR_LIT")
+		book.add_star_rank(1)
+		book.set_quest_state("WJ01","completed")
+		persist()
+	)
+
+	blind_assessment_layer=BlindAssessmentScene.instantiate()
+	ui_v2_layer.add_child(blind_assessment_layer)
+	blind_assessment_layer.closed.connect(func():
+		if game_root: game_root.close_overlay()
+		if screen=="explore": _set_web_journey_tag("探索")
+		_sync_input_arbiter_zones()
+	)
+
+	ecology_observe_layer=EcologyObserveScene.instantiate()
+	ui_v2_layer.add_child(ecology_observe_layer)
+	ecology_observe_layer.closed.connect(func(formed,bid):
+		if formed:
+			book.grant_badge("PACT_"+bid)
+			persist()
+		if game_root: game_root.close_overlay()
+		if screen=="explore": _set_web_journey_tag("探索")
+		_sync_input_arbiter_zones()
+	)
+
+func _set_web_journey_tag(tag:String):
+	if OS.has_feature("web"):
+		var doc=JavaScriptBridge.get_interface("document")
+		var caption="灵兽奇境 · %s · %s · %d/22"%[book.ch.name,tag,book.progress]
+		doc.body.setAttribute("data-journey",caption)
+		get_window().title=caption
+
 func _sync_input_arbiter_zones():
 	if input_arbiter==null: return
 	var acc:Dictionary=book.accessibility()
 	var card_rect:Rect2=hud_layer.get_profile_card_rect() if hud_layer and hud_layer.visible else Rect2()
 	input_arbiter.configure_zones(Vector2(maxf(w,1024.0),maxf(h,768.0)),bool(acc.get("left_handed",false)),card_rect)
-	input_arbiter.modal_active=(handbook_2 and handbook_2.visible) or (workbench_layer and workbench_layer.visible)
+	input_arbiter.modal_active=(
+		(handbook_2 and handbook_2.visible)
+		or (workbench_layer and workbench_layer.visible)
+		or (boss_board_layer and boss_board_layer.visible)
+		or (blind_assessment_layer and blind_assessment_layer.visible)
+		or (ecology_observe_layer and ecology_observe_layer.visible)
+	)
 
 func enable_hud_v2(enabled:bool):
 	use_hud_v2=enabled
+	if handbook_2: handbook_2.hud_v2_enabled=enabled
+	if ui: ui.visible=not (enabled and screen=="explore")
 	if hud_layer:
 		hud_layer.visible=enabled and screen=="explore"
 		if enabled:
@@ -231,12 +302,15 @@ func enable_hud_v2(enabled:bool):
 func open_handbook_v2(tab_idx:int=0):
 	if handbook_2==null or game_root==null: return
 	_release_active_preview()
+	handbook_2.hud_v2_enabled=use_hud_v2
 	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"tab":tab_idx},true)
 	handbook_2.open_handbook(book,tab_idx)
+	_set_web_journey_tag("万象手册2.0")
 	_sync_input_arbiter_zones()
 
 func _on_handbook_2_closed():
 	if game_root: game_root.close_overlay()
+	if screen=="explore": _set_web_journey_tag("探索")
 	_sync_input_arbiter_zones()
 
 func open_workbench(dsl:Dictionary={}):
@@ -244,12 +318,14 @@ func open_workbench(dsl:Dictionary={}):
 	_release_active_preview()
 	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"workbench_id":dsl.get("workbench_id","WB_WE01_PARITY")},true)
 	workbench_layer.open_workbench(dsl)
+	_set_web_journey_tag("实验反证台")
 	_sync_input_arbiter_zones()
 
 func _on_workbench_submitted(wid:String,res:Dictionary):
 	if game_root:
 		game_root.submit_workbench_result(wid,res)
-	if bool(res.get("passed",false)):
+	var passed:bool=bool(res.get("passed",false))
+	if passed:
 		book.set_quest_state("WE01","stage_3_coordinating")
 		book.record_evidence({
 			"cluster_id":"MATH_MOD_CYCLE",
@@ -260,10 +336,34 @@ func _on_workbench_submitted(wid:String,res:Dictionary):
 			"independent":true
 		})
 		persist()
+	if boss_waiting_workbench:
+		boss_waiting_workbench=false
+		if boss_board_layer:
+			boss_board_layer.on_workbench_completed(passed)
+	elif screen=="explore":
+		_set_web_journey_tag("探索")
 	_sync_input_arbiter_zones()
 
 func _on_workbench_dismissed(_wid:String,_draft:Dictionary):
+	boss_waiting_workbench=false
 	if game_root: game_root.close_overlay()
+	if screen=="explore": _set_web_journey_tag("探索")
+	_sync_input_arbiter_zones()
+
+func open_blind_assessment(cluster_id:String="MATH_PART_WHOLE"):
+	if blind_assessment_layer==null or game_root==null: return
+	_release_active_preview()
+	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"blind_cluster":cluster_id},true)
+	blind_assessment_layer.open_cluster(book,cluster_id)
+	_set_web_journey_tag("隔离盲测")
+	_sync_input_arbiter_zones()
+
+func open_ecology_observe():
+	if ecology_observe_layer==null or game_root==null: return
+	_release_active_preview()
+	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"ecology":"EC09"},true)
+	ecology_observe_layer.open_observation(book)
+	_set_web_journey_tag("灵兽生态观察")
 	_sync_input_arbiter_zones()
 
 func _on_vertical_slice_requested(slice_id:String):
@@ -275,11 +375,14 @@ func _on_vertical_slice_requested(slice_id:String):
 			enter_sanctuary_slice("RD01")
 		"BG01":
 			enter_boss_board_slice("BG01")
+		"EP01":
+			open_ecology_observe()
 		_:
 			open_workbench()
 
 func enter_sanctuary_slice(sanctuary_id:String="RD01"):
 	if sanctuary_ctrl!=null and is_instance_valid(sanctuary_ctrl):
+		sanctuary_ctrl.restore_camera(cam)
 		sanctuary_ctrl.restore_outdoor_vegetation()
 		sanctuary_ctrl.queue_free()
 	sanctuary_ctrl=SanctuaryScript.new()
@@ -287,6 +390,7 @@ func enter_sanctuary_slice(sanctuary_id:String="RD01"):
 	add_child(sanctuary_ctrl)
 	var bmk:Dictionary=book.get_sanctuary_bookmark(sanctuary_id)
 	sanctuary_ctrl.setup("res://data/sanctuary_rd01.json",self,bmk)
+	sanctuary_ctrl.activate_camera(cam)
 	sanctuary_ctrl.room_changed.connect(func(rid,fl):
 		if game_root:
 			game_root.publish_hud_snapshot({"sanctuary_floor":fl,"info_text":"室内三层秘境 · "+rid})
@@ -297,13 +401,18 @@ func enter_sanctuary_slice(sanctuary_id:String="RD01"):
 	)
 	var outdoor_pose:Dictionary={"pos":[pos.x,pos.y,pos.z],"yaw":yaw,"heading":heading}
 	game_root.enter_sanctuary(sanctuary_id,outdoor_pose,sanctuary_ctrl.export_bookmark())
-	enable_hud_v2(true)
+	if ui: ui.visible=false
 	if hud_layer: hud_layer.visible=true
+	if sanctuary_panel_layer: sanctuary_panel_layer.bind_sanctuary(sanctuary_ctrl)
 	game_root.publish_hud_snapshot({"sanctuary_floor":sanctuary_ctrl.current_floor(),"info_text":"已进入 RD01 三层秘境，右上剖面卡可挂签暂离"})
+	_set_web_journey_tag("三层秘境RD01")
+	_sync_input_arbiter_zones()
 
 func exit_sanctuary_with_bookmark():
 	if sanctuary_ctrl==null or not is_instance_valid(sanctuary_ctrl): return
 	var snap:Dictionary=sanctuary_ctrl.export_bookmark()
+	if sanctuary_panel_layer: sanctuary_panel_layer.detach_sanctuary()
+	sanctuary_ctrl.restore_camera(cam)
 	sanctuary_ctrl.restore_outdoor_vegetation()
 	sanctuary_ctrl.queue_free()
 	sanctuary_ctrl=null
@@ -312,15 +421,34 @@ func exit_sanctuary_with_bookmark():
 		pos=Vector3(float(pose.pos[0]),float(pose.pos[1]),float(pose.pos[2]))
 	if pose.has("yaw"): yaw=float(pose.yaw)
 	if pose.has("heading"): heading=float(pose.heading)
+	if ui: ui.visible=not use_hud_v2
+	if hud_layer: hud_layer.visible=use_hud_v2 and screen=="explore"
+	if screen=="explore": _set_web_journey_tag("探索")
 	_sync_input_arbiter_zones()
 
 func enter_boss_board_slice(_boss_id:String="BG01"):
 	var squad:Array=book.profile().ecology.get("active_squad",[])
 	var step_mode:bool=bool(book.accessibility().get("step_by_step_boss",true))
 	board_battle=BoardBattleScript.new(BoardBattleScript.PRESET_BG01_3X4,squad,step_mode)
+	boss_waiting_workbench=false
 	game_root.transition_to(GameRootScript.UiState.BOSS_BOARD,{"battle_id":"BG01"},true)
-	if hud_layer: hud_layer.visible=true
-	game_root.publish_hud_snapshot({"boss_beat_text":"BG01 潮汐古螺兽 · 阶段 1 · 第 0 拍","info_text":"可随时切换步进无计时或展开左上换宠抽屉"})
+	if ui: ui.visible=false
+	if hud_layer: hud_layer.visible=false
+	if boss_board_layer: boss_board_layer.open_battle(board_battle)
+	_set_web_journey_tag("节拍棋盘BG01")
+	_sync_input_arbiter_zones()
+
+func _on_boss_board_closed(won:bool,_summary:Dictionary):
+	boss_waiting_workbench=false
+	if won:
+		book.grant_badge("BG01_CLEARED")
+		book.add_star_rank(1)
+		persist()
+	if game_root:
+		game_root.transition_to(GameRootScript.UiState.EXPLORE_CALM,{},true)
+	if ui: ui.visible=not use_hud_v2
+	if hud_layer: hud_layer.visible=use_hud_v2 and screen=="explore"
+	if screen=="explore": _set_web_journey_tag("探索")
 	_sync_input_arbiter_zones()
 
 func _release_active_preview():
@@ -592,6 +720,7 @@ func explore(reset=true):
 	if land.dawn:
 		time_button=button(day_cycle.caption(),32,128,223,69,clock_menu,INK,GOLD,23)
 	level_button=button("",w-243,128,211,69,talents,INK,GOLD,22)
+	handbook_v2_button=button("万象手册 2.0",w-243,214,211,62,open_handbook_v2.bind(0),SEA,GOLD,21)
 	chat_button=button("",w*.5-162,h-211,324,78,talk,SEA,PAPER,24)
 	enter_house=button("进入树屋",w*.5-114,h-208,228,76,house,GOLD,INK)
 	action=button("主线  %d/22"%n,w-350,30,176,75,journal,INK,PAPER)
@@ -1081,6 +1210,12 @@ func _unhandled_input(e):
 			"escape":
 				if workbench_layer and workbench_layer.visible:
 					workbench_layer.dismiss_keep_draft()
+				elif blind_assessment_layer and blind_assessment_layer.visible:
+					blind_assessment_layer.close_panel()
+				elif ecology_observe_layer and ecology_observe_layer.visible:
+					ecology_observe_layer._on_close()
+				elif boss_board_layer and boss_board_layer.visible:
+					boss_board_layer._on_exit_pressed()
 				elif handbook_2 and handbook_2.visible:
 					handbook_2.close_handbook()
 				return

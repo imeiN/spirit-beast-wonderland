@@ -25,12 +25,15 @@ signal squad_updated(squad_ids: Array)
 signal talent_adjusted(talent_idx: int, delta: int)
 signal backup_exported(json_text: String)
 signal vertical_slice_requested(slice_id: String)
+signal blind_assessment_requested(cluster_id: String)
+signal hud_mode_toggled(use_v2: bool)
 signal accessibility_toggled(key: String, value: bool)
 signal profile_switched(profile_id: String)
 
 var book = null
 var active_tab: int = 0
 var built: bool = false
+var hud_v2_enabled: bool = false
 
 var tab_buttons: Array = []
 var left_list: VBoxContainer
@@ -212,10 +215,11 @@ func _build_tab_voyage():
 			Vector2(240, 56)
 		))
 
-	left_list.add_child(_lbl("第二部 · 潮汐外的新星图（P1 样板）", SEA, 21))
-	left_list.add_child(_btn("WE01 · 十二拍星潮航灯台", MINT, INK, func(): vertical_slice_requested.emit("WE01"), Vector2(240, 56)))
-	left_list.add_child(_btn("RD01 · 潮汐星锚三层秘境", GOLD, INK, func(): vertical_slice_requested.emit("RD01"), Vector2(240, 56)))
-	left_list.add_child(_btn("BG01 · 3×4 节拍棋盘首领演练", SEA, PAPER, func(): vertical_slice_requested.emit("BG01"), Vector2(240, 56)))
+	left_list.add_child(_lbl("第二部 · 潮汐外的新星图（P1 可玩样板）", SEA, 21))
+	left_list.add_child(_btn("WE01 · 十二拍星潮航灯台（反证）", MINT, INK, func(): vertical_slice_requested.emit("WE01"), Vector2(240, 56)))
+	left_list.add_child(_btn("RD01 · 潮汐星锚三层秘境（3D室内）", GOLD, INK, func(): vertical_slice_requested.emit("RD01"), Vector2(240, 56)))
+	left_list.add_child(_btn("BG01 · 3×4 节拍棋盘首领战", SEA, PAPER, func(): vertical_slice_requested.emit("BG01"), Vector2(240, 56)))
+	left_list.add_child(_btn("EP01 · 棱镜蝶四步观察缔约", MINT, INK, func(): vertical_slice_requested.emit("EP01"), Vector2(240, 56)))
 
 	right_detail.add_child(_lbl("当前可推进的并行线索（DAG 开放节点）", INK, 22))
 	var avail: Array = book.available_stages()
@@ -332,14 +336,33 @@ func _build_tab_growth():
 				switch_tab(3)
 		, Vector2(220, 52), 18))
 
-	right_detail.add_child(_lbl("30 核心能力簇 · 零时间衰减学习证据", INK, 22))
+	right_detail.add_child(_lbl("30 核心能力簇 · 零时间衰减学习证据（点击启动 P1 隔离盲测）", INK, 21))
 	var clusters: Dictionary = book.profile().learning_ledger.get("clusters", {})
 	var flagged := Learning.refresh_review_bookmarks(book.profile().learning_ledger)
 	right_detail.add_child(_lbl("已追踪主干簇：%d / %d · 待复核柔和书签：%d" % [clusters.size(), Learning.CORE_CLUSTERS.size(), flagged.size()], SEA, 18))
-	right_detail.add_child(_lbl("说明：长期未玩绝不扣减已获能力星级，仅温和挂签提示复测。", SEA, 17))
+	var p1_clusters := [
+		["MATH_PART_WHOLE", "等分与和差倍（12题盲测）"],
+		["MATH_MOD_CYCLE", "周期与最小公倍数（12题盲测）"],
+		["MATH_PIGEONHOLE_INFO", "分组编码与抽屉界（12题盲测）"],
+		["SCI_CONTROL_VAR", "单变量对照与缺测（12题盲测）"]
+	]
+	for pair in p1_clusters:
+		var cid: String = pair[0]
+		var st_str: String = str(clusters.get(cid, {}).get("state", "unseen"))
+		right_detail.add_child(_btn("%s · [%s]" % [pair[1], st_str], MINT if st_str != "unseen" else PAPER, INK, func():
+			blind_assessment_requested.emit(cid)
+		, Vector2(320, 52), 17))
 
 	var acc: Dictionary = book.accessibility()
-	right_detail.add_child(_lbl("无障碍与家长备份（防 Safari 七天清档）", INK, 21))
+	right_detail.add_child(_lbl("横屏界面与家长备份（防 Safari 七天清档）", INK, 20))
+	right_detail.add_child(_btn(
+		"探索界面模式：%s" % ["极简 HUD 2.0" if hud_v2_enabled else "经典探索 HUD"],
+		GOLD, INK,
+		func():
+			hud_v2_enabled = not hud_v2_enabled
+			hud_mode_toggled.emit(hud_v2_enabled)
+			switch_tab(3)
+	, Vector2(260, 52), 18))
 	right_detail.add_child(_btn(
 		"左手镜像模式：%s" % ["开" if bool(acc.get("left_handed", false)) else "关"],
 		SEA, PAPER,

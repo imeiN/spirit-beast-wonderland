@@ -73,6 +73,7 @@ godot --headless --path . --script tests/save_v2_dag.gd --quit-after 30
 godot --headless --path . --script tests/ui_fsm_hud.gd --quit-after 30
 godot --headless --path . --script tests/perf_budget.gd --quit-after 60
 godot --headless --path . --script tests/p1_vertical_slice.gd --quit-after 30
+godot --headless --path . --script tests/playable_slices.gd --quit-after 30
 mkdir -p build
 touch build/.gdignore
 godot --headless --path . --export-release Web build/index.html

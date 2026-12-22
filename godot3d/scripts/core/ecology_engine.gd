@@ -1,0 +1,129 @@
+extends RefCounted
+class_name EcologyEngine
+# 第二部灵兽生态状态机与四步观察缔约引擎（03F / 03G / 03H / 13G EP01）。
+# 原则：零暴力捕捉、零抽卡、零饥饿惩罚；通过观察线索 -> 单变量对照设邀 -> 习性验证 -> 和平缔约入三槽小队。
+
+enum Step {
+	OBSERVE_TRACES = 0,
+	DESIGN_EXPERIMENT = 1,
+	VERIFY_HABIT = 2,
+	PACT_FORMED = 3
+}
+
+# P1 样板物种（严格遵守 Round 13 物种解耦命名）
+const SPEC_EC09 := {
+	"beast_id": "EC09",
+	"name": "棱镜蝶",
+	"lineage": "翼光谱系",
+	"true_preference": {"color": "blue", "light": "bright", "humidity": "mist"},
+	"target_variable": "color", # EP01：检验是否真正偏好蓝花（固定光照与湿度，只变花色！）
+	"traces": [
+		{"id": "T1", "text": "晨雾散开后，蓝色花瓣边缘残留细微七彩鳞粉"},
+		{"id": "T2", "text": "风大或刺耳敲击时棱镜蝶立即飞走，安静观察则停留更久"},
+		{"id": "T3", "text": "阴凉处的白花盆未巡逻过（属缺测，不可误判为 0）"}
+	],
+	"hypotheses": [
+		{"id": "H_SWEET", "text": "只要放满甜糖袋，不管什么颜色和声音都会飞来", "valid": false},
+		{"id": "H_BLUE_CONTROLLED", "text": "在已测的「强光+微湿+安静」条件下，蓝花显著比白花更吸引棱镜蝶（未测组合待续验）", "valid": true}
+	]
+}
+
+var spec: Dictionary = {}
+var step: int = Step.OBSERVE_TRACES
+var collected_traces: Array = []
+var rejected_hypotheses: Array = []
+var tested_pairs: Array = []
+var valid_control_passed: bool = false
+var last_feedback: String = ""
+
+func _init(species_spec: Dictionary = {}):
+	reset(SPEC_EC09 if species_spec.is_empty() else species_spec)
+
+func reset(species_spec: Dictionary):
+	spec = species_spec.duplicate(true)
+	step = Step.OBSERVE_TRACES
+	collected_traces.clear()
+	rejected_hypotheses.clear()
+	tested_pairs.clear()
+	valid_control_passed = false
+	last_feedback = "第一步：先安静观察并记录至少 2 条生态痕迹。"
+
+func observe_trace(trace_id: String) -> Dictionary:
+	if not (trace_id in collected_traces):
+		collected_traces.append(trace_id)
+	if collected_traces.size() >= 2 and step == Step.OBSERVE_TRACES:
+		step = Step.DESIGN_EXPERIMENT
+		last_feedback = "已收集 %d 条生态线索！进入第二步：设计「单变量对照」设邀台，验证花色偏好。" % collected_traces.size()
+	else:
+		last_feedback = "已记录线索 %d / 2，再观察一条生态痕迹吧。" % collected_traces.size()
+	return {"step": step, "clues": collected_traces.size(), "feedback": last_feedback}
+
+# EP01 单变量对照实验评估（严格抓双变量混淆，且按 S14 限制外推边界）
+func run_controlled_experiment(setup_a: Dictionary, setup_b: Dictionary) -> Dictionary:
+	if step < Step.DESIGN_EXPERIMENT:
+		return {"ok": false, "reason": "need_traces_first", "feedback": "请先完成第一步：收集至少 2 条生态线索。"}
+	var diff_vars := []
+	for k in ["color", "light", "humidity"]:
+		if str(setup_a.get(k, "")) != str(setup_b.get(k, "")):
+			diff_vars.append(k)
+	if diff_vars.is_empty():
+		last_feedback = "A、B 两座设邀台所有条件完全一样，没有形成对照，请只改变「花色」一个变量！"
+		return {"ok": false, "reason": "identical_setups", "diff_vars": diff_vars, "feedback": last_feedback}
+	if diff_vars.size() > 1:
+		var tag := "confound_" + "_".join(diff_vars)
+		if not (tag in rejected_hypotheses):
+			rejected_hypotheses.append(tag)
+		last_feedback = "出现双变量混淆！你同时改变了 %s，分不清是哪个条件吸引了棱镜蝶。请固定其他条件，只改变「花色」！" % str(diff_vars)
+		return {"ok": false, "reason": "multi_variable_confound", "diff_vars": diff_vars, "feedback": last_feedback}
+
+	var changed_var := str(diff_vars[0])
+	var target_var := str(spec.get("target_variable", "color"))
+	if changed_var != target_var:
+		last_feedback = "这是一组严谨的单变量对照（检验了 %s），但本轮要验证的是「花色（color）」偏好，请改测花色差异！" % changed_var
+		return {"ok": false, "reason": "wrong_target_variable", "diff_vars": diff_vars, "feedback": last_feedback}
+
+	tested_pairs.append({"a": setup_a.duplicate(), "b": setup_b.duplicate()})
+	valid_control_passed = true
+	step = Step.VERIFY_HABIT
+	last_feedback = "单变量对照成功！其他条件完全一致时，棱镜蝶稳稳落在了蓝色花盆上。进入第三步：选择严谨结论（注意 S14 边界）！"
+	return {"ok": true, "reason": "single_variable_valid", "diff_vars": diff_vars, "step": step, "feedback": last_feedback}
+
+func verify_hypothesis(hypothesis_id: String, book = null) -> Dictionary:
+	if step < Step.VERIFY_HABIT:
+		return {"ok": false, "reason": "need_experiment_first", "feedback": "请先通过第二步单变量对照实验。"}
+	for h in spec.get("hypotheses", []):
+		if str(h.id) != hypothesis_id:
+			continue
+		if not bool(h.get("valid", false)):
+			if not (hypothesis_id in rejected_hypotheses):
+				rejected_hypotheses.append(hypothesis_id)
+			last_feedback = "这个猜测被现场反例推翻啦（甜糖袋或过度外推不成立），再看哪一条结论严守了已测条件边界！"
+			return {"ok": false, "reason": "hypothesis_refuted", "feedback": last_feedback}
+		step = Step.PACT_FORMED
+		last_feedback = "★ 严谨结论通过！棱镜蝶（EC09）与你温柔缔约，已可编入三槽小队（EC01 + EC14 + EC09）！"
+		if book != null:
+			var bid := str(spec.beast_id)
+			book.profile().ecology.field_notes[bid] = {
+				"clues": collected_traces.size(),
+				"rejected_hypotheses": rejected_hypotheses.duplicate(),
+				"tested_pairs": tested_pairs.size()
+			}
+			book.record_pact(bid, {"stage": "grown", "branch": "A", "nickname": str(spec.name), "coops": 1})
+			# 同时确保默认三槽小队可直接使用
+			var cur_sq: Array = book.profile().ecology.get("active_squad", [])
+			var next_sq := cur_sq.duplicate()
+			for member in ["EC01", "EC14", bid]:
+				if not (member in next_sq) and next_sq.size() < 3:
+					next_sq.append(member)
+			book.set_active_squad(next_sq)
+			book.record_evidence({
+				"cluster_id": "SCI_CONTROL_VAR",
+				"item_id": "STORY_EP01_" + bid,
+				"family_id": "FAM_EP01_OBSERVE",
+				"variant_root": "V_EP01_PRISM_BUTTERFLY",
+				"exposure": "public_story",
+				"independent": true
+			})
+			book.save()
+		return {"ok": true, "step": step, "beast_id": str(spec.beast_id), "feedback": last_feedback}
+	return {"ok": false, "reason": "unknown_hypothesis"}

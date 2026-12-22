@@ -1,0 +1,254 @@
+extends Control
+class_name SanctuaryPanelController
+# RD01 潮汐星锚三层秘境室内现场机关交互栏（配合 3D 室内场景与 HUD 右上折叠剖面卡）。
+# 1F 门廊水钟室：调 3 枚水阀跨层联动 3F 水位
+# 2F 七龛声呐暗廊（EP05/EP06）：勾选二元探测集合、实测 2 组撞箱盲区 vs 3 组精准锁定
+# 3F 跨层虹吸观测台：插代理桩、查看跨层水位、对齐 6/6 点亮古星锚
+
+const FONT = preload("res://data/reader.ttf")
+const SanctuaryScript = preload("res://scripts/sanctuary/sanctuary_controller.gd")
+
+const INK = Color("153c45")
+const SEA = Color("155d60")
+const PAPER = Color("fff9e6")
+const GOLD = Color("ffce68")
+const MINT = Color("a4f4ce")
+const CORAL = Color("e77965")
+
+signal anchor_completed(sanctuary_id: String)
+
+var sanctuary: SanctuaryScript = null
+var built: bool = false
+var sonar_probes: Array = [[1, 3, 5, 7], [2, 3, 6, 7], []]
+var active_probe_idx: int = 2
+
+var panel_box: PanelContainer
+var room_title_lbl: Label
+var room_status_lbl: Label
+var body_box: VBoxContainer
+var nav_row: HBoxContainer
+
+func _ready():
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = false
+	_ensure_built()
+
+func _style_box(bg: Color, radius: int = 16, border: Color = Color("ffffff55")) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.set_corner_radius_all(radius)
+	if border.a > 0.0:
+		s.border_color = border
+		s.set_border_width_all(2)
+	s.content_margin_left = 12
+	s.content_margin_right = 12
+	s.content_margin_top = 8
+	s.content_margin_bottom = 8
+	return s
+
+func _btn(caption: String, bg: Color, fg: Color, on_press: Callable, min_sz: Vector2 = Vector2(88, 52), font_sz: int = 17) -> Button:
+	var b := Button.new()
+	b.text = caption
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(maxf(min_sz.x, 52.0), maxf(min_sz.y, 52.0))
+	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_size_override("font_size", font_sz)
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+		b.add_theme_color_override(k, fg)
+	for k in ["normal", "hover", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(k, _style_box(bg.lightened(0.08) if k == "hover" else bg, 14))
+	b.pressed.connect(on_press)
+	return b
+
+func _lbl(txt: String, col: Color = PAPER, sz: int = 18) -> Label:
+	var l := Label.new()
+	l.text = txt
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_size_override("font_size", sz)
+	l.add_theme_color_override("font_color", col)
+	return l
+
+func _ensure_built():
+	if built:
+		return
+	built = true
+
+	panel_box = PanelContainer.new()
+	panel_box.anchor_left = 0.5
+	panel_box.anchor_right = 0.5
+	panel_box.anchor_top = 1.0
+	panel_box.anchor_bottom = 1.0
+	panel_box.offset_left = -390
+	panel_box.offset_right = 390
+	panel_box.offset_top = -318
+	panel_box.offset_bottom = -96
+	panel_box.add_theme_stylebox_override("panel", _style_box(Color("103440ee"), 22, GOLD))
+	add_child(panel_box)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel_box.add_child(vbox)
+
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 16)
+	vbox.add_child(head)
+
+	room_title_lbl = _lbl("RD01 室内三层秘境", GOLD, 20)
+	room_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(room_title_lbl)
+
+	head.add_child(_btn("重置本室", SEA, PAPER, _on_reset_room, Vector2(104, 52), 16))
+
+	room_status_lbl = _lbl("", MINT, 17)
+	vbox.add_child(room_status_lbl)
+
+	body_box = VBoxContainer.new()
+	body_box.add_theme_constant_override("separation", 10)
+	vbox.add_child(body_box)
+
+	nav_row = HBoxContainer.new()
+	nav_row.add_theme_constant_override("separation", 16)
+	vbox.add_child(nav_row)
+
+func bind_sanctuary(sanc: SanctuaryScript):
+	_ensure_built()
+	sanctuary = sanc
+	visible = sanc != null
+	if sanctuary != null:
+		if not sanctuary.room_changed.is_connected(_on_room_changed):
+			sanctuary.room_changed.connect(_on_room_changed)
+		_refresh()
+
+func detach_sanctuary():
+	sanctuary = null
+	visible = false
+
+func _on_room_changed(_rid: String, _fl: int):
+	_refresh()
+
+func _on_reset_room():
+	if sanctuary == null:
+		return
+	sanctuary.reset_current_room()
+	_refresh()
+
+func _clear_container(box: Container):
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()
+
+func _refresh():
+	if sanctuary == null or not visible:
+		return
+	_clear_container(body_box)
+	_clear_container(nav_row)
+
+	var rid := sanctuary.current_room_id
+	var rdef: Dictionary = sanctuary.rooms_by_id.get(rid, {})
+	room_title_lbl.text = "%s（%dF）" % [str(rdef.get("title", rid)), sanctuary.current_floor()]
+
+	match rid:
+		"RD01_R01":
+			var st: Dictionary = sanctuary.room_states["RD01_R01"]
+			var valves: Array = st.valves
+			var total_w: int = int(st.get("water_level", 0))
+			room_status_lbl.text = "一层水阀总注水：%d 格（实时联动 3F 观测台，目标 6 格）" % total_w
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 16)
+			body_box.add_child(row)
+			for i in 3:
+				var v: int = int(valves[i])
+				row.add_child(_btn("阀%d:%d (-)" % [i + 1, v], INK, PAPER, func():
+					sanctuary.set_r01_valve(i, v - 1)
+					_refresh()
+				, Vector2(106, 52), 16))
+				row.add_child(_btn("阀%d (+)" % [i + 1], GOLD, INK, func():
+					sanctuary.set_r01_valve(i, v + 1)
+					_refresh()
+				, Vector2(96, 52), 16))
+		"RD01_R02":
+			var active_probes := sonar_probes.filter(func(p): return not p.is_empty())
+			var ev := SanctuaryScript.evaluate_sonar_plan(7, active_probes, 2)
+			var st2: Dictionary = sanctuary.room_states["RD01_R02"]
+			room_status_lbl.text = "七龛声呐：%d 组探测（容量 2^%d=%d） · %s" % [
+				active_probes.size(),
+				active_probes.size(),
+				int(ev.capacity),
+				"已唯一锁定全部 7 龛！" if ev.unique_identifiable else ("存在碰撞盲区 %s" % str(ev.collisions.slice(0, 2)))
+			]
+			var p_row := HBoxContainer.new()
+			p_row.add_theme_constant_override("separation", 12)
+			body_box.add_child(p_row)
+			for p_i in 3:
+				p_row.add_child(_btn(
+					"声呐%d(%d龛)" % [p_i + 1, sonar_probes[p_i].size()],
+					GOLD if p_i == active_probe_idx else SEA,
+					INK if p_i == active_probe_idx else PAPER,
+					func():
+						active_probe_idx = p_i
+						_refresh()
+				, Vector2(116, 52), 16))
+			p_row.add_child(_btn("验证锁定", MINT, INK, func():
+				var used := sonar_probes.filter(func(p): return not p.is_empty())
+				sanctuary.solve_r02_sonar(used)
+				_refresh()
+			, Vector2(104, 52), 16))
+			p_row.add_child(_btn("参考二进制编码", PAPER, INK, func():
+				sonar_probes = [[1, 3, 5, 7], [2, 3, 6, 7], [4, 5, 6, 7]]
+				sanctuary.solve_r02_sonar(sonar_probes)
+				_refresh()
+			, Vector2(142, 52), 16))
+
+			var n_row := HBoxContainer.new()
+			n_row.add_theme_constant_override("separation", 10)
+			body_box.add_child(n_row)
+			for niche in range(1, 8):
+				var picked: bool = niche in sonar_probes[active_probe_idx]
+				n_row.add_child(_btn(
+					"%s%d龛" % ["✓" if picked else "", niche],
+					MINT if picked else INK,
+					INK if picked else PAPER,
+					func():
+						if niche in sonar_probes[active_probe_idx]:
+							sonar_probes[active_probe_idx].erase(niche)
+						else:
+							sonar_probes[active_probe_idx].append(niche)
+							sonar_probes[active_probe_idx].sort()
+						_refresh()
+				, Vector2(68, 52), 16))
+			if bool(st2.get("unlocked", false)):
+				room_status_lbl.text += " ✓ 暗廊已解锁！"
+		"RD01_R03":
+			var st3: Dictionary = sanctuary.room_states["RD01_R03"]
+			var obs: int = int(st3.get("observed_water_level", 0))
+			var tgt: int = int(st3.get("target_water_level", 6))
+			var aligned: bool = bool(st3.get("anchor_aligned", false))
+			room_status_lbl.text = "三层虹吸观测水位：%d / %d · 代理桩：%s" % [
+				obs, tgt,
+				"已插在本室（去1F调阀会实时推数到右上卡）" if sanctuary.proxy_stake_room == "RD01_R03" else "未插桩"
+			]
+			var row3 := HBoxContainer.new()
+			row3.add_theme_constant_override("separation", 16)
+			body_box.add_child(row3)
+			row3.add_child(_btn("在此插代理桩", SEA, GOLD, func():
+				sanctuary.place_proxy_stake("RD01_R03")
+				_refresh()
+			, Vector2(160, 52), 17))
+			var light_btn := _btn("点亮古星锚" if aligned else "水位未达 6/6", GOLD if aligned else Color("607679"), INK, func():
+				if aligned:
+					anchor_completed.emit(sanctuary.sanctuary_id)
+					room_status_lbl.text = "★ RD01 古星锚已点亮！三层虹吸校准完成！"
+			, Vector2(170, 52), 17)
+			light_btn.disabled = not aligned
+			row3.add_child(light_btn)
+
+	# 跨层通道导航按钮（虹吸梯 / 旋梯 / 单向滑道）
+	for edge in rdef.get("edges", []):
+		var target_id := str(edge.to)
+		var kind_txt: String = str({"siphon_lift": "虹吸梯", "spiral_stair": "旋梯", "one_way_chute": "单向滑道"}.get(str(edge.kind), "通道"))
+		var target_fl := int(sanctuary.rooms_by_id[target_id].get("floor", 1))
+		nav_row.add_child(_btn("乘%s → %dF (%s)" % [kind_txt, target_fl, target_id], SEA, PAPER, func():
+			sanctuary.move_via_edge(target_id)
+		, Vector2(190, 52), 16))

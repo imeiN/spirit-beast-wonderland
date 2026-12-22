@@ -107,6 +107,7 @@ func setup(scene):
 	if host.game.insight>0:
 		forecast=host.button("预测 × %d"%host.game.insight,34,128,155,63,predict,host.INK,host.MINT,20)
 	host.button("找线索",34,43,147,74,assist,host.GOLD)
+	host.button("4-6年级阶梯",host.w-196,128,162,63,toggle_upper_ladder,host.SEA,host.PAPER,19)
 	for i in 3:
 		planter(i,(i-1)*2.56)
 		var x=mid+(i-1)*332
@@ -134,7 +135,17 @@ func predict():
 func assist():
 	if settle>0.: return
 	puzzle.helped=true
-	feedback.text=Plant.CLUES[stage]
+	feedback.text=puzzle.current_clue()
+
+func toggle_upper_ladder():
+	if settle>0.: return
+	if puzzle.upper_grade:
+		puzzle.upper_grade=false
+		puzzle.stage=0
+		puzzle.prepare()
+	else:
+		puzzle.enable_upper_grade_ladder()
+	refresh()
 
 func change(i,step):
 	if settle>0.: return
@@ -150,14 +161,16 @@ func refresh():
 	stage=puzzle.stage
 	exit_button.disabled=false
 	awning.visible=stage==3
-	title.text="%s   ·   %s      %d / 8"%[Plant.LEVELS[stage>>1],puzzle.title,stage+1]
+	title.text="%s   ·   %s      %d / %d"%[("高阶延伸" if puzzle.upper_grade else Plant.LEVELS[stage>>1]),puzzle.title,stage+1,puzzle.stage_count()]
 	objective.text=puzzle.rule
-	for i in 8: meter[i].add_theme_stylebox_override("panel",host.style(host.GOLD if i<=stage else host.SEA,3))
+	for i in 8:
+		meter[i].visible=i<puzzle.stage_count()
+		meter[i].add_theme_stylebox_override("panel",host.style(host.GOLD if i<=stage else host.SEA,3))
 	for i in 3:
-		rain[i].visible=stage in [2,7] and puzzle.effect[i]>0
+		rain[i].visible=(puzzle.effect[i]>0)
 		var goal="目标 %d"%puzzle.target[i]
-		if stage==6: goal="至少 %d"%puzzle.target[i]
-		if stage in [5,7]: goal="水位未知"
+		if not puzzle.upper_grade and stage==6: goal="至少 %d"%puzzle.target[i]
+		if not puzzle.upper_grade and stage in [5,7]: goal="水位未知"
 		names[i].text=Plant.NAMES[i]+"   ·   "+goal
 		amounts[i].text="%d + %d"%[puzzle.initial[i],puzzle.taps[i]]
 		var level=puzzle.initial[i]+puzzle.taps[i]
