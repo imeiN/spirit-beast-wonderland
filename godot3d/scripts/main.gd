@@ -1101,7 +1101,8 @@ func _unhandled_input(e):
 					yaw+=float(cmd.get("delta_yaw",0.0))
 				return
 			"ground_tap":
-				if screen=="explore" and not (handbook_2 and handbook_2.visible):
+				# 仅在自由探索空闲且未处于任务/进村寻路时响应点击地面寻路，避免误触打断自动导航
+				if use_hud_v2 and screen=="explore" and path.is_empty() and not visiting and not (handbook_2 and handbook_2.visible):
 					var tap_pos:Vector2=cmd.get("position",Vector2.ZERO)
 					var hit=Plane(Vector3.UP,land.floor_height(pos)).intersects_ray(cam.project_ray_origin(tap_pos),cam.project_ray_normal(tap_pos))
 					if hit!=null:
