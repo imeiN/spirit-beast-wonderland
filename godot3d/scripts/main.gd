@@ -125,7 +125,12 @@ func _ready():
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var theme=Theme.new()
-	theme.default_font=FONT
+	var fallback_sys:=SystemFont.new()
+	fallback_sys.font_names=PackedStringArray(["PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei","sans-serif"])
+	var ui_font:=FontVariation.new()
+	ui_font.base_font=FONT
+	ui_font.fallbacks=[fallback_sys]
+	theme.default_font=ui_font
 	ui.theme=theme
 	_setup_modular_v2()
 	build_land()
@@ -290,7 +295,23 @@ func build_land():
 func models(hat=book.state.hat):
 	if hero: hero.queue_free()
 	if pet: pet.queue_free()
-	hero=load("res://data/hero_"+selected+("" if hat=="none" else "_"+hat)+".scn").instantiate()
+	# 契约 24：3 套共享基础骨架 + 轻量化独立帽子挂件（总包体 <= 1.8 MB）
+	hero=load("res://data/hero_"+selected+".scn").instantiate()
+	var head_node=hero.get_node_or_null("Chest/Head")
+	if head_node!=null:
+		var crown=head_node.get_node_or_null("Crown")
+		if crown!=null:
+			crown.visible=(hat=="none")
+		var socket=head_node.get_node_or_null("HatSocket")
+		if socket!=null:
+			for c in socket.get_children():
+				socket.remove_child(c)
+				c.queue_free()
+			if hat!="none":
+				var hat_path="res://data/hat_"+hat+".scn"
+				if ResourceLoader.exists(hat_path):
+					var hat_inst=load(hat_path).instantiate()
+					socket.add_child(hat_inst)
 	var silk=ShaderMaterial.new()
 	silk.shader=preload("res://scripts/porcelain.gdshader")
 	for part in hero.find_children("*","MeshInstance3D"): part.material_override=silk
