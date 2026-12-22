@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import puppeteer from 'puppeteer-core';
+
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  args: ['--enable-unsafe-swiftshader'],
+});
+const page = await browser.newPage();
+const errors = [];
+page.on('pageerror', e => { console.error(e); errors.push(e.message); });
+const click = s => page.click(s);
+const nav = scene => page.evaluate(name => window.__nav(name), scene);
+const resize = (width,height) => page.setViewport({ width, height, hasTouch:true });
+const save = () => page.evaluate(() => JSON.parse(localStorage.getItem('spirit_beast_save_v1')));
+const center = s => page.$eval(s, el => {
+  const r = el.getBoundingClientRect();
+  return [Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)];
+});
+async function shot(name) {
+  if (process.env.SHOTS) await page.screenshot({path:process.env.SHOTS+'/'+name+'.jpg'});
+}
+try {
+  await resize(844,390);
+  await page.goto(process.env.GAME_URL || 'http://localhost:5173/');
+  await page.waitForSelector('#btn-start');
+  await click('#btn-start');
+  await click('.pack-toggle');
+  await click('#hud-home');
+  await shot('room');
+  const initial = await save();
+  await click('[data-tab=furn]');
+  await shot('shelf');
+  await click('[data-furniture=bookshelf]');
+  await click('#hm-rotate');
+  await click('#hm-cancel');
+  assert.deepEqual((await save()).owned_furniture, initial.owned_furniture);
+  assert.equal((await save()).acorns,initial.acorns);
+  await click('[data-tab=furn]');
+  await click('[data-furniture=bookshelf]');
+  await page.touchscreen.touchStart(355,205);
+  await page.touchscreen.touchMove(514,210);
+  await page.touchscreen.touchEnd();
+  await click('#hm-rotate');
+  await shot('edit');
+  await click('#hm-save');
+  const purchase = await save();
+  assert.equal(purchase.acorns, initial.acorns-25);
+  assert.equal(purchase.furniture_positions.bookshelf[2],1);
+  assert.ok(purchase.furniture_positions.bookshelf[0] > 400);
+  await click('[data-tab=furn]');
+  await click('[data-furniture=bookshelf]');
+  await click('#hm-store');
+  assert.equal((await save()).furniture_positions.bookshelf[3],true);
+  await click('#hm-undo');
+  assert.deepEqual((await save()).furniture_positions, purchase.furniture_positions);
+  await click('#hm-undo');
+  assert.equal((await save()).acorns, initial.acorns);
+  assert.deepEqual((await save()).owned_furniture, initial.owned_furniture);
+  console.log('购买、取消、拖放、旋转、收纳与撤销通过');
+  await resize(390,844);
+  await shot('narrow-room');
+  await nav('battle');
+  await shot('narrow-battle');
+  await click('[data-skill=fire_couplet]');
+  await shot('narrow-runes');
+  await click('#s-cancel');
+  await resize(844,390);
+  await shot('battle');
+  await click('[data-skill=fire_couplet]');
+  await shot('runes');
+  await page.touchscreen.touchStart(...await center('#s-runes .tile:nth-child(2)'));
+  await page.touchscreen.touchMove(...await center('#s-slots .slot'));
+  await page.touchscreen.touchEnd();
+  assert.equal(await page.$eval('.slot', e => e.textContent),'雨');
+  await click('#s-runes .tile:nth-child(4)');
+  await click('#s-slots .slot:nth-child(2)');
+  await page.waitForFunction(()=>window.__battleDebug?.vfx.impacts > 0);
+  console.log('触控拖符文、点选和施法通过');
+  await page.evaluate(() => {
+    const key = 'spirit_beast_save_v1';
+    const s = JSON.parse(localStorage.getItem(key));
+    s.current_chapter = 'ch3';
+    s.captured_spirits = ['firefly','sprout','sunbird'];
+    s.chapters.ch3.flags.word_shell_rung = true;
+    s.chapters.ch3.stars.sentence_build = {attempts:4,correct:4,last:0};
+    s.mastery.sentence_build = s.chapters.ch3.stars.sentence_build;
+    localStorage.setItem(key,JSON.stringify(s));
+  });
+  await page.reload();
+  await page.waitForSelector('#hud-star');
+  await click('#hud-star');
+  await shot('atlas-small');
+  assert.ok(await page.$('.sm-star[data-topic=sentence_build][data-lit="1"]'));
+  assert.equal(await page.$('.sm-star[data-topic=oracle_shape]'),null);
+  assert.equal(await page.$$eval('.sm-island', els => els.length),4);
+  await resize(1280,800);
+  await shot('atlas');
+  await click('[data-tab=codex]');
+  await click('[data-pet=cloud]');
+  assert.ok(await page.$eval('.sp-copy .sage', e=>e.hidden));
+  await click('[data-pet=sprout]');
+  assert.equal(await page.$eval('.sp-copy small', el=>el.textContent), '木·生长');
+  const [x,y] = await center('.sp-stage canvas');
+  await page.touchscreen.touchStart(x,y);
+  await page.touchscreen.touchMove(x+35,y);
+  await page.touchscreen.touchEnd();
+  await click('.sp-copy .sage');
+  assert.equal((await save()).active_pet_id,'sprout');
+  await shot('friends');
+  await resize(390,844);
+  await shot('friends-phone');
+  await click('[data-page=growth]');
+  assert.match(await page.$eval('.cg-rank-sub', e=>e.textContent),/主线 1\/22/);
+  await click('[data-page=marks]');
+  assert.match(await page.$eval('#cp-mastery',e=>e.textContent),/连词成句/);
+  await click('[data-tab=star]');
+  await shot('atlas-phone');
+  await click('#cp-back');
+  await page.waitForFunction(()=>window.__szDebug?.world.chapter==='ch3');
+  console.log('当前章星印、伙伴切换、成长进度和返回第三章通过');
+  assert.deepEqual(errors,[]);
+} catch(e) {
+  console.error(await page.evaluate(()=>document.body.innerText));
+  await shot('failure');
+  throw e;
+} finally { await browser.close(); }

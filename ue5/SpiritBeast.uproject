@@ -1,0 +1,7 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.7",
+  "Category": "Games",
+  "Modules": [{"Name":"SpiritBeast","Type":"Runtime","LoadingPhase":"Default"}],
+  "Plugins": [{"Name":"ProceduralMeshComponent","Enabled":true}]
+}

@@ -1,0 +1,200 @@
+/* 星图与图鉴 */
+.compendium.starmap { width:min(1080px,96vw); max-height:96dvh; background:var(--paper); border-color:#fff2c5 }
+.cp-head { background:var(--pine); color:white; padding:10px 18px; border:0 }
+.cp-title { color:white }
+.cp-title small { color:#c5e8d9 }
+.cp-tab, #cp-back, .book-index button { min-height:44px; font-size:15px; padding:6px 16px }
+.cp-tab.on,.book-index button[aria-pressed=true] { background:var(--sun); color:#573712 }
+.cp-tabs { border:none; background:#113b39 }
+.cp-tab { color:white }
+.cp-tab:hover { color:#653710 }
+.sm-wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,30%); grid-template-areas:"ports ports" "sky info" "detail info" "more more"; padding:14px; gap:12px; align-content:start }
+.island-route { grid-area:ports; display:grid; grid-template-columns:repeat(3,1fr); gap:12px }
+.island-route .port-card { min-width:0; border:2px solid #e5d4aa; padding:6px; background:#fffdf5; border-radius:22px }
+.island-route .here { background:#ffedac; border-color:#df9b37 }
+.island-port { position:relative; display:flex; text-align:left; align-items:center; justify-content:center; background:none; padding:2px; cursor:pointer; border:none; gap:10px; color:var(--pine); font:inherit }
+.island-port svg { width:40%; max-width:124px; filter:drop-shadow(0 5px 2px #ad8c5526); transition:transform .2s }
+.island-port:hover svg { transform:translateY(-4px) }
+.island-port strong,.island-port button,.island-port small { display:block; font-weight:800 }
+.island-port strong { font-size:clamp(16px,1.7vw,23px); padding:2px 0 }
+.island-port button { font-size:13px; font-style:normal; color:#885119 }
+.starmap summary { font-weight:800; font-size:14px; padding:6px; cursor:pointer }
+.port-card details { text-align:center; font-size:13px; line-height:1.6; color:#5e6756 }
+.sm-top { grid-area:info; display:flex; flex-direction:column; gap:8px }
+.sm-chapter { flex:1; padding:14px }
+.sm-ch-name { font-size:19px }
+.sm-ch-blurb { line-height:1.6 }
+.sm-ch-stats { color:#254f43; margin:10px 0 }
+.sm-island { font-size:13px; padding:4px 8px }
+.sm-legend { display:block; padding:3px 10px }
+.sm-legend .lg-row { margin-bottom:6px }
+.sm-sky { grid-area:sky; display:flex; flex-direction:column; justify-content:center; min-height:228px; background:radial-gradient(ellipse at 15% 0%,#37727c,#1d4261 56%,#202447); box-shadow:inset 0 0 0 3px #ffeaad55 }
+.sm-svg { height:auto; min-height:165px }
+.sm-sky-cap,.sm-sky-cap span { font-size:13px; color:#fff5c4 }
+.sm-star .sm-name { font-size:17px }
+.sm-star .sm-pips { font-size:14px }
+.sm-star.sel .sm-ring { stroke:#ffe487; stroke-width:4; stroke-dasharray:none }
+.sm-detail { grid-area:detail; gap:5px; padding:10px; background:#fffdf5 }
+.sd-meta { color:#516857; font-size:13px }
+.sm-next { grid-area:more }
+.sm-bp-list { grid-template-columns:repeat(2,1fr) }
+.cp-body { display:block; padding:0 16px 16px }
+.book-index { display:flex; gap:6px; padding:10px 0; position:sticky; top:0; background:var(--paper); z-index:1; justify-content:center }
+.book-index button,.cp-spirits .spirit-card { background:#fffef7; color:var(--pine); border:2px solid #e8dabc; font:inherit; font-weight:800; border-radius:20px; cursor:pointer }
+.sp-display { display:grid; grid-template-columns:45% 1fr; gap:5%; align-items:center; max-width:850px; margin:auto }
+.sp-stage { display:grid; place-items:center; background:#c4eee4; overflow:hidden; aspect-ratio:1.2; border:4px solid white; border-radius:46% 48% 42% 48%; box-shadow:0 5px #a1c8b5 }
+.sp-stage canvas { width:100%; touch-action:none; cursor:grab }
+.sp-stage b { color:#437d71; font-size:74px }
+.sp-copy { min-width:0 }
+.sp-copy h2 { margin:5px 0; font-size:26px }
+.sp-copy p { font-size:16px; line-height:1.7; margin:8px 0 15px }
+.sp-copy .btn { padding:8px 16px; min-height:44px; margin-bottom:6px }
+.sp-copy .btn:disabled { background:#296455; cursor:default }
+.cp-spirits { grid-template-columns:repeat(5,1fr); gap:8px; margin-top:22px }
+.cp-spirits .spirit-card { justify-content:center; min-height:52px; padding:6px; font-size:15px }
+.cp-spirits .spirit-card[aria-pressed=true] { background:var(--sun); border-color:#d99228; color:#62361f }
+@media(max-width:760px),(max-height:520px) {
+  .cp-head { padding:6px 10px; gap:6px }
+  .cp-title { font-size:17px }
+  .cp-head-right { gap:5px }
+  .cp-tab,#cp-back,.book-index button { padding:6px 10px; font-size:14px }
+  .island-port svg { width:34%; max-height:64px }
+  .island-port small,.island-port button { font-size:12px }
+  .sm-wrap { padding:8px; gap:8px }
+  .island-route { gap:6px }
+  .sp-stage { max-height:185px; justify-self:center }
+  .sp-copy p { font-size:14px; margin:2px 0 6px }
+  .sp-copy h2 { font-size:20px }
+  .cp-spirits { margin-top:10px }
+}
+@media(max-width:650px){
+  .cp-title small { display:none }
+  .cp-title { font-size:15px }
+  .cp-head { flex-wrap:wrap }
+  .cp-head-right { margin-left:auto }
+  .sm-wrap { grid-template-columns:100%; grid-template-areas:"ports" "sky" "detail" "info" "more" }
+  .island-port { flex-direction:column; text-align:center; gap:2px }
+  .island-port svg { width:84% }
+  .island-port strong { font-size:15px }
+  .island-port small,.island-port button { font-size:11px }
+  .port-card details summary { font-size:12px; padding:6px 0 }
+  .sm-sky { min-height:185px; padding:8px 4px }
+  .sm-sky-cap span { display:none }
+  .sm-star .sm-name { font-size:21px }
+  .sm-sky .sm-svg { min-height:150px }
+  .sm-sky:has(.compact) { min-height:245px }
+  .sm-sky .sm-svg.compact { flex:none; min-height:205px }
+  .cp-body { padding:0 8px 12px }
+  .sp-display { grid-template-columns:1fr; gap:10px; text-align:center }
+  .sp-stage { width:70%; max-height:none }
+  .cp-spirits { grid-template-columns:repeat(3,1fr) }
+}
+
+.island-port button { font-family:inherit; background:none; border:0; min-height:24px; margin:auto; cursor:pointer }
+.island-port button::after { content:""; position:absolute; inset:0 }
+/* 树屋：编辑器和物品栏互斥，场景默认可操作。 */
+.house-top { position:absolute; inset:14px 16px auto; display:flex; align-items:center; justify-content:space-between; gap:8px }
+#ui .house-top { pointer-events:none }
+.house-top button { pointer-events:auto; min-height:44px }
+.house-top strong,.house-edit strong { background:var(--pine); color:#fff8df; padding:12px 18px; border-radius:24px; border:2px solid #fff8d9; box-shadow:0 4px #543f293a }
+.house-top span { color:#ffdf79 }
+.house-dock,.house-edit { position:absolute; left:50%; transform:translateX(-50%); bottom:max(14px,env(safe-area-inset-bottom)); display:grid; justify-items:center; gap:8px; width:max-content; max-width:96vw; grid-template-columns:minmax(0,1fr) }
+.house-dock .side-tabs,.house-edit>div { display:flex; align-items:center; justify-content:center; gap:6px; background:var(--pine); border-radius:30px; border:2px solid var(--paper); padding:5px; margin:0; box-shadow:0 5px #5e392f55 }
+.house-dock .side-tab,.house-edit button { cursor:pointer; font:inherit; font-weight:800; color:white; background:none; border:0; min-width:70px; padding:5px 14px; min-height:44px; border-radius:24px }
+.house-dock .side-tab.on,#hm-save { background:var(--sun); color:#603d1b }
+#hm-undo:disabled { opacity:.55; cursor:default }
+.house-dock .side-body { max-width:94vw; flex-direction:row; gap:8px; padding:9px; background:var(--paper); border-radius:22px; border:2px solid white; box-shadow:0 5px 15px #543f2938 }
+.house-dock .side-note { display:none }
+.house-dock .side-row { flex-direction:column; flex-shrink:0; min-width:106px; padding:6px; gap:4px }
+.house-dock .sact { color:#603d1b }
+.house-dock .pet-row { flex-wrap:nowrap; white-space:nowrap }
+.house-dock .pet-chip { min-height:44px }
+.house-edit strong { font-size:14px }
+@media(max-width:500px) {
+  .house-top { inset:9px 6px auto; font-size:14px }
+  .house-top strong,.house-top button { padding:9px 10px }
+  .house-dock .side-tab,.house-edit button { min-width:59px; padding:4px 8px; font-size:14px }
+}
+
+/* 云兽战场 */
+#ui .b-top,#ui .b-bottom { pointer-events:none }
+.b-top { left:12px; right:12px; top:12px }
+.hpbox { flex-basis:min(35vw,310px); background:var(--pine); border-color:var(--paper) }
+.hpbox.side-boss { background:#453a69 }
+.hpname { color:#fff; font-size:15px; overflow:hidden; white-space:nowrap }
+.hpbar { background:#0003 }
+.hpfill { background:linear-gradient(#beed75,#53bc74) }
+.hpfill.boss { background:linear-gradient(#fbb7e6,#b991eb) }
+#b-flee { top:16px; left:50%; bottom:auto; transform:translateX(-50%); min-height:44px; font-size:14px }
+.b-bottom { gap:12px }
+.b-dock.panel { background:none; border:none; box-shadow:none; padding:0 }
+.skill-row { gap:10px; width:min(94vw,820px) }
+.skill-card { flex:1 1 0; min-width:0; font:inherit; box-shadow:0 5px #3a3b48a6; border-color:#fff9e6; text-shadow:0 1px 2px #20313488 }
+.skill-card .ss { font-size:13px; opacity:1 }
+.skill-card.counter { border-color:#ffda4d; box-shadow:0 4px #995818,0 0 20px #fff378 }
+.skill-card:disabled { filter:saturate(.55); cursor:wait }
+.battle-log { white-space:normal; line-height:1.3 }
+.spell-sheet { width:min(650px,96vw); background:var(--paper); max-height:96dvh; padding:20px }
+.spell-sheet .workbench { background:radial-gradient(ellipse at top,#376579,#203855); border:0; min-height:180px }
+.spell-sheet .slot { background:#ffffff1c; border:2px dashed #ffe5a9; color:#ffe5a9 }
+.spell-sheet .slot:disabled,.spell-sheet .slot.wait { background:#fff6cc; color:var(--pine) }
+.spell-sheet .tile { touch-action:none; position:static }
+.spell-sheet .tile:disabled { opacity:.35 }
+.spell-help { display:flex; align-items:center; gap:10px; margin:6px 0 10px; font-weight:700; font-size:14px }
+#s-read,#s-cancel { min-height:44px; border-radius:23px; padding:6px 14px; font-size:14px; font-weight:800; white-space:nowrap; cursor:pointer }
+#s-read { background:var(--pine); color:white; border:0 }
+.rune-ghost { pointer-events:none; position:fixed; transform:translate(-50%,-50%); background:var(--sun); color:#58330e; font-weight:900; padding:12px; border-radius:14px; z-index:5 }
+@media(max-width:760px),(max-height:540px) {
+  .skill-card { min-height:60px; padding:6px 9px; gap:5px }
+  .sc-txt .st { font-size:15px }
+  .skill-card .ss { font-size:12px }
+  .b-bottom { bottom:10px; gap:6px }
+  .hpbox,.hpbox.side-boss { padding:6px 10px; border-width:2px }
+  .hp-ava { display:none }
+  .hpname { font-size:13px }
+  .hpbar { height:9px }
+  .battle-log,.b-reso { font-size:12px; padding:4px 8px }
+  .spell-sheet { padding:10px }
+  .spell-sheet .workbench { min-height:0; gap:12px; padding:10px }
+  .spell-sheet .tile,.spell-sheet .slot { min-height:46px; min-width:52px; font-size:21px; padding:4px 8px }
+  .spell-sheet .modal-title { font-size:17px }
+  .spell-sheet .rosette { gap:8px }
+  .spell-sheet .hint-line { margin-top:6px }
+}
+@media(max-width:560px) {
+  .skill-card { flex-direction:column; padding:8px 4px }
+  .sc-txt { text-align:center }
+  .sc-ico { width:34px; height:34px; flex-basis:34px }
+  .skill-row { gap:6px }
+  .b-status { width:94vw; justify-content:center }
+  .b-reso { white-space:normal }
+  #b-flee { top:11px; padding:6px 10px }
+  .b-top { left:5px; right:5px }
+  .hpbox,.hpbox.side-boss { padding:7px; flex-basis:38vw }
+  .shield-tag { padding:2px 4px; letter-spacing:0 }
+}
+.cp-tabs .cp-tab:not(.on):hover { background:#2b625d; color:#fff }
+.cp-tabs .cp-tab.on { color:#513519 }
+.sp-stage { position:relative }
+.sp-stage small { position:absolute; bottom:5%; color:#174b48; font-size:12px; font-weight:800; pointer-events:none; background:#fff9e6df; border-radius:12px; padding:2px 10px }
+.sm-svg.compact .sm-name { font-size:17px }
+.sm-svg.compact .sm-pips { font-size:14px }
+.sm-svg.compact .sm-ring { r:19px }
+.sm-svg.compact .sm-seg:nth-of-type(3) { stroke-opacity:.22 }
+.sm-svg.compact .sm-glyph { font-size:23px }
+@media(max-height:540px) and (min-width:560px) {
+  .house-edit { top:12px; bottom:auto; gap:6px }
+  .house-edit strong { order:1; padding:5px 12px; font-size:13px }
+  .house-edit button { min-width:52px; padding:5px 9px; font-size:14px }
+  .house-top:has(~ .house-edit:not([hidden])) strong { font-size:0; padding:10px }
+  .house-top span { font-size:14px }
+  .house-dock .side-body { padding:6px }
+  .house-dock .side-row { min-width:94px; padding:5px; font-size:12px }
+  .house-dock .side-row .sw { display:none }
+  .house-dock .side-tab { padding:4px 10px }
+}
+@media(max-width:400px) {
+  .cp-body .cg-domains,.sm-bp-list { grid-template-columns:1fr }
+  .cp-body .cg-top { display:flex; flex-direction:column }
+  .cp-body .sec-title { flex-wrap:wrap }
+}

@@ -1,0 +1,26 @@
+# OS & IDE
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.workbuddy/
+
+# Godot engine caches & build outputs
+.godot/
+godot3d/.godot/
+godot3d/build/
+
+# Node / Web3D
+web3d/node_modules/
+web3d/dist/
+
+# UE5 build artifacts
+ue5/Binaries/
+ue5/DerivedDataCache/
+ue5/Intermediate/
+ue5/Saved/
+
+# Temp / backups
+*.tmp
+*.bak
+*.log

@@ -1,0 +1,201 @@
+/* 冒险界面：墨绿、象牙纸、黄铜星标 */
+:root {
+  --pine: #174b48;
+  --paper: #fff9e6;
+  --sun: linear-gradient(#ffe98a, #ffbe3f);
+  --lift: 0 4px 0 #945323, 0 8px 15px #63351733;
+}
+#app { touch-action: none; }
+#ui button:focus-visible { outline: 4px solid #116ac5; outline-offset: 3px }
+#ui .select-head, #ui .select-foot { position:absolute; left:0; width:100%; text-align:center; pointer-events:none }
+.select-head { top: 4vh; color: var(--pine) }
+.game-title { font-size:clamp(30px,6vh,62px); line-height:1.2; letter-spacing:.12em; font-weight:1000; color:#19605c; -webkit-text-stroke:6px var(--paper); paint-order:stroke fill; text-shadow:0 6px #c39356 }
+.game-title::before,.game-title::after { content:"✦"; font-size:.62em; color:#ffc444; vertical-align:middle; margin:0 .55em }
+.game-sub { margin-top:14px; font-size:clamp(15px,2.4vh,21px); font-weight:800; text-shadow:0 1px 2px #fff }
+.select-foot { bottom:max(4vh,env(safe-area-inset-bottom)); display:grid; justify-items:center; gap:clamp(10px,3.5vh,32px) }
+.select-foot button,.select-bar { pointer-events:auto }
+.hero-cards { display:grid; grid-template-columns:repeat(3,1fr); justify-items:center; width:min(98vw,109vh) }
+.hero-card,.select-bar input { background:var(--paper); border:2px solid white; border-radius:26px; color:var(--pine); min-height:44px; font:inherit; font-size:18px; font-weight:900; text-align:center; width:clamp(85px,19vw,154px) }
+.hero-card { cursor:pointer; box-shadow:0 4px #ac9164; transition:transform .16s }
+.hero-card[aria-pressed=true],#btn-start,.adventure .objective,.near-action,.dialog .btn.sage,#story-go {
+  color:#593311; background:var(--sun); border:2px solid #fff3bb; box-shadow:var(--lift)
+}
+.hero-card[aria-pressed=true]::before { content:"✓ "; }
+.hero-card:hover { transform:translateY(-3px) }
+.select-bar { display:flex; align-items:center; gap:10px; padding:6px 7px 6px 21px; background:var(--pine); color:white; border-radius:44px; border:3px solid #fff8db; box-shadow:0 6px 0 #204a4080; font-weight:800 }
+.select-bar input { font-size:16px; width:clamp(76px,22vw,140px); user-select:text }
+#btn-start { min-height:46px; padding:10px 30px }
+@media(max-height:520px), (max-width:520px){
+  .select-head { top:2vh }
+  .game-sub { margin-top:7px; font-size:14px }
+  .select-foot { bottom:max(10px,env(safe-area-inset-bottom)); gap:10px }
+  .select-bar { padding:3px 5px 4px 12px; gap:6px }
+  .select-bar .btn, #btn-start { padding:7px 11px; font-size:16px; min-height:44px }
+}
+@media(max-width:375px) { .select-bar label { display:none } }
+
+/* 手势只占用可操作的区域，画布仍可直接点选 */
+#ui .adventure { --edge:max(14px,env(safe-area-inset-left),env(safe-area-inset-right)); position:absolute; inset:0; pointer-events:none }
+.adventure button,.adventure .stick,.travel-pack { pointer-events:auto }
+.adventure button { font-family:inherit; cursor:pointer; touch-action:manipulation }
+.adventure .hud-left,.adventure .hud-right { top:max(13px,env(safe-area-inset-top)) }
+.adventure .hud-left {
+  left:var(--edge); display:grid; gap:0; background:var(--pine); border:2px solid var(--paper); border-radius:32px 18px 18px 32px; padding:4px 14px 4px 4px;
+  box-shadow:0 4px 0 #183c3959;
+}
+.adventure .player-badge,.adventure .vit-chip { height:auto; border:0; background:none; padding:0; box-shadow:none }
+.adventure .pb-ava { height:46px; width:46px; background:var(--paper) }
+.adventure .pb-name { color:white; max-width:124px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; margin-bottom:14px }
+.travel-pack .pb-sub { color:var(--paper); font-size:13px; text-align:center }
+.adventure .vit-chip { position:absolute; left:59px; bottom:6px; gap:5px }
+.adventure .player-badge { min-width:152px }
+.adventure .vit-bar { height:9px; background:#123332 }
+.adventure .vit-fill { background:linear-gradient(#bcf68c,#6ecd76) }
+.adventure .vit-num { color:#fcf9dd; font-size:12px }
+.adventure .vit-ico { display:none }
+.adventure .vit-chip.low .vit-num { color:#ffc9ae }
+.adventure .hud-right { right:var(--edge); gap:10px }
+.adventure .icon-btn,.pack-toggle,.jump-action {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  width:58px; height:58px; border-radius:42%; font-size:13px; font-weight:900; color:var(--pine);
+  background:linear-gradient(#fffef7,#ffecc5); border:2px solid white; box-shadow:0 4px #a37b4e,0 7px 13px #44312226
+}
+.adventure .ib-ico { display:flex }
+.adventure .ib-lbl { font-size:13px }
+.travel-pack:not([hidden]) {
+  position:absolute; right:var(--edge); top:calc(max(13px,env(safe-area-inset-top)) + 72px); display:flex; justify-content:center; gap:12px; flex-wrap:wrap;
+  background:var(--pine); border-radius:23px; border:2px solid var(--paper); padding:12px 10px 16px; width:194px; max-height:calc(100dvh - 145px); overflow:auto; box-shadow:0 8px 16px #183c3933;
+}
+.travel-pack .res-chip { width:100%; height:40px; padding:0 6px; justify-content:center; font-size:14px }
+.adventure .objective { left:var(--edge); top:calc(max(13px,env(safe-area-inset-top)) + 69px); transform:none; padding:0 14px 0 7px; font-size:16px; max-width:min(76vw,360px); height:46px }
+.adventure .obj-ico { background:none }
+.adventure .objective::after { content:"›"; font-size:26px; margin-left:4px }
+.stick,.jump-action,.near-action { position:absolute; bottom:max(6vh,env(safe-area-inset-bottom),22px) }
+.stick { display:grid; place-items:center; width:clamp(98px,21vh,148px); aspect-ratio:1; left:5vw; border:3px solid #fff9e694; background:#113f413d; border-radius:50%; touch-action:none; box-shadow:inset 0 3px 6px #19363344 }
+.stick span { width:45%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 40% 28%,#fffdf5,#f1dca8); border:3px solid #fff; box-shadow:0 4px 0 #6b62457a }
+.jump-action { right:4vw; width:72px; height:72px; border-radius:50%; background:var(--pine); color:white; font-size:14px; box-shadow:0 5px #163c39 }
+.near-action { right:calc(4vw + 84px); min-width:88px; padding:0 14px; height:56px; border-radius:32px; font-weight:900; font-size:18px }
+.adventure button:active { filter:brightness(.94); translate:0 3px }
+dialog.dialog { position:fixed; top:auto; right:auto; margin:0; color:var(--ink) }
+dialog.dialog::backdrop { background:rgba(24,40,32,.36); backdrop-filter:blur(2px) }
+.dialog.panel { border-color:var(--paper); background:linear-gradient(#fffef6,#fff4d6); box-shadow:0 6px #ad7645,0 15px 32px #392b2059; max-height:90vh; overflow:auto }
+.dialog-byline { display:flex; align-items:center; gap:12px; color:var(--pine); flex-wrap:wrap }
+.dialog .verse { color:#735328; font-size:14px }
+.dialog .avatar { border-radius:50%; border:4px solid #ffce60; background:#b0e6d9 }
+.replay-line { color:var(--pine); background:#e3f2df; border:0; border-radius:22px; font:inherit; font-size:14px; padding:0 14px; min-height:44px; cursor:pointer }
+#ui .pz-top { pointer-events:none }
+.pz-hint { width:max-content; max-width:94vw; white-space:normal; text-align:center }
+.puzzle-reward { position:absolute; bottom:6%; left:50%; transform:translateX(-50%); width:min(92%,450px); background:var(--pine); color:#fffadc; border:3px solid #ffe9a4; border-radius:28px; text-align:center; padding:18px; box-shadow:0 6px #173f35 }
+.puzzle-reward strong { display:block; margin-bottom:10px; font-size:20px }
+.puzzle-reward span { display:inline-block; font-weight:800; padding:5px 10px; color:#ffdf7d }
+@media(prefers-reduced-motion:no-preference){
+  .travel-pack,.dialog.panel,.near-action,.puzzle-reward { animation:arrive .24s ease-out }
+  @keyframes arrive { from { opacity:.3; translate:0 14px } }
+}
+@media(max-width:720px), (max-height:520px) {
+  #ui .adventure { --edge:max(10px,env(safe-area-inset-left),env(safe-area-inset-right)) }
+  .adventure .icon-btn,.pack-toggle { width:48px; height:48px; border-radius:17px }
+  .adventure svg { width:23px; height:23px }
+  .adventure .hud-right { gap:8px }
+  .adventure .player-badge { min-width:126px }
+  .adventure .pb-name { font-size:14px; max-width:80px }
+  .adventure .pb-ava { width:38px; height:38px }
+  .adventure .vit-chip { left:51px; bottom:4px }
+  .adventure .vit-bar { width:48px }
+  .adventure .objective { top:calc(max(13px,env(safe-area-inset-top)) + 58px); font-size:14px; height:44px; max-width:calc(100vw - 226px) }
+  .adventure .obj-ico { flex-basis:24px }
+  .pz-title .modal-sub,.pz-kicker { display:none }
+  .pz-top { left:8px; right:8px; top:8px; gap:6px }
+  .pz-title { padding:8px 12px }
+  .pz-title .modal-title { font-size:15px }
+  .pz-actions .btn,.dialog .btn { font-size:14px; min-height:44px; padding:6px 12px }
+  .dialog.panel { padding:12px; gap:10px }
+  .dialog .avatar { width:62px; height:62px; flex-basis:62px }
+  .dialog .line { font-size:16px; min-height:0 }
+}
+@media(max-width:500px) {
+  .adventure .objective { max-width:90vw }
+  .travel-pack:not([hidden]) { top:130px }
+  .adventure .hud-left { left:6px; padding-right:5px }
+  .adventure .hud-right { right:6px }
+  .pz-top { flex-wrap:wrap }
+}
+
+/* 星路手册 */
+.story-dim { margin:auto; padding:0; width:min(820px,96vw); max-width:96vw; max-height:96dvh; background:var(--paper); border:4px solid #fff8d9; border-radius:26px; color:var(--pine); box-shadow:0 6px #b78b51 }
+.story-dim::backdrop { background:#0a303664; backdrop-filter:blur(3px) }
+.story-card { padding:20px; display:grid; gap:14px; grid-template-columns:minmax(0,1fr) }
+.route-head,.route-foot { display:flex; justify-content:space-between; align-items:center; gap:10px; font-weight:800 }
+.route-head > :last-child { text-align:right; flex-shrink:0 }
+.sr-prog,.story-kicker { font-size:14px; color:#636149; margin-bottom:3px }
+.ms-list:not([hidden]) { display:flex; background:linear-gradient(162deg,#215553,#1a4152); border-radius:21px; padding:18px 4px 12px; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-color:#e5bf70 transparent; scrollbar-width:thin }
+.ms-row { display:grid; justify-items:center; align-content:start; flex:0 0 124px; background:none; border:none; color:#e3ebeb; font:inherit; font-weight:800; position:relative; gap:5px; cursor:pointer; scroll-snap-align:center }
+.ms-row:not(:last-child)::before { content:""; position:absolute; width:70px; left:calc(50% + 27px); top:23px; border-top:3px dashed #c7ddd4a3 }
+.ms-row.done::before { border-color:#9ce5ad }
+.route-pin { width:48px; height:48px; display:grid; place-items:center; border-radius:50%; background:#346066; color:white; border:2px solid #7c9e9f; box-shadow:0 4px #122e3d; font-size:20px; margin-bottom:5px }
+.done .route-pin { background:#76dcad; color:var(--pine); border-color:#ccffe6 }
+.cur .route-pin { color:#573415; background:var(--sun); border-color:#fffdc7; box-shadow:0 3px #ae6b2b,0 0 17px #ffc038b0 }
+.ms-row.cur,.ms-row[aria-pressed=true] { color:#ffdf7d }
+.ms-row[aria-pressed=true] .route-pin { outline:2px solid #fff3b7; outline-offset:4px }
+.ms-tier { font-size:12px; letter-spacing:2px }
+.route-info { font-size:17px; font-weight:700; line-height:1.5; text-align:center; min-height:2em }
+.story-lore { max-height:42vh; overflow:auto; line-height:1.8; font-weight:600 }
+.story-note { margin-top:12px; font-size:14px }
+#story-read { margin-right:auto }
+@media(max-height:520px),(max-width:560px){
+  .story-card { padding:10px; gap:8px }
+  .route-head .modal-title,.route-info { font-size:15px }
+  .route-head,.sr-prog,.story-kicker { font-size:13px }
+  .route-foot .btn { min-height:44px; font-size:14px; padding:5px 10px }
+  .ms-list:not([hidden]) { padding:11px 0 6px }
+  .ms-row { font-size:14px; gap:2px }
+}
+@media(max-aspect-ratio: 88/100) {
+  .select-head { top:7vh }
+  .game-title { font-size:clamp(28px,10vw,52px) }
+  .select-foot { bottom:max(7vh,env(safe-area-inset-bottom)); gap:3vh }
+}
+@media(max-width:380px) {
+  .stick { width:96px; left:3vw }
+  .near-action { right:84px; min-width:82px; padding:0 8px; font-size:16px }
+}
+#ui .toast { max-width:92vw; width:max-content; white-space:normal; text-align:center; pointer-events:none }
+
+.field-loot:not(:empty) {
+  position:absolute; right:var(--edge); top:90px; border:2px solid #fff3cf;
+  background:#184841; color:#ffdf87; font-weight:900; padding:9px 16px;
+  border-radius:24px; pointer-events:none; white-space:pre; box-shadow:0 4px 12px #1234
+}
+.landing-foot { gap:12px }
+.landing-route { font-weight:800; font-size:15px; color:#fff3bd; padding:7px 24px; border-radius:20px; background:#174b46ed; border:2px solid #fff3cf }
+.landing-route strong { display:block; color:white; font-size:18px; margin-top:3px }
+.landing-foot #btn-start { min-width:216px }
+@media(max-height:500px) {
+  .landing-foot {gap:7px}
+  .landing-route strong { display:inline; margin-left:10px; font-size:15px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .field-loot:not(:empty) { animation:arrive .22s ease-out }
+}
+
+/* 使用当前角色和随行灵兽的模型快照 */
+.adventure .pb-ava { position:relative; padding:0; flex-shrink:0; margin-right:3px }
+.pb-ava canvas,.hp-ava canvas { width:100%; height:100%; border-radius:50%; display:block }
+.pb-ava canvas + canvas { position:absolute; width:57%; height:57%; right:-16%; bottom:-10%; border:2px solid #fff7df }
+.pb-ava:hover,.pb-ava:focus-visible { outline:3px solid var(--sun); outline-offset:2px }
+.dialog .line-count { font-weight:800; font-size:14px; color:#527464; white-space:nowrap }
+.dialog .replay-line { margin-left:auto }
+.dialog .prev-line { border:0; padding:0 13px; min-height:44px; font:inherit; font-weight:800; color:var(--pine); background:#e3f2df; border-radius:24px; cursor:pointer }
+.dialog .verse:empty { display:none }
+.dialog .row { align-items:center; flex-wrap:wrap }
+.dialog .row .ghost { margin-right:auto }
+@media(max-width:500px) {
+  .dialog.panel { display:grid; grid-template-columns:56px minmax(0,1fr); align-items:center; gap:12px 8px; padding:14px }
+  .dialog .avatar { width:56px; height:56px; display:block; border-width:3px }
+  .dialog .dbody { display:contents }
+  .dialog .dialog-byline { gap:6px; font-size:14px }
+  .dialog .line,.dialog .verse,.dialog .row { grid-column:1/-1 }
+  .dialog .speaker { font-size:16px }
+  .dialog .row { gap:6px }
+  .dialog .row .btn,.dialog .prev-line,.dialog .replay-line { padding:6px 10px; font-size:14px }
+}
