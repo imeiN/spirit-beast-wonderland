@@ -1,0 +1,185 @@
+extends SceneTree
+# 验收契约 22（save-v2 存档与学习证据）+ 契约 23（DAG 解锁引擎）+ 契约 26（隔离评量规则）。
+const Book = preload("res://scripts/book.gd")
+const Dag = preload("res://scripts/core/dag_evaluator.gd")
+const Learning = preload("res://scripts/core/learning_engine.gd")
+
+func _cleanup(base_path: String):
+	for suffix in ["", ".bak", ".backup", ".tmp"]:
+		var full := ProjectSettings.globalize_path(base_path + suffix)
+		if FileAccess.file_exists(full):
+			DirAccess.remove_absolute(full)
+
+func _initialize():
+	var pid := OS.get_process_id()
+	var path := "user://save-v2-test-%d.json" % pid
+	_cleanup(path)
+
+	# 1. dawn-v1 无损迁移测试（含 legacy_placement_hint 且不伪造盲测证据）
+	var legacy_v1 := {
+		"talents": [1, 1, 0, 1],
+		"hat": "straw_hat",
+		"hats": ["none", "straw_hat"],
+		"mastery": {"math20": {"correct": 4, "attempts": 4, "last": 1700000000}},
+		"mistakes": {"math_q1": true},
+		"hero": "fox",
+		"pet": "firefly",
+		"pets": ["firefly", "sprout"],
+		"chapter": 0,
+		"flags": {"altar_lit": true, "bridge_repaired": true},
+		"nuts": 88,
+		"xp": 190,
+		"dust": 6,
+		"growth": {"math": 4},
+		"collected": {"ch1_0": true},
+		"furniture": {"cushion": [-1.5, 0.9], "lantern": [1.0, 0.5]}
+	}
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(legacy_v1))
+	f.close()
+
+	var b := Book.new()
+	b.save_path = path
+	b.restore()
+	assert(b.valid and int(b.doc.schema_version) == 2, "迁移后 schema_version 应为 2")
+	assert(b.state.nuts == 88 and b.state.xp == 190 and b.state.hat == "straw_hat")
+	assert(b.profile().learning_ledger.legacy_placement_hint.has("math20"))
+	assert(b.profile().learning_ledger.evidence_log.is_empty(), "旧 mastery 不得伪造盲测证据")
+
+	# 2. 零时间衰减验证（离线 90 天不降星，只挂待复核书签）
+	var ninety_days_later := 1700000000 + 90 * Learning.SECONDS_PER_DAY
+	assert(absf(b.mastery("math20") - 1.0) < 0.001, "90 天后掌握度不应衰减")
+	assert(b.stars("math20") == 3, "90 天后星级不应扣减")
+	assert(b.needs_review_bookmark("math20", ninety_days_later), "超 7 天应挂待复核书签")
+
+	# 3. 原子保存 + 主档损坏后从 .bak 无损恢复
+	assert(b.save())
+	b.state.nuts = 99
+	assert(b.save()) # 此时 .bak 是 nuts=88，主档是 nuts=99
+	var raw_v2 = JSON.parse_string(FileAccess.get_file_as_string(path))
+	assert(raw_v2 is Dictionary and int(raw_v2.schema_version) == 2)
+	var corrupt := FileAccess.open(path, FileAccess.WRITE)
+	corrupt.store_string("{corrupted json")
+	corrupt.close()
+	var recovered := Book.new()
+	recovered.save_path = path
+	recovered.restore()
+	assert(recovered.valid and recovered.state.nuts == 88, "主档损坏应自动从 .bak 恢复")
+
+	# 4. 多孩子档案隔离 vs 同档案换装共享
+	var p2 := b.create_profile("小满", "bunny")
+	assert(p2 == "child_02" and b.state.nuts == 0 and b.state.flags.is_empty(), "新孩子档案应完全隔离")
+	assert(b.switch_profile("child_01") and b.state.nuts == 99)
+	b.select("panda")
+	assert(b.state.hero == "panda" and b.state.nuts == 99 and b.state.flags.has("altar_lit"), "同档换外形应共享成长与进度")
+
+	# 5. 隔离盲测、同构防刷与轻提示豁免冷却（契约 26）
+	var t0 := 1798000000
+	var r_pub := b.record_evidence({
+		"cluster_id": "MATH_MOD_CYCLE",
+		"item_id": "PUB_01",
+		"family_id": "FAM_A",
+		"variant_root": "V_PUB_1",
+		"exposure": "public_story",
+		"independent": true
+	}, t0)
+	assert(not r_pub.accepted_for_certification and r_pub.cluster_state == "independent")
+	var r_res1 := b.record_evidence({
+		"cluster_id": "MATH_MOD_CYCLE",
+		"item_id": "RES_01",
+		"family_id": "FAM_CYCLE_A",
+		"variant_root": "V_RING_1",
+		"exposure": "blind_reserved",
+		"independent": true
+	}, t0 + 10)
+	assert(r_res1.accepted_for_certification)
+	# 同构改数字（相同 variant_root）禁止算作第二次跨族迁移
+	var r_iso := b.record_evidence({
+		"cluster_id": "MATH_MOD_CYCLE",
+		"item_id": "RES_01_NUMSWAP",
+		"family_id": "FAM_CYCLE_B",
+		"variant_root": "V_RING_1",
+		"exposure": "blind_reserved",
+		"independent": true
+	}, t0 + 20)
+	assert(r_iso.rejected_reason == "isomorphic_variant_practice_only" and r_iso.cluster_state == "independent")
+	# 不同题型族 + 不同 variant_root -> 晋升 can_transfer 并设定 7 天后复测窗
+	var r_res2 := b.record_evidence({
+		"cluster_id": "MATH_MOD_CYCLE",
+		"item_id": "RES_02",
+		"family_id": "FAM_CYCLE_B",
+		"variant_root": "V_CLOCK_2",
+		"exposure": "blind_reserved",
+		"independent": true
+	}, t0 + 30)
+	assert(r_res2.cluster_state == "can_transfer")
+	var due_before := int(b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].earliest_retest_utc)
+	assert(due_before == t0 + 30 + 7 * Learning.SECONDS_PER_DAY)
+	# 轻提示不重置 7 天冷却
+	b.record_evidence({
+		"cluster_id": "MATH_MOD_CYCLE",
+		"item_id": "RES_03",
+		"family_id": "FAM_CYCLE_C",
+		"variant_root": "V_LIGHT_3",
+		"exposure": "blind_reserved",
+		"independent": false,
+		"hint_level": "light"
+	}, t0 + 3600)
+	assert(int(b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].earliest_retest_utc) == due_before, "轻提示不得重置冷却")
+	# 完整解法重置 7 天冷却
+	b.record_evidence({
+		"cluster_id": "MATH_MOD_CYCLE",
+		"item_id": "RES_04",
+		"family_id": "FAM_CYCLE_C",
+		"variant_root": "V_FULL_4",
+		"exposure": "blind_reserved",
+		"independent": false,
+		"hint_level": "full_solution"
+	}, t0 + 7200)
+	assert(int(b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].earliest_retest_utc) > due_before, "完整解法应重置 7 天冷却")
+	# 7 天后复测通过 -> retained_7d，再过 30 天只挂书签不降级
+	var t_retest := t0 + 7200 + 8 * Learning.SECONDS_PER_DAY
+	var r_ret := b.record_evidence({
+		"cluster_id": "MATH_MOD_CYCLE",
+		"item_id": "RES_05_RETEST",
+		"family_id": "FAM_CYCLE_D",
+		"variant_root": "V_RETEST_5",
+		"exposure": "blind_reserved",
+		"independent": true,
+		"is_retest": true
+	}, t_retest)
+	assert(r_ret.cluster_state == "retained_7d")
+	var flagged := Learning.refresh_review_bookmarks(b.profile().learning_ledger, t_retest + 30 * Learning.SECONDS_PER_DAY)
+	assert("MATH_MOD_CYCLE" in flagged and b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].state == "retained_7d")
+	assert(Learning.CORE_CLUSTERS.size() == 30, "主干能力簇总数应精确为 30")
+
+	# 6. .sbwsave.json 导出、防篡改校验与导入恢复
+	var bak_str := b.export_backup_json(t0)
+	var tampered := bak_str.replace('"acorns": 99', '"acorns": 999999')
+	var bad_imp := b.import_backup_json(tampered)
+	assert(not bad_imp.ok and bad_imp.error == "checksum_mismatch")
+	var fresh := Book.new()
+	fresh.save_path = path
+	var good_imp := fresh.import_backup_json(bak_str)
+	assert(good_imp.ok and fresh.state.nuts == 99 and fresh.list_profiles().size() == 2)
+
+	# 7. 寻宝术单岛拾取 XP 上限 20
+	b.state.talents[3] = 6
+	var gained := 0
+	for k in 10:
+		gained += b.award_pickup_xp("ch1_main")
+	assert(gained == 20, "单岛寻宝拾取经验上限应为 20，实得 %d" % gained)
+
+	# 8. DAG 前置求值器 + 东西线并行开放
+	b.state.flags["boss_defeated"] = true
+	b.sync_legacy_to_v2()
+	assert(Dag.eval(Dag.DAWN_BRIDGE_RULES.west, b.dag_context()))
+	assert(Dag.eval(Dag.DAWN_BRIDGE_RULES.east, b.dag_context()), "打完云兽后东桥应与西桥并行开放")
+	assert(not Dag.eval(Dag.DAWN_BRIDGE_RULES.north, b.dag_context()))
+	assert(b.is_stage_unlocked(6) and b.is_stage_unlocked(10), "花谷(6)与矿山(10)应并行开放")
+	Dag.apply_effects([{"set_quest_state": "WJ01", "state": "completed"}, {"grant_badge": "PR01_T4"}], b)
+	assert(Dag.eval({"all": [{"quest": "WJ01", "state": "completed"}, {"badge": "PR01_T4"}]}, b.dag_context()))
+
+	_cleanup(path)
+	print("PASS save-v2, zero-decay, 30 clusters, blind isolation, backup, DAG")
+	quit()

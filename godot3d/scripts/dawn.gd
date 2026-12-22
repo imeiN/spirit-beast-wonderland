@@ -1,19 +1,20 @@
 extends Node3D
 
-# 晨曦群岛的通行与地标都由原主线的完成标志推导，不额外存储一套解锁进度。
+# 晨曦群岛的通行与地标由 DAG 规则与世界标志推导（契约 23），解除东桥硬锁实现东西线并行。
 const Arch=preload("res://scripts/architecture.gd")
-const KEYS={"west":"boss_defeated","east":"trial_west_quiz","north":"mine_spun","south":"star_gazed"}
-const CLUES={"west":"唤醒云兽，让金乌驱散西桥迷雾","east":"完成花谷的星尘问答，开启东桥","north":"点亮矿洞，启动北桥","south":"启动观星台，开启南桥"}
+const Dag=preload("res://scripts/core/dag_evaluator.gd")
+const CLUES={"west":"唤醒云兽，让金乌驱散西桥与东桥迷雾","east":"唤醒云兽驱散迷雾，或完成花谷星尘问答，开启东桥","north":"点亮矿洞，启动北桥","south":"启动观星台，开启南桥"}
 const CHANGE={
 	"altar_lit":"石坛点亮了，晨曦森林重新开花",
 	"bridge_repaired":"木桥已修好，可以过河了",
-	"boss_defeated":"金乌驱散迷雾，西桥和飞行已开启",
-	"trial_west_quiz":"矿山的东桥已开启",
+	"boss_defeated":"金乌驱散迷雾，西桥、东桥与飞行已开启",
+	"trial_west_quiz":"花谷星尘已汇集",
 	"mechcoon_met":"小狸猫会帮你驾驶矿车",
 	"mine_spun":"矿洞亮起来了，北桥已开启",
 	"star_gazed":"星光照亮南桥，可以前往牧坡了"
 }
 var land
+var book_ref
 var flags={}
 var crossings={}
 var obstructions={}
@@ -28,6 +29,7 @@ var alert_time=0.
 
 func assemble(map,book,river,spans):
 	land=map
+	book_ref=book
 	flags=book.state.flags
 	crossings=spans
 	crossings.main=river
@@ -52,7 +54,9 @@ func assemble(map,book,river,spans):
 	update_light()
 
 func unlocked(id):
-	return flags.has("bridge_repaired" if id=="main" else KEYS[id])
+	var rule=Dag.DAWN_BRIDGE_RULES.get(id,{"flag":"__unknown__"})
+	var ctx=book_ref.dag_context() if book_ref else {"world_flags":flags}
+	return Dag.eval(rule,ctx)
 
 func sync_bridge(id):
 	crossings[id].visible=unlocked(id)
@@ -62,9 +66,8 @@ func changed(flag):
 	if CHANGE.has(flag):
 		alert=CHANGE[flag]
 		alert_time=6.
-	if flag=="bridge_repaired": sync_bridge("main")
-	for id in KEYS:
-		if KEYS[id]==flag: sync_bridge(id)
+	for id in crossings:
+		sync_bridge(id)
 	if gardens.has(flag): gardens[flag].show()
 	if flag=="mine_spun": mine_lights.show()
 

@@ -923,7 +923,7 @@ func walk(dt):
 			book.state.collected[k]=true
 			encounters.discover(0)
 			book.state.nuts+=1
-			book.state.xp+=book.state.talents[3]
+			book.award_pickup_xp(book.ch.id+"_"+land.inside(pos))
 			persist()
 			break
 	encounters.tick(dt,manual,was_airborne and altitude==0.)

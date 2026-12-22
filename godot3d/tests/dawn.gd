@@ -47,8 +47,14 @@ func run():
 			var route=land.route(land.spawn,land.sites[3])
 			assert(river-Vector3.RIGHT*3.42 in route and river+Vector3.RIGHT*3.42 in route)
 		if i==5:
-			g.fly(2)
+			# 契约 23：唤醒云兽后西桥与东桥并行开放，北桥（星湖畔）仍需点亮矿洞后解锁。
+			g.fly(3)
 			assert(g.screen=="explore")
+			assert(land.dawn.unlocked("west") and land.dawn.unlocked("east") and not land.dawn.unlocked("north"))
+			g.fly(2)
+			assert(g.screen=="soar")
+			g.land_flight()
+			assert(g.screen=="explore" and land.inside(g.pos)=="east")
 			g.fly(1)
 			assert(g.screen=="soar")
 			for n in 70: g._process(.05)

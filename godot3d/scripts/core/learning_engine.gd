@@ -1,0 +1,265 @@
+extends RefCounted
+class_name LearningEngine
+# 30 核心能力簇七态演化与隔离盲测证据账本（契约 22 + 26）。
+# 规则红线：
+# 1. 零时间衰减：离线天数永不扣减已获状态或星级，仅超 7 天挂「待复核书签」。
+# 2. 盲测隔离：仅 exposure == "blind_reserved" 可推进 mastered / retained_* 认证。
+# 3. 同构防刷：相同 variant_root 仅改数字不得算作跨题型族迁移证据。
+# 4. 轻提示豁免：light 提示不重置 7 天冷却；仅 full_solution 重置冷却。
+
+const SECONDS_PER_DAY := 86400
+const RETEST_DAYS_1 := 7
+const RETEST_DAYS_2 := 21
+const RETEST_DAYS_3 := 60
+
+const STATE_ORDER := [
+	"unseen",
+	"exposed",
+	"practiced",
+	"independent",
+	"can_transfer",
+	"mastered",
+	"retained_7d",
+	"retained_21d",
+	"retained_60d"
+]
+
+# 30 个主干能力簇（数学 14、语文 5、英语 4、科学 4、逻辑 3）
+const CORE_CLUSTERS := {
+	# 数学 14
+	"MATH_PART_WHOLE": {"domain": "math", "label": "等分与和差倍"},
+	"MATH_MOD_CYCLE": {"domain": "math", "label": "周期与最小公倍数"},
+	"MATH_PIGEONHOLE_INFO": {"domain": "math", "label": "分组编码与抽屉界"},
+	"MATH_PLACE_VALUE": {"domain": "math", "label": "数位与进退位运算"},
+	"MATH_MUL_DIV": {"domain": "math", "label": "乘除建模与余数约束"},
+	"MATH_FRACTION_RATIO": {"domain": "math", "label": "分数比例与等量代换"},
+	"MATH_MEASUREMENT": {"domain": "math", "label": "长度面积体积与换算"},
+	"MATH_GEOM_SHAPE": {"domain": "math", "label": "图形拼折与对称变换"},
+	"MATH_PARITY_INVARIANT": {"domain": "math", "label": "奇偶性与不变量"},
+	"MATH_GRAPH_PATH": {"domain": "math", "label": "图论路径与一笔画"},
+	"MATH_COMBINATORICS": {"domain": "math", "label": "分类计数与枚举规划"},
+	"MATH_PROB_BAYES": {"domain": "math", "label": "概率直觉与贝叶斯更新"},
+	"MATH_OPT_LP": {"domain": "math", "label": "多目标优化与约束规划"},
+	"MATH_SEQUENCE_PATTERN": {"domain": "math", "label": "数列规律与递推推理"},
+	# 语文 5
+	"CN_CHAR_STRUCTURE": {"domain": "chinese", "label": "字形构造与声调辨识"},
+	"CN_VOCAB_NUANCE": {"domain": "chinese", "label": "词语搭配与近反义辨析"},
+	"CN_SENTENCE_LOGIC": {"domain": "chinese", "label": "句式重组与语境衔接"},
+	"CN_MULTI_SOURCE": {"domain": "chinese", "label": "多源文本核证与主旨提炼"},
+	"CN_EXPRESSION_NARRATIVE": {"domain": "chinese", "label": "条理表达与证据复述"},
+	# 英语 4
+	"EN_PHONICS_VOCAB": {"domain": "english", "label": "自然拼读与日常高频词"},
+	"EN_DAILY_DIALOG": {"domain": "english", "label": "情境对话与功能句型"},
+	"EN_GRAMMAR_FRAME": {"domain": "english", "label": "基础时态与句法框架"},
+	"EN_SHORT_READ": {"domain": "english", "label": "短文信息定位与对照"},
+	# 科学 4
+	"SCI_CONTROL_VAR": {"domain": "science", "label": "单变量对照与缺测辨识"},
+	"SCI_ECOLOGY_CHAIN": {"domain": "science", "label": "生态习性与食物链观察"},
+	"SCI_EARTH_ASTRO": {"domain": "science", "label": "潮汐天象与水循环规律"},
+	"SCI_MECH_ENERGY": {"domain": "science", "label": "机械杠杆齿轮与能量传递"},
+	# 逻辑 3
+	"LOG_DEDUCTION": {"domain": "logic", "label": "条件推演与排除法"},
+	"LOG_COUNTEREXAMPLE": {"domain": "logic", "label": "反例构造与归谬证伪"},
+	"LOG_CODING_VERIFY": {"domain": "logic", "label": "校验编码与纠错定位"}
+}
+
+# 非认证素养体验池（生活安全、艺术审美、情绪品格，契约 26：以生活故事回响记录，不强套 7 天考级）
+const EXPERIENCE_ONLY_SUBJECTS := ["heart", "art", "life", "safety"]
+
+const TOPIC_TO_CLUSTER := {
+	"math20": "MATH_PLACE_VALUE",
+	"math_life": "MATH_PART_WHOLE",
+	"math_pattern": "MATH_SEQUENCE_PATTERN",
+	"math_mul": "MATH_MUL_DIV",
+	"math_div": "MATH_MUL_DIV",
+	"math_fraction": "MATH_FRACTION_RATIO",
+	"math_measure": "MATH_MEASUREMENT",
+	"math_geom": "MATH_GEOM_SHAPE",
+	"couplet": "CN_VOCAB_NUANCE",
+	"synonym_antonym": "CN_VOCAB_NUANCE",
+	"pinyin": "CN_CHAR_STRUCTURE",
+	"pictograph": "CN_CHAR_STRUCTURE",
+	"measure_word": "CN_VOCAB_NUANCE",
+	"reading": "CN_MULTI_SOURCE",
+	"english_nature": "EN_PHONICS_VOCAB",
+	"english_daily": "EN_DAILY_DIALOG",
+	"english_grammar": "EN_GRAMMAR_FRAME",
+	"science_nature": "SCI_ECOLOGY_CHAIN",
+	"science_astro": "SCI_EARTH_ASTRO",
+	"science_mech": "SCI_MECH_ENERGY",
+	"science_exp": "SCI_CONTROL_VAR"
+}
+
+static func resolve_cluster(topic_id: String, subject: String = "") -> String:
+	if CORE_CLUSTERS.has(topic_id):
+		return topic_id
+	if subject in EXPERIENCE_ONLY_SUBJECTS:
+		return ""
+	if TOPIC_TO_CLUSTER.has(topic_id):
+		return TOPIC_TO_CLUSTER[topic_id]
+	if topic_id.begins_with("math"):
+		return "MATH_PART_WHOLE"
+	if topic_id.begins_with("chinese") or subject == "chinese":
+		return "CN_VOCAB_NUANCE"
+	if topic_id.begins_with("english") or subject == "english":
+		return "EN_PHONICS_VOCAB"
+	if topic_id.begins_with("science") or subject == "science":
+		return "SCI_CONTROL_VAR"
+	if topic_id.begins_with("logic") or subject == "logic":
+		return "LOG_DEDUCTION"
+	return ""
+
+static func ensure_cluster(ledger: Dictionary, cluster_id: String) -> Dictionary:
+	if not ledger.has("clusters") or not ledger.clusters is Dictionary:
+		ledger.clusters = {}
+	if not ledger.clusters.has(cluster_id):
+		ledger.clusters[cluster_id] = {
+			"state": "unseen",
+			"recent_independent": [],
+			"variant_roots_seen": [],
+			"families_seen": [],
+			"transfers_passed": [],
+			"earliest_retest_utc": 0,
+			"last_activity_utc": 0,
+			"needs_review_bookmark": false
+		}
+	return ledger.clusters[cluster_id]
+
+static func _rank(state_name: String) -> int:
+	var idx := STATE_ORDER.find(state_name)
+	return idx if idx >= 0 else 0
+
+static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -1) -> Dictionary:
+	if now_utc < 0:
+		now_utc = int(Time.get_unix_time_from_system())
+	if not ledger.has("evidence_log") or not ledger.evidence_log is Array:
+		ledger.evidence_log = []
+	var seq: int = ledger.evidence_log.size() + 1
+	var cluster_id := str(ev.get("cluster_id", ""))
+	if cluster_id == "":
+		cluster_id = resolve_cluster(str(ev.get("topic_id", "")), str(ev.get("subject", "")))
+	var exposure := str(ev.get("exposure", ev.get("exposure_scope", "public_practice")))
+	var independent := bool(ev.get("independent", false))
+	var hint_level := str(ev.get("hint_level", "none")) # none | light | full_solution
+	var item_id := str(ev.get("item_id", ""))
+	var family_id := str(ev.get("family_id", ""))
+	var variant_root := str(ev.get("variant_root", item_id))
+	var is_retest := bool(ev.get("is_retest", false))
+
+	var entry := {
+		"seq": seq,
+		"utc": now_utc,
+		"cluster_id": cluster_id,
+		"behavior_id": str(ev.get("behavior_id", "")),
+		"item_id": item_id,
+		"family_id": family_id,
+		"variant_root": variant_root,
+		"exposure": exposure,
+		"independent": independent,
+		"hint_level": hint_level,
+		"disputed": bool(ev.get("disputed", false))
+	}
+	ledger.evidence_log.append(entry)
+
+	var result := {
+		"accepted_for_certification": false,
+		"rejected_reason": "",
+		"cluster_state": "experience_only"
+	}
+	if cluster_id == "" or not CORE_CLUSTERS.has(cluster_id):
+		return result
+
+	var c: Dictionary = ensure_cluster(ledger, cluster_id)
+	c.last_activity_utc = now_utc
+	c.needs_review_bookmark = false
+
+	# 仅在正式考查中主动看完整解法时重置 7 天冷却；轻提示不重置（契约 26）。
+	if hint_level == "full_solution":
+		if _rank(str(c.state)) >= _rank("can_transfer"):
+			c.earliest_retest_utc = now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY
+		if _rank(str(c.state)) < _rank("practiced"):
+			c.state = "practiced"
+		result.rejected_reason = "full_solution_resets_cooldown"
+		result.cluster_state = str(c.state)
+		return result
+
+	if _rank(str(c.state)) < _rank("exposed"):
+		c.state = "exposed"
+
+	if not independent:
+		if _rank(str(c.state)) < _rank("practiced"):
+			c.state = "practiced"
+		result.rejected_reason = "not_independent"
+		result.cluster_state = str(c.state)
+		return result
+
+	# 同构防刷检查：相同 variant_root 不能重复计为跨族迁移
+	var is_new_variant: bool = variant_root != "" and not (variant_root in c.variant_roots_seen)
+	var is_new_family: bool = family_id != "" and not (family_id in c.families_seen)
+	if is_new_variant:
+		c.variant_roots_seen.append(variant_root)
+	if is_new_family and is_new_variant:
+		c.families_seen.append(family_id)
+
+	if item_id != "" and not (item_id in c.recent_independent):
+		c.recent_independent.append(item_id)
+		if c.recent_independent.size() > 8:
+			c.recent_independent.pop_front()
+
+	# 公开练习 / 剧情题：可推进至 practiced / independent，但严禁越权授予盲测认证
+	if exposure != "blind_reserved":
+		if _rank(str(c.state)) < _rank("independent"):
+			c.state = "independent"
+		result.rejected_reason = "public_item_cannot_certify"
+		result.cluster_state = str(c.state)
+		return result
+
+	# 隔离盲测题（blind_reserved）
+	result.accepted_for_certification = true
+	if is_new_family and is_new_variant and item_id != "" and not (item_id in c.transfers_passed):
+		c.transfers_passed.append(item_id)
+	elif not is_new_variant:
+		result.rejected_reason = "isomorphic_variant_practice_only"
+
+	var cur_rank := _rank(str(c.state))
+	if cur_rank < _rank("independent"):
+		c.state = "independent"
+		cur_rank = _rank("independent")
+
+	# 至少 2 个不同 variant_root 且不同 family_id 的盲测独立通过 -> can_transfer
+	if cur_rank < _rank("can_transfer") and c.transfers_passed.size() >= 2:
+		c.state = "can_transfer"
+		c.earliest_retest_utc = now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY
+		cur_rank = _rank("can_transfer")
+	elif cur_rank == _rank("can_transfer") and (is_retest or now_utc >= int(c.earliest_retest_utc)) and int(c.earliest_retest_utc) > 0:
+		if now_utc >= int(c.earliest_retest_utc) and is_new_variant:
+			c.state = "retained_7d"
+			c.earliest_retest_utc = now_utc + RETEST_DAYS_2 * SECONDS_PER_DAY
+	elif cur_rank == _rank("retained_7d") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
+		c.state = "retained_21d"
+		c.earliest_retest_utc = now_utc + RETEST_DAYS_3 * SECONDS_PER_DAY
+	elif cur_rank == _rank("retained_21d") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
+		c.state = "retained_60d"
+		c.earliest_retest_utc = 0
+
+	result.cluster_state = str(c.state)
+	return result
+
+static func refresh_review_bookmarks(ledger: Dictionary, now_utc: int = -1) -> Array:
+	# 离线超 7 天只挂待复核书签，永不扣减 state！
+	if now_utc < 0:
+		now_utc = int(Time.get_unix_time_from_system())
+	var flagged := []
+	if not ledger.has("clusters") or not ledger.clusters is Dictionary:
+		return flagged
+	for cid in ledger.clusters:
+		var c = ledger.clusters[cid]
+		if not c is Dictionary:
+			continue
+		var last_t := int(c.get("last_activity_utc", 0))
+		var due := int(c.get("earliest_retest_utc", 0))
+		var stale := (last_t > 0 and now_utc - last_t >= RETEST_DAYS_1 * SECONDS_PER_DAY) or (due > 0 and now_utc >= due)
+		if stale and _rank(str(c.get("state", "unseen"))) >= _rank("practiced"):
+			c.needs_review_bookmark = true
+			flagged.append(cid)
+	return flagged
