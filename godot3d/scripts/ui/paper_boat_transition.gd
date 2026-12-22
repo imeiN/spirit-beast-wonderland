@@ -2,7 +2,8 @@ extends ColorRect
 class_name PaperBoatTransition
 # 契约 24：温和纸船淡切转场（支持 accessibility.reduced_motion 无动效瞬切，总时长 <= 0.35s 远低于 1.2s 红线）。
 
-const FONT = preload("res://data/reader.ttf")
+const UiFontScript = preload("res://scripts/core/ui_font.gd")
+const SfxScript = preload("res://scripts/core/sfx_synth.gd")
 
 var caption_lbl: Label
 var reduced_motion: bool = false
@@ -22,15 +23,16 @@ func _ready():
 	caption_lbl.offset_bottom = 36
 	caption_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	caption_lbl.add_theme_font_override("font", FONT)
+	caption_lbl.add_theme_font_override("font", UiFontScript.get_font())
 	caption_lbl.add_theme_font_size_override("font_size", 24)
 	caption_lbl.add_theme_color_override("font_color", Color("ffce68"))
-	caption_lbl.text = "⛵ 纸船正在驶向新海域……"
+	caption_lbl.text = "◇ 纸船正在驶向新海域……"
 	add_child(caption_lbl)
 
 func play_transition(label_text: String, on_midpoint: Callable, is_reduced_motion: bool = false):
 	reduced_motion = is_reduced_motion
-	caption_lbl.text = "⛵ " + label_text
+	SfxScript.play("paper_boat")
+	caption_lbl.text = "◇ " + label_text
 	if active_tween != null and active_tween.is_valid():
 		active_tween.kill()
 	if reduced_motion or DisplayServer.get_name() == "headless":

@@ -2,8 +2,9 @@ extends Control
 class_name CampaignController
 # 第二部 Vol.1《潮汐初信》（WJ01–WJ06）连续剧情剧场与任务链追踪界面。
 
-const FONT = preload("res://data/reader.ttf")
+const UiFontScript = preload("res://scripts/core/ui_font.gd")
 const CampaignScript = preload("res://scripts/core/story_campaign_engine.gd")
+const SfxScript = preload("res://scripts/core/sfx_synth.gd")
 
 const INK = Color("153c45")
 const SEA = Color("155d60")
@@ -47,7 +48,7 @@ func _btn(caption: String, bg: Color, fg: Color, on_press: Callable, min_sz: Vec
 	b.text = caption
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(maxf(min_sz.x, 52.0), maxf(min_sz.y, 52.0))
-	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_override("font", UiFontScript.get_font())
 	b.add_theme_font_size_override("font_size", font_sz)
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
 		b.add_theme_color_override(k, fg)
@@ -60,7 +61,7 @@ func _lbl(txt: String, col: Color = INK, sz: int = 19) -> Label:
 	var l := Label.new()
 	l.text = txt
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_override("font", UiFontScript.get_font())
 	l.add_theme_font_size_override("font_size", sz)
 	l.add_theme_color_override("font_color", col)
 	return l
@@ -176,11 +177,12 @@ func _refresh():
 	for i in engine.chapters.size():
 		var ch: Dictionary = engine.chapters[i]
 		var st := engine.get_chapter_status(book, ch)
-		var icon: String = str({"completed": "✓ ", "ready_to_claim": "★ ", "active": "▶ ", "locked": "🔒 "}.get(st, ""))
+		var icon: String = str({"completed": "✓ ", "ready_to_claim": "★ ", "active": "▶ ", "locked": "◇ "}.get(st, ""))
 		var bg := GOLD if i == selected_idx else (MINT if st == "completed" else (SEA if st != "locked" else Color("ccd8d2")))
 		var fg := INK if (i == selected_idx or st in ["completed", "locked"]) else PAPER
 		var b := _btn(icon + str(ch.title), bg, fg, func():
 			selected_idx = i
+			SfxScript.play("click")
 			_refresh()
 		, Vector2(260, 54), 17)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -204,6 +206,7 @@ func _refresh():
 	if cur_st == "ready_to_claim":
 		btn_row.add_child(_btn("签收本章并解锁下一章 ★", GOLD, INK, func():
 			engine.claim_chapter(book, str(cur.id))
+			SfxScript.play("beacon_ignite")
 			_refresh()
 		, Vector2(260, 56), 19))
 	elif cur_st != "locked":

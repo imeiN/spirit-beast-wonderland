@@ -5,7 +5,7 @@ class_name HudController
 
 const GameRootScript = preload("res://scripts/core/game_root.gd")
 const PadScript = preload("res://scripts/pad.gd")
-const FONT = preload("res://data/reader.ttf")
+const UiFontScript = preload("res://scripts/core/ui_font.gd")
 
 const INK = Color("153c45")
 const SEA = Color("155d60")
@@ -103,7 +103,7 @@ func _make_button(caption: String, bg: Color, fg: Color, min_sz: Vector2 = Vecto
 	b.text = caption
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(maxf(min_sz.x, MIN_TOUCH.x), maxf(min_sz.y, MIN_TOUCH.y))
-	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_override("font", UiFontScript.get_font())
 	b.add_theme_font_size_override("font_size", font_sz)
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
 		b.add_theme_color_override(k, fg)
@@ -214,7 +214,7 @@ func _ensure_built():
 
 	profile_proxy_label = Label.new()
 	profile_proxy_label.text = "代理桩读数：水钟待测"
-	profile_proxy_label.add_theme_font_override("font", FONT)
+	profile_proxy_label.add_theme_font_override("font", UiFontScript.get_font())
 	profile_proxy_label.add_theme_font_size_override("font_size", 17)
 	profile_proxy_label.add_theme_color_override("font_color", MINT)
 	profile_body.add_child(profile_proxy_label)
@@ -242,7 +242,7 @@ func _ensure_built():
 	boss_beat_label = Label.new()
 	boss_beat_label.text = "节拍棋盘 · 阶段 1 · 第 1 拍"
 	boss_beat_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	boss_beat_label.add_theme_font_override("font", FONT)
+	boss_beat_label.add_theme_font_override("font", UiFontScript.get_font())
 	boss_beat_label.add_theme_font_size_override("font_size", 20)
 	boss_beat_label.add_theme_color_override("font_color", PAPER)
 	boss_row.add_child(boss_beat_label)
@@ -313,7 +313,7 @@ func _ensure_built():
 	info_banner.offset_bottom = -4
 	info_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	info_banner.add_theme_font_override("font", FONT)
+	info_banner.add_theme_font_override("font", UiFontScript.get_font())
 	info_banner.add_theme_font_size_override("font_size", 19)
 	info_banner.add_theme_color_override("font_color", PAPER)
 	info_banner.add_theme_color_override("font_outline_color", INK)

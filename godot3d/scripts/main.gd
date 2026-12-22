@@ -9,6 +9,8 @@ const SanctuaryScript=preload("res://scripts/sanctuary/sanctuary_controller.gd")
 const BoardBattleScript=preload("res://scripts/core/board_battle_engine.gd")
 const PackLoaderScript=preload("res://scripts/core/pack_loader.gd")
 const TransitionScript=preload("res://scripts/ui/paper_boat_transition.gd")
+const SfxScript=preload("res://scripts/core/sfx_synth.gd")
+const UiFontScript=preload("res://scripts/core/ui_font.gd")
 const HudScene=preload("res://ui/hud_layer.tscn")
 const HandbookScene=preload("res://ui/handbook_2.tscn")
 const WorkbenchScene=preload("res://ui/workbench_layer.tscn")
@@ -148,12 +150,7 @@ func _ready():
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var theme=Theme.new()
-	var fallback_sys:=SystemFont.new()
-	fallback_sys.font_names=PackedStringArray(["PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei","sans-serif"])
-	var ui_font:=FontVariation.new()
-	ui_font.base_font=FONT
-	ui_font.fallbacks=[fallback_sys]
-	theme.default_font=ui_font
+	theme.default_font=UiFontScript.get_font()
 	ui.theme=theme
 	_setup_modular_v2()
 	build_land()
@@ -168,6 +165,7 @@ func _setup_modular_v2():
 	game_root.name="GameRoot"
 	add_child(game_root)
 	game_root.bind_book(book)
+	SfxScript.bind_host(self)
 	input_arbiter=InputArbiterScript.new()
 	pack_loader=PackLoaderScript.new()
 	pack_loader.mount_volume_pack("vol1")
@@ -221,12 +219,14 @@ func _setup_modular_v2():
 	)
 	handbook_2.accessibility_toggled.connect(func(k,v):
 		game_root.update_accessibility({k:v})
+		_apply_accessibility_prefs()
 		persist()
 		_sync_input_arbiter_zones()
 	)
 	handbook_2.profile_switched.connect(func(pid):
 		if book.switch_profile(pid):
 			selected=book.state.hero if book.state.hero!="" else "fox"
+			_apply_accessibility_prefs()
 			models()
 			build_land()
 			persist()
@@ -311,6 +311,19 @@ func _setup_modular_v2():
 
 	boat_transition=TransitionScript.new()
 	ui_v2_layer.add_child(boat_transition)
+	_apply_accessibility_prefs()
+
+func _apply_accessibility_prefs():
+	var acc:Dictionary=book.accessibility()
+	SfxScript.set_enabled(bool(acc.get("sfx_enabled",true)))
+	var cb:bool=bool(acc.get("colorblind_patterns",false))
+	var rm:bool=bool(acc.get("reduced_motion",false))
+	if boss_board_layer!=null: boss_board_layer.set_colorblind_patterns(cb)
+	if workbench_layer!=null: workbench_layer.set_colorblind_patterns(cb)
+	if sanctuary_ctrl!=null and is_instance_valid(sanctuary_ctrl):
+		sanctuary_ctrl.set_reduced_motion(rm)
+	if hud_layer!=null:
+		hud_layer.set_left_handed(bool(acc.get("left_handed",false)))
 
 func _set_web_journey_tag(tag:String):
 	if OS.has_feature("web"):
@@ -544,6 +557,7 @@ func enter_sanctuary_slice(sanctuary_id:String="RD01"):
 		add_child(sanctuary_ctrl)
 		var bmk:Dictionary=book.get_sanctuary_bookmark(sanctuary_id)
 		sanctuary_ctrl.setup(dsl_path,self,bmk,selected,book.state.hat)
+		sanctuary_ctrl.set_reduced_motion(bool(book.accessibility().get("reduced_motion",false)))
 		sanctuary_ctrl.activate_camera(cam)
 		sanctuary_ctrl.room_changed.connect(func(rid,fl):
 			if game_root:
@@ -568,6 +582,7 @@ func enter_sanctuary_slice(sanctuary_id:String="RD01"):
 
 func exit_sanctuary_with_bookmark():
 	if sanctuary_ctrl==null or not is_instance_valid(sanctuary_ctrl): return
+	SfxScript.play("bookmark")
 	var snap:Dictionary=sanctuary_ctrl.export_bookmark()
 	if sanctuary_panel_layer: sanctuary_panel_layer.detach_sanctuary()
 	sanctuary_ctrl.restore_camera(cam)
@@ -602,7 +617,9 @@ func enter_boss_board_slice(boss_id:String="BG01"):
 	game_root.transition_to(GameRootScript.UiState.BOSS_BOARD,{"battle_id":boss_id},true)
 	if ui: ui.visible=false
 	if hud_layer: hud_layer.visible=false
-	if boss_board_layer: boss_board_layer.open_battle(board_battle)
+	if boss_board_layer:
+		boss_board_layer.set_colorblind_patterns(bool(book.accessibility().get("colorblind_patterns",false)))
+		boss_board_layer.open_battle(board_battle)
 	_set_web_journey_tag("节拍棋盘"+boss_id)
 	_sync_input_arbiter_zones()
 

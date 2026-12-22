@@ -2,8 +2,9 @@ extends Control
 class_name ProfessionWorkshopController
 # 职业专精与双职融合筹码工坊（PR01-PR08 + CX01-CX04，零金币，14J 多目标线性约束建模）。
 
-const FONT = preload("res://data/reader.ttf")
+const UiFontScript = preload("res://scripts/core/ui_font.gd")
 const ProfScript = preload("res://scripts/core/profession_engine.gd")
+const SfxScript = preload("res://scripts/core/sfx_synth.gd")
 
 const INK = Color("153c45")
 const SEA = Color("155d60")
@@ -52,7 +53,7 @@ func _btn(caption: String, bg: Color, fg: Color, on_press: Callable, min_sz: Vec
 	b.text = caption
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(maxf(min_sz.x, 52.0), maxf(min_sz.y, 52.0))
-	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_override("font", UiFontScript.get_font())
 	b.add_theme_font_size_override("font_size", font_sz)
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
 		b.add_theme_color_override(k, fg)
@@ -65,7 +66,7 @@ func _lbl(txt: String, col: Color = INK, sz: int = 19) -> Label:
 	var l := Label.new()
 	l.text = txt
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_override("font", UiFontScript.get_font())
 	l.add_theme_font_size_override("font_size", sz)
 	l.add_theme_color_override("font_color", col)
 	return l
@@ -171,13 +172,17 @@ func adjust_qty(is_x: bool, delta: int):
 		qty_x = clampi(qty_x + delta, 0, 12)
 	else:
 		qty_y = clampi(qty_y + delta, 0, 12)
+	SfxScript.play("click")
 	_refresh()
 
 func submit_project() -> Dictionary:
 	var res := ProfScript.complete_project(book, active_project_id, qty_x, qty_y)
 	feedback_lbl.text = str(res.get("feedback", ""))
 	if bool(res.get("ok", false)):
+		SfxScript.play("chime_ok")
 		project_completed.emit(active_project_id)
+	else:
+		SfxScript.play("chime_hint")
 	_refresh()
 	return res
 

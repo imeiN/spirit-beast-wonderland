@@ -3,7 +3,8 @@ class_name WorkbenchController
 # 通用现场建模台、WE01 十二拍暗窗沙盘与三步实验反证台容器（契约 23 + 25）。
 # 原则：不直接修改世界主线进度，仅发回判定事件；未点正式交付绝不写入错题或扣心；返回保留草稿。
 
-const FONT = preload("res://data/reader.ttf")
+const UiFontScript = preload("res://scripts/core/ui_font.gd")
+const SfxScript = preload("res://scripts/core/sfx_synth.gd")
 
 const INK = Color("153c45")
 const SEA = Color("155d60")
@@ -42,6 +43,12 @@ var disprove_mode: bool = false
 var selected_cards: Array = []
 var drafts: Dictionary = {}
 var built: bool = false
+var colorblind_patterns: bool = false
+
+func set_colorblind_patterns(on: bool):
+	colorblind_patterns = on
+	if visible and built:
+		_refresh_view()
 
 var title_label: Label
 var beat_summary_label: Label
@@ -76,7 +83,7 @@ func _btn(caption: String, bg: Color, fg: Color, on_press: Callable, min_sz: Vec
 	b.text = caption
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(maxf(min_sz.x, 52.0), maxf(min_sz.y, 52.0))
-	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_override("font", UiFontScript.get_font())
 	b.add_theme_font_size_override("font_size", font_sz)
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
 		b.add_theme_color_override(k, fg)
@@ -89,7 +96,7 @@ func _lbl(txt: String, col: Color = INK, sz: int = 19) -> Label:
 	var l := Label.new()
 	l.text = txt
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_override("font", UiFontScript.get_font())
 	l.add_theme_font_size_override("font_size", sz)
 	l.add_theme_color_override("font_color", col)
 	return l
@@ -476,15 +483,17 @@ func _refresh_view():
 		var panel: PanelContainer = beat_cells[t].panel
 		var lbl: Label = beat_cells[t].label
 		if hits.is_empty():
-			panel.add_theme_stylebox_override("panel", _style_box(MINT, 12, GOLD))
-			lbl.text = "%d\n暗" % [t + 1]
+			var dark_bg: Color = Color("56b4e9") if colorblind_patterns else MINT
+			panel.add_theme_stylebox_override("panel", _style_box(dark_bg, 12, GOLD))
+			lbl.text = "%d\n◇暗" % [t + 1]
 			lbl.add_theme_color_override("font_color", INK)
 		else:
 			var tags := ""
 			for h in hits:
 				tags += names[h]
-			panel.add_theme_stylebox_override("panel", _style_box(INK, 12))
-			lbl.text = "%d\n%s" % [t + 1, tags]
+			var lit_bg: Color = Color("004d7a") if colorblind_patterns else INK
+			panel.add_theme_stylebox_override("panel", _style_box(lit_bg, 12))
+			lbl.text = "%d\n●%s" % [t + 1, tags]
 			lbl.add_theme_color_override("font_color", GOLD)
 	var pair_count: int = eval.consecutive_dark_pairs.size()
 	beat_summary_label.text = "当前周期 (%d, %d, %d) · 暗拍 %d 格 · 连续两拍暗窗 %d 组 · 已冲突试跑 %d 次" % [
@@ -506,9 +515,11 @@ func run_experiment_trial() -> Dictionary:
 	var eval := evaluate_12beat(periods, phases)
 	if eval.has_window:
 		trial_feedback_label.text = "实验成功！找到连续两拍暗窗 %s，点击「③ 正式交付结论」提交。" % str(eval.consecutive_dark_pairs)
+		SfxScript.play("chime_ok")
 	else:
 		conflict_trials += 1
 		trial_feedback_label.text = "本轮排期没有连续两拍暗窗（已记录第 %d 次冲突实验）。可继续调相，或点击「② 宣称无解」提交反证。" % conflict_trials
+		SfxScript.play("chime_hint")
 	_refresh_view()
 	return eval
 
@@ -516,8 +527,10 @@ func toggle_disprove_mode():
 	var min_trials := int(spec.get("min_conflict_trials_before_disprove", 1))
 	if not disprove_mode and conflict_trials < min_trials:
 		trial_feedback_label.text = "请先点击「① 试运行排期」亲手验证至少 %d 次冲突，再提出无解反证。" % min_trials
+		SfxScript.play("chime_hint")
 		return
 	disprove_mode = not disprove_mode
+	SfxScript.play("click")
 	_refresh_view()
 
 func toggle_card(card_id: String):
@@ -525,6 +538,7 @@ func toggle_card(card_id: String):
 		selected_cards.erase(card_id)
 	else:
 		selected_cards.append(card_id)
+	SfxScript.play("click")
 	_refresh_view()
 
 func submit_formal() -> Dictionary:
@@ -562,10 +576,12 @@ func submit_formal() -> Dictionary:
 			res.close_on_submit = true
 			drafts.erase(wid)
 			visible = false
+			SfxScript.play("chime_ok")
 			submitted.emit(wid, res)
 		else:
 			res.reason = "incomplete_or_distractor_proof"
 			trial_feedback_label.text = "反证链还不严密（检查是否漏选关键证据或误选了干扰卡）。"
+			SfxScript.play("chime_hint")
 		return res
 	else:
 		var eval := evaluate_12beat(periods, phases)
@@ -577,11 +593,13 @@ func submit_formal() -> Dictionary:
 			res.close_on_submit = true
 			drafts.erase(wid)
 			visible = false
+			SfxScript.play("chime_ok")
 			submitted.emit(wid, res)
 		else:
 			conflict_trials += 1
 			res.reason = "no_consecutive_dark_window"
 			trial_feedback_label.text = "当前排期还没有连续两拍暗窗。若是 (2,3,4) 周期，试试宣称无解并勾选反证卡！"
+			SfxScript.play("chime_hint")
 			_refresh_view()
 		return res
 

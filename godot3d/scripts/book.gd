@@ -48,7 +48,9 @@ static func _default_profile(display_name: String = "小探险家", avatar: Stri
 			"read_aloud": true,
 			"left_handed": false,
 			"reduced_motion": false,
-			"step_by_step_boss": true
+			"step_by_step_boss": true,
+			"colorblind_patterns": false,
+			"sfx_enabled": true
 		},
 		"adventure": {
 			"chapter": 0,

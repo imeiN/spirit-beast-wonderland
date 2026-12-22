@@ -2,8 +2,9 @@ extends Control
 class_name EcologyObserveController
 # 第二部灵兽四步观察缔约交互界面（EP01 棱镜蝶单变量对照实验 + 和平入队）。
 
-const FONT = preload("res://data/reader.ttf")
+const UiFontScript = preload("res://scripts/core/ui_font.gd")
 const EcologyScript = preload("res://scripts/core/ecology_engine.gd")
+const SfxScript = preload("res://scripts/core/sfx_synth.gd")
 
 const INK = Color("153c45")
 const SEA = Color("155d60")
@@ -52,7 +53,7 @@ func _btn(caption: String, bg: Color, fg: Color, on_press: Callable, min_sz: Vec
 	b.text = caption
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(maxf(min_sz.x, 52.0), maxf(min_sz.y, 52.0))
-	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_override("font", UiFontScript.get_font())
 	b.add_theme_font_size_override("font_size", font_sz)
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
 		b.add_theme_color_override(k, fg)
@@ -65,7 +66,7 @@ func _lbl(txt: String, col: Color = INK, sz: int = 19) -> Label:
 	var l := Label.new()
 	l.text = txt
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_override("font", UiFontScript.get_font())
 	l.add_theme_font_size_override("font_size", sz)
 	l.add_theme_color_override("font_color", col)
 	return l
@@ -188,6 +189,7 @@ func _refresh():
 				var done: bool = tid in engine.collected_traces
 				var b := _btn("%s %s" % ["✓" if done else "○", str(tr.text)], MINT if done else SEA, INK if done else PAPER, func():
 					engine.observe_trace(tid)
+					SfxScript.play("click")
 					_refresh()
 				, Vector2(460, 56), 18)
 				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -262,7 +264,8 @@ func _refresh():
 			, Vector2(148, 52), 17))
 
 			content_box.add_child(_btn("放置对照设邀台并观察%s落点" % sp_name, MINT, INK, func():
-				engine.run_controlled_experiment(setup_a, setup_b)
+				var exp_res: Dictionary = engine.run_controlled_experiment(setup_a, setup_b)
+				SfxScript.play("chime_ok" if bool(exp_res.get("ok", false)) else "chime_hint")
 				_refresh()
 			, Vector2(360, 56), 19))
 		EcologyScript.Step.VERIFY_HABIT:
@@ -270,7 +273,8 @@ func _refresh():
 			for hyp in engine.spec.hypotheses:
 				var hid := str(hyp.id)
 				var hb := _btn(str(hyp.text), SEA, PAPER, func():
-					engine.verify_hypothesis(hid, book)
+					var v_res: Dictionary = engine.verify_hypothesis(hid, book)
+					SfxScript.play("beacon_ignite" if bool(v_res.get("ok", false)) else "chime_hint")
 					_refresh()
 				, Vector2(520, 62), 18)
 				hb.alignment = HORIZONTAL_ALIGNMENT_LEFT

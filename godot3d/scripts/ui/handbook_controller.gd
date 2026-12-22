@@ -5,12 +5,13 @@ class_name HandbookController
 # 0 远征与海图 | 1 灵兽与岛民 | 2 职业造物行囊 | 3 成长天赋星图（含多孩分档、无障碍与防丢档导出）
 # 严禁二级以上弹窗套弹窗；全屏严格至多 1 个按需停帧渲染的 3D 预览 SubViewport。
 
-const FONT = preload("res://data/reader.ttf")
+const UiFontScript = preload("res://scripts/core/ui_font.gd")
 const Creature = preload("res://scripts/creature.gd")
 const Talent = preload("res://scripts/talents.gd")
 const Learning = preload("res://scripts/core/learning_engine.gd")
 const EcologyScript = preload("res://scripts/core/ecology_engine.gd")
 const ProfScript = preload("res://scripts/core/profession_engine.gd")
+const SfxScript = preload("res://scripts/core/sfx_synth.gd")
 
 const INK = Color("153c45")
 const SEA = Color("155d60")
@@ -67,7 +68,7 @@ func _btn(caption: String, bg: Color, fg: Color, on_press: Callable, min_sz: Vec
 	b.text = caption
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(maxf(min_sz.x, 52.0), maxf(min_sz.y, 52.0))
-	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_override("font", UiFontScript.get_font())
 	b.add_theme_font_size_override("font_size", font_sz)
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
 		b.add_theme_color_override(k, fg)
@@ -80,7 +81,7 @@ func _lbl(text_val: String, color: Color = INK, sz: int = 20) -> Label:
 	var l := Label.new()
 	l.text = text_val
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_override("font", UiFontScript.get_font())
 	l.add_theme_font_size_override("font_size", sz)
 	l.add_theme_color_override("font_color", color)
 	return l
@@ -190,6 +191,7 @@ func _clear_columns():
 
 func switch_tab(tab_idx: int):
 	active_tab = clampi(tab_idx, 0, 3)
+	SfxScript.play("click")
 	for i in tab_buttons.size():
 		var on := i == active_tab
 		var tb: Button = tab_buttons[i]
@@ -448,11 +450,33 @@ func _build_tab_growth():
 			switch_tab(3)
 	, Vector2(260, 52), 18))
 	right_detail.add_child(_btn(
+		"减少动效模式：%s" % ["开" if bool(acc.get("reduced_motion", false)) else "关"],
+		SEA, PAPER,
+		func():
+			accessibility_toggled.emit("reduced_motion", not bool(acc.get("reduced_motion", false)))
+			switch_tab(3)
+	, Vector2(260, 52), 18))
+	right_detail.add_child(_btn(
+		"色觉友好纹样：%s" % ["开" if bool(acc.get("colorblind_patterns", false)) else "关"],
+		SEA, PAPER,
+		func():
+			accessibility_toggled.emit("colorblind_patterns", not bool(acc.get("colorblind_patterns", false)))
+			switch_tab(3)
+	, Vector2(260, 52), 18))
+	right_detail.add_child(_btn(
+		"轻柔交互音效：%s" % ["开" if bool(acc.get("sfx_enabled", true)) else "关"],
+		SEA, PAPER,
+		func():
+			accessibility_toggled.emit("sfx_enabled", not bool(acc.get("sfx_enabled", true)))
+			switch_tab(3)
+	, Vector2(260, 52), 18))
+	right_detail.add_child(_btn(
 		"导出本地备份 (.sbwsave.json)",
 		GOLD, INK,
 		func():
 			var json_str: String = book.export_backup_json()
 			book.trigger_web_backup_download()
+			SfxScript.play("bookmark")
 			status_label.text = "已生成 .sbwsave.json 备份快照（%d 字节，含 SHA-256 校验）" % json_str.length()
 			backup_exported.emit(json_str)
 	, Vector2(280, 54), 19))

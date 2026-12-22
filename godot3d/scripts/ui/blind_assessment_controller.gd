@@ -6,9 +6,10 @@ class_name BlindAssessmentController
 # - 查看完整解法（full_solution）：明确提示并重置 7 天冷却；
 # 每次提交直接写入 save-v2 学习证据账本，绝不污染公开练习题库。
 
-const FONT = preload("res://data/reader.ttf")
+const UiFontScript = preload("res://scripts/core/ui_font.gd")
 const AssessmentBankScript = preload("res://scripts/core/assessment_bank.gd")
 const Learning = preload("res://scripts/core/learning_engine.gd")
+const SfxScript = preload("res://scripts/core/sfx_synth.gd")
 
 const INK = Color("153c45")
 const SEA = Color("155d60")
@@ -60,7 +61,7 @@ func _btn(caption: String, bg: Color, fg: Color, on_press: Callable, min_sz: Vec
 	b.text = caption
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(maxf(min_sz.x, 52.0), maxf(min_sz.y, 52.0))
-	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_override("font", UiFontScript.get_font())
 	b.add_theme_font_size_override("font_size", font_sz)
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
 		b.add_theme_color_override(k, fg)
@@ -73,7 +74,7 @@ func _lbl(txt: String, col: Color = INK, sz: int = 19) -> Label:
 	var l := Label.new()
 	l.text = txt
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_override("font", UiFontScript.get_font())
 	l.add_theme_font_size_override("font_size", sz)
 	l.add_theme_color_override("font_color", col)
 	return l
@@ -199,6 +200,7 @@ func use_light_hint():
 		return
 	if used_hint_level == "none":
 		used_hint_level = "light"
+	SfxScript.play("click")
 	hint_lbl.text = "方向轻提示（不重置冷却）：" + str(current_item.get("light_hint", ""))
 
 func use_full_solution(now_utc: int = -1):
@@ -222,8 +224,10 @@ func choose_option(idx: int, now_utc: int = -1) -> Dictionary:
 	book.save()
 	var full_sol := str(current_item.get("full_solution", ""))
 	if bool(res.get("correct", false)):
+		SfxScript.play("chime_ok")
 		hint_lbl.text = "✓ 回答正确！能力簇状态 → %s。解析：%s" % [str(res.get("cluster_state", "")), full_sol]
 	else:
+		SfxScript.play("chime_hint")
 		hint_lbl.text = "还差一步（不扣星级）！解析：%s" % full_sol
 	cluster_state_lbl.text = "当前掌握态：%s · 已记录只追加学习证据" % str(res.get("cluster_state", ""))
 	next_btn.visible = true

@@ -10,6 +10,99 @@ class_name SanctuaryController
 
 const DEFAULT_DSL_PATH := "res://data/sanctuary_rd01.json"
 const MotionScript = preload("res://scripts/motion.gd")
+const SfxScript = preload("res://scripts/core/sfx_synth.gd")
+
+# 八座三层立体秘境差异化建筑材质、色板与光照氛围（零外部模型增量，契约 24 轻量化）
+const SANCTUARY_THEMES := {
+	"RD01": {
+		"theme_id": "tidal_star_anchor",
+		"floors": [Color("235763"), Color("274a6b"), Color("2f6664")],
+		"pillar": Color("3f7077"),
+		"trim": Color("58dce8"),
+		"back_wall": Color("1a3f4a"),
+		"light": Color("d8f4ff"),
+		"energy": 0.96,
+		"roughness": 0.52,
+		"metallic": 0.08
+	},
+	"RD02": {
+		"theme_id": "monsoon_wind_bell",
+		"floors": [Color("5b4837"), Color("6c563d"), Color("786446")],
+		"pillar": Color("9b7a4a"),
+		"trim": Color("ffd470"),
+		"back_wall": Color("413326"),
+		"light": Color("fff0c8"),
+		"energy": 1.05,
+		"roughness": 0.44,
+		"metallic": 0.22
+	},
+	"RD03": {
+		"theme_id": "mirror_prism_tower",
+		"floors": [Color("1e2c4a"), Color("25345c"), Color("2e3f6e")],
+		"pillar": Color("6c88c4"),
+		"trim": Color("8af2ff"),
+		"back_wall": Color("15203b"),
+		"light": Color("d2ebff"),
+		"energy": 1.08,
+		"roughness": 0.14,
+		"metallic": 0.34
+	},
+	"RD04": {
+		"theme_id": "frost_chess_crypt",
+		"floors": [Color("2a475e"), Color("335870"), Color("416d82")],
+		"pillar": Color("8dc5db"),
+		"trim": Color("c8f4ff"),
+		"back_wall": Color("1d3547"),
+		"light": Color("e2f8ff"),
+		"energy": 1.06,
+		"roughness": 0.22,
+		"metallic": 0.15
+	},
+	"RD05": {
+		"theme_id": "mist_moss_labyrinth",
+		"floors": [Color("274d3b"), Color("2f5c45"), Color("396b4e")],
+		"pillar": Color("5b7350"),
+		"trim": Color("9ef5bd"),
+		"back_wall": Color("1b382a"),
+		"light": Color("d9ffe4"),
+		"energy": 0.95,
+		"roughness": 0.68,
+		"metallic": 0.04
+	},
+	"RD06": {
+		"theme_id": "magnet_crystal_cavern",
+		"floors": [Color("342547"), Color("402c57"), Color("4d3669")],
+		"pillar": Color("7d5594"),
+		"trim": Color("ff9e68"),
+		"back_wall": Color("241933"),
+		"light": Color("f3d8ff"),
+		"energy": 1.02,
+		"roughness": 0.32,
+		"metallic": 0.28
+	},
+	"RD07": {
+		"theme_id": "cloud_headwind_aerie",
+		"floors": [Color("4f6e86"), Color("5d7f99"), Color("7095b0")],
+		"pillar": Color("d9e7f0"),
+		"trim": Color("ffe68c"),
+		"back_wall": Color("3d586e"),
+		"light": Color("fff9e8"),
+		"energy": 1.15,
+		"roughness": 0.38,
+		"metallic": 0.1
+	},
+	"RD08": {
+		"theme_id": "abyssal_salt_sanctum",
+		"floors": [Color("143642"), Color("194452"), Color("215666")],
+		"pillar": Color("cfe6ea"),
+		"trim": Color("ffce68"),
+		"back_wall": Color("0d2630"),
+		"light": Color("d6fff5"),
+		"energy": 1.08,
+		"roughness": 0.24,
+		"metallic": 0.2
+	}
+}
 
 signal room_changed(room_id: String, floor_num: int)
 signal proxy_reading_updated(reading_text: String, val: int)
@@ -54,6 +147,40 @@ var rd05_moss_core: MeshInstance3D = null
 var rd06_crystal_core: MeshInstance3D = null
 var rd07_wind_core: MeshInstance3D = null
 var rd08_abyss_core: MeshInstance3D = null
+var rd02_lamp_bulbs: Array = []
+var animated_props: Array = [] # Array[{node: Node3D, base_y: float, spin: float, bob: float, phase: float}]
+var active_theme: Dictionary = {}
+var reduced_motion: bool = false
+var anim_time: float = 0.0
+
+func set_reduced_motion(on: bool):
+	reduced_motion = on
+	if reduced_motion:
+		for item in animated_props:
+			var n: Node3D = item.node
+			if is_instance_valid(n):
+				n.position.y = float(item.base_y)
+				n.rotation.y = 0.0
+
+func get_theme_info() -> Dictionary:
+	return {
+		"sanctuary_id": sanctuary_id,
+		"theme_id": str(active_theme.get("theme_id", "tidal_star_anchor")),
+		"light_color": active_theme.get("light", Color.WHITE),
+		"animated_count": animated_props.size(),
+		"room_count": room_nodes.size()
+	}
+
+func _process(dt: float):
+	if reduced_motion or animated_props.is_empty():
+		return
+	anim_time += dt
+	for item in animated_props:
+		var n: Node3D = item.node
+		if is_instance_valid(n) and n.is_visible_in_tree():
+			var ph: float = float(item.phase)
+			n.position.y = float(item.base_y) + sin(anim_time * 2.1 + ph) * float(item.bob)
+			n.rotation.y += dt * float(item.spin)
 
 func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved_bookmark: Dictionary = {}, hero_id: String = "fox", hat_id: String = "none") -> bool:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(dsl_path))
@@ -61,17 +188,30 @@ func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved
 		return false
 	dsl = parsed
 	sanctuary_id = str(dsl.get("sanctuary_id", "RD01"))
+	active_theme = SANCTUARY_THEMES.get(sanctuary_id, SANCTUARY_THEMES["RD01"])
 	rooms_by_id.clear()
 	room_states.clear()
 	room_interactables.clear()
+	rd02_lamp_bulbs.clear()
+	animated_props.clear()
+	anim_time = 0.0
 
-	# 隐藏户外高频植被网格释放显存（契约 23 第一节）
+	# 隐藏户外地形、植被、户外主角/伙伴与户外日光，确保三层秘境彻底独立且显存清爽（契约 23 第一节）
 	hidden_outdoor_nodes.clear()
 	if outdoor_root != null and outdoor_root.is_inside_tree():
 		for node in outdoor_root.get_tree().get_nodes_in_group("forest_geometry"):
 			if node is Node3D and node.visible:
 				node.visible = false
 				hidden_outdoor_nodes.append(node)
+		for prop_name in ["land", "hero", "pet"]:
+			var ext = outdoor_root.get(prop_name)
+			if ext is Node3D and is_instance_valid(ext) and ext.visible and not (ext in hidden_outdoor_nodes):
+				ext.visible = false
+				hidden_outdoor_nodes.append(ext)
+		for child in outdoor_root.get_children():
+			if child != self and child is DirectionalLight3D and child.visible:
+				child.visible = false
+				hidden_outdoor_nodes.append(child)
 
 	# 构建真实垂直三层重叠 3D 室内房间碰撞几何体与实体机关
 	for r in dsl.rooms:
@@ -97,11 +237,21 @@ func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved
 	sanctuary_cam = Camera3D.new()
 	sanctuary_cam.name = "SanctuaryCamera"
 	sanctuary_cam.fov = 48.0
+	var s_env := Environment.new()
+	s_env.background_mode = Environment.BG_COLOR
+	var bg_base: Color = active_theme.get("back_wall", Color("16323d"))
+	s_env.background_color = bg_base.darkened(0.32)
+	s_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	s_env.ambient_light_color = active_theme.get("light", Color("d8f4ff"))
+	s_env.ambient_light_energy = 0.44
+	s_env.fog_enabled = false
+	sanctuary_cam.environment = s_env
 	camera_arm.add_child(sanctuary_cam)
 
 	var indoor_light := DirectionalLight3D.new()
 	indoor_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	indoor_light.light_energy = 0.85
+	indoor_light.light_color = active_theme.get("light", Color.WHITE)
+	indoor_light.light_energy = float(active_theme.get("energy", 0.95))
 	add_child(indoor_light)
 
 	if not saved_bookmark.is_empty():
@@ -165,11 +315,49 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 	f_mesh.size = Vector3(sz.x, 0.4, sz.z)
 	var mat := StandardMaterial3D.new()
 	var fl := int(room_def.get("floor", 1))
-	mat.albedo_color = [Color("2a5c66"), Color("2f4b6e"), Color("3d6864")][(fl - 1) % 3]
+	var fl_palette: Array = active_theme.get("floors", [Color("2a5c66"), Color("2f4b6e"), Color("3d6864")])
+	mat.albedo_color = fl_palette[(fl - 1) % fl_palette.size()]
+	mat.roughness = float(active_theme.get("roughness", 0.48))
+	mat.metallic = float(active_theme.get("metallic", 0.1))
 	f_mesh.material = mat
 	floor_mi.mesh = f_mesh
 	floor_mi.position = Vector3(0.0, -0.2, 0.0)
 	r_root.add_child(floor_mi)
+
+	# 差异化建筑围栏：四角柱廊、背墙装饰拱、地板发光星纹边框、室内氛围点光
+	var pillar_col: Color = active_theme.get("pillar", Color("4a7580"))
+	var trim_col: Color = active_theme.get("trim", Color("ffce68"))
+	var back_col: Color = active_theme.get("back_wall", Color("1a3a45"))
+	var hx: float = sz.x * 0.5 - 0.55
+	var hz: float = sz.z * 0.5 - 0.55
+	for sx in [-1.0, 1.0]:
+		for sz_s in [-1.0, 1.0]:
+			_make_cylinder(r_root, Vector3(sx * hx, sz.y * 0.46, sz_s * hz), 0.34, sz.y * 0.92, pillar_col, 0.45, 0.15)
+			_make_prop(r_root, Vector3(sx * hx, 0.18, sz_s * hz), Vector3(0.95, 0.36, 0.95), pillar_col.darkened(0.18))
+			_make_prop(r_root, Vector3(sx * hx, sz.y * 0.92, sz_s * hz), Vector3(0.95, 0.24, 0.95), trim_col, 0.55)
+
+	# 四周发光地板嵌线（强化横屏纵深感）
+	_make_prop(r_root, Vector3(0.0, 0.02, -hz), Vector3(sz.x - 1.4, 0.05, 0.14), trim_col, 0.45)
+	_make_prop(r_root, Vector3(0.0, 0.02, hz), Vector3(sz.x - 1.4, 0.05, 0.14), trim_col, 0.35)
+	_make_prop(r_root, Vector3(-hx, 0.02, 0.0), Vector3(0.14, 0.05, sz.z - 1.4), trim_col, 0.35)
+	_make_prop(r_root, Vector3(hx, 0.02, 0.0), Vector3(0.14, 0.05, sz.z - 1.4), trim_col, 0.35)
+
+	# 远端 (-Z) 与左右两侧 (-X/+X) 建筑主题墙面与顶部楣梁（+Z 侧敞开确保相机零遮挡）
+	_make_prop(r_root, Vector3(0.0, sz.y * 0.48, -sz.z * 0.5 + 0.12), Vector3(sz.x - 0.8, sz.y * 0.94, 0.24), back_col)
+	_make_prop(r_root, Vector3(0.0, sz.y * 0.88, -sz.z * 0.5 + 0.28), Vector3(sz.x - 1.6, 0.24, 0.30), trim_col, 0.38)
+	_make_prop(r_root, Vector3(-sz.x * 0.5 + 0.12, sz.y * 0.42, 0.0), Vector3(0.24, sz.y * 0.84, sz.z - 0.8), back_col.lightened(0.05))
+	_make_prop(r_root, Vector3(sz.x * 0.5 - 0.12, sz.y * 0.42, 0.0), Vector3(0.24, sz.y * 0.84, sz.z - 0.8), back_col.lightened(0.05))
+	_make_prop(r_root, Vector3(-sz.x * 0.5 + 0.28, sz.y * 0.82, 0.0), Vector3(0.22, 0.18, sz.z - 1.6), trim_col, 0.28)
+	_make_prop(r_root, Vector3(sz.x * 0.5 - 0.28, sz.y * 0.82, 0.0), Vector3(0.22, 0.18, sz.z - 1.6), trim_col, 0.28)
+
+	var room_omni := OmniLight3D.new()
+	room_omni.name = "RoomAtmosphereLight"
+	room_omni.position = Vector3(0.0, sz.y * 0.78, -0.6)
+	room_omni.light_color = active_theme.get("light", Color.WHITE)
+	room_omni.light_energy = 1.25
+	room_omni.omni_range = maxf(sz.x, sz.z) * 1.15
+	room_omni.shadow_enabled = false
+	r_root.add_child(room_omni)
 
 	var wall_specs := [
 		[Vector3(0.0, sz.y * 0.5, -sz.z * 0.5), Vector3(sz.x, sz.y, 0.4)],
@@ -185,14 +373,23 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 		w_shape.position = ws[0]
 		body.add_child(w_shape)
 
-	# 门廊/电梯/捷径实景标志物与贴近交互点
+	# 门廊/电梯/捷径实景拱门标志物与贴近交互点
 	for edge in room_def.get("edges", []):
 		var dp: Array = edge.get("door_pos", [5.2, 0.0, 0.0])
 		var dvec := Vector3(float(dp[0]), 0.0, float(dp[2]))
 		var target_id := str(edge.to)
 		var kind := str(edge.kind)
 		var door_col := Color("a4f4ce") if kind == "shortcut_ladder" else Color("ffce68")
-		_make_prop(r_root, dvec + Vector3(0.0, 1.1, 0.0), Vector3(1.1, 2.2, 1.1), door_col)
+		if kind == "shortcut_ladder":
+			_make_cylinder(r_root, dvec + Vector3(-0.38, 1.25, 0.0), 0.07, 2.5, door_col, 0.4)
+			_make_cylinder(r_root, dvec + Vector3(0.38, 1.25, 0.0), 0.07, 2.5, door_col, 0.4)
+			for rung_i in 4:
+				_make_prop(r_root, dvec + Vector3(0.0, 0.45 + rung_i * 0.52, 0.0), Vector3(0.84, 0.09, 0.12), door_col, 0.45)
+		else:
+			_make_prop(r_root, dvec + Vector3(-0.56, 1.1, 0.0), Vector3(0.24, 2.2, 0.42), pillar_col)
+			_make_prop(r_root, dvec + Vector3(0.56, 1.1, 0.0), Vector3(0.24, 2.2, 0.42), pillar_col)
+			_make_prop(r_root, dvec + Vector3(0.0, 2.25, 0.0), Vector3(1.48, 0.28, 0.48), door_col, 0.55)
+			_make_prop(r_root, dvec + Vector3(0.0, 0.04, 0.0), Vector3(1.16, 0.08, 0.72), door_col, 0.5)
 		_register_interactable(rid, {
 			"id": "door_" + target_id,
 			"kind": "door",
@@ -202,13 +399,18 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 			"local_pos": dvec
 		})
 
-	# 各室专属 3D 实体机关与贴近互动点
+	# 各室专属雕塑级 3D 实体机关与贴近互动点
 	match rid:
 		"RD01_R01":
-			r01_water_column = _make_prop(r_root, Vector3(0.0, 0.6, -2.8), Vector3(1.6, 0.4, 1.6), Color("46d8f0"))
+			_make_cylinder(r_root, Vector3(0.0, 0.14, -2.8), 1.05, 0.28, Color("8a764c"), 0.35, 0.4)
+			r01_water_column = _make_water_column(r_root, Vector3(0.0, 0.2, -2.8), 0.78, 0.4, Color("46d8f0"))
+			var r01_halo := _make_torus(r_root, Vector3(0.0, 2.35, -2.8), 0.96, 0.08, Color("58dce8"), 0.55)
+			r01_halo.rotation_degrees = Vector3(72.0, 0.0, 12.0)
+			animated_props.append({"node": r01_halo, "base_y": 2.35, "spin": 0.48, "bob": 0.09, "phase": 0.1})
 			for vi in 3:
 				var vp := Vector3((vi - 1) * 2.4, 0.0, -0.6)
-				_make_prop(r_root, vp + Vector3(0.0, 0.6, 0.0), Vector3(0.75, 1.2, 0.75), Color("ffce68"))
+				_make_cylinder(r_root, vp + Vector3(0.0, 0.55, 0.0), 0.32, 1.1, Color("b98c44"), 0.32, 0.45)
+				_make_torus(r_root, vp + Vector3(0.0, 1.18, 0.0), 0.44, 0.08, Color("ffce68"), 0.35)
 				_register_interactable(rid, {
 					"id": "valve_%d" % vi,
 					"kind": "valve",
@@ -220,7 +422,8 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 			r02_niche_meshes.clear()
 			for ni in 7:
 				var np := Vector3((ni - 3) * 1.65, 0.0, -3.2)
-				var n_box := _make_prop(r_root, np + Vector3(0.0, 1.1, 0.0), Vector3(0.95, 2.2, 0.8), Color("4f749c"))
+				_make_prop(r_root, np + Vector3(0.0, 0.45, 0.0), Vector3(1.05, 0.9, 0.95), Color("28475c"))
+				var n_box := _make_prop(r_root, np + Vector3(0.0, 1.45, 0.0), Vector3(0.84, 1.25, 0.65), Color("4f749c"), 0.25)
 				r02_niche_meshes.append(n_box)
 			_register_interactable(rid, {
 				"id": "sonar_console",
@@ -229,8 +432,9 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -1.5)
 			})
 		"RD01_R03":
-			r03_water_column = _make_prop(r_root, Vector3(-2.4, 0.6, -2.2), Vector3(1.6, 0.4, 1.6), Color("46d8f0"))
-			r03_anchor_gem = _make_prop(r_root, Vector3(2.2, 1.5, -2.2), Vector3(1.2, 1.2, 1.2), Color("798a92"))
+			_make_cylinder(r_root, Vector3(-2.4, 0.14, -2.2), 1.05, 0.28, Color("8a764c"), 0.35, 0.4)
+			r03_water_column = _make_water_column(r_root, Vector3(-2.4, 0.2, -2.2), 0.78, 0.4, Color("46d8f0"))
+			r03_anchor_gem = _make_beacon_altar(r_root, Vector3(2.2, 0.0, -2.2), Color("798a92"), Color("58dce8"), 0.4)
 			_register_interactable(rid, {
 				"id": "proxy_pedestal",
 				"kind": "proxy_stake",
@@ -238,7 +442,8 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(-2.4, 0.0, -0.4)
 			})
 		"RD01_R04":
-			r04_balance_beam = _make_prop(r_root, Vector3(0.0, 0.9, -1.8), Vector3(4.6, 0.35, 0.8), Color("e5a454"))
+			_make_cylinder(r_root, Vector3(0.0, 0.48, -1.8), 0.35, 0.96, pillar_col)
+			r04_balance_beam = _make_prop(r_root, Vector3(0.0, 1.04, -1.8), Vector3(4.8, 0.28, 0.75), Color("e5a454"), 0.2)
 			_register_interactable(rid, {
 				"id": "ballast_balance",
 				"kind": "r04_balance",
@@ -246,7 +451,8 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.6)
 			})
 		"RD01_R05":
-			r05_mirror_disc = _make_prop(r_root, Vector3(0.0, 1.4, -2.0), Vector3(1.8, 1.8, 0.25), Color("8ae5df"))
+			_make_cylinder(r_root, Vector3(0.0, 0.42, -2.0), 0.42, 0.84, pillar_col)
+			r05_mirror_disc = _make_prop(r_root, Vector3(0.0, 1.55, -2.0), Vector3(1.9, 1.85, 0.22), Color("8ae5df"), 0.45)
 			_register_interactable(rid, {
 				"id": "echo_mirror",
 				"kind": "r05_mirror",
@@ -254,7 +460,7 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.4)
 			})
 		"RD01_R06":
-			r06_core_beacon = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.5, 2.2, 1.5), Color("7b8c95"))
+			r06_core_beacon = _make_beacon_altar(r_root, Vector3(0.0, 0.0, -2.0), Color("7b8c95"), Color("58dce8"), 0.9)
 			_register_interactable(rid, {
 				"id": "harmonic_core",
 				"kind": "r06_core",
@@ -262,7 +468,9 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.4)
 			})
 		"RD02_R01":
-			_make_prop(r_root, Vector3(0.0, 1.0, -2.0), Vector3(2.2, 2.0, 0.8), Color("62c8d8"))
+			_make_cylinder(r_root, Vector3(0.0, 0.45, -2.0), 0.85, 0.9, Color("8a6a3f"), 0.35, 0.38)
+			var crt_ring := _make_torus(r_root, Vector3(0.0, 1.25, -2.0), 1.05, 0.14, Color("ffd470"), 0.45)
+			animated_props.append({"node": crt_ring, "base_y": 1.25, "spin": 0.45, "bob": 0.08, "phase": 0.3})
 			_register_interactable(rid, {
 				"id": "rd02_crt_dial",
 				"kind": "rd02_crt",
@@ -270,8 +478,12 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD02_R02":
+			rd02_lamp_bulbs.clear()
 			for li in 5:
-				_make_prop(r_root, Vector3((li - 2) * 1.8, 1.1, -2.6), Vector3(0.75, 1.6, 0.75), Color("ffce68"))
+				var lx: float = (li - 2) * 1.85
+				_make_cylinder(r_root, Vector3(lx, 0.55, -2.6), 0.24, 1.1, Color("7d603a"), 0.4, 0.3)
+				var bulb := _make_sphere(r_root, Vector3(lx, 1.38, -2.6), 0.38, Color("5a6670"), 0.15)
+				rd02_lamp_bulbs.append(bulb)
 			_register_interactable(rid, {
 				"id": "rd02_parity_console",
 				"kind": "rd02_parity",
@@ -279,7 +491,8 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.6)
 			})
 		"RD02_R03":
-			_make_prop(r_root, Vector3(0.0, 0.8, -2.2), Vector3(3.6, 0.6, 2.0), Color("a4f4ce"))
+			_make_prop(r_root, Vector3(0.0, 0.48, -2.2), Vector3(4.2, 0.35, 2.2), Color("5b735f"))
+			_make_prop(r_root, Vector3(0.0, 0.86, -2.2), Vector3(3.6, 0.18, 0.42), Color("a4f4ce"), 0.45)
 			_register_interactable(rid, {
 				"id": "rd02_euler_bridge",
 				"kind": "rd02_euler",
@@ -287,7 +500,7 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD02_R04":
-			rd02_bell_core = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.6, 2.4, 1.6), Color("7b8c95"))
+			rd02_bell_core = _make_beacon_altar(r_root, Vector3(0.0, 0.0, -2.0), Color("7b8c95"), Color("ffd470"), 1.2)
 			_register_interactable(rid, {
 				"id": "rd02_bell_hub",
 				"kind": "rd02_hub",
@@ -295,7 +508,12 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD03_R01":
-			_make_prop(r_root, Vector3(0.0, 1.0, -2.0), Vector3(4.2, 0.4, 0.9), Color("ffce68"))
+			_make_cylinder(r_root, Vector3(0.0, 0.6, -2.0), 0.28, 1.2, Color("6c88c4"), 0.2, 0.4)
+			_make_prop(r_root, Vector3(0.0, 1.26, -2.0), Vector3(4.4, 0.22, 0.35), Color("ffce68"), 0.35)
+			_make_cylinder(r_root, Vector3(-1.85, 0.88, -2.0), 0.65, 0.16, Color("8af2ff"), 0.4)
+			_make_cylinder(r_root, Vector3(1.85, 0.88, -2.0), 0.65, 0.16, Color("8af2ff"), 0.4)
+			var r03_crown := _make_prism(r_root, Vector3(0.0, 2.2, -2.0), Vector3(0.55, 0.78, 0.55), Color("8af2ff"), 0.55)
+			animated_props.append({"node": r03_crown, "base_y": 2.2, "spin": 0.52, "bob": 0.08, "phase": 0.4})
 			_register_interactable(rid, {
 				"id": "rd03_ternary_scale",
 				"kind": "rd03_ternary",
@@ -303,7 +521,9 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD03_R02":
-			_make_prop(r_root, Vector3(0.0, 1.2, -2.0), Vector3(2.8, 1.8, 0.8), Color("62c8d8"))
+			for pi in 4:
+				var pr := _make_prism(r_root, Vector3((pi - 1.5) * 1.15, 1.15, -2.1), Vector3(0.62, 1.45, 0.62), Color("62c8d8"), 0.45)
+				animated_props.append({"node": pr, "base_y": 1.15, "spin": 0.4, "bob": 0.07, "phase": float(pi) * 0.7})
 			_register_interactable(rid, {
 				"id": "rd03_secded_console",
 				"kind": "rd03_secded",
@@ -311,7 +531,7 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD03_R03":
-			rd03_prism_core = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.6, 2.4, 1.6), Color("7b8c95"))
+			rd03_prism_core = _make_beacon_altar(r_root, Vector3(0.0, 0.0, -2.0), Color("7b8c95"), Color("8af2ff"), 1.5)
 			_register_interactable(rid, {
 				"id": "rd03_prism_hub",
 				"kind": "rd03_hub",
@@ -319,7 +539,9 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD04_R01":
-			_make_prop(r_root, Vector3(0.0, 0.6, -2.0), Vector3(3.4, 0.6, 3.4), Color("8ae5df"))
+			_build_chess_plinth(r_root, Vector3(0.0, 0.35, -2.0), Color("233b54"), Color("d8f3ff"))
+			var r04_gem := _make_prism(r_root, Vector3(0.0, 2.15, -2.0), Vector3(0.62, 0.92, 0.62), Color("c8f4ff"), 0.55)
+			animated_props.append({"node": r04_gem, "base_y": 2.15, "spin": 0.5, "bob": 0.09, "phase": 0.6})
 			_register_interactable(rid, {
 				"id": "rd04_parity_board",
 				"kind": "rd04_parity",
@@ -327,7 +549,7 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD04_R02":
-			_make_prop(r_root, Vector3(0.0, 0.7, -2.0), Vector3(3.6, 0.5, 3.6), Color("a4f4ce"))
+			_build_chess_plinth(r_root, Vector3(0.0, 0.35, -2.0), Color("204d4e"), Color("a4f4ce"))
 			_register_interactable(rid, {
 				"id": "rd04_hamilton_board",
 				"kind": "rd04_hamilton",
@@ -335,7 +557,7 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD04_R03":
-			rd04_anchor_core = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.6, 2.4, 1.6), Color("7b8c95"))
+			rd04_anchor_core = _make_beacon_altar(r_root, Vector3(0.0, 0.0, -2.0), Color("7b8c95"), Color("c8f4ff"), 1.8)
 			_register_interactable(rid, {
 				"id": "rd04_anchor_hub",
 				"kind": "rd04_hub",
@@ -343,7 +565,10 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD05_R01":
-			_make_prop(r_root, Vector3(0.0, 0.7, -2.0), Vector3(3.8, 0.5, 3.0), Color("8ae5df"))
+			_make_prop(r_root, Vector3(0.0, 0.45, -2.0), Vector3(4.0, 0.35, 3.0), Color("3c6e54"))
+			_make_prop(r_root, Vector3(0.4, 0.95, -2.0), Vector3(0.85, 0.9, 0.85), Color("e77965"), 0.25)
+			var r05_lantern := _make_sphere(r_root, Vector3(0.0, 2.25, -2.0), 0.36, Color("9ef5bd"), 0.75)
+			animated_props.append({"node": r05_lantern, "base_y": 2.25, "spin": 0.45, "bob": 0.1, "phase": 0.8})
 			_register_interactable(rid, {
 				"id": "rd05_path_board",
 				"kind": "rd05_paths",
@@ -352,7 +577,9 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 			})
 		"RD05_R02":
 			for ci in 3:
-				_make_prop(r_root, Vector3((ci - 1) * 1.9, 0.7 + ci * 0.3, -2.2), Vector3(0.9, 0.8 + ci * 0.4, 0.9), Color("a4f4ce"))
+				var cx: float = (ci - 1) * 1.9
+				_make_cylinder(r_root, Vector3(cx, 0.35 + ci * 0.18, -2.2), 0.52, 0.7 + ci * 0.36, Color("4b6b4d"))
+				_make_water_column(r_root, Vector3(cx, 0.75 + ci * 0.34, -2.2), 0.38, 0.42 + ci * 0.16, Color("8ef5c8"))
 			_register_interactable(rid, {
 				"id": "rd05_dew_cups",
 				"kind": "rd05_dew",
@@ -360,7 +587,7 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD05_R03":
-			rd05_moss_core = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.6, 2.4, 1.6), Color("7b8c95"))
+			rd05_moss_core = _make_beacon_altar(r_root, Vector3(0.0, 0.0, -2.0), Color("7b8c95"), Color("9ef5bd"), 2.1)
 			_register_interactable(rid, {
 				"id": "rd05_moss_hub",
 				"kind": "rd05_hub",
@@ -368,7 +595,9 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD06_R01":
-			_make_prop(r_root, Vector3(0.0, 1.1, -2.0), Vector3(4.0, 1.6, 0.9), Color("62c8d8"))
+			for ri in 3:
+				var coil := _make_torus(r_root, Vector3((ri - 1) * 1.6, 1.2, -2.0), 0.62, 0.11, Color("ff9e68"), 0.55)
+				animated_props.append({"node": coil, "base_y": 1.2, "spin": 0.6 + float(ri) * 0.15, "bob": 0.09, "phase": float(ri)})
 			_register_interactable(rid, {
 				"id": "rd06_pigeonhole_console",
 				"kind": "rd06_pigeonhole",
@@ -376,7 +605,9 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD06_R02":
-			_make_prop(r_root, Vector3(0.0, 1.1, -2.0), Vector3(3.2, 1.5, 1.0), Color("ffce68"))
+			_make_cylinder(r_root, Vector3(0.0, 0.6, -2.0), 0.95, 1.2, Color("5a3b7a"), 0.25, 0.3)
+			var el_ring := _make_torus(r_root, Vector3(0.0, 1.48, -2.0), 1.12, 0.13, Color("ffce68"), 0.55)
+			animated_props.append({"node": el_ring, "base_y": 1.48, "spin": -0.5, "bob": 0.1, "phase": 1.1})
 			_register_interactable(rid, {
 				"id": "rd06_elastic_dial",
 				"kind": "rd06_elastic",
@@ -384,7 +615,7 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD06_R03":
-			rd06_crystal_core = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.6, 2.4, 1.6), Color("7b8c95"))
+			rd06_crystal_core = _make_beacon_altar(r_root, Vector3(0.0, 0.0, -2.0), Color("7b8c95"), Color("ff9e68"), 2.4)
 			_register_interactable(rid, {
 				"id": "rd06_crystal_hub",
 				"kind": "rd06_hub",
@@ -392,7 +623,11 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD07_R01":
-			_make_prop(r_root, Vector3(0.0, 0.8, -2.0), Vector3(4.0, 0.5, 2.6), Color("8ae5df"))
+			_make_prop(r_root, Vector3(0.0, 0.45, -2.0), Vector3(4.2, 0.32, 2.6), Color("d9e7f0"))
+			for wi in 4:
+				_make_sphere(r_root, Vector3((wi - 1.5) * 1.05, 0.88, -2.0 + (wi % 2) * 0.55), 0.24, Color("ffe68c"), 0.5)
+			var r07_ring := _make_torus(r_root, Vector3(0.0, 2.15, -2.0), 0.95, 0.08, Color("ffe68c"), 0.55)
+			animated_props.append({"node": r07_ring, "base_y": 2.15, "spin": 0.55, "bob": 0.09, "phase": 0.9})
 			_register_interactable(rid, {
 				"id": "rd07_shortest_map",
 				"kind": "rd07_shortest",
@@ -400,7 +635,9 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD07_R02":
-			_make_prop(r_root, Vector3(0.0, 1.2, -2.0), Vector3(3.4, 1.6, 0.9), Color("a4f4ce"))
+			var vane := _make_prop(r_root, Vector3(0.0, 1.45, -2.0), Vector3(3.6, 0.18, 0.72), Color("a4f4ce"), 0.45)
+			animated_props.append({"node": vane, "base_y": 1.45, "spin": 0.55, "bob": 0.12, "phase": 0.5})
+			_make_cylinder(r_root, Vector3(0.0, 0.65, -2.0), 0.25, 1.3, Color("d9e7f0"))
 			_register_interactable(rid, {
 				"id": "rd07_glide_console",
 				"kind": "rd07_glide",
@@ -408,7 +645,7 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD07_R03":
-			rd07_wind_core = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.6, 2.4, 1.6), Color("7b8c95"))
+			rd07_wind_core = _make_beacon_altar(r_root, Vector3(0.0, 0.0, -2.0), Color("7b8c95"), Color("ffe68c"), 2.7)
 			_register_interactable(rid, {
 				"id": "rd07_wind_hub",
 				"kind": "rd07_hub",
@@ -416,7 +653,9 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD08_R01":
-			_make_prop(r_root, Vector3(0.0, 0.7, -2.0), Vector3(3.8, 0.8, 2.2), Color("62c8d8"))
+			_make_water_column(r_root, Vector3(0.0, 0.24, -2.0), 1.9, 0.42, Color("46d8f0"))
+			var dais := _make_cylinder(r_root, Vector3(0.0, 0.68, -2.0), 1.25, 0.34, Color("e8f4f6"), 0.2, 0.2)
+			animated_props.append({"node": dais, "base_y": 0.68, "spin": 0.15, "bob": 0.08, "phase": 0.2})
 			_register_interactable(rid, {
 				"id": "rd08_buoyancy_platform",
 				"kind": "rd08_buoyancy",
@@ -424,7 +663,11 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD08_R02":
-			_make_prop(r_root, Vector3(0.0, 1.1, -2.0), Vector3(3.8, 1.5, 1.2), Color("ffce68"))
+			_make_cylinder(r_root, Vector3(0.0, 0.52, -2.0), 0.72, 1.04, Color("cfe6ea"), 0.2, 0.25)
+			for w_idx in 4:
+				var ang: float = float(w_idx) * PI * 0.5
+				var wing_pos := Vector3(cos(ang) * 1.45, 1.15, -2.0 + sin(ang) * 0.95)
+				_make_prop(r_root, wing_pos, Vector3(0.82, 0.24, 0.48), Color("ffce68"), 0.45)
 			_register_interactable(rid, {
 				"id": "rd08_wings_panel",
 				"kind": "rd08_wings",
@@ -432,7 +675,7 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD08_R03":
-			rd08_abyss_core = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.8, 2.6, 1.8), Color("7b8c95"))
+			rd08_abyss_core = _make_beacon_altar(r_root, Vector3(0.0, 0.0, -2.0), Color("7b8c95"), Color("ffce68"), 3.0)
 			_register_interactable(rid, {
 				"id": "rd08_abyss_hub",
 				"kind": "rd08_hub",
@@ -442,18 +685,108 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 
 	return r_root
 
-func _make_prop(parent: Node3D, at: Vector3, dims: Vector3, col: Color) -> MeshInstance3D:
+func _make_mat(col: Color, emit_strength: float = 0.0, rough: float = 0.42, metal: float = 0.12, alpha: float = 1.0) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(col.r, col.g, col.b, alpha)
+	mat.roughness = rough
+	mat.metallic = metal
+	if alpha < 0.99:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if emit_strength > 0.001:
+		mat.emission_enabled = true
+		mat.emission = col
+		mat.emission_energy_multiplier = emit_strength
+	return mat
+
+func _make_prop(parent: Node3D, at: Vector3, dims: Vector3, col: Color, emit_strength: float = 0.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = dims
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = col
-	mat.roughness = 0.45
-	bm.material = mat
+	bm.material = _make_mat(col, emit_strength, 0.42, 0.12)
 	mi.mesh = bm
 	mi.position = at
 	parent.add_child(mi)
 	return mi
+
+func _make_cylinder(parent: Node3D, at: Vector3, radius: float, height: float, col: Color, rough: float = 0.4, metal: float = 0.18) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = radius
+	cm.bottom_radius = radius
+	cm.height = height
+	cm.radial_segments = 12
+	cm.material = _make_mat(col, 0.0, rough, metal)
+	mi.mesh = cm
+	mi.position = at
+	parent.add_child(mi)
+	return mi
+
+func _make_water_column(parent: Node3D, at: Vector3, radius: float, height: float, col: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = radius
+	cm.bottom_radius = radius
+	cm.height = height
+	cm.radial_segments = 18
+	cm.material = _make_mat(col, 0.35, 0.12, 0.1, 0.80)
+	mi.mesh = cm
+	mi.position = at
+	parent.add_child(mi)
+	return mi
+
+func _make_sphere(parent: Node3D, at: Vector3, radius: float, col: Color, emit_strength: float = 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = radius
+	sm.height = radius * 2.0
+	sm.radial_segments = 16
+	sm.rings = 8
+	sm.material = _make_mat(col, emit_strength, 0.25, 0.15)
+	mi.mesh = sm
+	mi.position = at
+	parent.add_child(mi)
+	return mi
+
+func _make_prism(parent: Node3D, at: Vector3, dims: Vector3, col: Color, emit_strength: float = 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var pm := PrismMesh.new()
+	pm.size = dims
+	pm.material = _make_mat(col, emit_strength, 0.18, 0.28)
+	mi.mesh = pm
+	mi.position = at
+	parent.add_child(mi)
+	return mi
+
+func _make_torus(parent: Node3D, at: Vector3, outer_r: float, pipe_r: float, col: Color, emit_strength: float = 0.45) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = maxf(0.08, outer_r - pipe_r)
+	tm.outer_radius = outer_r
+	tm.rings = 14
+	tm.ring_segments = 8
+	tm.material = _make_mat(col, emit_strength, 0.22, 0.35)
+	mi.mesh = tm
+	mi.position = at
+	parent.add_child(mi)
+	return mi
+
+func _build_chess_plinth(parent: Node3D, at: Vector3, dark_col: Color, light_col: Color) -> void:
+	_make_prop(parent, at + Vector3(0.0, -0.18, 0.0), Vector3(3.7, 0.28, 3.7), dark_col.darkened(0.25))
+	for r in 4:
+		for c in 4:
+			var is_light: bool = ((r + c) % 2 == 0)
+			var tile_pos := at + Vector3((float(c) - 1.5) * 0.84, 0.04, (float(r) - 1.5) * 0.84)
+			_make_prop(parent, tile_pos, Vector3(0.78, 0.16, 0.78), light_col if is_light else dark_col, 0.22 if is_light else 0.0)
+
+func _make_beacon_altar(parent: Node3D, base_pos: Vector3, core_col: Color, halo_col: Color, phase_offset: float) -> MeshInstance3D:
+	_make_cylinder(parent, base_pos + Vector3(0.0, 0.26, 0.0), 1.35, 0.52, active_theme.get("pillar", Color("507080")), 0.38, 0.22)
+	_make_cylinder(parent, base_pos + Vector3(0.0, 0.62, 0.0), 0.92, 0.24, halo_col, 0.25, 0.35)
+	var core := _make_prism(parent, base_pos + Vector3(0.0, 1.88, 0.0), Vector3(1.18, 1.72, 1.18), core_col, 0.25)
+	var halo := _make_torus(parent, base_pos + Vector3(0.0, 1.88, 0.0), 1.18, 0.10, halo_col, 0.65)
+	halo.rotation_degrees = Vector3(68.0, 0.0, 18.0)
+	animated_props.append({"node": core, "base_y": base_pos.y + 1.88, "spin": 0.55, "bob": 0.14, "phase": phase_offset})
+	animated_props.append({"node": halo, "base_y": base_pos.y + 1.88, "spin": -0.85, "bob": 0.10, "phase": phase_offset + 1.2})
+	return core
 
 func activate_camera(outdoor_cam: Camera3D = null):
 	if outdoor_cam != null:
@@ -500,6 +833,9 @@ func enter_room(room_id: String, spawn_local: Vector3 = Vector3(0.0, 0.0, 3.2)) 
 		neighbors.append(str(edge.to))
 	for rid in room_nodes:
 		room_nodes[rid].visible = (rid in neighbors)
+		var rl = room_nodes[rid].get_node_or_null("RoomAtmosphereLight")
+		if rl is OmniLight3D:
+			rl.visible = (rid == room_id)
 	_sync_hero_and_camera(0.016, 0.0)
 	room_changed.emit(room_id, fl)
 	_check_proximity()
@@ -656,6 +992,8 @@ func flip_rd02_lamp_pair(i: int, j: int) -> Dictionary:
 		lit_count += int(v)
 	var solved := (lit_count == 4)
 	room_states["RD02_R02"].parity_solved = solved
+	_sync_3d_props()
+	SfxScript.play("chime_ok" if solved else "click")
 	return {"ok": true, "lamps": lamps.duplicate(), "lit_count": lit_count, "even_invariant": lit_count % 2 == 0, "solved": solved}
 
 # RD02_R03 连通图欧拉一笔画校验（严格校验连通前提 + 奇点个数 ∈ {0, 2}，落实 Round 13 MP06 修订！）
@@ -725,6 +1063,7 @@ func activate_rd02_hub() -> Dictionary:
 		return {"ok": false, "reason": "need_rd02_r01_and_r03", "r1_ok": r1_ok, "r3_ok": r3_ok}
 	room_states["RD02_R04"].bell_lit = true
 	_sync_3d_props()
+	SfxScript.play("beacon_ignite")
 	return {"ok": true, "bell_lit": true}
 
 # RD03_R01 九珠无砝码三进制天平（3² = 9，首次称量必分 3-3-3 才能两称必出！）
@@ -791,6 +1130,7 @@ func activate_rd03_hub() -> Dictionary:
 		return {"ok": false, "reason": "need_rd03_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
 	room_states["RD03_R03"].prism_lit = true
 	_sync_3d_props()
+	SfxScript.play("beacon_ignite")
 	return {"ok": true, "prism_lit": true}
 
 # RD04_R01 4×4 残角冰砖黑白奇偶不变量（MP04：挖同色两角剩 8黑6白 必无解；移至异色格成 7黑7白 可解！）
@@ -886,6 +1226,7 @@ func activate_rd04_hub() -> Dictionary:
 		return {"ok": false, "reason": "need_rd04_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
 	room_states["RD04_R03"].anchor_lit = true
 	_sync_3d_props()
+	SfxScript.play("beacon_ignite")
 	return {"ok": true, "anchor_lit": true}
 
 # RD05_R01 4×3 有障格图最短路径精确 DP 计数（MP05：全路径 35 − 经障碍 (2,1) 的 3×6=18 = 17 条）
@@ -949,6 +1290,7 @@ func activate_rd05_hub() -> Dictionary:
 		return {"ok": false, "reason": "need_rd05_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
 	room_states["RD05_R03"].moss_lit = true
 	_sync_3d_props()
+	SfxScript.play("beacon_ignite")
 	return {"ok": true, "moss_lit": true}
 
 # RD06_R01 十航槽三态抽屉信息界（EP06：2 轮最多 3²=9 < 10 必有盲区，3 轮 3³=27 ≥ 10 可唯一锁定）
@@ -997,6 +1339,7 @@ func activate_rd06_hub() -> Dictionary:
 		return {"ok": false, "reason": "need_rd06_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
 	room_states["RD06_R03"].crystal_lit = true
 	_sync_3d_props()
+	SfxScript.play("beacon_ignite")
 	return {"ok": true, "crystal_lit": true}
 
 # RD07_R01 有向加权最短路 Dijkstra（OM03/M19：顺逆风非对称图，0->1->2->3=7 < 0->1->3=8 < 0->3=9）
@@ -1095,6 +1438,7 @@ func activate_rd07_hub() -> Dictionary:
 		return {"ok": false, "reason": "need_rd07_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
 	room_states["RD07_R03"].wind_lit = true
 	_sync_3d_props()
+	SfxScript.play("beacon_ignite")
 	return {"ok": true, "wind_lit": true}
 
 # RD08_R01 阿基米德浮力线性吃水配平（排水量 = 自重 + 载重；6 + 12 = 18 恰好稳态吃水）
@@ -1147,6 +1491,7 @@ func activate_rd08_hub() -> Dictionary:
 		return {"ok": false, "reason": "need_rd08_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
 	room_states["RD08_R03"].abyss_lit = true
 	_sync_3d_props()
+	SfxScript.play("beacon_ignite")
 	return {"ok": true, "abyss_lit": true}
 
 func move_via_edge(target_room_id: String) -> bool:
@@ -1162,6 +1507,7 @@ func move_via_edge(target_room_id: String) -> bool:
 				opened_shortcuts.append(sc)
 			elif sc != "" and not (sc in opened_shortcuts):
 				opened_shortcuts.append(sc)
+			SfxScript.play("click")
 			return enter_room(target_room_id)
 	return false
 
@@ -1193,10 +1539,12 @@ func activate_r06_core() -> Dictionary:
 		return {"ok": false, "reason": "need_r03_and_r05", "r03_ok": r3_ok, "r05_ok": r5_ok}
 	room_states["RD01_R06"].harmonic_lit = true
 	_sync_3d_props()
+	SfxScript.play("beacon_ignite")
 	return {"ok": true, "harmonic_lit": true}
 
 func place_proxy_stake(room_id: String = ""):
 	proxy_stake_room = current_room_id if room_id == "" else room_id
+	SfxScript.play("bookmark")
 	_refresh_proxy_reading()
 
 func _refresh_proxy_reading():
@@ -1206,6 +1554,16 @@ func _refresh_proxy_reading():
 		proxy_reading_updated.emit("代理桩[3F观测台]：水位 %d / %d" % [proxy_stake_val, target_v], proxy_stake_val)
 	elif proxy_stake_room != "":
 		proxy_reading_updated.emit("代理桩[%s]：读数 %d" % [proxy_stake_room, proxy_stake_val], proxy_stake_val)
+
+func _set_beacon_lit(mi: MeshInstance3D, lit: bool):
+	if mi == null or not is_instance_valid(mi):
+		return
+	var mat: StandardMaterial3D = mi.mesh.material
+	var col: Color = Color("ffce68") if lit else Color("7b8c95")
+	mat.albedo_color = col
+	mat.emission_enabled = true
+	mat.emission = col
+	mat.emission_energy_multiplier = 1.65 if lit else 0.18
 
 func _sync_3d_props():
 	var w1: int = int(room_states.get("RD01_R01", {}).get("water_level", 0))
@@ -1219,52 +1577,39 @@ func _sync_3d_props():
 		var h3 := 0.25 + float(w3) * 0.42
 		r03_water_column.scale.y = h3 / 0.4
 		r03_water_column.position.y = h3 * 0.5
-	if r03_anchor_gem != null and is_instance_valid(r03_anchor_gem):
-		var mat: StandardMaterial3D = r03_anchor_gem.mesh.material
-		mat.albedo_color = Color("ffce68") if aligned else Color("798a92")
+	_set_beacon_lit(r03_anchor_gem, aligned)
 	var unlocked2: bool = bool(room_states.get("RD01_R02", {}).get("unlocked", false))
 	for nm in r02_niche_meshes:
 		if is_instance_valid(nm):
 			var nmat: StandardMaterial3D = nm.mesh.material
 			nmat.albedo_color = Color("a4f4ce") if unlocked2 else Color("4f749c")
+			nmat.emission = nmat.albedo_color
+			nmat.emission_energy_multiplier = 0.85 if unlocked2 else 0.18
+	if not rd02_lamp_bulbs.is_empty() and room_states.has("RD02_R02"):
+		var lmps: Array = room_states["RD02_R02"].get("lamps", [])
+		for idx in mini(rd02_lamp_bulbs.size(), lmps.size()):
+			var b_mi: MeshInstance3D = rd02_lamp_bulbs[idx]
+			if is_instance_valid(b_mi):
+				var on_l: bool = int(lmps[idx]) == 1
+				var lmat: StandardMaterial3D = b_mi.mesh.material
+				lmat.albedo_color = Color("ffde73") if on_l else Color("54636e")
+				lmat.emission_enabled = true
+				lmat.emission = lmat.albedo_color
+				lmat.emission_energy_multiplier = 1.45 if on_l else 0.1
 	if r04_balance_beam != null and is_instance_valid(r04_balance_beam):
 		var b4: bool = bool(room_states.get("RD01_R04", {}).get("balanced", false))
 		r04_balance_beam.rotation.z = 0.0 if b4 else 0.18
 	if r05_mirror_disc != null and is_instance_valid(r05_mirror_disc):
 		var a5: bool = bool(room_states.get("RD01_R05", {}).get("aligned", false))
 		r05_mirror_disc.rotation.y = deg_to_rad(45.0) if a5 else 0.0
-	if r06_core_beacon != null and is_instance_valid(r06_core_beacon):
-		var lit6: bool = bool(room_states.get("RD01_R06", {}).get("harmonic_lit", false))
-		var bmat: StandardMaterial3D = r06_core_beacon.mesh.material
-		bmat.albedo_color = Color("ffce68") if lit6 else Color("7b8c95")
-	if rd02_bell_core != null and is_instance_valid(rd02_bell_core):
-		var lit_b: bool = bool(room_states.get("RD02_R04", {}).get("bell_lit", false))
-		var cmat: StandardMaterial3D = rd02_bell_core.mesh.material
-		cmat.albedo_color = Color("ffce68") if lit_b else Color("7b8c95")
-	if rd03_prism_core != null and is_instance_valid(rd03_prism_core):
-		var lit_p: bool = bool(room_states.get("RD03_R03", {}).get("prism_lit", false))
-		var pmat: StandardMaterial3D = rd03_prism_core.mesh.material
-		pmat.albedo_color = Color("ffce68") if lit_p else Color("7b8c95")
-	if rd04_anchor_core != null and is_instance_valid(rd04_anchor_core):
-		var lit_a: bool = bool(room_states.get("RD04_R03", {}).get("anchor_lit", false))
-		var amat: StandardMaterial3D = rd04_anchor_core.mesh.material
-		amat.albedo_color = Color("ffce68") if lit_a else Color("7b8c95")
-	if rd05_moss_core != null and is_instance_valid(rd05_moss_core):
-		var lit_m: bool = bool(room_states.get("RD05_R03", {}).get("moss_lit", false))
-		var mmat: StandardMaterial3D = rd05_moss_core.mesh.material
-		mmat.albedo_color = Color("ffce68") if lit_m else Color("7b8c95")
-	if rd06_crystal_core != null and is_instance_valid(rd06_crystal_core):
-		var lit_c: bool = bool(room_states.get("RD06_R03", {}).get("crystal_lit", false))
-		var cr_mat: StandardMaterial3D = rd06_crystal_core.mesh.material
-		cr_mat.albedo_color = Color("ffce68") if lit_c else Color("7b8c95")
-	if rd07_wind_core != null and is_instance_valid(rd07_wind_core):
-		var lit_w: bool = bool(room_states.get("RD07_R03", {}).get("wind_lit", false))
-		var wmat: StandardMaterial3D = rd07_wind_core.mesh.material
-		wmat.albedo_color = Color("ffce68") if lit_w else Color("7b8c95")
-	if rd08_abyss_core != null and is_instance_valid(rd08_abyss_core):
-		var lit_ab: bool = bool(room_states.get("RD08_R03", {}).get("abyss_lit", false))
-		var abmat: StandardMaterial3D = rd08_abyss_core.mesh.material
-		abmat.albedo_color = Color("ffce68") if lit_ab else Color("7b8c95")
+	_set_beacon_lit(r06_core_beacon, bool(room_states.get("RD01_R06", {}).get("harmonic_lit", false)))
+	_set_beacon_lit(rd02_bell_core, bool(room_states.get("RD02_R04", {}).get("bell_lit", false)))
+	_set_beacon_lit(rd03_prism_core, bool(room_states.get("RD03_R03", {}).get("prism_lit", false)))
+	_set_beacon_lit(rd04_anchor_core, bool(room_states.get("RD04_R03", {}).get("anchor_lit", false)))
+	_set_beacon_lit(rd05_moss_core, bool(room_states.get("RD05_R03", {}).get("moss_lit", false)))
+	_set_beacon_lit(rd06_crystal_core, bool(room_states.get("RD06_R03", {}).get("crystal_lit", false)))
+	_set_beacon_lit(rd07_wind_core, bool(room_states.get("RD07_R03", {}).get("wind_lit", false)))
+	_set_beacon_lit(rd08_abyss_core, bool(room_states.get("RD08_R03", {}).get("abyss_lit", false)))
 
 func set_r01_valve(valve_idx: int, value: int) -> Dictionary:
 	if not room_states.has("RD01_R01") or valve_idx < 0 or valve_idx >= 3:
@@ -1281,6 +1626,7 @@ func set_r01_valve(valve_idx: int, value: int) -> Dictionary:
 	cross_floor_signal_emitted.emit("upper_water_level_delta", {"source": "RD01_R01", "target": "RD01_R03", "water_level": sum_val})
 	_sync_3d_props()
 	_refresh_proxy_reading()
+	SfxScript.play("chime_ok" if bool(room_states.get("RD01_R03", {}).get("anchor_aligned", false)) else "valve", sum_val)
 	return {"ok": true, "valves": valves.duplicate(), "water_level": sum_val, "aligned": bool(room_states["RD01_R03"].anchor_aligned)}
 
 static func evaluate_sonar_plan(niche_count: int, probe_sets: Array, states_per_probe: int = 2) -> Dictionary:
@@ -1313,6 +1659,9 @@ func solve_r02_sonar(probe_sets: Array) -> Dictionary:
 		room_states["RD01_R02"].probes_binary = probe_sets.duplicate(true)
 		if eval.unique_identifiable:
 			room_states["RD01_R02"].unlocked = true
+			SfxScript.play("chime_ok")
+		else:
+			SfxScript.play("chime_hint")
 	_sync_3d_props()
 	return eval
 

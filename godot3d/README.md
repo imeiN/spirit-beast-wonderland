@@ -79,6 +79,7 @@ godot --headless --path . --script tests/p2_vol1_campaign.gd --quit-after 30
 godot --headless --path . --script tests/p2_vol2_expansion.gd --quit-after 30
 godot --headless --path . --script tests/p2_vol3_expansion.gd --quit-after 30
 godot --headless --path . --script tests/p2_vol4_finale.gd --quit-after 30
+godot --headless --path . --script tests/polish_sensory_a11y.gd --quit-after 120
 mkdir -p build
 touch build/.gdignore
 godot --headless --path . --export-release Web build/index.html

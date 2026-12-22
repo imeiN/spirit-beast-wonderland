@@ -4,8 +4,9 @@ class_name BossBoardController
 # 支持：点击相邻格走位、本拍红警/下拍黄预警、步进无计时/实时节拍切换、
 # 换宠抽屉冻结节拍、零灵兽公用器械格等价触发、阶段三无缝拉起反证台。
 
-const FONT = preload("res://data/reader.ttf")
+const UiFontScript = preload("res://scripts/core/ui_font.gd")
 const BoardBattleScript = preload("res://scripts/core/board_battle_engine.gd")
+const SfxScript = preload("res://scripts/core/sfx_synth.gd")
 
 const INK = Color("153c45")
 const SEA = Color("155d60")
@@ -15,6 +16,12 @@ const MINT = Color("a4f4ce")
 const DANGER = Color("e05d4e")
 const WARN = Color("f6c25b")
 const SAFE = Color("245963")
+# Okabe-Ito 色觉友好高对比配色（开启 colorblind_patterns 时启用，叠加几何图形双通道）
+const CB_SAFE = Color("004d7a")
+const CB_PLAYER = Color("56b4e9")
+const CB_INST = Color("e69f00")
+const CB_DANGER = Color("d55e00")
+const CB_WARN = Color("009e73")
 
 signal closed(won: bool, summary: Dictionary)
 signal workbench_requested(workbench_id: String)
@@ -23,6 +30,12 @@ signal hud_update_requested(snapshot: Dictionary)
 var engine: BoardBattleScript = null
 var built: bool = false
 var elapsed_active: bool = false
+var colorblind_patterns: bool = false
+
+func set_colorblind_patterns(on: bool):
+	colorblind_patterns = on
+	if visible and engine != null:
+		_refresh()
 
 var header_label: Label
 var sub_label: Label
@@ -57,7 +70,7 @@ func _btn(caption: String, bg: Color, fg: Color, on_press: Callable, min_sz: Vec
 	b.text = caption
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(maxf(min_sz.x, 52.0), maxf(min_sz.y, 52.0))
-	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_override("font", UiFontScript.get_font())
 	b.add_theme_font_size_override("font_size", font_sz)
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
 		b.add_theme_color_override(k, fg)
@@ -70,7 +83,7 @@ func _lbl(txt: String, col: Color = INK, sz: int = 19) -> Label:
 	var l := Label.new()
 	l.text = txt
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_override("font", UiFontScript.get_font())
 	l.add_theme_font_size_override("font_size", sz)
 	l.add_theme_color_override("font_color", col)
 	return l
@@ -204,12 +217,16 @@ func on_cell_pressed(target_cell: Vector2i):
 		engine.hearts = int(engine.config.get("max_hearts", 5))
 		engine.status = "active"
 		engine.stage_hits = 0
+		SfxScript.play("chime_hint")
+	else:
+		SfxScript.play("beat_step")
 	_refresh()
 
 func _on_wait_beat():
 	if engine == null or engine.status != "active" or engine.paused:
 		return
 	engine.advance_beat()
+	SfxScript.play("beat_step")
 	_refresh()
 
 func trigger_active_combo() -> Dictionary:
@@ -224,6 +241,7 @@ func trigger_active_combo() -> Dictionary:
 	if res.ok:
 		var via_txt := "三槽灵兽连携" if str(res.get("via", "")) == "squad_combo" else "公用回声钟（零灵兽兜底）"
 		feedback_label.text = "命中！通过【%s】击破古螺潮盾！" % via_txt
+		SfxScript.play("boss_break")
 		if res.has("open_workbench"):
 			_refresh()
 			workbench_requested.emit(str(res.open_workbench))
@@ -234,6 +252,7 @@ func trigger_active_combo() -> Dictionary:
 	else:
 		var inst: Vector2i = res.get("instrument_cell", Vector2i(-1, -1))
 		feedback_label.text = "尚未凑齐连携小队，请先走到金色【公用回声钟】格 (%d,%d) 敲钟破盾！" % [inst.x + 1, inst.y + 1]
+		SfxScript.play("chime_hint")
 	_refresh()
 	return res
 
@@ -250,6 +269,7 @@ func on_workbench_completed(passed: bool):
 func _finish_victory():
 	elapsed_active = false
 	visible = false
+	SfxScript.play("beacon_ignite")
 	closed.emit(true, {
 		"battle_id": str(engine.config.get("battle_id", "BG01")),
 		"beats": engine.beat,
@@ -329,33 +349,35 @@ func _refresh():
 		var is_warn := cell in warn
 		var is_inst := cell == inst_cell
 
-		var bg := SAFE
-		var border := Color("88b7b0")
+		var bg := CB_SAFE if colorblind_patterns else SAFE
+		var border := Color("88c8e8") if colorblind_patterns else Color("88b7b0")
 		var fg := PAPER
 		var tags := []
 		if is_player:
-			tags.append("★主角")
-			bg = MINT
+			tags.append("[★主角]" if colorblind_patterns else "★主角")
+			bg = CB_PLAYER if colorblind_patterns else MINT
 			fg = INK
 			border = Color.WHITE
 		if is_inst:
-			tags.append("🔔回声钟")
+			tags.append("[◆回声钟]" if colorblind_patterns else "◆回声钟")
 			if not is_player:
-				bg = GOLD
+				bg = CB_INST if colorblind_patterns else GOLD
 				fg = INK
-			border = GOLD
+			border = CB_INST if colorblind_patterns else GOLD
 		if is_danger:
-			tags.append("🌊潮波")
-			bg = DANGER
+			tags.append("[✖潮波]" if colorblind_patterns else "✖潮波")
+			bg = CB_DANGER if colorblind_patterns else DANGER
 			fg = PAPER
-			border = Color("ffebe6")
+			border = Color.WHITE if colorblind_patterns else Color("ffebe6")
 		elif is_warn:
-			tags.append("⚠下拍")
+			tags.append("[▲下拍]" if colorblind_patterns else "▲下拍")
 			if not is_player and not is_inst:
-				bg = Color("4f6448")
-			border = WARN
+				bg = CB_WARN if colorblind_patterns else Color("4f6448")
+				if colorblind_patterns:
+					fg = PAPER
+			border = Color("fff2a6") if colorblind_patterns else WARN
 
-		b.text = "(%d,%d)\n%s" % [cell.x + 1, cell.y + 1, " ".join(tags) if not tags.is_empty() else "安全格"]
+		b.text = "(%d,%d)\n%s" % [cell.x + 1, cell.y + 1, " ".join(tags) if not tags.is_empty() else ("○安全格" if not colorblind_patterns else "[○安全]")]
 		b.add_theme_color_override("font_color", fg)
 		b.add_theme_stylebox_override("normal", _style_box(bg, 16, border))
 
