@@ -1,6 +1,6 @@
 {
   "sanctuary_id": "RD01",
-  "title": "RD01 潮汐星锚三层秘境（P1 前三室样板）",
+  "title": "RD01 潮汐星锚三层秘境（完整六室循环拓扑）",
   "floors": 3,
   "floor_height_m": 5.0,
   "rooms": [
@@ -12,7 +12,8 @@
       "size": [14.0, 4.2, 14.0],
       "initial_state": { "valves": [0, 0, 0], "water_level": 0 },
       "edges": [
-        { "to": "RD01_R02", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "lift_1_2" }
+        { "to": "RD01_R02", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "lift_1_2", "door_pos": [5.2, 0.0, 0.0] },
+        { "to": "RD01_R04", "kind": "arch_gate", "bidirectional": true, "shortcut_id": "gate_1_4", "door_pos": [-5.2, 0.0, 0.0] }
       ],
       "signals": [
         { "trigger": "valve_changed", "emit": "upper_water_level_delta", "target_room": "RD01_R03" }
@@ -26,8 +27,9 @@
       "size": [14.0, 4.2, 14.0],
       "initial_state": { "niches": 7, "hidden_niche": 5, "probes_binary": [], "unlocked": false },
       "edges": [
-        { "to": "RD01_R01", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "lift_1_2" },
-        { "to": "RD01_R03", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "stair_2_3" }
+        { "to": "RD01_R01", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "lift_1_2", "door_pos": [5.2, 0.0, 0.0] },
+        { "to": "RD01_R03", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "stair_2_3", "door_pos": [0.0, 0.0, -5.2] },
+        { "to": "RD01_R05", "kind": "arch_gate", "bidirectional": true, "shortcut_id": "gate_2_5", "door_pos": [-5.2, 0.0, 0.0] }
       ],
       "signals": []
     },
@@ -39,8 +41,49 @@
       "size": [14.0, 4.2, 14.0],
       "initial_state": { "target_water_level": 6, "observed_water_level": 0, "anchor_aligned": false },
       "edges": [
-        { "to": "RD01_R02", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "stair_2_3" },
-        { "to": "RD01_R01", "kind": "one_way_chute", "bidirectional": false, "shortcut_id": "chute_3_1" }
+        { "to": "RD01_R02", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "stair_2_3", "door_pos": [0.0, 0.0, 5.2] },
+        { "to": "RD01_R01", "kind": "one_way_chute", "bidirectional": false, "shortcut_id": "chute_3_1", "door_pos": [5.2, 0.0, 0.0] },
+        { "to": "RD01_R06", "kind": "star_bridge", "bidirectional": true, "shortcut_id": "bridge_3_6", "door_pos": [-5.2, 0.0, 0.0] }
+      ],
+      "signals": []
+    },
+    {
+      "room_id": "RD01_R04",
+      "floor": 1,
+      "title": "一层西翼 · 副渠压载平衡室",
+      "center": [-18.0, 0.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "weights": [1, 1], "balanced": false, "ladder_lowered": false },
+      "edges": [
+        { "to": "RD01_R01", "kind": "arch_gate", "bidirectional": true, "shortcut_id": "gate_1_4", "door_pos": [5.2, 0.0, 0.0] },
+        { "to": "RD01_R05", "kind": "shortcut_ladder", "bidirectional": true, "shortcut_id": "ladder_north", "door_pos": [0.0, 0.0, -5.2] }
+      ],
+      "signals": []
+    },
+    {
+      "room_id": "RD01_R05",
+      "floor": 2,
+      "title": "二层西翼 · 回声镜厅与北侧捷径口",
+      "center": [-18.0, 5.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "mirror_angle": 0, "aligned": false },
+      "edges": [
+        { "to": "RD01_R02", "kind": "arch_gate", "bidirectional": true, "shortcut_id": "gate_2_5", "door_pos": [5.2, 0.0, 0.0] },
+        { "to": "RD01_R04", "kind": "shortcut_ladder", "bidirectional": true, "shortcut_id": "ladder_north", "door_pos": [0.0, 0.0, 5.2] },
+        { "to": "RD01_R06", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "stair_5_6", "door_pos": [0.0, 0.0, -5.2] }
+      ],
+      "signals": []
+    },
+    {
+      "room_id": "RD01_R06",
+      "floor": 3,
+      "title": "三层西翼 · 古星锚共振枢机",
+      "center": [-18.0, 10.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "harmonic_lit": false },
+      "edges": [
+        { "to": "RD01_R03", "kind": "star_bridge", "bidirectional": true, "shortcut_id": "bridge_3_6", "door_pos": [5.2, 0.0, 0.0] },
+        { "to": "RD01_R05", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "stair_5_6", "door_pos": [0.0, 0.0, 5.2] }
       ],
       "signals": []
     }

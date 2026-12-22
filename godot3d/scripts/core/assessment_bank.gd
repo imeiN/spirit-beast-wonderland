@@ -3,19 +3,37 @@ class_name AssessmentBank
 # 契约 26 隔离评量题库接口：
 # 严格按 exposure_scope == "blind_reserved" 隔离公开题与盲测题，自动过滤已作答 variant_root。
 
-const DEFAULT_PATH := "res://data/reserved_p1_bank.json"
+const DEFAULT_PATHS := [
+	"res://data/reserved_p1_bank.json",
+	"res://data/reserved_p2_bank.json"
+]
 
 var items: Array = []
 var by_id: Dictionary = {}
 var by_cluster: Dictionary = {}
 
-func _init(bank_path: String = DEFAULT_PATH):
-	load_bank(bank_path)
+func _init(bank_paths = null):
+	if bank_paths == null:
+		load_banks(DEFAULT_PATHS)
+	elif bank_paths is String:
+		load_banks([bank_paths])
+	elif bank_paths is Array:
+		load_banks(bank_paths)
 
-func load_bank(bank_path: String) -> bool:
+func load_banks(paths: Array) -> bool:
 	items.clear()
 	by_id.clear()
 	by_cluster.clear()
+	var loaded_any := false
+	for p in paths:
+		if _append_bank(str(p)):
+			loaded_any = true
+	return loaded_any
+
+func load_bank(bank_path: String) -> bool:
+	return load_banks([bank_path])
+
+func _append_bank(bank_path: String) -> bool:
 	if not FileAccess.file_exists(bank_path):
 		return false
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(bank_path))
@@ -29,7 +47,7 @@ func load_bank(bank_path: String) -> bool:
 			continue
 		var iid := str(raw.get("item_id", ""))
 		var cid := str(raw.get("cluster_id", ""))
-		if iid == "" or cid == "":
+		if iid == "" or cid == "" or by_id.has(iid):
 			continue
 		items.append(raw)
 		by_id[iid] = raw

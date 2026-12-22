@@ -32,7 +32,7 @@ func run():
 
 	# 2. 验证 P1 48 份隔离盲测题包 + 盲测闭环
 	var bank := AssessmentBankScript.new()
-	assert(bank.items.size() == 48, "P1 隔离盲测微包应为 48 份，实得 %d" % bank.items.size())
+	assert(bank.items.size() >= 48, "P1 隔离盲测微包至少 48 份，实得 %d" % bank.items.size())
 	for cid in ["MATH_PART_WHOLE", "MATH_MOD_CYCLE", "MATH_PIGEONHOLE_INFO", "SCI_CONTROL_VAR"]:
 		assert(bank.by_cluster.has(cid) and bank.by_cluster[cid].size() == 12)
 	# 硬拒绝公开题

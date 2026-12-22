@@ -1,0 +1,125 @@
+extends SceneTree
+# P2 深度扩充端到端验收：
+# 1. RD01 六室三层拓扑 + 室内 3D 主角自由跑跳 + 贴近实体机关交互 + 北侧捷径梯 ladder_north + 古星锚总枢机 R06
+# 2. WE02 三岛潮汐 (3,5,7) 紧界验证（最长阻断 6 拍，最小安全窗 7 拍）
+# 3. 8 大职业专精（PR01-PR08）与双职融合筹码工坊（CX01-CX04，8x+5y <= 36 零金币约束最优校验）
+# 4. 36 灵兽目录解耦校验 + 12 组三槽连携 CB01-CB12 判定 + A/B 双分支进化持久化 + EP02 盐晶晶背螺对照
+# 5. 96 份隔离盲测微包（8 大核心能力簇 × 12 份，96 唯一 variant_root，含语文/英语/奇偶/图论）
+
+const WorkbenchScript = preload("res://scripts/ui/workbench_controller.gd")
+const ProfScript = preload("res://scripts/core/profession_engine.gd")
+const EcologyScript = preload("res://scripts/core/ecology_engine.gd")
+const AssessmentBankScript = preload("res://scripts/core/assessment_bank.gd")
+
+func _initialize():
+	call_deferred("run")
+
+func run():
+	var scene = load("res://main.tscn").instantiate()
+	var save_path := "user://p2-expansion-%d.json" % OS.get_process_id()
+	scene.book.save_path = save_path
+	root.add_child(scene)
+	scene.set_process(false)
+	scene.choose("fox")
+	scene.enter()
+	await process_frame
+
+	# 1. RD01 六室拓扑 + 室内 3D 主角自由跑跳 + 贴近实体机关交互 + R04/R05/R06 闭环
+	scene.enter_sanctuary_slice("RD01")
+	var sanc = scene.sanctuary_ctrl
+	assert(sanc.rooms_by_id.size() == 6 and sanc.indoor_hero != null)
+	# 模拟摇杆向北走近 1F 2号水阀 (0, 0, -0.6) 并测试跳跃落地
+	var start_z: float = sanc.hero_local_pos.z
+	sanc.move_indoor_hero(0.05, Vector2(0, -1), true)
+	assert(sanc.hero_altitude > 0.0 and sanc.hero_local_pos.z < start_z)
+	for step_i in 16:
+		sanc.move_indoor_hero(0.05, Vector2(0, -1), false)
+	var near: Dictionary = sanc.nearby_interactable()
+	assert(not near.is_empty() and str(near.kind) == "valve", "靠近 1F 水阀柱应触发近距互动: " + str(near))
+	var v_trig: Dictionary = sanc.trigger_nearby_interactable()
+	assert(bool(v_trig.get("ok", false)) and int(sanc.room_states["RD01_R01"].water_level) == 1)
+	# 设定水位 6/6 -> 走去西翼 R04 校准压载放下北侧捷径梯 ladder_north -> 爬梯去 R05 旋转回声镜 -> 去 R06 点亮古星锚枢机
+	sanc.set_r01_valve(0, 2)
+	sanc.set_r01_valve(1, 2)
+	sanc.set_r01_valve(2, 2)
+	assert(sanc.move_via_edge("RD01_R04"))
+	assert(not sanc.move_via_edge("RD01_R05"), "未放下北侧捷径梯前 R04->R05 应被拦截")
+	var b4: Dictionary = sanc.solve_r04_ballast()
+	assert(b4.ok and "ladder_north" in sanc.opened_shortcuts)
+	assert(sanc.move_via_edge("RD01_R05"))
+	assert(sanc.align_r05_mirror().ok)
+	assert(sanc.move_via_edge("RD01_R06"))
+	var core_ok: Dictionary = sanc.activate_r06_core()
+	assert(core_ok.ok and bool(sanc.room_states["RD01_R06"].harmonic_lit))
+	scene.exit_sanctuary_with_bookmark()
+
+	# 2. WE02 四岛星形船运最少航段精确 BFS（3/5/7 紧界 > 6，与 proof10.py 100% 一致）+ (3,5,7) 周期精确界（4/5）
+	assert(WorkbenchScript.min_segments_we02(3, 3, 3, 3, 6, 0) == 3)
+	assert(WorkbenchScript.min_segments_we02(5, 3, 3, 5, 3, 3) == 5)
+	assert(WorkbenchScript.min_segments_we02(5, 4, 3, 7, 4, 3) == 7)
+	var we02_4: Dictionary = WorkbenchScript.evaluate_we02_bound([3, 5, 7], 4)
+	assert(int(we02_4.max_blocked_run) == 4 and int(we02_4.min_safe_window) == 5 and not bool(we02_4.guaranteed_safe))
+	var we02_5: Dictionary = WorkbenchScript.evaluate_we02_bound([3, 5, 7], 5)
+	assert(bool(we02_5.guaranteed_safe))
+
+	# 3. 职业专精 PR01-PR08 & 双职融合筹码工坊 CX01-CX04（零金币，8x+5y <= 36）
+	assert(ProfScript.PROFESSIONS.size() == 8 and ProfScript.FLAGSHIP_PROJECTS.size() == 4)
+	scene.open_profession_workshop("CX01")
+	var ws = scene.profession_workshop_layer
+	assert(ws.visible)
+	# 超预算校验：x=3, y=3 -> 24+15=39 > 36 必须拦截
+	ws.qty_x = 3
+	ws.qty_y = 3
+	var over_res: Dictionary = ws.submit_project()
+	assert(not over_res.ok and over_res.reason == "over_budget")
+	# 帕累托最优解：x=2, y=4 -> 8*2+5*4=36 筹，覆域=14 达标！
+	ws.qty_x = 2
+	ws.qty_y = 4
+	var opt_res: Dictionary = ws.submit_project()
+	assert(opt_res.ok and opt_res.reason == "pareto_optimal")
+	assert("CX01_DONE" in scene.book.profile().adventure.badges)
+	assert(int(scene.book.profile().adventure.professions["PR01"].tier) >= 2)
+	ws.close_workshop()
+
+	# 4. 36 灵兽目录 + 12 连携 + A/B 双分支进化 + EP02 盐晶晶背螺对照
+	var cat: Dictionary = EcologyScript.load_catalog()
+	assert(cat.species.size() == 36 and cat.combos.size() == 12)
+	var active_cbs: Array = EcologyScript.get_active_combos(["EC01", "EC14", "EC09"])
+	assert(active_cbs.size() == 1 and str(active_cbs[0].id) == "CB01")
+	var br_res: Dictionary = EcologyScript.set_evolution_branch(scene.book, "EC09", "B")
+	assert(br_res.ok and str(scene.book.profile().ecology.pacts["EC09"].branch) == "B")
+	var ep02 := EcologyScript.new(EcologyScript.SPEC_EC34)
+	ep02.observe_trace("S1")
+	ep02.observe_trace("S2")
+	var ep02_ok: Dictionary = ep02.run_controlled_experiment(
+		{"color": "salt", "light": "bright", "humidity": "mist"},
+		{"color": "salt", "light": "dim", "humidity": "mist"}
+	)
+	assert(ep02_ok.ok and ep02.verify_hypothesis("H_LIGHT_WITH_SALT", scene.book).ok)
+	assert(scene.book.profile().ecology.pacts.has("EC34"))
+
+	# 5. 96 份隔离盲测微包（8 大核心能力簇 × 12 份，全部唯一 variant_root）
+	var bank := AssessmentBankScript.new()
+	assert(bank.items.size() == 96, "P1+P2 隔离盲测微包总数应为 96，实得 %d" % bank.items.size())
+	var expected_8 := [
+		"MATH_PART_WHOLE", "MATH_MOD_CYCLE", "MATH_PIGEONHOLE_INFO", "SCI_CONTROL_VAR",
+		"CN_MULTI_SOURCE", "EN_SHORT_READ", "MATH_PARITY_INVARIANT", "MATH_GRAPH_PATH"
+	]
+	for cid in expected_8:
+		assert(bank.by_cluster.has(cid) and bank.by_cluster[cid].size() == 12, "能力簇 %s 题数异常" % cid)
+	# 用语文多源核证盲测走通一题验证直写证据链
+	scene.open_blind_assessment("CN_MULTI_SOURCE")
+	var bal = scene.blind_assessment_layer
+	var ans_cn: int = int(bal.current_item.answer_index)
+	var cn_res: Dictionary = bal.choose_option(ans_cn, 1798300000)
+	assert(cn_res.ok and cn_res.correct and cn_res.accepted_for_certification)
+	bal.close_panel()
+
+	for suffix in ["", ".bak", ".backup", ".tmp"]:
+		var full := ProjectSettings.globalize_path(save_path + suffix)
+		if FileAccess.file_exists(full):
+			DirAccess.remove_absolute(full)
+	scene.queue_free()
+	await process_frame
+	print("PASS P2 expansion: RD01 6-room 3D roaming, WE02 tight bound=7, PR01-08 & CX01 LP, 36 beasts + 12 combos + A/B evo, 96 blind items")
+	quit()

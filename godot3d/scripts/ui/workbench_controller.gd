@@ -128,9 +128,10 @@ func _ensure_built():
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title_label)
 
-	header.add_child(_btn("切为 (4,3,4) 构造模式", SEA, PAPER, func(): switch_periods([4, 3, 4], true), Vector2(190, 52), 17))
-	header.add_child(_btn("切为 (2,3,4) 反证模式", SEA, GOLD, func(): switch_periods([2, 3, 4], false), Vector2(190, 52), 17))
-	header.add_child(_btn("暂存并返回", INK, PAPER, dismiss_keep_draft, Vector2(130, 52), 18))
+	header.add_child(_btn("切为 (4,3,4) 构造模式", SEA, PAPER, func(): switch_periods([4, 3, 4], true), Vector2(180, 52), 17))
+	header.add_child(_btn("切为 (2,3,4) 反证模式", SEA, GOLD, func(): switch_periods([2, 3, 4], false), Vector2(180, 52), 17))
+	header.add_child(_btn("WE02 (3,5,7) 潮汐紧界", MINT, INK, open_we02_tight_bound, Vector2(188, 52), 17))
+	header.add_child(_btn("暂存并返回", INK, PAPER, dismiss_keep_draft, Vector2(120, 52), 18))
 
 	# 12 拍灯塔圆环时间条（可视化 1..12 拍点亮与暗窗）
 	beat_summary_label = _lbl("", SEA, 19)
@@ -236,6 +237,146 @@ func step_phase(tower_idx: int):
 		return
 	phases[tower_idx] = (int(phases[tower_idx]) + 1) % int(periods[tower_idx])
 	_refresh_view()
+
+# WE02 四岛星形船运最少航段精确 BFS 证明（与 02G & proof10.py 100% 一致：三档精确为 3 / 5 / 7 航段，第 3 档 6 航段必无解！）
+static func min_segments_we02(need_w_west: int, need_h_east: int, need_h_north: int, mw0: int, mh0: int, wh0: int) -> int:
+	var start_pos := ["M", "M", "M"]
+	var start_state := [start_pos, mw0, mh0, wh0, 0, 0, 0]
+	var q := [[0, start_state]]
+	var head := 0
+	var seen := {}
+	seen[str(start_state)] = true
+	while head < q.size():
+		var pair: Array = q[head]
+		head += 1
+		var steps: int = int(pair[0])
+		var st: Array = pair[1]
+		var pos: Array = st[0]
+		var mw: int = int(st[1])
+		var mh: int = int(st[2])
+		var wh: int = int(st[3])
+		var gw: int = int(st[4])
+		var ge: int = int(st[5])
+		var gn: int = int(st[6])
+		if gw >= need_w_west and ge >= need_h_east and gn >= need_h_north:
+			return steps
+		if steps >= 8:
+			continue
+		for idx in 3:
+			if idx > 0 and pos[idx] == pos[idx - 1]:
+				continue
+			var cur: String = str(pos[idx])
+			if cur == "M":
+				var max_w := mini(3, mini(mw, need_w_west - gw))
+				for w in range(1, max_w + 1):
+					var npos := pos.duplicate()
+					npos[idx] = "W"
+					npos.sort()
+					var nxt := [npos, mw - w, mh, wh, gw + w, ge, gn]
+					var k := str(nxt)
+					if not seen.has(k):
+						seen[k] = true
+						q.append([steps + 1, nxt])
+				if wh > 0:
+					var npos2 := pos.duplicate()
+					npos2[idx] = "W"
+					npos2.sort()
+					var nxt2 := [npos2, mw, mh, wh, gw, ge, gn]
+					var k2 := str(nxt2)
+					if not seen.has(k2):
+						seen[k2] = true
+						q.append([steps + 1, nxt2])
+				var max_he := mini(3, mini(mh, need_h_east - ge))
+				for he in range(1, max_he + 1):
+					var npos3 := pos.duplicate()
+					npos3[idx] = "E"
+					npos3.sort()
+					var nxt3 := [npos3, mw, mh - he, wh, gw, ge + he, gn]
+					var k3 := str(nxt3)
+					if not seen.has(k3):
+						seen[k3] = true
+						q.append([steps + 1, nxt3])
+				var max_hn := mini(3, mini(mh, need_h_north - gn))
+				for hn in range(1, max_hn + 1):
+					var npos4 := pos.duplicate()
+					npos4[idx] = "N"
+					npos4.sort()
+					var nxt4 := [npos4, mw, mh - hn, wh, gw, ge, gn + hn]
+					var k4 := str(nxt4)
+					if not seen.has(k4):
+						seen[k4] = true
+						q.append([steps + 1, nxt4])
+			elif cur == "W":
+				var h_opts := [mini(3, wh), 0]
+				for h in h_opts:
+					var npos5 := pos.duplicate()
+					npos5[idx] = "M"
+					npos5.sort()
+					var nxt5 := [npos5, mw, mh + h, wh - h, gw, ge, gn]
+					var k5 := str(nxt5)
+					if not seen.has(k5):
+						seen[k5] = true
+						q.append([steps + 1, nxt5])
+			else:
+				var npos6 := pos.duplicate()
+				npos6[idx] = "M"
+				npos6.sort()
+				var nxt6 := [npos6, mw, mh, wh, gw, ge, gn]
+				var k6 := str(nxt6)
+				if not seen.has(k6):
+					seen[k6] = true
+					q.append([steps + 1, nxt6])
+	return -1
+
+# 三周期 (3, 5, 7) 单拍覆盖最长连续阻断串（精确值 max_blocked_run=4, min_safe_window=5）
+static func evaluate_we02_bound(periods_3: Array = [3, 5, 7], window_len: int = 5) -> Dictionary:
+	var lcm_val := 105
+	var worst_dark_free_run := 0
+	var worst_phases := [0, 0, 0]
+	for a in int(periods_3[0]):
+		for b in int(periods_3[1]):
+			for c in int(periods_3[2]):
+				var run := 0
+				var max_run := 0
+				for t in lcm_val * 2:
+					var hit := (t % int(periods_3[0]) == a) or (t % int(periods_3[1]) == b) or (t % int(periods_3[2]) == c)
+					if hit:
+						run += 1
+						if run > max_run:
+							max_run = run
+					else:
+						run = 0
+				if max_run > worst_dark_free_run:
+					worst_dark_free_run = max_run
+					worst_phases = [a, b, c]
+	return {
+		"lcm": lcm_val,
+		"max_blocked_run": worst_dark_free_run,
+		"worst_phases": worst_phases,
+		"min_safe_window": worst_dark_free_run + 1,
+		"guaranteed_safe": window_len >= (worst_dark_free_run + 1)
+	}
+
+func open_we02_tight_bound():
+	var s1 := min_segments_we02(3, 3, 3, 3, 6, 0)
+	var s2 := min_segments_we02(5, 3, 3, 5, 3, 3)
+	var s3 := min_segments_we02(5, 4, 3, 7, 4, 3)
+	var we02_dsl := {
+		"workbench_id": "WB_WE02_DISPATCH",
+		"title": "WE02 四岛星形船运紧界反证台（三档最优：%d / %d / %d 航段，6 航段必无解）" % [s1, s2, s3],
+		"mode": "construct_or_disprove",
+		"periods": [2, 3, 4],
+		"has_solution": false,
+		"min_conflict_trials_before_disprove": 1,
+		"evidence_cards": [
+			{"id": "W1", "icon": "ship_cap", "text": "单船满载上限 3 份，西岛需 5 份清水必耗至少 2 趟出航"},
+			{"id": "W2", "icon": "bound_7", "text": "东/北两岛共需 7 份草药且须先自西岛运回 3 份，总航段紧界严格等于 %d > 6" % s3},
+			{"id": "WD1", "icon": "guess", "text": "把所有物资装进一艘船就能 3 航段完成", "distractor": true}
+		],
+		"accepted_proof_sets": [["W1", "W2"]]
+	}
+	open_workbench(we02_dsl)
+	trial_feedback_label.text = "WE02 星形船运三档精确最少航段为 %d / %d / %d（第 3 档 6 航段必无解），试运行后勾选反证卡提交！" % [s1, s2, s3]
 
 # 精确数学内核：评估 12 拍环上的三灯覆盖与连续两拍暗窗数量（已由 proof10.py 完备校验）
 static func evaluate_12beat(p_arr: Array, ph_arr: Array) -> Dictionary:

@@ -25,6 +25,7 @@ var active_probe_idx: int = 2
 var panel_box: PanelContainer
 var room_title_lbl: Label
 var room_status_lbl: Label
+var proximity_btn: Button
 var body_box: VBoxContainer
 var nav_row: HBoxContainer
 
@@ -99,6 +100,10 @@ func _ensure_built():
 	room_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(room_title_lbl)
 
+	proximity_btn = _btn("靠近机关按 F 交互", MINT, INK, _on_trigger_proximity, Vector2(210, 52), 16)
+	proximity_btn.visible = false
+	head.add_child(proximity_btn)
+
 	head.add_child(_btn("重置本室", SEA, PAPER, _on_reset_room, Vector2(104, 52), 16))
 
 	room_status_lbl = _lbl("", MINT, 17)
@@ -119,7 +124,24 @@ func bind_sanctuary(sanc: SanctuaryScript):
 	if sanctuary != null:
 		if not sanctuary.room_changed.is_connected(_on_room_changed):
 			sanctuary.room_changed.connect(_on_room_changed)
+		if not sanctuary.proximity_changed.is_connected(_on_proximity_changed):
+			sanctuary.proximity_changed.connect(_on_proximity_changed)
 		_refresh()
+
+func _on_proximity_changed(near: Dictionary):
+	if proximity_btn == null:
+		return
+	if near.is_empty():
+		proximity_btn.visible = false
+	else:
+		proximity_btn.text = "交互 [F] · " + str(near.get("label", "机关"))
+		proximity_btn.visible = true
+
+func _on_trigger_proximity():
+	if sanctuary == null:
+		return
+	sanctuary.trigger_nearby_interactable()
+	_refresh()
 
 func detach_sanctuary():
 	sanctuary = null
@@ -243,11 +265,39 @@ func _refresh():
 			, Vector2(170, 52), 17)
 			light_btn.disabled = not aligned
 			row3.add_child(light_btn)
+		"RD01_R04":
+			var st4: Dictionary = sanctuary.room_states["RD01_R04"]
+			var bal: bool = bool(st4.get("balanced", false))
+			room_status_lbl.text = "西翼压载状态：%s · 北侧捷径梯：%s" % ["已平衡" if bal else "倾斜待校准", "已放下" if ("ladder_north" in sanctuary.opened_shortcuts) else "未开启"]
+			body_box.add_child(_btn("校准压载平衡并放下北侧捷径梯", GOLD if not bal else MINT, INK, func():
+				sanctuary.solve_r04_ballast()
+				_refresh()
+			, Vector2(280, 52), 17))
+		"RD01_R05":
+			var st5: Dictionary = sanctuary.room_states["RD01_R05"]
+			var a5: bool = bool(st5.get("aligned", false))
+			room_status_lbl.text = "回声镜倾角：%d°（目标 45° 对齐三层枢机）" % int(st5.get("mirror_angle", 0))
+			body_box.add_child(_btn("旋至 45° 对齐三层枢机", GOLD if not a5 else MINT, INK, func():
+				sanctuary.align_r05_mirror()
+				_refresh()
+			, Vector2(240, 52), 17))
+		"RD01_R06":
+			var st6: Dictionary = sanctuary.room_states["RD01_R06"]
+			var lit6: bool = bool(st6.get("harmonic_lit", false))
+			var r3_ok: bool = bool(sanctuary.room_states.get("RD01_R03", {}).get("anchor_aligned", false))
+			var r5_ok: bool = bool(sanctuary.room_states.get("RD01_R05", {}).get("aligned", false))
+			room_status_lbl.text = "古星锚枢机：3F水位(%s) + 2F回声镜(%s)" % ["达标" if r3_ok else "待6/6", "已对齐" if r5_ok else "待45°"]
+			body_box.add_child(_btn("共鸣启动古星锚总枢机" if not lit6 else "★ 古星锚枢机已点亮", GOLD if (r3_ok and r5_ok) else Color("607679"), INK, func():
+				var res: Dictionary = sanctuary.activate_r06_core()
+				if bool(res.get("ok", false)):
+					anchor_completed.emit(sanctuary.sanctuary_id)
+				_refresh()
+			, Vector2(260, 52), 17))
 
-	# 跨层通道导航按钮（虹吸梯 / 旋梯 / 单向滑道）
+	# 跨层通道导航按钮（虹吸梯 / 旋梯 / 单向滑道 / 捷径梯 / 星桥）
 	for edge in rdef.get("edges", []):
 		var target_id := str(edge.to)
-		var kind_txt: String = str({"siphon_lift": "虹吸梯", "spiral_stair": "旋梯", "one_way_chute": "单向滑道"}.get(str(edge.kind), "通道"))
+		var kind_txt: String = str({"siphon_lift": "虹吸梯", "spiral_stair": "旋梯", "one_way_chute": "单向滑道", "arch_gate": "廊门", "shortcut_ladder": "北侧捷径梯", "star_bridge": "星桥"}.get(str(edge.kind), "通道"))
 		var target_fl := int(sanctuary.rooms_by_id[target_id].get("floor", 1))
 		nav_row.add_child(_btn("乘%s → %dF (%s)" % [kind_txt, target_fl, target_id], SEA, PAPER, func():
 			sanctuary.move_via_edge(target_id)

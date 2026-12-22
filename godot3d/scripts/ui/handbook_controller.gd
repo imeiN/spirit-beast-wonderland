@@ -9,6 +9,8 @@ const FONT = preload("res://data/reader.ttf")
 const Creature = preload("res://scripts/creature.gd")
 const Talent = preload("res://scripts/talents.gd")
 const Learning = preload("res://scripts/core/learning_engine.gd")
+const EcologyScript = preload("res://scripts/core/ecology_engine.gd")
+const ProfScript = preload("res://scripts/core/profession_engine.gd")
 
 const INK = Color("153c45")
 const SEA = Color("155d60")
@@ -220,6 +222,8 @@ func _build_tab_voyage():
 	left_list.add_child(_btn("RD01 · 潮汐星锚三层秘境（3D室内）", GOLD, INK, func(): vertical_slice_requested.emit("RD01"), Vector2(240, 56)))
 	left_list.add_child(_btn("BG01 · 3×4 节拍棋盘首领战", SEA, PAPER, func(): vertical_slice_requested.emit("BG01"), Vector2(240, 56)))
 	left_list.add_child(_btn("EP01 · 棱镜蝶四步观察缔约", MINT, INK, func(): vertical_slice_requested.emit("EP01"), Vector2(240, 56)))
+	left_list.add_child(_btn("WE02 · 三潮 (3,5,7) 紧界反证", GOLD, INK, func(): vertical_slice_requested.emit("WE02"), Vector2(240, 56)))
+	left_list.add_child(_btn("CX01 · 双职融合筹码工坊", SEA, GOLD, func(): vertical_slice_requested.emit("CX01"), Vector2(240, 56)))
 
 	right_detail.add_child(_lbl("当前可推进的并行线索（DAG 开放节点）", INK, 22))
 	var avail: Array = book.available_stages()
@@ -289,7 +293,23 @@ func _show_pet_detail(pet_id: String):
 	if pet_id in book.state.pets:
 		right_detail.add_child(_btn("设为当前同行伙伴", GOLD, INK, func(): pet_equipped.emit(pet_id), Vector2(220, 54)))
 	var squad: Array = book.profile().ecology.get("active_squad", [])
-	right_detail.add_child(_lbl("第二部三槽小队：%s（缺灵兽时自动启用公用器械等价触发）" % [str(squad)], INK, 17))
+	var active_cbs := EcologyScript.get_active_combos(squad)
+	var cb_names := []
+	for cb in active_cbs:
+		cb_names.append(str(cb.id) + " " + str(cb.name))
+	var cat := EcologyScript.load_catalog()
+	var pacts: Dictionary = book.profile().ecology.get("pacts", {})
+	right_detail.add_child(_lbl("第二部生态图鉴：已收录 %d 种（六大谱系） · 已缔约 %d 种" % [cat.get("species", []).size(), pacts.size()], INK, 17))
+	right_detail.add_child(_lbl("当前三槽小队：%s · 激活连携：%s" % [str(squad), "无（可用公用器械兜底）" if cb_names.is_empty() else " / ".join(cb_names)], SEA, 17))
+	# 已缔约灵兽支持 A/B 双分支纯机制进化切换（零数值刷级）
+	if not pacts.is_empty():
+		var first_bid := str(pacts.keys()[0])
+		var cur_br := str(pacts[first_bid].get("branch", "A"))
+		var next_br := "B" if cur_br == "A" else "A"
+		right_detail.add_child(_btn("切换 %s 双分支形态（当前 %s → 切至 %s）" % [first_bid, cur_br, next_br], MINT, INK, func():
+			EcologyScript.set_evolution_branch(book, first_bid, next_br)
+			_show_pet_detail(pet_id)
+		, Vector2(320, 52), 17))
 
 func _build_tab_craft():
 	var adv: Dictionary = book.profile().adventure
@@ -297,10 +317,14 @@ func _build_tab_craft():
 	left_list.add_child(_lbl("当前帽子：%s（共享主角骨架挂件，非整模复制）" % str(book.state.hat), SEA, 18))
 	left_list.add_child(_lbl("星航职阶：第 %d 阶 · 徽章 %d 枚" % [int(adv.get("star_rank", 1)), adv.get("badges", []).size()], INK, 19))
 
-	right_detail.add_child(_lbl("八大职业专精与随身器械（零金币 · 工程筹码制）", INK, 22))
-	var prof_names := ["PR01 水道测绘师", "PR02 潮汐观星手", "PR03 机关修缮匠", "PR04 生态巡察员"]
-	for pn in prof_names:
-		right_detail.add_child(_lbl("• %s — 器械可用，支持零灵兽独立解谜" % pn, SEA, 18))
+	right_detail.add_child(_lbl("八大职业五阶专精与随身器械（零金币 · 工程筹码制）", INK, 21))
+	var profs_saved: Dictionary = adv.get("professions", {})
+	for pr_id in ["PR01", "PR02", "PR03", "PR04", "PR05", "PR06", "PR07", "PR08"]:
+		var meta: Dictionary = ProfScript.PROFESSIONS[pr_id]
+		var rec: Dictionary = profs_saved.get(pr_id, {"tier": 1, "works": []})
+		var tier_n: int = clampi(int(rec.get("tier", 1)), 1, 5)
+		right_detail.add_child(_lbl("• %s %s（%d阶 · 器械：%s）" % [pr_id, str(meta.name), tier_n, str(meta.tool)], SEA, 17))
+	right_detail.add_child(_btn("打开双职融合筹码工坊（CX01–CX04）", GOLD, INK, func(): vertical_slice_requested.emit("CX01"), Vector2(300, 54), 18))
 
 func _build_tab_growth():
 	var lv: int = book.level()
@@ -344,7 +368,11 @@ func _build_tab_growth():
 		["MATH_PART_WHOLE", "等分与和差倍（12题盲测）"],
 		["MATH_MOD_CYCLE", "周期与最小公倍数（12题盲测）"],
 		["MATH_PIGEONHOLE_INFO", "分组编码与抽屉界（12题盲测）"],
-		["SCI_CONTROL_VAR", "单变量对照与缺测（12题盲测）"]
+		["SCI_CONTROL_VAR", "单变量对照与缺测（12题盲测）"],
+		["CN_MULTI_SOURCE", "语文多源文本核证（12题盲测）"],
+		["EN_SHORT_READ", "英语短文信息对照（12题盲测）"],
+		["MATH_PARITY_INVARIANT", "奇偶性与不变量（12题盲测）"],
+		["MATH_GRAPH_PATH", "图论路径与一笔画（12题盲测）"]
 	]
 	for pair in p1_clusters:
 		var cid: String = pair[0]

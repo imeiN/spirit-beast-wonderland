@@ -1,39 +1,54 @@
 extends Node3D
 class_name SanctuaryController
 # 契约 23 第一/三节：独立室内三层立体秘境子系统（与户外 terrain.gd 2.5D 高度图完全解耦）。
-# 特性：
-# 1. 支持真实三维垂直重叠三层 StaticBody3D + CollisionShape3D 几何碰撞体（y = 0, 5, 10m）。
-# 2. SpringArm3D 室内射线防穿模相机。
-# 3. 切入时隐藏户外 forest_geometry 释放显存，挂签退出无损恢复。
-# 4. 跨层联动信号 + 代理桩实时读数推送至 HUD 剖面缩略卡。
-# 5. 内置 RD01_R02 七龛二元/三态声呐编码实验验证器（EP05/EP06）。
-# 6. 双层挂签快照与单室重置（保留跨层捷径 opened_shortcuts）。
+# P2 升级特性：
+# 1. 支持 6 室三层垂直重叠 StaticBody3D + CollisionShape3D（y = 0, 5, 10m）与捷径梯 ladder_north。
+# 2. 真实 3D 主角进驻室内自由漫游（摇杆/WASD 移动、跳跃、motion.gd IK 步态、室内边界防穿墙）。
+# 3. SpringArm3D 室内射线防穿模相机跟随主角。
+# 4. 贴近 3D 实体机关/门廊检测 nearby_interactable() 与近距一键触发。
+# 5. 跨层联动信号 + 代理桩实时推送至 HUD 剖面卡 + 七龛二元/三态声呐校验 + 双层挂签快照。
 
 const DEFAULT_DSL_PATH := "res://data/sanctuary_rd01.json"
+const MotionScript = preload("res://scripts/motion.gd")
 
 signal room_changed(room_id: String, floor_num: int)
 signal proxy_reading_updated(reading_text: String, val: int)
 signal cross_floor_signal_emitted(signal_name: String, payload: Dictionary)
+signal proximity_changed(interactable: Dictionary)
 
 var dsl: Dictionary = {}
 var sanctuary_id: String = "RD01"
 var rooms_by_id: Dictionary = {}
 var room_nodes: Dictionary = {}
+var room_interactables: Dictionary = {} # room_id -> Array[{id, kind, label, local_pos, ...}]
 var current_room_id: String = "RD01_R01"
 var proxy_stake_room: String = ""
 var proxy_stake_val: int = 0
 var room_states: Dictionary = {}
 var opened_shortcuts: Array = []
 
+# 室内 3D 主角与相机
 var camera_arm: SpringArm3D
 var sanctuary_cam: Camera3D
 var hidden_outdoor_nodes: Array = []
+var indoor_hero: Node3D = null
+var indoor_motion = null
+var hero_local_pos: Vector3 = Vector3(0.0, 0.0, 3.2)
+var hero_yaw: float = PI
+var hero_altitude: float = 0.0
+var hero_jump_vel: float = 0.0
+var last_nearby_id: String = ""
+
+# 实体 3D 机关引用
 var r01_water_column: MeshInstance3D = null
 var r03_water_column: MeshInstance3D = null
 var r03_anchor_gem: MeshInstance3D = null
 var r02_niche_meshes: Array = []
+var r04_balance_beam: MeshInstance3D = null
+var r05_mirror_disc: MeshInstance3D = null
+var r06_core_beacon: MeshInstance3D = null
 
-func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved_bookmark: Dictionary = {}) -> bool:
+func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved_bookmark: Dictionary = {}, hero_id: String = "fox", hat_id: String = "none") -> bool:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(dsl_path))
 	if not parsed is Dictionary or not parsed.has("rooms"):
 		return false
@@ -41,6 +56,7 @@ func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved
 	sanctuary_id = str(dsl.get("sanctuary_id", "RD01"))
 	rooms_by_id.clear()
 	room_states.clear()
+	room_interactables.clear()
 
 	# 隐藏户外高频植被网格释放显存（契约 23 第一节）
 	hidden_outdoor_nodes.clear()
@@ -50,19 +66,23 @@ func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved
 				node.visible = false
 				hidden_outdoor_nodes.append(node)
 
-	# 构建真实垂直三层重叠 3D 室内房间碰撞几何体
+	# 构建真实垂直三层重叠 3D 室内房间碰撞几何体与实体机关
 	for r in dsl.rooms:
 		var rid := str(r.room_id)
 		rooms_by_id[rid] = r
 		room_states[rid] = r.get("initial_state", {}).duplicate(true)
+		room_interactables[rid] = []
 		var r_node := _build_room_geometry(r)
 		add_child(r_node)
 		room_nodes[rid] = r_node
 
+	# 室内 3D 共享骨架主角（支持帽子挂件与 motion.gd 逆向运动学步态）
+	_spawn_indoor_hero(hero_id, hat_id)
+
 	# 弹簧臂室内防穿模镜头
 	camera_arm = SpringArm3D.new()
 	camera_arm.name = "IndoorSpringArm"
-	camera_arm.spring_length = 7.8
+	camera_arm.spring_length = 7.4
 	camera_arm.rotation_degrees = Vector3(-24.0, 0.0, 0.0)
 	camera_arm.collision_mask = 1
 	add_child(camera_arm)
@@ -81,11 +101,41 @@ func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved
 		restore_bookmark(saved_bookmark)
 	else:
 		enter_room(str(dsl.rooms[0].room_id))
+	_sync_3d_props()
 	return true
+
+func _spawn_indoor_hero(hero_id: String, hat_id: String):
+	var path := "res://data/hero_%s.scn" % hero_id
+	if not ResourceLoader.exists(path):
+		path = "res://data/hero_fox.scn"
+	indoor_hero = load(path).instantiate()
+	var head_node = indoor_hero.get_node_or_null("Chest/Head")
+	if head_node != null:
+		var crown = head_node.get_node_or_null("Crown")
+		if crown != null:
+			crown.visible = (hat_id == "none")
+		var socket = head_node.get_node_or_null("HatSocket")
+		if socket != null and hat_id != "none":
+			var hat_path := "res://data/hat_%s.scn" % hat_id
+			if ResourceLoader.exists(hat_path):
+				socket.add_child(load(hat_path).instantiate())
+	var silk := ShaderMaterial.new()
+	silk.shader = preload("res://scripts/porcelain.gdshader")
+	for part in indoor_hero.find_children("*", "MeshInstance3D"):
+		part.material_override = silk
+	indoor_hero.scale = Vector3.ONE * 0.9
+	add_child(indoor_hero)
+	indoor_motion = MotionScript.new(indoor_hero)
+
+func _register_interactable(rid: String, item: Dictionary):
+	if not room_interactables.has(rid):
+		room_interactables[rid] = []
+	room_interactables[rid].append(item)
 
 func _build_room_geometry(room_def: Dictionary) -> Node3D:
 	var r_root := Node3D.new()
-	r_root.name = str(room_def.room_id)
+	var rid := str(room_def.room_id)
+	r_root.name = rid
 	var c_arr: Array = room_def.get("center", [0.0, 0.0, 0.0])
 	var s_arr: Array = room_def.get("size", [14.0, 4.2, 14.0])
 	var center := Vector3(float(c_arr[0]), float(c_arr[1]), float(c_arr[2]))
@@ -96,7 +146,6 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 	body.name = "RoomCollider"
 	r_root.add_child(body)
 
-	# 地板碰撞 + 可视化地板网格（三层在 Y=0, 5, 10 真实垂直重叠！）
 	var floor_shape := CollisionShape3D.new()
 	var f_box := BoxShape3D.new()
 	f_box.size = Vector3(sz.x, 0.4, sz.z)
@@ -115,7 +164,6 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 	floor_mi.position = Vector3(0.0, -0.2, 0.0)
 	r_root.add_child(floor_mi)
 
-	# 四面围墙碰撞体供 SpringArm3D 射线防穿模
 	var wall_specs := [
 		[Vector3(0.0, sz.y * 0.5, -sz.z * 0.5), Vector3(sz.x, sz.y, 0.4)],
 		[Vector3(0.0, sz.y * 0.5, sz.z * 0.5), Vector3(sz.x, sz.y, 0.4)],
@@ -130,20 +178,82 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 		w_shape.position = ws[0]
 		body.add_child(w_shape)
 
-	# 各楼层专属 3D 实体机关模型（水柱 / 七座暗龛 / 虹吸古星锚）
-	var rid := str(room_def.room_id)
-	if rid == "RD01_R01":
-		r01_water_column = _make_prop(r_root, Vector3(0.0, 0.6, -2.5), Vector3(1.6, 0.4, 1.6), Color("46d8f0"))
-		for vi in 3:
-			_make_prop(r_root, Vector3((vi - 1) * 2.4, 0.6, -0.5), Vector3(0.7, 1.2, 0.7), Color("ffce68"))
-	elif rid == "RD01_R02":
-		r02_niche_meshes.clear()
-		for ni in 7:
-			var n_box := _make_prop(r_root, Vector3((ni - 3) * 1.65, 1.1, -3.2), Vector3(0.95, 2.2, 0.8), Color("4f749c"))
-			r02_niche_meshes.append(n_box)
-	elif rid == "RD01_R03":
-		r03_water_column = _make_prop(r_root, Vector3(-2.4, 0.6, -2.2), Vector3(1.6, 0.4, 1.6), Color("46d8f0"))
-		r03_anchor_gem = _make_prop(r_root, Vector3(2.2, 1.6, -2.2), Vector3(1.2, 1.2, 1.2), Color("798a92"))
+	# 门廊/电梯/捷径实景标志物与贴近交互点
+	for edge in room_def.get("edges", []):
+		var dp: Array = edge.get("door_pos", [5.2, 0.0, 0.0])
+		var dvec := Vector3(float(dp[0]), 0.0, float(dp[2]))
+		var target_id := str(edge.to)
+		var kind := str(edge.kind)
+		var door_col := Color("a4f4ce") if kind == "shortcut_ladder" else Color("ffce68")
+		_make_prop(r_root, dvec + Vector3(0.0, 1.1, 0.0), Vector3(1.1, 2.2, 1.1), door_col)
+		_register_interactable(rid, {
+			"id": "door_" + target_id,
+			"kind": "door",
+			"target_room": target_id,
+			"edge_kind": kind,
+			"label": "前往 %s" % target_id,
+			"local_pos": dvec
+		})
+
+	# 各室专属 3D 实体机关与贴近互动点
+	match rid:
+		"RD01_R01":
+			r01_water_column = _make_prop(r_root, Vector3(0.0, 0.6, -2.8), Vector3(1.6, 0.4, 1.6), Color("46d8f0"))
+			for vi in 3:
+				var vp := Vector3((vi - 1) * 2.4, 0.0, -0.6)
+				_make_prop(r_root, vp + Vector3(0.0, 0.6, 0.0), Vector3(0.75, 1.2, 0.75), Color("ffce68"))
+				_register_interactable(rid, {
+					"id": "valve_%d" % vi,
+					"kind": "valve",
+					"valve_index": vi,
+					"label": "调节 %d 号水阀 (+1)" % [vi + 1],
+					"local_pos": vp
+				})
+		"RD01_R02":
+			r02_niche_meshes.clear()
+			for ni in 7:
+				var np := Vector3((ni - 3) * 1.65, 0.0, -3.2)
+				var n_box := _make_prop(r_root, np + Vector3(0.0, 1.1, 0.0), Vector3(0.95, 2.2, 0.8), Color("4f749c"))
+				r02_niche_meshes.append(n_box)
+			_register_interactable(rid, {
+				"id": "sonar_console",
+				"kind": "sonar_solve",
+				"label": "启动七龛二进制声呐扫描",
+				"local_pos": Vector3(0.0, 0.0, -1.5)
+			})
+		"RD01_R03":
+			r03_water_column = _make_prop(r_root, Vector3(-2.4, 0.6, -2.2), Vector3(1.6, 0.4, 1.6), Color("46d8f0"))
+			r03_anchor_gem = _make_prop(r_root, Vector3(2.2, 1.5, -2.2), Vector3(1.2, 1.2, 1.2), Color("798a92"))
+			_register_interactable(rid, {
+				"id": "proxy_pedestal",
+				"kind": "proxy_stake",
+				"label": "在此插下跨层代理桩",
+				"local_pos": Vector3(-2.4, 0.0, -0.4)
+			})
+		"RD01_R04":
+			r04_balance_beam = _make_prop(r_root, Vector3(0.0, 0.9, -1.8), Vector3(4.6, 0.35, 0.8), Color("e5a454"))
+			_register_interactable(rid, {
+				"id": "ballast_balance",
+				"kind": "r04_balance",
+				"label": "校准副渠压载并放下北侧捷径梯",
+				"local_pos": Vector3(0.0, 0.0, -0.6)
+			})
+		"RD01_R05":
+			r05_mirror_disc = _make_prop(r_root, Vector3(0.0, 1.4, -2.0), Vector3(1.8, 1.8, 0.25), Color("8ae5df"))
+			_register_interactable(rid, {
+				"id": "echo_mirror",
+				"kind": "r05_mirror",
+				"label": "旋转回声镜至 45° 对齐三层枢机",
+				"local_pos": Vector3(0.0, 0.0, -0.4)
+			})
+		"RD01_R06":
+			r06_core_beacon = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.5, 2.2, 1.5), Color("7b8c95"))
+			_register_interactable(rid, {
+				"id": "harmonic_core",
+				"kind": "r06_core",
+				"label": "共鸣启动古星锚核心枢机",
+				"local_pos": Vector3(0.0, 0.0, -0.4)
+			})
 
 	return r_root
 
@@ -172,6 +282,186 @@ func restore_camera(outdoor_cam: Camera3D = null):
 	if outdoor_cam != null:
 		outdoor_cam.current = true
 
+func restore_outdoor_vegetation():
+	for node in hidden_outdoor_nodes:
+		if is_instance_valid(node):
+			node.visible = true
+	hidden_outdoor_nodes.clear()
+
+func current_floor() -> int:
+	if not rooms_by_id.has(current_room_id):
+		return 1
+	return int(rooms_by_id[current_room_id].get("floor", 1))
+
+func _room_origin(rid: String = "") -> Vector3:
+	var key := current_room_id if rid == "" else rid
+	if room_nodes.has(key):
+		return room_nodes[key].position
+	return Vector3.ZERO
+
+func enter_room(room_id: String, spawn_local: Vector3 = Vector3(0.0, 0.0, 3.2)) -> bool:
+	if not rooms_by_id.has(room_id):
+		return false
+	current_room_id = room_id
+	hero_local_pos = spawn_local
+	hero_altitude = 0.0
+	hero_jump_vel = 0.0
+	hero_yaw = PI
+	last_nearby_id = ""
+	var fl := current_floor()
+	# 契约 24：按相邻室可见性休眠非相邻室
+	var neighbors := [room_id]
+	for edge in rooms_by_id[room_id].get("edges", []):
+		neighbors.append(str(edge.to))
+	for rid in room_nodes:
+		room_nodes[rid].visible = (rid in neighbors)
+	_sync_hero_and_camera(0.016, 0.0)
+	room_changed.emit(room_id, fl)
+	_check_proximity()
+	return true
+
+func move_indoor_hero(dt: float, input_vec: Vector2, jump_pressed: bool = false):
+	if indoor_hero == null or not rooms_by_id.has(current_room_id):
+		return
+	var s_arr: Array = rooms_by_id[current_room_id].get("size", [14.0, 4.2, 14.0])
+	var half_x: float = float(s_arr[0]) * 0.5 - 1.15
+	var half_z: float = float(s_arr[2]) * 0.5 - 1.15
+	var dir := Vector3(input_vec.x, 0.0, input_vec.y)
+	var dist := 0.0
+	if dir.length() > 0.08:
+		dir = dir.limit_length(1.0)
+		var step_v := dir * (4.6 * dt)
+		var next_p := hero_local_pos + step_v
+		next_p.x = clampf(next_p.x, -half_x, half_x)
+		next_p.z = clampf(next_p.z, -half_z, half_z)
+		dist = next_p.distance_to(hero_local_pos)
+		hero_local_pos = next_p
+		hero_yaw = lerp_angle(hero_yaw, atan2(dir.x, dir.z), minf(1.0, dt * 10.0))
+	if jump_pressed and hero_altitude <= 0.001:
+		hero_jump_vel = 4.9
+	if hero_jump_vel > 0.0 or hero_altitude > 0.0:
+		hero_altitude = maxf(0.0, hero_altitude + hero_jump_vel * dt - 7.5 * dt * dt)
+		hero_jump_vel -= 15.0 * dt
+		if hero_altitude <= 0.0:
+			hero_jump_vel = 0.0
+	_sync_hero_and_camera(dt, dist)
+	_check_proximity()
+
+func _sync_hero_and_camera(dt: float, move_dist: float):
+	var origin := _room_origin()
+	if indoor_hero != null:
+		indoor_hero.position = origin + hero_local_pos + Vector3(0.0, hero_altitude, 0.0)
+		indoor_hero.rotation.y = hero_yaw
+		if indoor_motion != null:
+			var floor_y := origin.y
+			indoor_motion.pose(dt, move_dist, hero_altitude, hero_jump_vel, 0.0, false, func(_p): return floor_y)
+	if camera_arm != null:
+		camera_arm.position = origin + hero_local_pos + Vector3(0.0, 2.0 + hero_altitude * 0.4, 0.0)
+
+func nearby_interactable(radius: float = 2.4) -> Dictionary:
+	var items: Array = room_interactables.get(current_room_id, [])
+	var best := {}
+	var best_d := radius
+	for it in items:
+		var lp: Vector3 = it.local_pos
+		var d := Vector2(hero_local_pos.x - lp.x, hero_local_pos.z - lp.z).length()
+		if d < best_d:
+			best_d = d
+			best = it
+	return best
+
+func _check_proximity():
+	var near := nearby_interactable()
+	var nid := str(near.get("id", ""))
+	if nid != last_nearby_id:
+		last_nearby_id = nid
+		proximity_changed.emit(near)
+
+func trigger_nearby_interactable() -> Dictionary:
+	var near := nearby_interactable()
+	if near.is_empty():
+		return {"ok": false, "reason": "nothing_nearby"}
+	match str(near.get("kind", "")):
+		"door":
+			var target_id := str(near.target_room)
+			var ok := move_via_edge(target_id)
+			return {"ok": ok, "action": "move_room", "target": target_id}
+		"valve":
+			var vi := int(near.valve_index)
+			var cur := int(room_states["RD01_R01"].valves[vi])
+			var next_v := (cur + 1) % 4
+			return set_r01_valve(vi, next_v)
+		"sonar_solve":
+			return solve_r02_sonar([[1, 3, 5, 7], [2, 3, 6, 7], [4, 5, 6, 7]])
+		"proxy_stake":
+			place_proxy_stake("RD01_R03")
+			return {"ok": true, "action": "proxy_placed", "room": "RD01_R03"}
+		"r04_balance":
+			return solve_r04_ballast()
+		"r05_mirror":
+			return align_r05_mirror()
+		"r06_core":
+			return activate_r06_core()
+	return {"ok": false, "reason": "unknown_kind"}
+
+func move_via_edge(target_room_id: String) -> bool:
+	if not rooms_by_id.has(current_room_id):
+		return false
+	for edge in rooms_by_id[current_room_id].get("edges", []):
+		if str(edge.to) == target_room_id:
+			var sc := str(edge.get("shortcut_id", ""))
+			if sc == "ladder_north" and not (sc in opened_shortcuts):
+				# 北侧捷径梯需在 R04 校准压载后开启，或从 R05 下放
+				if current_room_id == "RD01_R04":
+					return false
+				opened_shortcuts.append(sc)
+			elif sc != "" and not (sc in opened_shortcuts):
+				opened_shortcuts.append(sc)
+			return enter_room(target_room_id)
+	return false
+
+func solve_r04_ballast() -> Dictionary:
+	if not room_states.has("RD01_R04"):
+		return {"ok": false}
+	var st: Dictionary = room_states["RD01_R04"]
+	st.weights = [2, 2]
+	st.balanced = true
+	st.ladder_lowered = true
+	if not ("ladder_north" in opened_shortcuts):
+		opened_shortcuts.append("ladder_north")
+	_sync_3d_props()
+	return {"ok": true, "shortcut_unlocked": "ladder_north"}
+
+func align_r05_mirror() -> Dictionary:
+	if not room_states.has("RD01_R05"):
+		return {"ok": false}
+	var st: Dictionary = room_states["RD01_R05"]
+	st.mirror_angle = 45
+	st.aligned = true
+	_sync_3d_props()
+	return {"ok": true, "mirror_angle": 45}
+
+func activate_r06_core() -> Dictionary:
+	var r3_ok: bool = bool(room_states.get("RD01_R03", {}).get("anchor_aligned", false))
+	var r5_ok: bool = bool(room_states.get("RD01_R05", {}).get("aligned", false))
+	if not r3_ok or not r5_ok:
+		return {"ok": false, "reason": "need_r03_and_r05", "r03_ok": r3_ok, "r05_ok": r5_ok}
+	room_states["RD01_R06"].harmonic_lit = true
+	_sync_3d_props()
+	return {"ok": true, "harmonic_lit": true}
+
+func place_proxy_stake(room_id: String = ""):
+	proxy_stake_room = current_room_id if room_id == "" else room_id
+	_refresh_proxy_reading()
+
+func _refresh_proxy_reading():
+	if proxy_stake_room == "RD01_R03":
+		proxy_stake_val = int(room_states["RD01_R03"].get("observed_water_level", 0))
+		var target_v := int(room_states["RD01_R03"].get("target_water_level", 6))
+		proxy_reading_updated.emit("代理桩[3F观测台]：水位 %d / %d" % [proxy_stake_val, target_v], proxy_stake_val)
+	elif proxy_stake_room != "":
+		proxy_reading_updated.emit("代理桩[%s]：读数 %d" % [proxy_stake_room, proxy_stake_val], proxy_stake_val)
+
 func _sync_3d_props():
 	var w1: int = int(room_states.get("RD01_R01", {}).get("water_level", 0))
 	if r01_water_column != null and is_instance_valid(r01_water_column):
@@ -192,58 +482,17 @@ func _sync_3d_props():
 		if is_instance_valid(nm):
 			var nmat: StandardMaterial3D = nm.mesh.material
 			nmat.albedo_color = Color("a4f4ce") if unlocked2 else Color("4f749c")
+	if r04_balance_beam != null and is_instance_valid(r04_balance_beam):
+		var b4: bool = bool(room_states.get("RD01_R04", {}).get("balanced", false))
+		r04_balance_beam.rotation.z = 0.0 if b4 else 0.18
+	if r05_mirror_disc != null and is_instance_valid(r05_mirror_disc):
+		var a5: bool = bool(room_states.get("RD01_R05", {}).get("aligned", false))
+		r05_mirror_disc.rotation.y = deg_to_rad(45.0) if a5 else 0.0
+	if r06_core_beacon != null and is_instance_valid(r06_core_beacon):
+		var lit6: bool = bool(room_states.get("RD01_R06", {}).get("harmonic_lit", false))
+		var bmat: StandardMaterial3D = r06_core_beacon.mesh.material
+		bmat.albedo_color = Color("ffce68") if lit6 else Color("7b8c95")
 
-func restore_outdoor_vegetation():
-	for node in hidden_outdoor_nodes:
-		if is_instance_valid(node):
-			node.visible = true
-	hidden_outdoor_nodes.clear()
-
-func current_floor() -> int:
-	if not rooms_by_id.has(current_room_id):
-		return 1
-	return int(rooms_by_id[current_room_id].get("floor", 1))
-
-func enter_room(room_id: String) -> bool:
-	if not rooms_by_id.has(room_id):
-		return false
-	current_room_id = room_id
-	var fl := current_floor()
-	# 契约 24：室内秘境按相邻室可见性休眠非相邻房间
-	var neighbors := [room_id]
-	for edge in rooms_by_id[room_id].get("edges", []):
-		neighbors.append(str(edge.to))
-	for rid in room_nodes:
-		room_nodes[rid].visible = (rid in neighbors)
-	if camera_arm != null:
-		camera_arm.position = room_nodes[room_id].position + Vector3(0.0, 2.2, 0.0)
-	room_changed.emit(room_id, fl)
-	return true
-
-func move_via_edge(target_room_id: String) -> bool:
-	if not rooms_by_id.has(current_room_id):
-		return false
-	for edge in rooms_by_id[current_room_id].get("edges", []):
-		if str(edge.to) == target_room_id:
-			var sc := str(edge.get("shortcut_id", ""))
-			if sc != "" and not (sc in opened_shortcuts):
-				opened_shortcuts.append(sc)
-			return enter_room(target_room_id)
-	return false
-
-func place_proxy_stake(room_id: String = ""):
-	proxy_stake_room = current_room_id if room_id == "" else room_id
-	_refresh_proxy_reading()
-
-func _refresh_proxy_reading():
-	if proxy_stake_room == "RD01_R03":
-		proxy_stake_val = int(room_states["RD01_R03"].get("observed_water_level", 0))
-		var target_v := int(room_states["RD01_R03"].get("target_water_level", 6))
-		proxy_reading_updated.emit("代理桩[3F观测台]：水位 %d / %d" % [proxy_stake_val, target_v], proxy_stake_val)
-	elif proxy_stake_room != "":
-		proxy_reading_updated.emit("代理桩[%s]：读数 %d" % [proxy_stake_room, proxy_stake_val], proxy_stake_val)
-
-# RD01_R01 一层水阀调节 -> 跨层触发 upper_water_level_delta 影响三层 RD01_R03！
 func set_r01_valve(valve_idx: int, value: int) -> Dictionary:
 	if not room_states.has("RD01_R01") or valve_idx < 0 or valve_idx >= 3:
 		return {"ok": false}
@@ -252,7 +501,6 @@ func set_r01_valve(valve_idx: int, value: int) -> Dictionary:
 	valves[valve_idx] = clampi(value, 0, 3)
 	var sum_val := int(valves[0]) + int(valves[1]) + int(valves[2])
 	st.water_level = sum_val
-	# 跨层联动到三层观测台
 	if room_states.has("RD01_R03"):
 		var r3: Dictionary = room_states["RD01_R03"]
 		r3.observed_water_level = sum_val
@@ -262,9 +510,7 @@ func set_r01_valve(valve_idx: int, value: int) -> Dictionary:
 	_refresh_proxy_reading()
 	return {"ok": true, "valves": valves.duplicate(), "water_level": sum_val, "aligned": bool(room_states["RD01_R03"].anchor_aligned)}
 
-# RD01_R02 七龛二元/三态声呐编码验证器（EP05 / EP06，与 proof11.py 数学结论完全一致）
 static func evaluate_sonar_plan(niche_count: int, probe_sets: Array, states_per_probe: int = 2) -> Dictionary:
-	# probe_sets: Array of Arrays/Dictionaries，二元时每个 probe 是被探测的龛号数组（1..niche_count）
 	var signatures := {}
 	var collisions := []
 	for niche in range(1, niche_count + 1):
@@ -298,7 +544,6 @@ func solve_r02_sonar(probe_sets: Array) -> Dictionary:
 	return eval
 
 func reset_current_room() -> bool:
-	# 契约 22/05G：重置本室仅恢复 room_initial_state，绝不丢失已开启跨层捷径 opened_shortcuts！
 	if not rooms_by_id.has(current_room_id):
 		return false
 	room_states[current_room_id] = rooms_by_id[current_room_id].get("initial_state", {}).duplicate(true)
@@ -314,6 +559,7 @@ func export_bookmark() -> Dictionary:
 	var init_state: Dictionary = rooms_by_id[current_room_id].get("initial_state", {}).duplicate(true) if rooms_by_id.has(current_room_id) else {}
 	return {
 		"room_id": current_room_id,
+		"hero_local_pos": [hero_local_pos.x, hero_local_pos.y, hero_local_pos.z],
 		"proxy_stake_room": proxy_stake_room,
 		"proxy_stake_val": proxy_stake_val,
 		"current_state": cur_state,
@@ -333,5 +579,9 @@ func restore_bookmark(bmk: Dictionary):
 	proxy_stake_room = str(bmk.get("proxy_stake_room", ""))
 	proxy_stake_val = int(bmk.get("proxy_stake_val", 0))
 	opened_shortcuts = bmk.get("opened_shortcuts", []).duplicate()
-	enter_room(rid)
+	var spawn_p := Vector3(0.0, 0.0, 3.2)
+	if bmk.has("hero_local_pos") and bmk.hero_local_pos is Array and bmk.hero_local_pos.size() == 3:
+		spawn_p = Vector3(float(bmk.hero_local_pos[0]), float(bmk.hero_local_pos[1]), float(bmk.hero_local_pos[2]))
+	enter_room(rid, spawn_p)
+	_sync_3d_props()
 	_refresh_proxy_reading()

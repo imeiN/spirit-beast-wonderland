@@ -28,6 +28,56 @@ const SPEC_EC09 := {
 	]
 }
 
+const CATALOG_PATH := "res://data/ecology_catalog.json"
+
+const SPEC_EC34 := {
+	"beast_id": "EC34",
+	"name": "盐晶晶背螺",
+	"lineage": "潮汐外海谱系",
+	"true_preference": {"color": "salt", "light": "bright", "humidity": "mist"},
+	"target_variable": "light", # EP02：固定盐晶与微湿，单变量检验强光是否必要！
+	"traces": [
+		{"id": "S1", "text": "退潮后的向阳盐晶石上常见细小螺纹，背阴盐石几乎未见停留"},
+		{"id": "S2", "text": "无盐晶的礁石无论光照强弱均无盐晶晶背螺靠近"}
+	],
+	"hypotheses": [
+		{"id": "H_ANY_ROCK", "text": "只要是石头，不管有没有盐晶和阳光都会吸引它", "valid": false},
+		{"id": "H_LIGHT_WITH_SALT", "text": "在固定「有盐晶 + 微湿」条件下，强光显著吸引盐晶晶背螺（未测盐度梯度待续验）", "valid": true}
+	]
+}
+
+static func load_catalog() -> Dictionary:
+	if not FileAccess.file_exists(CATALOG_PATH):
+		return {"species": [], "combos": []}
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(CATALOG_PATH))
+	return parsed if parsed is Dictionary else {"species": [], "combos": []}
+
+static func get_active_combos(squad_ids: Array) -> Array:
+	var cat := load_catalog()
+	var active := []
+	for cb in cat.get("combos", []):
+		var req: Array = cb.get("members", [])
+		var ok := not req.is_empty()
+		for m in req:
+			if not (str(m) in squad_ids):
+				ok = false
+				break
+		if ok:
+			active.append(cb)
+	return active
+
+static func set_evolution_branch(book, beast_id: String, branch: String) -> Dictionary:
+	if book == null or not (branch in ["A", "B"]):
+		return {"ok": false, "reason": "invalid_branch"}
+	var pacts: Dictionary = book.profile().ecology.pacts
+	if not pacts.has(beast_id):
+		pacts[beast_id] = {"stage": "grown", "branch": branch, "nickname": beast_id, "coops": 1}
+	else:
+		pacts[beast_id].branch = branch
+		pacts[beast_id].stage = "dual"
+	book.save()
+	return {"ok": true, "beast_id": beast_id, "branch": branch, "stage": str(pacts[beast_id].stage)}
+
 var spec: Dictionary = {}
 var step: int = Step.OBSERVE_TRACES
 var collected_traces: Array = []

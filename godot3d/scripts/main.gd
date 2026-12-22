@@ -14,6 +14,7 @@ const BossBoardScene=preload("res://ui/boss_board_layer.tscn")
 const SanctuaryPanelScene=preload("res://ui/sanctuary_panel_layer.tscn")
 const BlindAssessmentScene=preload("res://ui/blind_assessment_layer.tscn")
 const EcologyObserveScene=preload("res://ui/ecology_observe_layer.tscn")
+const ProfessionWorkshopScene=preload("res://ui/profession_workshop_layer.tscn")
 const INK=Color("153c45")
 const SEA=Color("155d60")
 const PAPER=Color("fff9e6")
@@ -88,6 +89,7 @@ var boss_board_layer=null
 var sanctuary_panel_layer=null
 var blind_assessment_layer=null
 var ecology_observe_layer=null
+var profession_workshop_layer=null
 var sanctuary_ctrl=null
 var board_battle=null
 var boss_waiting_workbench:bool=false
@@ -269,6 +271,14 @@ func _setup_modular_v2():
 		_sync_input_arbiter_zones()
 	)
 
+	profession_workshop_layer=ProfessionWorkshopScene.instantiate()
+	ui_v2_layer.add_child(profession_workshop_layer)
+	profession_workshop_layer.closed.connect(func():
+		if game_root: game_root.close_overlay()
+		if screen=="explore": _set_web_journey_tag("探索")
+		_sync_input_arbiter_zones()
+	)
+
 func _set_web_journey_tag(tag:String):
 	if OS.has_feature("web"):
 		var doc=JavaScriptBridge.get_interface("document")
@@ -287,6 +297,7 @@ func _sync_input_arbiter_zones():
 		or (boss_board_layer and boss_board_layer.visible)
 		or (blind_assessment_layer and blind_assessment_layer.visible)
 		or (ecology_observe_layer and ecology_observe_layer.visible)
+		or (profession_workshop_layer and profession_workshop_layer.visible)
 	)
 
 func enable_hud_v2(enabled:bool):
@@ -366,17 +377,30 @@ func open_ecology_observe():
 	_set_web_journey_tag("灵兽生态观察")
 	_sync_input_arbiter_zones()
 
+func open_profession_workshop(project_id:String="CX01"):
+	if profession_workshop_layer==null or game_root==null: return
+	_release_active_preview()
+	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"workshop":project_id},true)
+	profession_workshop_layer.open_workshop(book,project_id)
+	_set_web_journey_tag("双职筹码工坊")
+	_sync_input_arbiter_zones()
+
 func _on_vertical_slice_requested(slice_id:String):
 	handbook_2.close_handbook()
 	match slice_id:
 		"WE01":
 			open_workbench()
+		"WE02":
+			open_workbench()
+			if workbench_layer: workbench_layer.open_we02_tight_bound()
 		"RD01":
 			enter_sanctuary_slice("RD01")
 		"BG01":
 			enter_boss_board_slice("BG01")
 		"EP01":
 			open_ecology_observe()
+		"CX01":
+			open_profession_workshop("CX01")
 		_:
 			open_workbench()
 
@@ -389,7 +413,7 @@ func enter_sanctuary_slice(sanctuary_id:String="RD01"):
 	sanctuary_ctrl.name="Sanctuary_"+sanctuary_id
 	add_child(sanctuary_ctrl)
 	var bmk:Dictionary=book.get_sanctuary_bookmark(sanctuary_id)
-	sanctuary_ctrl.setup("res://data/sanctuary_rd01.json",self,bmk)
+	sanctuary_ctrl.setup("res://data/sanctuary_rd01.json",self,bmk,selected,book.state.hat)
 	sanctuary_ctrl.activate_camera(cam)
 	sanctuary_ctrl.room_changed.connect(func(rid,fl):
 		if game_root:
@@ -1214,6 +1238,8 @@ func _unhandled_input(e):
 					blind_assessment_layer.close_panel()
 				elif ecology_observe_layer and ecology_observe_layer.visible:
 					ecology_observe_layer._on_close()
+				elif profession_workshop_layer and profession_workshop_layer.visible:
+					profession_workshop_layer.close_workshop()
 				elif boss_board_layer and boss_board_layer.visible:
 					boss_board_layer._on_exit_pressed()
 				elif handbook_2 and handbook_2.visible:
@@ -1224,10 +1250,16 @@ func _unhandled_input(e):
 			"key":
 				if screen=="explore":
 					match str(cmd.get("key","")):
-						"jump": jump()
+						"jump":
+							if sanctuary_ctrl!=null and is_instance_valid(sanctuary_ctrl):
+								sanctuary_ctrl.move_indoor_hero(0.016,Vector2.ZERO,true)
+							else: jump()
 						"guide": guide()
 						"interact":
-							if encounters.active: encounters.act()
+							if sanctuary_ctrl!=null and is_instance_valid(sanctuary_ctrl):
+								sanctuary_ctrl.trigger_nearby_interactable()
+								if sanctuary_panel_layer: sanctuary_panel_layer._refresh()
+							elif encounters.active: encounters.act()
 							else: talk()
 						"handbook": open_handbook_v2(0)
 				return
@@ -1373,6 +1405,11 @@ func _process(dt):
 	if portrait:
 		portrait.animate(step)
 		portrait.rotation.y=.22*sin(elapsed*1.35)
+	if sanctuary_ctrl!=null and is_instance_valid(sanctuary_ctrl) and game_root!=null and game_root.current_state==GameRootScript.UiState.SANCTUARY_ACTIVE:
+		var kdir:=Vector2(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
+		var pdir:Vector2=hud_layer.pad_control.vector if (hud_layer and hud_layer.pad_control) else Vector2.ZERO
+		sanctuary_ctrl.move_indoor_hero(minf(dt,.06),(kdir+pdir).limit_length(1.0),false)
+		return
 	if game_root!=null and game_root.world_time_frozen:
 		return
 	if screen=="explore" and land.dawn:

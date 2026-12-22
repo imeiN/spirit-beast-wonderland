@@ -1,0 +1,1357 @@
+{
+  "bank_version": 2,
+  "exposure_scope": "blind_reserved",
+  "clusters": [
+    "CN_MULTI_SOURCE",
+    "EN_SHORT_READ",
+    "MATH_PARITY_INVARIANT",
+    "MATH_GRAPH_PATH"
+  ],
+  "total_items": 48,
+  "items": [
+    {
+      "item_id": "RES_CN_MS_01",
+      "cluster_id": "CN_MULTI_SOURCE",
+      "behavior_ids": [
+        "C12",
+        "C14"
+      ],
+      "family_id": "FAM_CN_CROSSCHECK",
+      "variant_root": "V_CN_BRIDGE_LOG",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "《修桥日记》写“周二木桥缺3块板”，《水运单》写“周三新运来3块松木板并铺好”。周四木桥能通行吗？",
+      "choices": [
+        "能通行，两份记录合起来说明缺口已于周三补齐",
+        "不能通行，日记说缺板就一直缺",
+        "无法判断，两份记录互相矛盾"
+      ],
+      "answer_index": 0,
+      "light_hint": "把两份记录按时间顺序（周二→周三→周四）串起来看。",
+      "full_solution": "周二缺3块，周三补齐3块，两份来源时间衔接一致，故周四可通行。"
+    },
+    {
+      "item_id": "RES_CN_MS_02",
+      "cluster_id": "CN_MULTI_SOURCE",
+      "behavior_ids": [
+        "C12",
+        "C15"
+      ],
+      "family_id": "FAM_CN_CROSSCHECK",
+      "variant_root": "V_CN_TIME_CONFLICT",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "告示牌写“花谷水车每日 08:00 启动”，但河狸口述“今天风大，水车提前到 07:30 试转”。若 07:45 听到水车声，最合理的解释是？",
+      "choices": [
+        "采用今日现场口述，风大提前试转与声响吻合",
+        "告示牌错了，水车其实 24 小时都在转",
+        "一定是听错了，不可能有声音"
+      ],
+      "answer_index": 0,
+      "light_hint": "区分常态规则（告示牌）和当日临时调整（现场口述）。",
+      "full_solution": "常态告示遇临时变更时，应结合当日现场证词综合核证。"
+    },
+    {
+      "item_id": "RES_CN_MS_03",
+      "cluster_id": "CN_MULTI_SOURCE",
+      "behavior_ids": [
+        "C13",
+        "C16"
+      ],
+      "family_id": "FAM_CN_FACT_OPINION",
+      "variant_root": "V_CN_FACT_OP_1",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "下面哪一句话是可核验的“客观事实”，而不是个人感受？",
+      "choices": [
+        "“星湖今晨水温 16℃，北岸有 4 艘纸船。”",
+        "“星湖是全岛最漂亮、最让人开心的地方！”",
+        "“我觉得今天的风吹得太慢了。”"
+      ],
+      "answer_index": 0,
+      "light_hint": "找一找哪句话有可以测量或数出来的具体信息。",
+      "full_solution": "温度和数量可实地复测，属客观事实；其余两句属主观评价。"
+    },
+    {
+      "item_id": "RES_CN_MS_04",
+      "cluster_id": "CN_MULTI_SOURCE",
+      "behavior_ids": [
+        "C13",
+        "C17"
+      ],
+      "family_id": "FAM_CN_MAIN_IDEA",
+      "variant_root": "V_CN_MAIN_1",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "短文先讲“萤火虫靠腹部发光器发冷光”，再讲“冷光几乎不发热，节省能量”，最后讲“人类仿造冷光做了矿灯”。这段话主要想说？",
+      "choices": [
+        "萤火虫冷光节能的原理及给人类照明带来的启发",
+        "萤火虫很怕热",
+        "矿灯比太阳还亮"
+      ],
+      "answer_index": 0,
+      "light_hint": "把三句话串联起来，找能概括全文的中心句。",
+      "full_solution": "全文围绕冷光原理、优势与仿生应用展开。"
+    },
+    {
+      "item_id": "RES_CN_MS_05",
+      "cluster_id": "CN_MULTI_SOURCE",
+      "behavior_ids": [
+        "C14",
+        "C18"
+      ],
+      "family_id": "FAM_CN_CROSSCHECK",
+      "variant_root": "V_CN_MAP_NOTE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "旧海图标着“东湾暗礁 2 处”，新测绘日志写“昨夜退潮新露出第 3 处浅礁”。出海前应依据哪份信息标绘航线？",
+      "choices": [
+        "以最新测绘为准，同时核对旧图 2 处，共避让 3 处暗礁",
+        "只看旧海图，忽略新记录",
+        "两份都不用看，直接开船"
+      ],
+      "answer_index": 0,
+      "light_hint": "旧图记录的历史信息与新测增量信息是补充关系。",
+      "full_solution": "安全航行应整合新旧多源信息，标全全部 3 处暗礁。"
+    },
+    {
+      "item_id": "RES_CN_MS_06",
+      "cluster_id": "CN_MULTI_SOURCE",
+      "behavior_ids": [
+        "C15",
+        "C19"
+      ],
+      "family_id": "FAM_CN_INFERENCE",
+      "variant_root": "V_CN_CAUSE_1",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "“只要连续三天无雨，薄荷叶就会卷边。今天薄荷叶舒展水灵。”据此能严谨推出？",
+      "choices": [
+        "最近三天内至少下过雨，或有人给它浇过水保持湿润",
+        "昨天一定下了一场大暴雨",
+        "薄荷永远不会缺水"
+      ],
+      "answer_index": 0,
+      "light_hint": "叶片没卷边说明没有陷入持续干旱，但不能断言一定是“大暴雨”。",
+      "full_solution": "避免过度推断，排除持续干旱且保留合理湿润原因。"
+    },
+    {
+      "item_id": "RES_CN_MS_07",
+      "cluster_id": "CN_MULTI_SOURCE",
+      "behavior_ids": [
+        "C16",
+        "C20"
+      ],
+      "family_id": "FAM_CN_FACT_OPINION",
+      "variant_root": "V_CN_QUOTE_VERIFY",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "小羊听别人转述“矿洞塌了”，小狸猫刚从矿洞出来说“只是灯灭了，轨道完好”。你应该先怎么核实？",
+      "choices": [
+        "优先采信刚从现场出来的一手目击，并去洞口查看灯牌",
+        "马上到处传播矿洞塌了",
+        "只凭听说就封死矿山大桥"
+      ],
+      "answer_index": 0,
+      "light_hint": "一手亲历证词比二手传闻更可靠，且应辅以现场核查。",
+      "full_solution": "多源核证优先级：现场实测 > 一手目击 > 二手转述。"
+    },
+    {
+      "item_id": "RES_CN_MS_08",
+      "cluster_id": "CN_MULTI_SOURCE",
+      "behavior_ids": [
+        "C17",
+        "C21"
+      ],
+      "family_id": "FAM_CN_MAIN_IDEA",
+      "variant_root": "V_CN_SUMMARY_2",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "“三座灯塔单独看都有熄灭时刻，但若周期与相位配合不当，仍可能挡住所有连续暗窗。”这句话最核心的提醒是？",
+      "choices": [
+        "组合系统的整体效果取决于各部分如何配合，而非只看单个灯塔",
+        "灯塔越多越不好",
+        "单独一座灯塔一定没用"
+      ],
+      "answer_index": 0,
+      "light_hint": "看转折词“但”后面强调的重点。",
+      "full_solution": "“但”后突出多部件协同配合对整体结果的关键影响。"
+    },
+    {
+      "item_id": "RES_CN_MS_09",
+      "cluster_id": "CN_MULTI_SOURCE",
+      "behavior_ids": [
+        "C18",
+        "C22"
+      ],
+      "family_id": "FAM_CN_DETAIL_LOC",
+      "variant_root": "V_CN_RULE_COND",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "公约条款：“凡进入静默保护区者，须关闭铃铛并沿木栈道行走；雨天木栈道湿滑时暂停开放。”周六晴天进保护区要遵守什么？",
+      "choices": [
+        "关闭铃铛并沿木栈道行走",
+        "因为是周六所以暂停开放",
+        "晴天可以离开栈道自由奔跑"
+      ],
+      "answer_index": 0,
+      "light_hint": "注意分号前后的条件：暂停开放仅限“雨天湿滑时”。",
+      "full_solution": "晴天开放，但仍须遵守关闭铃铛与沿木栈道行走两项要求。"
+    },
+    {
+      "item_id": "RES_CN_MS_10",
+      "cluster_id": "CN_MULTI_SOURCE",
+      "behavior_ids": [
+        "C19",
+        "C23"
+      ],
+      "family_id": "FAM_CN_CROSSCHECK",
+      "variant_root": "V_CN_TABLE_TEXT",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "表格记录“甲渠流量 4、乙渠流量 5”，正文却写“甲渠比乙渠多流 1 格”。发现图文矛盾时应？",
+      "choices": [
+        "标注图文不一致，回查原始水尺读数确认哪一处笔误",
+        "盲目相信正文改掉表格",
+        "盲目相信表格不管正文"
+      ],
+      "answer_index": 0,
+      "light_hint": "两处信息直接冲突时，需要回到原始数据源复核。",
+      "full_solution": "核证流程是定位矛盾点并溯源原始观测记录。"
+    },
+    {
+      "item_id": "RES_CN_MS_11",
+      "cluster_id": "CN_MULTI_SOURCE",
+      "behavior_ids": [
+        "C20",
+        "C24"
+      ],
+      "family_id": "FAM_CN_INFERENCE",
+      "variant_root": "V_CN_SCOPE_WORD",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "句子 A：“多数海鸟在清晨觅食。” 句子 B：“所有海鸟都在清晨觅食。” 两句话的区别是？",
+      "choices": [
+        "A 允许存在少数不在清晨觅食的例外，B 只要有一只例外就不成立",
+        "两句话意思完全一样",
+        "A 说得比 B 更绝对"
+      ],
+      "answer_index": 0,
+      "light_hint": "留心限定词“多数”与“所有”。",
+      "full_solution": "“所有”是全称命题，单个反例即可证伪；“多数”允许例外。"
+    },
+    {
+      "item_id": "RES_CN_MS_12",
+      "cluster_id": "CN_MULTI_SOURCE",
+      "behavior_ids": [
+        "C21",
+        "C25"
+      ],
+      "family_id": "FAM_CN_MAIN_IDEA",
+      "variant_root": "V_CN_STEP_ORDER",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "说明书写：“先插紧代理桩，再下楼调水阀，最后看右上读数。”如果把顺序倒过来先调水阀再插桩，可能漏掉什么？",
+      "choices": [
+        "调阀过程中水位的实时变化过程",
+        "水阀会立刻坏掉",
+        "楼梯会消失"
+      ],
+      "answer_index": 0,
+      "light_hint": "代理桩的作用是在楼下操作时实时监测楼上变化。",
+      "full_solution": "顺序颠倒会导致操作过程中无法即时观测水位变化。"
+    },
+    {
+      "item_id": "RES_EN_SR_01",
+      "cluster_id": "EN_SHORT_READ",
+      "behavior_ids": [
+        "E10",
+        "E11"
+      ],
+      "family_id": "FAM_EN_SIGN_READ",
+      "variant_root": "V_EN_SIGN_BRIDGE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Read the sign: 'Wooden Bridge: Open 6:00 - 18:00. Walk slowly.' When is the bridge open?",
+      "choices": [
+        "From 6:00 to 18:00",
+        "Only at night",
+        "From 8:00 to 12:00"
+      ],
+      "answer_index": 0,
+      "light_hint": "Look at the numbers right after 'Open'.",
+      "full_solution": "'Open 6:00 - 18:00' means it opens from 6:00 to 18:00."
+    },
+    {
+      "item_id": "RES_EN_SR_02",
+      "cluster_id": "EN_SHORT_READ",
+      "behavior_ids": [
+        "E10",
+        "E12"
+      ],
+      "family_id": "FAM_EN_DETAIL_FIND",
+      "variant_root": "V_EN_PET_COLOR",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Note: 'The prism butterfly likes blue flowers in the bright sun.' Which flower does it like?",
+      "choices": [
+        "Blue flowers",
+        "Red apples",
+        "Dark rocks"
+      ],
+      "answer_index": 0,
+      "light_hint": "Find the word right after 'likes'.",
+      "full_solution": "The note clearly says 'likes blue flowers'."
+    },
+    {
+      "item_id": "RES_EN_SR_03",
+      "cluster_id": "EN_SHORT_READ",
+      "behavior_ids": [
+        "E11",
+        "E13"
+      ],
+      "family_id": "FAM_EN_TIME_TABLE",
+      "variant_root": "V_EN_BOAT_TIME",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Timetable: 'Paper Boat: 9:00 | Star Ferry: 10:30 | Wind Sail: 14:00'. Which boat leaves at half past ten?",
+      "choices": [
+        "Star Ferry",
+        "Paper Boat",
+        "Wind Sail"
+      ],
+      "answer_index": 0,
+      "light_hint": "'Half past ten' means 10:30.",
+      "full_solution": "10:30 matches Star Ferry."
+    },
+    {
+      "item_id": "RES_EN_SR_04",
+      "cluster_id": "EN_SHORT_READ",
+      "behavior_ids": [
+        "E11",
+        "E14"
+      ],
+      "family_id": "FAM_EN_COMPARE",
+      "variant_root": "V_EN_TANK_MORE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Log: 'Tank A has 5 cups of water. Tank B has 8 cups.' Which statement is true?",
+      "choices": [
+        "Tank B has 3 more cups than Tank A",
+        "Tank A has more water than Tank B",
+        "Both tanks are empty"
+      ],
+      "answer_index": 0,
+      "light_hint": "Compare 8 and 5.",
+      "full_solution": "8 - 5 = 3, so Tank B has 3 more cups than Tank A."
+    },
+    {
+      "item_id": "RES_EN_SR_05",
+      "cluster_id": "EN_SHORT_READ",
+      "behavior_ids": [
+        "E12",
+        "E15"
+      ],
+      "family_id": "FAM_EN_RULE_MATCH",
+      "variant_root": "V_EN_QUIET_ZONE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Notice: 'Please keep quiet near the lake. Do not throw stones.' What should you do?",
+      "choices": [
+        "Speak softly and keep stones in your hand",
+        "Throw three stones into the lake",
+        "Shout loudly to wake the frogs"
+      ],
+      "answer_index": 0,
+      "light_hint": "'Keep quiet' = be soft; 'Do not throw stones' = no throwing.",
+      "full_solution": "Quiet behavior without throwing stones follows both rules."
+    },
+    {
+      "item_id": "RES_EN_SR_06",
+      "cluster_id": "EN_SHORT_READ",
+      "behavior_ids": [
+        "E12",
+        "E16"
+      ],
+      "family_id": "FAM_EN_DETAIL_FIND",
+      "variant_root": "V_EN_MISSING_DATA",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Weather card: 'Monday: Sunny | Tuesday: Rainy | Wednesday: No record.' What do we know about Wednesday?",
+      "choices": [
+        "We have no data for Wednesday",
+        "Wednesday was definitely sunny",
+        "Wednesday had zero wind and rain"
+      ],
+      "answer_index": 0,
+      "light_hint": "'No record' means missing data, not sunny.",
+      "full_solution": "No record means it was not measured."
+    },
+    {
+      "item_id": "RES_EN_SR_07",
+      "cluster_id": "EN_SHORT_READ",
+      "behavior_ids": [
+        "E13",
+        "E17"
+      ],
+      "family_id": "FAM_EN_DIALOG_ACT",
+      "variant_root": "V_EN_ASK_HELP",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Fox: 'Excuse me, where is the east mine?' Beaver: 'Cross the bridge and turn right.' How does Fox reach the mine?",
+      "choices": [
+        "Cross the bridge, then turn right",
+        "Turn left before the river",
+        "Stay inside the treehouse"
+      ],
+      "answer_index": 0,
+      "light_hint": "Follow Beaver's two steps in order.",
+      "full_solution": "Beaver gives two clear steps: cross the bridge and turn right."
+    },
+    {
+      "item_id": "RES_EN_SR_08",
+      "cluster_id": "EN_SHORT_READ",
+      "behavior_ids": [
+        "E13",
+        "E18"
+      ],
+      "family_id": "FAM_EN_COMPARE",
+      "variant_root": "V_EN_TWO_LAMPS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Note: 'Lamp 1 blinks every 3 beats. Lamp 2 blinks every 4 beats.' Which lamp blinks more often?",
+      "choices": [
+        "Lamp 1 (every 3 beats)",
+        "Lamp 2 (every 4 beats)",
+        "Neither lamp blinks"
+      ],
+      "answer_index": 0,
+      "light_hint": "A smaller period (3 < 4) means it blinks more frequently.",
+      "full_solution": "Every 3 beats is more frequent than every 4 beats."
+    },
+    {
+      "item_id": "RES_EN_SR_09",
+      "cluster_id": "EN_SHORT_READ",
+      "behavior_ids": [
+        "E14",
+        "E19"
+      ],
+      "family_id": "FAM_EN_SIGN_READ",
+      "variant_root": "V_EN_SAFETY_VEST",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Harbor rule: 'Wear a life vest when the wind is strong. Today the wind is strong.' What must you wear?",
+      "choices": [
+        "A life vest",
+        "Only a straw hat",
+        "Heavy iron boots"
+      ],
+      "answer_index": 0,
+      "light_hint": "Match the 'when' condition with today's weather.",
+      "full_solution": "Because the wind is strong today, you must wear a life vest."
+    },
+    {
+      "item_id": "RES_EN_SR_10",
+      "cluster_id": "EN_SHORT_READ",
+      "behavior_ids": [
+        "E14",
+        "E20"
+      ],
+      "family_id": "FAM_EN_TIME_TABLE",
+      "variant_root": "V_EN_CLUB_DAYS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Poster: 'Star Club meets on Tuesday and Friday at 4:00 PM.' Does the club meet on Thursday?",
+      "choices": [
+        "No, it meets on Tuesday and Friday",
+        "Yes, every day",
+        "Yes, on Thursday morning"
+      ],
+      "answer_index": 0,
+      "light_hint": "Check the two days listed on the poster.",
+      "full_solution": "Thursday is not listed; only Tuesday and Friday."
+    },
+    {
+      "item_id": "RES_EN_SR_11",
+      "cluster_id": "EN_SHORT_READ",
+      "behavior_ids": [
+        "E15",
+        "E21"
+      ],
+      "family_id": "FAM_EN_COMPARE",
+      "variant_root": "V_EN_PRICE_CHIPS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Workshop board: 'Big buoy = 8 chips. Small ruler = 5 chips. Budget = 20 chips.' Can you build 2 big buoys and 1 small ruler?",
+      "choices": [
+        "No, 8 + 8 + 5 = 21 chips, over budget",
+        "Yes, it only costs 13 chips",
+        "Yes, it costs exactly 20 chips"
+      ],
+      "answer_index": 0,
+      "light_hint": "Add 8 + 8 + 5 and compare with 20.",
+      "full_solution": "2×8 + 5 = 21 > 20, so it exceeds the 20-chip budget."
+    },
+    {
+      "item_id": "RES_EN_SR_12",
+      "cluster_id": "EN_SHORT_READ",
+      "behavior_ids": [
+        "E15",
+        "E22"
+      ],
+      "family_id": "FAM_EN_RULE_MATCH",
+      "variant_root": "V_EN_BACKUP_NOTE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_text",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Tip: 'Export your save file once a week so your progress stays safe.' Why should you export the file?",
+      "choices": [
+        "To keep your game progress safe",
+        "To delete all your badges",
+        "To turn off the sound"
+      ],
+      "answer_index": 0,
+      "light_hint": "Read the words after 'so'.",
+      "full_solution": "'so your progress stays safe' states the purpose."
+    },
+    {
+      "item_id": "RES_PI_INV_01",
+      "cluster_id": "MATH_PARITY_INVARIANT",
+      "behavior_ids": [
+        "M09",
+        "L08"
+      ],
+      "family_id": "FAM_PARITY_SUM",
+      "variant_root": "V_INV_ODD_SUM",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "把 3 个奇数加在一起，得到的和一定是奇数还是偶数？",
+      "choices": [
+        "一定是奇数",
+        "一定是偶数",
+        "可能奇也可能偶"
+      ],
+      "answer_index": 0,
+      "light_hint": "奇 + 奇 = 偶，再加一个奇数呢？",
+      "full_solution": "偶 + 奇 = 奇，三个奇数之和必为奇数。"
+    },
+    {
+      "item_id": "RES_PI_INV_02",
+      "cluster_id": "MATH_PARITY_INVARIANT",
+      "behavior_ids": [
+        "M09",
+        "L09"
+      ],
+      "family_id": "FAM_PARITY_COINS",
+      "variant_root": "V_INV_COIN_FLIP",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "桌上 7 枚硬币全正面朝上，每次必须同时翻 2 枚，能把 7 枚全部翻成反面朝上吗？",
+      "choices": [
+        "不能，反面朝上的枚数永远是偶数",
+        "能，翻 4 次就行",
+        "能，翻 7 次就行"
+      ],
+      "answer_index": 0,
+      "light_hint": "观察反面朝上的硬币数每次怎么变化（+2、0 或 −2）。",
+      "full_solution": "初始反面 0 枚（偶），每次改变量为偶数，永远到不了奇数 7。"
+    },
+    {
+      "item_id": "RES_PI_INV_03",
+      "cluster_id": "MATH_PARITY_INVARIANT",
+      "behavior_ids": [
+        "M09",
+        "L10"
+      ],
+      "family_id": "FAM_INV_COLORING",
+      "variant_root": "V_INV_CHESS_6X6",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "4×4 黑白棋盘去掉 1 个黑格和 1 个白格后剩 14 格，从黑白格数量看是否破坏了骨牌铺满的奇偶条件？",
+      "choices": [
+        "没有破坏（仍剩 7 黑 7 白，需进一步看连通结构）",
+        "已经破坏，肯定无解",
+        "黑格比白格多 2 个"
+      ],
+      "answer_index": 0,
+      "light_hint": "原来 8 黑 8 白，各去掉 1 个还剩几黑几白？",
+      "full_solution": "8−1=7 黑、8−1=7 白，黑白平衡未被破坏（满足必要条件）。"
+    },
+    {
+      "item_id": "RES_PI_INV_04",
+      "cluster_id": "MATH_PARITY_INVARIANT",
+      "behavior_ids": [
+        "M09",
+        "L11"
+      ],
+      "family_id": "FAM_INV_MOD3",
+      "variant_root": "V_INV_MOD3_SWAP",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "石盘上有数字 1，每次操作只能给它加上 3 或减去 3。经过任意次操作后，能得到数字 15 吗？",
+      "choices": [
+        "不能，除以 3 的余数始终是 1",
+        "能，加 5 次就行",
+        "能，先加后减就行"
+      ],
+      "answer_index": 0,
+      "light_hint": "观察每次 +3 或 −3 后，数字除以 3 的余数变不变？",
+      "full_solution": "1 mod 3 = 1 是不变量，而 15 mod 3 = 0，故不可能到达 15。"
+    },
+    {
+      "item_id": "RES_PI_INV_05",
+      "cluster_id": "MATH_PARITY_INVARIANT",
+      "behavior_ids": [
+        "M09",
+        "L12"
+      ],
+      "family_id": "FAM_PARITY_STEP",
+      "variant_root": "V_INV_BRIDGE_CROSS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "小狐狸从西岸出发，来回过木桥走了 11 次桥，此时它在西岸还是东岸？",
+      "choices": [
+        "东岸",
+        "西岸",
+        "在桥中间"
+      ],
+      "answer_index": 0,
+      "light_hint": "走 1 次到东岸，2 次回西岸……奇数次在？",
+      "full_solution": "奇数次过桥必在对岸（东岸），偶数次才回原岸。"
+    },
+    {
+      "item_id": "RES_PI_INV_06",
+      "cluster_id": "MATH_PARITY_INVARIANT",
+      "behavior_ids": [
+        "M09",
+        "L13"
+      ],
+      "family_id": "FAM_INV_DIFF",
+      "variant_root": "V_INV_ERASE_SUM",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "黑板上写着 1, 2, 3, 4，每次擦掉两个数写上它们的和。最后只剩 1 个数时，这个数是？",
+      "choices": [
+        "一定是 10",
+        "看擦的顺序不同会变",
+        "可能是 8"
+      ],
+      "answer_index": 0,
+      "light_hint": "擦掉 a、b 换上 a+b，黑板上所有数的总和变了吗？",
+      "full_solution": "总和是不变量：1+2+3+4=10 始终不变。"
+    },
+    {
+      "item_id": "RES_PI_INV_07",
+      "cluster_id": "MATH_PARITY_INVARIANT",
+      "behavior_ids": [
+        "M09",
+        "L14"
+      ],
+      "family_id": "FAM_PARITY_PRODUCT",
+      "variant_root": "V_INV_EVEN_PROD",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "五个自然数相乘的积是奇数，这五个数里最多有几个偶数？",
+      "choices": [
+        "0 个（必须全是奇数）",
+        "1 个",
+        "2 个"
+      ],
+      "answer_index": 0,
+      "light_hint": "只要混进一个偶数，整个乘积就会变成什么？",
+      "full_solution": "任何数乘偶数都得偶数，故 5 个因数必须全是奇数。"
+    },
+    {
+      "item_id": "RES_PI_INV_08",
+      "cluster_id": "MATH_PARITY_INVARIANT",
+      "behavior_ids": [
+        "M09",
+        "L15"
+      ],
+      "family_id": "FAM_INV_BALANCE",
+      "variant_root": "V_INV_TWO_ADD1",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "两个水箱原有 2 格和 5 格水，每次必须给两个水箱同时各加 1 格水，能让两箱水量相等吗？",
+      "choices": [
+        "不能，两箱水位差始终保持 3 格不变",
+        "能，加 3 次就相等",
+        "能，加 5 次就相等"
+      ],
+      "answer_index": 0,
+      "light_hint": "同时加 1 格，两箱之间的“差”变了吗？",
+      "full_solution": "差值 5 − 2 = 3 是不变量，永远不可能变成 0。"
+    },
+    {
+      "item_id": "RES_PI_INV_09",
+      "cluster_id": "MATH_PARITY_INVARIANT",
+      "behavior_ids": [
+        "M09",
+        "L16"
+      ],
+      "family_id": "FAM_PARITY_SUM",
+      "variant_root": "V_INV_20_ODD",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "能把 20 颗橡果分成 5 堆，使每一堆都是奇数颗吗？",
+      "choices": [
+        "不能，5 个奇数相加必为奇数，不可能是偶数 20",
+        "能，比如 1,3,5,5,6",
+        "能，只要有一堆是 0 就行"
+      ],
+      "answer_index": 0,
+      "light_hint": "数一数 5 个奇数的和是奇数还是偶数？",
+      "full_solution": "5 个奇数之和必为奇数，与总和 20（偶数）矛盾。"
+    },
+    {
+      "item_id": "RES_PI_INV_10",
+      "cluster_id": "MATH_PARITY_INVARIANT",
+      "behavior_ids": [
+        "M09",
+        "L17"
+      ],
+      "family_id": "FAM_INV_COLORING",
+      "variant_root": "V_INV_KNIGHT_MOVE",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "国际象棋的马每次走“日”字都会跳到异色格。如果马走了 6 步，它落在与起点同色还是异色的格上？",
+      "choices": [
+        "同色格",
+        "异色格",
+        "不一定"
+      ],
+      "answer_index": 0,
+      "light_hint": "每 1 步翻转一次颜色，偶数步回到？",
+      "full_solution": "走 6（偶数）步必然回到与起点同色的方格。"
+    },
+    {
+      "item_id": "RES_PI_INV_11",
+      "cluster_id": "MATH_PARITY_INVARIANT",
+      "behavior_ids": [
+        "M09",
+        "L18"
+      ],
+      "family_id": "FAM_PARITY_COINS",
+      "variant_root": "V_INV_GEAR_RING",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "5 个齿轮首尾相接咬合成一个闭合圆环，能同时顺畅转动吗？",
+      "choices": [
+        "不能，相邻齿轮转向必相反，奇数环会产生卡死冲突",
+        "能，全部一起顺时针转",
+        "能，只要转慢一点就行"
+      ],
+      "answer_index": 0,
+      "light_hint": "给齿轮交替标上“顺、逆、顺、逆……”，第 5 个和第 1 个会撞上吗？",
+      "full_solution": "闭合奇数环无法二染色（顺/逆交替），第 5 齿与第 1 齿同向冲突必卡死。"
+    },
+    {
+      "item_id": "RES_PI_INV_12",
+      "cluster_id": "MATH_PARITY_INVARIANT",
+      "behavior_ids": [
+        "M09",
+        "L19"
+      ],
+      "family_id": "FAM_INV_DIFF",
+      "variant_root": "V_INV_HANDSHAKE",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "任意一次群岛聚会上，大家互相握手，握过奇数次手的岛民总人数一定是？",
+      "choices": [
+        "一定是偶数（握手定理）",
+        "一定是奇数",
+        "可能是任意数"
+      ],
+      "answer_index": 0,
+      "light_hint": "每次握手让总握手次数加 2（偶数），奇数度顶点必须成对出现。",
+      "full_solution": "所有顶点度数之和 = 2E 为偶数，故奇点个数必为偶数。"
+    },
+    {
+      "item_id": "RES_GP_EU_01",
+      "cluster_id": "MATH_GRAPH_PATH",
+      "behavior_ids": [
+        "M12",
+        "L20"
+      ],
+      "family_id": "FAM_GRAPH_DEGREE",
+      "variant_root": "V_GP_DEG_COUNT",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "一座小岛连着东桥、西桥、北桥 3 座桥，在图论里这个顶点的“度数”是多少？",
+      "choices": [
+        "3",
+        "2",
+        "6"
+      ],
+      "answer_index": 0,
+      "light_hint": "数一数从这个点直接连出几条边。",
+      "full_solution": "连接 3 条边，顶点度数为 3（奇点）。"
+    },
+    {
+      "item_id": "RES_GP_EU_02",
+      "cluster_id": "MATH_GRAPH_PATH",
+      "behavior_ids": [
+        "M12",
+        "L21"
+      ],
+      "family_id": "FAM_GRAPH_EULER_RULE",
+      "variant_root": "V_GP_EULER_0_2",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "一个连通的桥梁图，满足什么条件才能“不重复地一笔画走完所有桥”？",
+      "choices": [
+        "奇点个数只能是 0 个或 2 个",
+        "所有点都必须是奇点",
+        "只要桥的总数是偶数就行"
+      ],
+      "answer_index": 0,
+      "light_hint": "回忆欧拉一笔画定理：中间经过的点必一进一出（偶数度）。",
+      "full_solution": "连通图存在欧拉迹当且仅当奇度顶点数为 0 或 2。"
+    },
+    {
+      "item_id": "RES_GP_EU_03",
+      "cluster_id": "MATH_GRAPH_PATH",
+      "behavior_ids": [
+        "M12",
+        "L22"
+      ],
+      "family_id": "FAM_GRAPH_EULER_4ODD",
+      "variant_root": "V_GP_KONIGSBERG",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "四座浮岛之间共有 7 座桥，测得四个岛的度数分别是 3、3、3、5。能不重复走完这 7 座桥吗？",
+      "choices": [
+        "不能，有 4 个奇点，超过 2 个上限",
+        "能，从度数为 5 的岛出发就行",
+        "能，只要走快一点就行"
+      ],
+      "answer_index": 0,
+      "light_hint": "数一数 3、3、3、5 里有几个奇数！",
+      "full_solution": "4 个奇点 > 2，依据欧拉定理绝不存在一笔画路径。"
+    },
+    {
+      "item_id": "RES_GP_EU_04",
+      "cluster_id": "MATH_GRAPH_PATH",
+      "behavior_ids": [
+        "M12",
+        "L23"
+      ],
+      "family_id": "FAM_GRAPH_START_END",
+      "variant_root": "V_GP_TWO_ODD_END",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "一个连通图恰好有 2 个奇点（A 和 B），要一笔画走完所有边，起点和终点必须设在哪？",
+      "choices": [
+        "从 A 出发并在 B 结束（或从 B 到 A）",
+        "必须从偶点出发并回到同一个点",
+        "随便从哪个点出发都可以"
+      ],
+      "answer_index": 0,
+      "light_hint": "奇点的一进一出配对后会多出一条边，只能作起点或终点。",
+      "full_solution": "有 2 个奇点时必须一奇作起、另一奇作终。"
+    },
+    {
+      "item_id": "RES_GP_EU_05",
+      "cluster_id": "MATH_GRAPH_PATH",
+      "behavior_ids": [
+        "M12",
+        "L24"
+      ],
+      "family_id": "FAM_GRAPH_CONNECTED",
+      "variant_root": "V_GP_DISCONNECT",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "两座完全孤立的三角形环岛（之间没有桥相连），每个顶点度数都是 2（0 个奇点）。能一笔画走完两个环岛吗？",
+      "choices": [
+        "不能，因为图不连通（缺少连通前提）",
+        "能，因为奇点个数是 0",
+        "能，因为全是三角形"
+      ],
+      "answer_index": 0,
+      "light_hint": "检查欧拉定理的第一个隐含前提：图必须“连通”！",
+      "full_solution": "不连通的图即使全为偶点也无法一笔画连通。"
+    },
+    {
+      "item_id": "RES_GP_EU_06",
+      "cluster_id": "MATH_GRAPH_PATH",
+      "behavior_ids": [
+        "M12",
+        "L25"
+      ],
+      "family_id": "FAM_GRAPH_ADD_BRIDGE",
+      "variant_root": "V_GP_FIX_4ODD",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "一个连通桥梁图有 4 个奇点，最少需要新修几座桥（连接哪类岛），就能变成可一笔画的图？",
+      "choices": [
+        "最少修 1 座桥，连在任意两个奇点之间",
+        "最少修 2 座桥，连在偶点之间",
+        "最少修 4 座桥"
+      ],
+      "answer_index": 0,
+      "light_hint": "在两个奇点之间连 1 条边，这两个点的度数各 +1 会变成偶数！",
+      "full_solution": "连 1 边消除 2 个奇点，4−2=2 个奇点即可一笔画。"
+    },
+    {
+      "item_id": "RES_GP_EU_07",
+      "cluster_id": "MATH_GRAPH_PATH",
+      "behavior_ids": [
+        "M12",
+        "L26"
+      ],
+      "family_id": "FAM_GRAPH_TREE",
+      "variant_root": "V_GP_TREE_EDGE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "要用最少的木桥把 5 座浮岛全部连通起来（不形成多余环路），最少需要修几座桥？",
+      "choices": [
+        "4 座",
+        "5 座",
+        "6 座"
+      ],
+      "answer_index": 0,
+      "light_hint": "把 5 个点连成一棵生成树需要几条边？",
+      "full_solution": "n 个顶点的连通树恰有 n−1 条边，5−1 = 4 座桥。"
+    },
+    {
+      "item_id": "RES_GP_EU_08",
+      "cluster_id": "MATH_GRAPH_PATH",
+      "behavior_ids": [
+        "M12",
+        "L27"
+      ],
+      "family_id": "FAM_GRAPH_SHORTEST",
+      "variant_root": "V_GP_OPEN_DELIVERY",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "从码头出发去送完 A、B、C 三岛物资（不需要返回码头）。已知环形总路程 19 分钟，从最后送达的西岛返航码头需 4 分钟，则开放式送货最少需几分钟？",
+      "choices": [
+        "15 分钟（19 − 4）",
+        "19 分钟",
+        "23 分钟"
+      ],
+      "answer_index": 0,
+      "light_hint": "不要求返回起点时，可以把最后一段返程省掉！",
+      "full_solution": "开放式路径 = 闭合环路总长 19 − 末点返航段 4 = 15 分钟。"
+    },
+    {
+      "item_id": "RES_GP_EU_09",
+      "cluster_id": "MATH_GRAPH_PATH",
+      "behavior_ids": [
+        "M12",
+        "L28"
+      ],
+      "family_id": "FAM_GRAPH_HAMILTON",
+      "variant_root": "V_GP_2N_SERPENTINE",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "在 4×4 的方格秘境里，能否不重复地走遍全部 16 个房间并回到起点房间？",
+      "choices": [
+        "能，因为 4×4 为偶数阶网格，可沿蛇形回环走遍全部 16 室",
+        "不能，方格图永远不能回起点",
+        "只能走遍 15 个房间"
+      ],
+      "answer_index": 0,
+      "light_hint": "试着沿第一列向下，再按蛇形“之”字绕回顶行回到起点！",
+      "full_solution": "任意 2n×2n 网格均存在蛇形哈密顿回路。"
+    },
+    {
+      "item_id": "RES_GP_EU_10",
+      "cluster_id": "MATH_GRAPH_PATH",
+      "behavior_ids": [
+        "M12",
+        "L29"
+      ],
+      "family_id": "FAM_GRAPH_DAG",
+      "variant_root": "V_GP_TOPO_CYCLE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "任务 A 要求先完成 B，任务 B 又要求先完成 A。这种依赖图会出现什么问题？",
+      "choices": [
+        "形成循环死锁，两个任务都永远无法开启",
+        "两个任务都会自动完成",
+        "先做哪一个都可以"
+      ],
+      "answer_index": 0,
+      "light_hint": "画两个箭头 A→B 和 B→A，找得到没有前置的起点吗？",
+      "full_solution": "合法任务 DAG（有向无环图）严禁出现环路死锁。"
+    },
+    {
+      "item_id": "RES_GP_EU_11",
+      "cluster_id": "MATH_GRAPH_PATH",
+      "behavior_ids": [
+        "M12",
+        "L30"
+      ],
+      "family_id": "FAM_GRAPH_BRIDGE_CUT",
+      "variant_root": "V_GP_CUT_EDGE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "晨曦主岛与星湖岛之间只有唯一一座北桥相连。在图论中，断掉后会导致图分裂成两半的这座桥叫什么？",
+      "choices": [
+        "割边（桥）",
+        "环路边",
+        "平行重边"
+      ],
+      "answer_index": 0,
+      "light_hint": "唯一维系两部分连通的边叫“桥”或“割边”。",
+      "full_solution": "移除后增加连通分量数的边称为割边（桥）。"
+    },
+    {
+      "item_id": "RES_GP_EU_12",
+      "cluster_id": "MATH_GRAPH_PATH",
+      "behavior_ids": [
+        "M12",
+        "L31"
+      ],
+      "family_id": "FAM_GRAPH_DIRECTED",
+      "variant_root": "V_GP_ONEWAY_CHUTE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "RD01 秘境里，从 3F 到 1F 的单向滑道只能下不能上。这在图论中属于什么边？",
+      "choices": [
+        "有向边（3F → 1F）",
+        "无向边（双向通行）",
+        "孤立顶点"
+      ],
+      "answer_index": 0,
+      "light_hint": "只能沿单一方向通行的连接称为有向边。",
+      "full_solution": "单向滑道对应从 3F 指向 1F 的有向边。"
+    }
+  ]
+}

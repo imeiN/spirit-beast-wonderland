@@ -70,6 +70,14 @@ try {
   await wait(400);
   await expectJourney('探索');
 
+  // 5b. CX01 双职融合筹码工坊（Tab 0 底部入口 y=645）
+  await openHandbook2();
+  await tap(247, 645);
+  await expectJourney('双职筹码工坊');
+  await t.keyboard.press('Escape');
+  await wait(400);
+  await expectJourney('探索');
+
   // 6. 切到手册 2.0 第 4 页签「成长天赋星图」并启动 P1 隔离盲测
   await openHandbook2();
   await tap(769, 50);
