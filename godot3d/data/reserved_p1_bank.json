@@ -1,0 +1,1357 @@
+{
+  "bank_version": 1,
+  "exposure_scope": "blind_reserved",
+  "clusters": [
+    "MATH_PART_WHOLE",
+    "MATH_MOD_CYCLE",
+    "MATH_PIGEONHOLE_INFO",
+    "SCI_CONTROL_VAR"
+  ],
+  "total_items": 48,
+  "items": [
+    {
+      "item_id": "RES_PW_EQ_01",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "M02",
+        "N12"
+      ],
+      "family_id": "FAM_PW_EQUAL_SHARE",
+      "variant_root": "V_PW_WATER_3",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "把 18 格溪水平均引到 3 条新花槽里，每条花槽分到几格水？",
+      "choices": [
+        "5 格",
+        "6 格",
+        "7 格"
+      ],
+      "answer_index": 1,
+      "light_hint": "把 18 平均分成 3 份，想想 3 乘几等于 18。",
+      "full_solution": "18 ÷ 3 = 6，每条花槽分到 6 格水。"
+    },
+    {
+      "item_id": "RES_PW_EQ_02",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "M02",
+        "N14"
+      ],
+      "family_id": "FAM_PW_EQUAL_SHARE",
+      "variant_root": "V_PW_BOAT_4",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "河狸准备了 24 块一样长的木板，每艘小纸木船要用 4 块，一共能造几艘船？",
+      "choices": [
+        "5 艘",
+        "6 艘",
+        "8 艘"
+      ],
+      "answer_index": 1,
+      "light_hint": "数数 24 里包含几个 4。",
+      "full_solution": "24 ÷ 4 = 6，一共能造 6 艘船。"
+    },
+    {
+      "item_id": "RES_PW_EQ_03",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "M03",
+        "N18"
+      ],
+      "family_id": "FAM_PW_SEGMENT_RATIO",
+      "variant_root": "V_PW_SEGMENT_2X",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "西渠与东渠一共存水 15 格，东渠水量是西渠的 2 倍，西渠有多少格水？",
+      "choices": [
+        "5 格",
+        "6 格",
+        "10 格"
+      ],
+      "answer_index": 0,
+      "light_hint": "把西渠看作 1 段，东渠是 2 段，合起来一共几段？",
+      "full_solution": "1 + 2 = 3 段共 15 格，每段 15 ÷ 3 = 5 格，所以西渠有 5 格。"
+    },
+    {
+      "item_id": "RES_PW_EQ_04",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "M03",
+        "N22"
+      ],
+      "family_id": "FAM_PW_SEGMENT_RATIO",
+      "variant_root": "V_PW_SEGMENT_3X",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "松果仓库的松果比橡果多 12 颗，且松果数量是橡果的 3 倍，橡果有多少颗？",
+      "choices": [
+        "4 颗",
+        "6 颗",
+        "8 颗"
+      ],
+      "answer_index": 1,
+      "light_hint": "画线段图：松果 3 段、橡果 1 段，多出的 12 颗对应几段？",
+      "full_solution": "3 − 1 = 2 段对应 12 颗，1 段为 12 ÷ 2 = 6 颗。"
+    },
+    {
+      "item_id": "RES_PW_SD_01",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "M04",
+        "N16"
+      ],
+      "family_id": "FAM_PW_SUM_DIFF",
+      "variant_root": "V_PW_TANK_DIFF",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "两座蓄水池共有 14 格水，甲池比乙池多 2 格，乙池有几格水？",
+      "choices": [
+        "6 格",
+        "7 格",
+        "8 格"
+      ],
+      "answer_index": 0,
+      "light_hint": "先从总数里把多出来的 2 格拿开，剩下的两池就一样多啦。",
+      "full_solution": "(14 − 2) ÷ 2 = 6 格。"
+    },
+    {
+      "item_id": "RES_PW_SD_02",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "M04",
+        "N20"
+      ],
+      "family_id": "FAM_PW_REVERSE_FLOW",
+      "variant_root": "V_PW_EVAP_REV",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "花圃先被太阳蒸发掉 2 格水，后来又下了 3 格雨，现在水位是 7 格。原来有几格水？",
+      "choices": [
+        "5 格",
+        "6 格",
+        "8 格"
+      ],
+      "answer_index": 1,
+      "light_hint": "从现在的 7 格倒着算回去：先去掉后来的 3 格雨，再补回蒸发的 2 格。",
+      "full_solution": "7 − 3 + 2 = 6 格。"
+    },
+    {
+      "item_id": "RES_PW_SD_03",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "M04",
+        "N25"
+      ],
+      "family_id": "FAM_PW_TRANSFER_EQ",
+      "variant_root": "V_PW_SHIFT_EQ",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "北槽给南槽倒过去 3 格水后，两槽都是 9 格水。原来北槽比南槽多几格？",
+      "choices": [
+        "3 格",
+        "6 格",
+        "9 格"
+      ],
+      "answer_index": 1,
+      "light_hint": "北槽少 3、南槽多 3 才相等，想一想移动前相差多少。",
+      "full_solution": "原来北槽 12 格、南槽 6 格，相差 3 × 2 = 6 格。"
+    },
+    {
+      "item_id": "RES_PW_SD_04",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "M04",
+        "N28"
+      ],
+      "family_id": "FAM_PW_SUM_DIFF",
+      "variant_root": "V_PW_STEP3_SEQ",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "三座花槽总水量 18 格，从左到右后一座都比前一座多 1 格，最左边的花槽有几格？",
+      "choices": [
+        "4 格",
+        "5 格",
+        "6 格"
+      ],
+      "answer_index": 1,
+      "light_hint": "三个连续数的和，中间那个正好是平均数。",
+      "full_solution": "平均数 18 ÷ 3 = 6 是中间花槽，最左边是 6 − 1 = 5 格。"
+    },
+    {
+      "item_id": "RES_PW_RM_01",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "M05",
+        "N19"
+      ],
+      "family_id": "FAM_PW_REMAINDER_RESERVE",
+      "variant_root": "V_PW_ANIMAL_RES",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "水塔有 17 格水，必须先留出 2 格给小鹿喝，剩下的平均分给 3 座花圃，每座分几格？",
+      "choices": [
+        "4 格",
+        "5 格",
+        "6 格"
+      ],
+      "answer_index": 1,
+      "light_hint": "先把要留给小动物的 2 格扣出来，再平均分。",
+      "full_solution": "(17 − 2) ÷ 3 = 5 格。"
+    },
+    {
+      "item_id": "RES_PW_RM_02",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "M05",
+        "N24"
+      ],
+      "family_id": "FAM_PW_REMAINDER_BOAT",
+      "variant_root": "V_PW_BOAT_CAP",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "19 只萤火虫要过河，每片荷叶最多坐 4 只，至少需要几片荷叶？",
+      "choices": [
+        "4 片",
+        "5 片",
+        "6 片"
+      ],
+      "answer_index": 1,
+      "light_hint": "4 片荷叶能坐 16 只，剩下的 3 只也不能落下哦。",
+      "full_solution": "19 ÷ 4 = 4 余 3，至少需要 4 + 1 = 5 片荷叶。"
+    },
+    {
+      "item_id": "RES_PW_RM_03",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "M05",
+        "N29"
+      ],
+      "family_id": "FAM_PW_REMAINDER_PACK",
+      "variant_root": "V_PW_LANTERN_PACK",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "26 颗星尘石，每盏航灯必须装满 6 颗才能点亮，最多能点亮几盏航灯？",
+      "choices": [
+        "4 盏",
+        "5 盏",
+        "6 盏"
+      ],
+      "answer_index": 0,
+      "light_hint": "剩下的 2 颗够不够再点亮一盏新灯？",
+      "full_solution": "26 ÷ 6 = 4 余 2，不满 6 颗不能点亮，最多 4 盏。"
+    },
+    {
+      "item_id": "RES_PW_RM_04",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "M05",
+        "N33"
+      ],
+      "family_id": "FAM_PW_REMAINDER_BOUNDS",
+      "variant_root": "V_PW_MAX_REM",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "把一筐橡果平均装进 5 个竹篮后还有剩余，剩下的橡果最多可能有几颗？",
+      "choices": [
+        "3 颗",
+        "4 颗",
+        "5 颗"
+      ],
+      "answer_index": 1,
+      "light_hint": "如果剩下 5 颗，是不是还能再给每个竹篮各装 1 颗？",
+      "full_solution": "余数一定严格小于除数 5，所以最多剩 4 颗。"
+    },
+    {
+      "item_id": "RES_MC_S1_01",
+      "cluster_id": "MATH_MOD_CYCLE",
+      "behavior_ids": [
+        "M08",
+        "N41"
+      ],
+      "family_id": "FAM_MOD_SINGLE",
+      "variant_root": "V_MC_FLAG_4",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "码头彩旗按「红、黄、蓝、绿」4 色循环挂，第 14 面旗是什么颜色？",
+      "choices": [
+        "红",
+        "黄",
+        "蓝"
+      ],
+      "answer_index": 1,
+      "light_hint": "用 14 除以循环周期 4，看余数是几。",
+      "full_solution": "14 = 3 × 4 + 2，余 2 对应第 2 个颜色「黄」。"
+    },
+    {
+      "item_id": "RES_MC_S1_02",
+      "cluster_id": "MATH_MOD_CYCLE",
+      "behavior_ids": [
+        "M08",
+        "N42"
+      ],
+      "family_id": "FAM_MOD_SINGLE",
+      "variant_root": "V_MC_BELL_5",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "星钟每 5 拍响一次，第 2 拍响过一次，下一次在第几拍响？第 17 拍会响吗？",
+      "choices": [
+        "第 7 拍响，第 17 拍会响",
+        "第 7 拍响，第 17 拍不响",
+        "第 6 拍响，第 17 拍会响"
+      ],
+      "answer_index": 0,
+      "light_hint": "看看 17 − 2 是不是 5 的整倍数。",
+      "full_solution": "2 + 5 = 7；(17 − 2) = 15 是 5 的倍数，所以第 17 拍会响。"
+    },
+    {
+      "item_id": "RES_MC_S1_03",
+      "cluster_id": "MATH_MOD_CYCLE",
+      "behavior_ids": [
+        "M08",
+        "N44"
+      ],
+      "family_id": "FAM_MOD_WEEKDAY",
+      "variant_root": "V_MC_TIDE_7",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "今天周二观测到小潮，如果每 7 天一轮回，再过 16 天是星期几？",
+      "choices": [
+        "星期三",
+        "星期四",
+        "星期五"
+      ],
+      "answer_index": 1,
+      "light_hint": "16 天里先去掉 2 个整周（14 天），还多几天？",
+      "full_solution": "16 ÷ 7 = 2 余 2，周二往后数 2 天是星期四。"
+    },
+    {
+      "item_id": "RES_MC_S1_04",
+      "cluster_id": "MATH_MOD_CYCLE",
+      "behavior_ids": [
+        "M08",
+        "N45"
+      ],
+      "family_id": "FAM_MOD_CLOCK_BACK",
+      "variant_root": "V_MC_WATER_12",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "十二拍水钟现在指在第 3 拍，倒推 5 拍之前水钟指在第几拍？",
+      "choices": [
+        "第 10 拍",
+        "第 11 拍",
+        "第 12 拍"
+      ],
+      "answer_index": 0,
+      "light_hint": "在 12 拍圆环上，从 3 往回退 3 拍是 12，再往回退 2 拍呢？",
+      "full_solution": "(3 − 5) mod 12 = 10，指在第 10 拍。"
+    },
+    {
+      "item_id": "RES_MC_L2_01",
+      "cluster_id": "MATH_MOD_CYCLE",
+      "behavior_ids": [
+        "M08",
+        "N51"
+      ],
+      "family_id": "FAM_LCM_MEET",
+      "variant_root": "V_MC_LCM_3_4",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "甲航灯每 3 拍闪一次，乙航灯每 4 拍闪一次。第 0 拍同时闪过后，下次同时闪在第几拍？",
+      "choices": [
+        "第 7 拍",
+        "第 12 拍",
+        "第 24 拍"
+      ],
+      "answer_index": 1,
+      "light_hint": "找同时是 3 和 4 的最小公倍数。",
+      "full_solution": "lcm(3, 4) = 12，第 12 拍再次同时闪。"
+    },
+    {
+      "item_id": "RES_MC_L2_02",
+      "cluster_id": "MATH_MOD_CYCLE",
+      "behavior_ids": [
+        "M08",
+        "N52"
+      ],
+      "family_id": "FAM_LCM_MEET",
+      "variant_root": "V_MC_LCM_4_6",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "潮汐闸门每 4 分钟开一次，水轮每 6 分钟转满一圈，同时对齐后隔几分钟再次对齐？",
+      "choices": [
+        "10 分钟",
+        "12 分钟",
+        "24 分钟"
+      ],
+      "answer_index": 1,
+      "light_hint": "列举 4 的倍数（4, 8, 12…）和 6 的倍数（6, 12…），看谁先碰头。",
+      "full_solution": "lcm(4, 6) = 12 分钟。"
+    },
+    {
+      "item_id": "RES_MC_L2_03",
+      "cluster_id": "MATH_MOD_CYCLE",
+      "behavior_ids": [
+        "M08",
+        "N53"
+      ],
+      "family_id": "FAM_LCM_DARK_WINDOW",
+      "variant_root": "V_MC_RING_WINDOW",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "workbench_phase_wheel",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "12 拍环上，三灯周期为 (4, 3, 4)，分别选相位 (0, 0, 2) 时，有没有连续两拍全暗？",
+      "choices": [
+        "有（如第 2、3 拍之间全暗）",
+        "没有（最多只有单拍暗）",
+        "全环全亮无暗拍"
+      ],
+      "answer_index": 1,
+      "light_hint": "周期 4 相位 0 占 0,4,8，周期 4 相位 2 占 2,6,10，合起来已经占满全部偶拍！",
+      "full_solution": "两座周期 4 错开 2 拍等价于周期 2，占满全部偶拍，任何相邻两拍必有一偶拍被亮，无连续两拍暗窗。"
+    },
+    {
+      "item_id": "RES_MC_L2_04",
+      "cluster_id": "MATH_MOD_CYCLE",
+      "behavior_ids": [
+        "M08",
+        "N54"
+      ],
+      "family_id": "FAM_CRT_OFFSET",
+      "variant_root": "V_MC_CRT_2_3",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "找一个最小正整数拍数 t：它除以 2 余 1，且除以 3 余 2，t 是多少？",
+      "choices": [
+        "3",
+        "5",
+        "7"
+      ],
+      "answer_index": 1,
+      "light_hint": "先列出除以 3 余 2 的数：2, 5, 8… 再检查哪一个是奇数。",
+      "full_solution": "2 是偶数，5 除以 2 余 1 且除以 3 余 2，所以 t = 5。"
+    },
+    {
+      "item_id": "RES_MC_PR_01",
+      "cluster_id": "MATH_MOD_CYCLE",
+      "behavior_ids": [
+        "M08",
+        "L09"
+      ],
+      "family_id": "FAM_PARITY_DISPROVE",
+      "variant_root": "V_MC_2BEAT_BLOCK",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "workbench_counterexample",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "12 拍环上只要有一座每 2 拍亮一次的灯，为什么无论其他灯怎么调，都不可能有连续 2 拍全暗？",
+      "choices": [
+        "因为每 2 拍亮一次必占满全奇或全偶，而连续两拍必是一奇一偶",
+        "因为 12 是偶数所以不能有暗拍",
+        "因为三座灯加起来超过 12 拍"
+      ],
+      "answer_index": 0,
+      "light_hint": "观察任意相邻的两拍编号，比如 (5, 6)，它们的奇偶性有什么必然规律？",
+      "full_solution": "相邻两拍必为一奇一偶，周期 2 的灯必覆盖全部奇拍或全部偶拍，因此必命中其中至少一拍。"
+    },
+    {
+      "item_id": "RES_MC_PR_02",
+      "cluster_id": "MATH_MOD_CYCLE",
+      "behavior_ids": [
+        "M08",
+        "L10"
+      ],
+      "family_id": "FAM_PARITY_INVARIANT",
+      "variant_root": "V_MC_FLIP_PAIR",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "workbench_counterexample",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "桌上有 5 盏全熄的灯，每次必须同时翻转 2 盏灯的开关，能把 5 盏灯全部点亮吗？",
+      "choices": [
+        "不能，亮灯数量始终保持偶数",
+        "能，翻 3 次就行",
+        "能，翻 5 次就行"
+      ],
+      "answer_index": 0,
+      "light_hint": "每次同时翻 2 盏灯，亮灯总数可能 +2、−2 或不变，奇偶性会改变吗？",
+      "full_solution": "初始 0 盏（偶数），每次变化量 ∈ {−2, 0, +2} 均为偶数，永远无法到达奇数 5。"
+    },
+    {
+      "item_id": "RES_MC_PR_03",
+      "cluster_id": "MATH_MOD_CYCLE",
+      "behavior_ids": [
+        "M08",
+        "L11"
+      ],
+      "family_id": "FAM_PARITY_CHECKER",
+      "variant_root": "V_MC_CHESS_CORNER",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "workbench_counterexample",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "4×4 黑白棋盘挖掉对角两个同色角格后，还剩 14 格，能用 7 块 1×2 骨牌正好铺满吗？",
+      "choices": [
+        "不能，剩下 8 白 6 黑颜色数不等",
+        "能，因为 14 是 2 的倍数",
+        "能，只要横竖混铺就行"
+      ],
+      "answer_index": 0,
+      "light_hint": "每块 1×2 骨牌一定盖住一黑一白，数一数挖掉两个同色角后黑白格各剩几个？",
+      "full_solution": "原棋盘 8 黑 8 白，挖去两个同色格后黑白差 2，而每块骨牌消耗 1 黑 1 白，故绝无解。"
+    },
+    {
+      "item_id": "RES_MC_PR_04",
+      "cluster_id": "MATH_MOD_CYCLE",
+      "behavior_ids": [
+        "M08",
+        "L12"
+      ],
+      "family_id": "FAM_PARITY_LOOP",
+      "variant_root": "V_MC_ODD_CYCLE",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "机器人每次只能走 1 格（上下左右），在方格图上走 9 步后，能恰好回到出发点吗？",
+      "choices": [
+        "不能，回到起点必须走偶数步",
+        "能，绕三角就能回来",
+        "有时能有时不能"
+      ],
+      "answer_index": 0,
+      "light_hint": "每走 1 步棋盘格颜色就黑白切换一次，走奇数步会落在什么颜色格上？",
+      "full_solution": "每步翻转一次黑白颜色，回到同色起点必为偶数步，9 步不可能回到起点。"
+    },
+    {
+      "item_id": "RES_PI_B2_01",
+      "cluster_id": "MATH_PIGEONHOLE_INFO",
+      "behavior_ids": [
+        "M11",
+        "N61"
+      ],
+      "family_id": "FAM_INFO_BINARY_CAP",
+      "variant_root": "V_PI_SONAR_3",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "每次声呐探测只能回答「有回声 / 无回声」两种结果，连续探 3 次最多能区分几个暗龛？",
+      "choices": [
+        "6 个",
+        "8 个",
+        "9 个"
+      ],
+      "answer_index": 1,
+      "light_hint": "每次探测把可能范围分成 2 份，3 次就是 2 × 2 × 2。",
+      "full_solution": "2³ = 8，3 次二元探测最多区分 8 个暗龛。"
+    },
+    {
+      "item_id": "RES_PI_B2_02",
+      "cluster_id": "MATH_PIGEONHOLE_INFO",
+      "behavior_ids": [
+        "M11",
+        "N62"
+      ],
+      "family_id": "FAM_INFO_BINARY_MIN",
+      "variant_root": "V_PI_SONAR_7",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "RD01 暗廊有 7 个暗龛，只藏了 1 枚星锚核。每次声呐只能得「有/无」两种信号，最少几次能保证精准锁定？",
+      "choices": [
+        "2 次",
+        "3 次",
+        "4 次"
+      ],
+      "answer_index": 1,
+      "light_hint": "2 次最多只能区分 2² = 4 个，够不够区分 7 个？",
+      "full_solution": "2² = 4 < 7 不够，2³ = 8 ≥ 7，所以最少需要 3 次。"
+    },
+    {
+      "item_id": "RES_PI_B2_03",
+      "cluster_id": "MATH_PIGEONHOLE_INFO",
+      "behavior_ids": [
+        "M11",
+        "N63"
+      ],
+      "family_id": "FAM_INFO_BINARY_CODE",
+      "variant_root": "V_PI_CODE_DECODE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "3 盏指示灯「亮=1，灭=0」给 1–7 号暗龛编码，若只亮第 1 盏和第 3 盏（101），对应几号暗龛？",
+      "choices": [
+        "3 号",
+        "5 号",
+        "6 号"
+      ],
+      "answer_index": 1,
+      "light_hint": "二进制位权从左到右是 4、2、1。",
+      "full_solution": "1×4 + 0×2 + 1×1 = 5 号。"
+    },
+    {
+      "item_id": "RES_PI_B2_04",
+      "cluster_id": "MATH_PIGEONHOLE_INFO",
+      "behavior_ids": [
+        "M11",
+        "N64"
+      ],
+      "family_id": "FAM_INFO_BINARY_SPLIT",
+      "variant_root": "V_PI_SPLIT_16",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "要在 16 个编号宝箱里用二分询问猜出藏宝号，最稳妥最少需要问几次？",
+      "choices": [
+        "3 次",
+        "4 次",
+        "8 次"
+      ],
+      "answer_index": 1,
+      "light_hint": "算算 2 的几次方等于 16。",
+      "full_solution": "2⁴ = 16，每次折半只需 4 次。"
+    },
+    {
+      "item_id": "RES_PI_T3_01",
+      "cluster_id": "MATH_PIGEONHOLE_INFO",
+      "behavior_ids": [
+        "M11",
+        "N65"
+      ],
+      "family_id": "FAM_INFO_TERNARY_CAP",
+      "variant_root": "V_PI_SCALE_2",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "无砝码天平称一次有「左重、右重、平衡」3 种结果。称 2 次最多能从几颗外表相同的星珠里找出 1 颗较轻的次品？",
+      "choices": [
+        "6 颗",
+        "8 颗",
+        "9 颗"
+      ],
+      "answer_index": 2,
+      "light_hint": "每次三分，2 次可区分 3 × 3 种情况。",
+      "full_solution": "3² = 9 颗（每组 3 颗先称两组即可缩小到 3 颗，再称一次锁定）。"
+    },
+    {
+      "item_id": "RES_PI_T3_02",
+      "cluster_id": "MATH_PIGEONHOLE_INFO",
+      "behavior_ids": [
+        "M11",
+        "N66"
+      ],
+      "family_id": "FAM_INFO_TERNARY_SPLIT",
+      "variant_root": "V_PI_SCALE_8",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "8 颗星珠里混了 1 颗偏轻的，为了确保 2 次天平称完必定找到，第一次应该怎么分堆上秤？",
+      "choices": [
+        "左右各放 3 颗，桌边留 2 颗",
+        "左右各放 4 颗",
+        "左右各放 2 颗，桌边留 4 颗"
+      ],
+      "answer_index": 0,
+      "light_hint": "称完一次后，剩下最多那堆不能超过 3 颗（因为最后 1 次最多分 3 颗）！",
+      "full_solution": "放 3 vs 3 留 2，无论哪边轻或平衡，剩余候选都不超过 3 颗，第 2 次必锁定。"
+    },
+    {
+      "item_id": "RES_PI_T3_03",
+      "cluster_id": "MATH_PIGEONHOLE_INFO",
+      "behavior_ids": [
+        "M11",
+        "N67"
+      ],
+      "family_id": "FAM_INFO_TERNARY_3",
+      "variant_root": "V_PI_SCALE_27",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "如果天平允许称 3 次，最多能从多少颗珠子里稳定找出 1 颗偏重的珠子？",
+      "choices": [
+        "18 颗",
+        "24 颗",
+        "27 颗"
+      ],
+      "answer_index": 2,
+      "light_hint": "3 × 3 × 3 等于多少？",
+      "full_solution": "3³ = 27 颗。"
+    },
+    {
+      "item_id": "RES_PI_T3_04",
+      "cluster_id": "MATH_PIGEONHOLE_INFO",
+      "behavior_ids": [
+        "M11",
+        "N68"
+      ],
+      "family_id": "FAM_INFO_MULTI_STATE",
+      "variant_root": "V_PI_ECHO_3",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "若声呐仪器能分辨「高音、低音、静默」3 种回声，只需几次就能区分 7 个暗龛？",
+      "choices": [
+        "1 次",
+        "2 次",
+        "3 次"
+      ],
+      "answer_index": 1,
+      "light_hint": "比较 3¹ 和 3² 与 7 的大小。",
+      "full_solution": "3¹ = 3 < 7，3² = 9 ≥ 7，只需 2 次三态声呐即可区分 7 龛。"
+    },
+    {
+      "item_id": "RES_PI_UB_01",
+      "cluster_id": "MATH_PIGEONHOLE_INFO",
+      "behavior_ids": [
+        "M11",
+        "L13"
+      ],
+      "family_id": "FAM_PIGEONHOLE_BASIC",
+      "variant_root": "V_PI_SOCKS_3",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "布袋里混着红、蓝、黄 3 种颜色的羽毛，闭眼至少摸几根才能保证一定有 2 根同色？",
+      "choices": [
+        "3 根",
+        "4 根",
+        "5 根"
+      ],
+      "answer_index": 1,
+      "light_hint": "最倒霉的情况下，前 3 根刚好每种颜色各 1 根。",
+      "full_solution": "3 + 1 = 4 根（抽屉原理）。"
+    },
+    {
+      "item_id": "RES_PI_UB_02",
+      "cluster_id": "MATH_PIGEONHOLE_INFO",
+      "behavior_ids": [
+        "M11",
+        "L14"
+      ],
+      "family_id": "FAM_PIGEONHOLE_BLIND",
+      "variant_root": "V_PI_SONAR_2_FAIL",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "workbench_counterexample",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "为什么用 2 次二元（有/无）声呐，绝不可能百分百区分 7 个暗龛？",
+      "choices": [
+        "2 次二元仅有 4 种输出组合，7 个暗龛放进 4 个结果箱必有至少 2 个龛撞箱",
+        "因为 7 是质数不能分组",
+        "因为声呐在洞里会变弱"
+      ],
+      "answer_index": 0,
+      "light_hint": "把 7 个暗龛按 2 次结果贴上 (00, 01, 10, 11) 四个标签，会发生什么？",
+      "full_solution": "输出状态上限 2² = 4 < 7，按抽屉原理必有两个暗龛产生完全相同的回声签名，无法区分。"
+    },
+    {
+      "item_id": "RES_PI_UB_03",
+      "cluster_id": "MATH_PIGEONHOLE_INFO",
+      "behavior_ids": [
+        "M11",
+        "L15"
+      ],
+      "family_id": "FAM_PIGEONHOLE_MONTH",
+      "variant_root": "V_PI_BIRTH_13",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "至少邀请多少位岛民参加星潮节，才能确保一定有两位在同一个月份过生日？",
+      "choices": [
+        "12 位",
+        "13 位",
+        "24 位"
+      ],
+      "answer_index": 1,
+      "light_hint": "一年有 12 个月，相当于 12 个抽屉。",
+      "full_solution": "12 + 1 = 13 位。"
+    },
+    {
+      "item_id": "RES_PI_UB_04",
+      "cluster_id": "MATH_PIGEONHOLE_INFO",
+      "behavior_ids": [
+        "M11",
+        "L16"
+      ],
+      "family_id": "FAM_PIGEONHOLE_MAX",
+      "variant_root": "V_PI_BOUND_10",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "10 颗星晶要全部装进 3 个抽屉里，无论怎么装，装得最多的那个抽屉至少有几颗？",
+      "choices": [
+        "3 颗",
+        "4 颗",
+        "5 颗"
+      ],
+      "answer_index": 1,
+      "light_hint": "尽量平均分：3、3、3 共 9 颗，第 10 颗放哪都会让一个抽屉变成几颗？",
+      "full_solution": "ceil(10 / 3) = 4 颗。"
+    },
+    {
+      "item_id": "RES_SC_CF_01",
+      "cluster_id": "SCI_CONTROL_VAR",
+      "behavior_ids": [
+        "S14",
+        "L04"
+      ],
+      "family_id": "FAM_SCI_CONFOUND",
+      "variant_root": "V_SC_BUTTERFLY_2VAR",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "想测试棱镜蝶是不是更喜欢「蓝色花瓣」，实验同时把 A 盆换成蓝花且多晒太阳，B 盆留白花放阴凉处。这个实验错在哪？",
+      "choices": [
+        "同时改变了颜色和光照两个变量，分不清是谁起作用",
+        "花盆数量太少",
+        "棱镜蝶不喜欢花瓣"
+      ],
+      "answer_index": 0,
+      "light_hint": "仔细看 A、B 两盆之间有几个条件不一样？",
+      "full_solution": "同时改动颜色与光照造成双变量混淆，应保持光照一致、只改变颜色。"
+    },
+    {
+      "item_id": "RES_SC_CF_02",
+      "cluster_id": "SCI_CONTROL_VAR",
+      "behavior_ids": [
+        "S14",
+        "L05"
+      ],
+      "family_id": "FAM_SCI_CONFOUND",
+      "variant_root": "V_SC_SEED_2VAR",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "小鹿把种子甲放暖屋并每天浇水，种子乙放冷屋且不浇水，结果甲发芽了。能证明「只要温暖就能发芽」吗？",
+      "choices": [
+        "不能，因为浇水条件也不同",
+        "能，因为甲确实发芽了",
+        "能，因为植物都怕冷"
+      ],
+      "answer_index": 0,
+      "light_hint": "甲和乙除了温度之外，还有没有别的不同？",
+      "full_solution": "水分与温度同时变化，不能单独归因于温度。"
+    },
+    {
+      "item_id": "RES_SC_CF_03",
+      "cluster_id": "SCI_CONTROL_VAR",
+      "behavior_ids": [
+        "S14",
+        "L06"
+      ],
+      "family_id": "FAM_SCI_CONFOUND",
+      "variant_root": "V_SC_BOAT_2VAR",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "比较纸船和木船谁载重多，结果木船不仅材质不同，船身还大了两倍。这组对比公平吗？",
+      "choices": [
+        "不公平，材质和船身大小同时变化了",
+        "公平，木头本来就该做大一点",
+        "公平，只要都在同一条河就行"
+      ],
+      "answer_index": 0,
+      "light_hint": "要单测「材质」的影响，船身大小应该怎样？",
+      "full_solution": "必须控制船身尺寸和形状相同，只改变材质。"
+    },
+    {
+      "item_id": "RES_SC_CF_04",
+      "cluster_id": "SCI_CONTROL_VAR",
+      "behavior_ids": [
+        "S14",
+        "L07"
+      ],
+      "family_id": "FAM_SCI_CONFOUND",
+      "variant_root": "V_SC_CHIME_2VAR",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "研究风铃长度对音高的影响，小狸猫选了长铜管和短木管对比，问题出在哪？",
+      "choices": [
+        "长度和材质两个变量混在一起了",
+        "应该在夜里敲",
+        "木管不能发声"
+      ],
+      "answer_index": 0,
+      "light_hint": "除了长短不同，两根管子的材料一样吗？",
+      "full_solution": "应选用同种材质、不同长度的管子做单变量对照。"
+    },
+    {
+      "item_id": "RES_SC_CT_01",
+      "cluster_id": "SCI_CONTROL_VAR",
+      "behavior_ids": [
+        "S14",
+        "S15"
+      ],
+      "family_id": "FAM_SCI_DESIGN_CTRL",
+      "variant_root": "V_SC_CTRL_SALT",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "已知「光照强 + 有盐晶」会吸引盐晶螺。要验证「光照强」本身是否必要，应补做哪一组对照？",
+      "choices": [
+        "光照弱 + 有盐晶",
+        "光照弱 + 无盐晶",
+        "光照强 + 多加一倍盐晶"
+      ],
+      "answer_index": 0,
+      "light_hint": "只改变「光照」这一个变量，其他条件保持不变！",
+      "full_solution": "保持「有盐晶」不变，仅把光照改为弱，即可单变量检验光照作用。"
+    },
+    {
+      "item_id": "RES_SC_CT_02",
+      "cluster_id": "SCI_CONTROL_VAR",
+      "behavior_ids": [
+        "S14",
+        "S16"
+      ],
+      "family_id": "FAM_SCI_DESIGN_CTRL",
+      "variant_root": "V_SC_CTRL_WATER",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "想检验新配的薄荷肥是否让花长得更快，A 盆施了薄荷肥且每天浇 1 格水，对照组 B 盆应该怎么做？",
+      "choices": [
+        "不施薄荷肥，同样每天浇 1 格水、同处光照",
+        "不施薄荷肥也不浇水",
+        "施双倍薄荷肥放在暗处"
+      ],
+      "answer_index": 0,
+      "light_hint": "对照组除了「不施肥」外，浇水和阳光要和实验组完全相同。",
+      "full_solution": "除自变量（施肥与否）外，水、光、土等控制变量必须完全一致。"
+    },
+    {
+      "item_id": "RES_SC_CT_03",
+      "cluster_id": "SCI_CONTROL_VAR",
+      "behavior_ids": [
+        "S14",
+        "S17"
+      ],
+      "family_id": "FAM_SCI_DESIGN_CTRL",
+      "variant_root": "V_SC_CTRL_NOISE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "为了判断潮汐白豚是被「柔和笛声」还是被「船桨水声」吸引，最合理的单步对照是？",
+      "choices": [
+        "停桨静漂时只吹笛，再对比划桨时不吹笛",
+        "一边划桨一边吹笛三次",
+        "换一艘红色船同时吹笛和划桨"
+      ],
+      "answer_index": 0,
+      "light_hint": "把「笛声」和「水声」拆开各自单独测试。",
+      "full_solution": "拆分为单因子测试才能分清白豚响应哪一个刺激源。"
+    },
+    {
+      "item_id": "RES_SC_CT_04",
+      "cluster_id": "SCI_CONTROL_VAR",
+      "behavior_ids": [
+        "S14",
+        "S18"
+      ],
+      "family_id": "FAM_SCI_MULTI_SRC",
+      "variant_root": "V_SC_MULTI_LOG",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "水账本记着「今日入水 6 格」，但河畔标尺显示水位降了 2 格。下面哪项核证最可靠？",
+      "choices": [
+        "检查下游暗渠是否漏水或未记排水账，并实地复测两次",
+        "直接涂改水账本把 6 改成 2",
+        "相信纸上写的，忽略河里水位"
+      ],
+      "answer_index": 0,
+      "light_hint": "当两个信息源矛盾时，要找缺失的流出项并做现场复测。",
+      "full_solution": "多源核证需排查隐藏流出并实地复核，不可盲信单一记录。"
+    },
+    {
+      "item_id": "RES_SC_MZ_01",
+      "cluster_id": "SCI_CONTROL_VAR",
+      "behavior_ids": [
+        "S14",
+        "S19"
+      ],
+      "family_id": "FAM_SCI_MISSING_ZERO",
+      "variant_root": "V_SC_MISS_TIDE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "观潮日志里周三那栏是空的，因为当天暴雨没能出海观测。统计周平均潮高时，周三应怎么处理？",
+      "choices": [
+        "记为「缺测」，不当作 0 米参与平均",
+        "直接填 0 米拉低平均值",
+        "随便抄周二的数字补上"
+      ],
+      "answer_index": 0,
+      "light_hint": "「没测到」等于潮高真的变成 0 米吗？",
+      "full_solution": "缺测表示无数据，填入 0 会严重扭曲统计结果。"
+    },
+    {
+      "item_id": "RES_SC_MZ_02",
+      "cluster_id": "SCI_CONTROL_VAR",
+      "behavior_ids": [
+        "S14",
+        "S20"
+      ],
+      "family_id": "FAM_SCI_MISSING_ZERO",
+      "variant_root": "V_SC_MISS_BEAST",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "生态笔记显示「北湾：未巡逻」「西湾：巡逻 30 分钟见 0 只星尾鱼」。哪一处说明当时确实没看到星尾鱼？",
+      "choices": [
+        "西湾（有实测记录为 0）",
+        "北湾（未巡逻也算 0）",
+        "两处说明的意义完全一样"
+      ],
+      "answer_index": 0,
+      "light_hint": "区分「测了且数量是 0」和「根本没去测」。",
+      "full_solution": "西湾有真实观察努力且结果为 0；北湾属于缺测，不能断言无鱼。"
+    },
+    {
+      "item_id": "RES_SC_MZ_03",
+      "cluster_id": "SCI_CONTROL_VAR",
+      "behavior_ids": [
+        "S14",
+        "S21"
+      ],
+      "family_id": "FAM_SCI_SCOPE_LIMIT",
+      "variant_root": "V_SC_4OF8_SCOPE",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "某生态实验只测了 8 种天气×湿度×食物组合中的 4 种，实验报告结论应该怎么写才严谨？",
+      "choices": [
+        "仅在已测的 4 种条件下成立，未测组合需标注待验证",
+        "已经彻底证明在全部 8 种条件下都成立",
+        "把另外 4 种组合直接删掉假装不存在"
+      ],
+      "answer_index": 0,
+      "light_hint": "实验结论的适用边界不能越过实际测试过的条件范围。",
+      "full_solution": "依据 S14 严谨边界：只能对已测组合下结论，未测组合不得外推断言。"
+    },
+    {
+      "item_id": "RES_SC_MZ_04",
+      "cluster_id": "SCI_CONTROL_VAR",
+      "behavior_ids": [
+        "S14",
+        "S22"
+      ],
+      "family_id": "FAM_SCI_MISSING_ZERO",
+      "variant_root": "V_SC_ZERO_RAIN",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "雨量筒完好放在空地上，晴天测得降水量 0 毫米；另一只雨量筒被风吹翻了。两者的记录区别是什么？",
+      "choices": [
+        "前者是有效零值，后者是无效缺测数据",
+        "两者都是 0 毫米",
+        "两者都应该直接作废"
+      ],
+      "answer_index": 0,
+      "light_hint": "一个仪器正常工作测出 0，另一个仪器故障没测到有效值。",
+      "full_solution": "完好仪器的 0 毫米是真实观测值，翻倒仪器的数据属缺测应剔除。"
+    }
+  ]
+}

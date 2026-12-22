@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 base = Path(__file__).resolve().parents[1] / "build"
 types = {"html":"text/html; charset=utf-8","js":"text/javascript","wasm":"application/wasm",
-         "png":"image/png","pck":"application/octet-stream"}
+         "png":"image/png","pck":"application/octet-stream","json":"application/manifest+json"}
 assets = {}
 for f in base.glob("index.*"):
     ext = f.suffix[1:]

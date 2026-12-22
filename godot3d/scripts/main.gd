@@ -5,6 +5,8 @@ const Task=preload("res://scripts/challenge.gd")
 const Pad=preload("res://scripts/pad.gd")
 const GameRootScript=preload("res://scripts/core/game_root.gd")
 const InputArbiterScript=preload("res://scripts/core/input_arbiter.gd")
+const SanctuaryScript=preload("res://scripts/sanctuary/sanctuary_controller.gd")
+const BoardBattleScript=preload("res://scripts/core/board_battle_engine.gd")
 const HudScene=preload("res://ui/hud_layer.tscn")
 const HandbookScene=preload("res://ui/handbook_2.tscn")
 const WorkbenchScene=preload("res://ui/workbench_layer.tscn")
@@ -78,6 +80,8 @@ var ui_v2_layer:CanvasLayer=null
 var hud_layer=null
 var handbook_2=null
 var workbench_layer=null
+var sanctuary_ctrl=null
+var board_battle=null
 var active_preview_frame:Control=null
 var use_hud_v2:bool=false
 var w:float:
@@ -164,6 +168,17 @@ func _setup_modular_v2():
 	hud_layer.house_requested.connect(house)
 	hud_layer.flight_requested.connect(flight_menu)
 	hud_layer.clock_requested.connect(clock_menu)
+	hud_layer.sanctuary_bookmark_requested.connect(exit_sanctuary_with_bookmark)
+	hud_layer.sanctuary_floor_selected.connect(func(fl):
+		if sanctuary_ctrl!=null:
+			sanctuary_ctrl.enter_room("RD01_R0%d"%clampi(fl,1,3))
+	)
+	hud_layer.boss_mode_toggled.connect(func(step_mode):
+		if board_battle!=null: board_battle.set_step_by_step(step_mode)
+	)
+	hud_layer.boss_drawer_toggled.connect(func(opened):
+		if board_battle!=null: board_battle.set_paused(opened)
+	)
 
 	handbook_2=HandbookScene.instantiate()
 	ui_v2_layer.add_child(handbook_2)
@@ -256,8 +271,57 @@ func _on_vertical_slice_requested(slice_id:String):
 	match slice_id:
 		"WE01":
 			open_workbench()
+		"RD01":
+			enter_sanctuary_slice("RD01")
+		"BG01":
+			enter_boss_board_slice("BG01")
 		_:
 			open_workbench()
+
+func enter_sanctuary_slice(sanctuary_id:String="RD01"):
+	if sanctuary_ctrl!=null and is_instance_valid(sanctuary_ctrl):
+		sanctuary_ctrl.restore_outdoor_vegetation()
+		sanctuary_ctrl.queue_free()
+	sanctuary_ctrl=SanctuaryScript.new()
+	sanctuary_ctrl.name="Sanctuary_"+sanctuary_id
+	add_child(sanctuary_ctrl)
+	var bmk:Dictionary=book.get_sanctuary_bookmark(sanctuary_id)
+	sanctuary_ctrl.setup("res://data/sanctuary_rd01.json",self,bmk)
+	sanctuary_ctrl.room_changed.connect(func(rid,fl):
+		if game_root:
+			game_root.publish_hud_snapshot({"sanctuary_floor":fl,"info_text":"室内三层秘境 · "+rid})
+	)
+	sanctuary_ctrl.proxy_reading_updated.connect(func(txt,_val):
+		if game_root:
+			game_root.publish_hud_snapshot({"proxy_reading":txt})
+	)
+	var outdoor_pose:Dictionary={"pos":[pos.x,pos.y,pos.z],"yaw":yaw,"heading":heading}
+	game_root.enter_sanctuary(sanctuary_id,outdoor_pose,sanctuary_ctrl.export_bookmark())
+	enable_hud_v2(true)
+	if hud_layer: hud_layer.visible=true
+	game_root.publish_hud_snapshot({"sanctuary_floor":sanctuary_ctrl.current_floor(),"info_text":"已进入 RD01 三层秘境，右上剖面卡可挂签暂离"})
+
+func exit_sanctuary_with_bookmark():
+	if sanctuary_ctrl==null or not is_instance_valid(sanctuary_ctrl): return
+	var snap:Dictionary=sanctuary_ctrl.export_bookmark()
+	sanctuary_ctrl.restore_outdoor_vegetation()
+	sanctuary_ctrl.queue_free()
+	sanctuary_ctrl=null
+	var pose:Dictionary=game_root.bookmark_and_exit_sanctuary(snap)
+	if pose.has("pos") and pose.pos is Array and pose.pos.size()==3:
+		pos=Vector3(float(pose.pos[0]),float(pose.pos[1]),float(pose.pos[2]))
+	if pose.has("yaw"): yaw=float(pose.yaw)
+	if pose.has("heading"): heading=float(pose.heading)
+	_sync_input_arbiter_zones()
+
+func enter_boss_board_slice(_boss_id:String="BG01"):
+	var squad:Array=book.profile().ecology.get("active_squad",[])
+	var step_mode:bool=bool(book.accessibility().get("step_by_step_boss",true))
+	board_battle=BoardBattleScript.new(BoardBattleScript.PRESET_BG01_3X4,squad,step_mode)
+	game_root.transition_to(GameRootScript.UiState.BOSS_BOARD,{"battle_id":"BG01"},true)
+	if hud_layer: hud_layer.visible=true
+	game_root.publish_hud_snapshot({"boss_beat_text":"BG01 潮汐古螺兽 · 阶段 1 · 第 0 拍","info_text":"可随时切换步进无计时或展开左上换宠抽屉"})
+	_sync_input_arbiter_zones()
 
 func _release_active_preview():
 	if active_preview_frame!=null and is_instance_valid(active_preview_frame):
