@@ -1,0 +1,46 @@
+{
+  "sanctuary_id": "RD07",
+  "title": "RD07 云端逆风巢穴（三层三室 · 有向加权最短路与高空滑翔）",
+  "floors": 3,
+  "floor_height_m": 5.0,
+  "rooms": [
+    {
+      "room_id": "RD07_R01",
+      "floor": 1,
+      "title": "一层 · 浮石有向风图（OM03：绕飞高风坪 2+2+3=7 拍 < 直飞 9 拍）",
+      "center": [0.0, 0.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "chosen_path": [0, 3], "cost": 9, "shortest_solved": false },
+      "edges": [
+        { "to": "RD07_R02", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "sky_lift_1_2", "door_pos": [5.2, 0.0, 0.0] }
+      ],
+      "signals": []
+    },
+    {
+      "room_id": "RD07_R02",
+      "floor": 2,
+      "title": "二层 · 双层顺逆风滑翔廊（EC30：爬升 2 拍借顺风 8 拍 < 低空 12 拍）",
+      "center": [0.0, 5.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "mode": "low", "glide_solved": false },
+      "edges": [
+        { "to": "RD07_R01", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "sky_lift_1_2", "door_pos": [5.2, 0.0, 0.0] },
+        { "to": "RD07_R03", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "sky_stair_2_3", "door_pos": [0.0, 0.0, -5.2] }
+      ],
+      "signals": []
+    },
+    {
+      "room_id": "RD07_R03",
+      "floor": 3,
+      "title": "三层 · 云端风标星锚总枢纽",
+      "center": [0.0, 10.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "wind_lit": false },
+      "edges": [
+        { "to": "RD07_R02", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "sky_stair_2_3", "door_pos": [0.0, 0.0, 5.2] },
+        { "to": "RD07_R01", "kind": "one_way_chute", "bidirectional": false, "shortcut_id": "sky_chute_3_1", "door_pos": [-5.2, 0.0, 0.0] }
+      ],
+      "signals": []
+    }
+  ]
+}

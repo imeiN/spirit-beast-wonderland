@@ -512,6 +512,92 @@ func _refresh():
 					anchor_completed.emit(sanctuary.sanctuary_id)
 				_refresh()
 			, Vector2(260, 52), 17))
+		"RD07_R01":
+			var sp_st: Dictionary = sanctuary.room_states["RD07_R01"]
+			var sp_ok: bool = bool(sp_st.get("shortest_solved", false))
+			room_status_lbl.text = "有向加权风图：直飞 0→3 逆风 9 拍 · 绕高风坪 0→1→2→3 耗时 2+2+3 = 7 拍 · 当前 %d 拍%s" % [int(sp_st.get("cost", 9)), " ✓ 最短路达标！" if sp_ok else ""]
+			var r_sp := HBoxContainer.new()
+			r_sp.add_theme_constant_override("separation", 16)
+			body_box.add_child(r_sp)
+			r_sp.add_child(_btn("直飞逆风 0→3（9 拍）", SEA, PAPER, func():
+				sanctuary.solve_rd07_shortest([0, 3])
+				_refresh()
+			, Vector2(210, 52), 16))
+			r_sp.add_child(_btn("高风顺飞 0→1→2→3（7 拍）", GOLD if not sp_ok else MINT, INK, func():
+				sanctuary.solve_rd07_shortest([0, 1, 2, 3])
+				_refresh()
+			, Vector2(246, 52), 16))
+		"RD07_R02":
+			var gl_st: Dictionary = sanctuary.room_states["RD07_R02"]
+			var gl_ok: bool = bool(gl_st.get("glide_solved", false))
+			room_status_lbl.text = "12 格跨海滑翔：低空逆风 12 拍 vs 爬升 2 拍+高空顺风 6 拍 = 8 拍 · %s" % ("✓ 已选高空顺风省 4 拍！" if gl_ok else "当前全程低空逆风 12 拍")
+			var r_gl := HBoxContainer.new()
+			r_gl.add_theme_constant_override("separation", 16)
+			body_box.add_child(r_gl)
+			r_gl.add_child(_btn("低空逆风（12 拍）", SEA, PAPER, func():
+				sanctuary.solve_rd07_glide("low")
+				_refresh()
+			, Vector2(196, 52), 16))
+			r_gl.add_child(_btn("升空借顺风（2+6=8 拍）", GOLD if not gl_ok else MINT, INK, func():
+				sanctuary.solve_rd07_glide("high")
+				_refresh()
+			, Vector2(236, 52), 16))
+		"RD07_R03":
+			var w7_st: Dictionary = sanctuary.room_states["RD07_R03"]
+			var lit7: bool = bool(w7_st.get("wind_lit", false))
+			var w_ok1: bool = bool(sanctuary.room_states.get("RD07_R01", {}).get("shortest_solved", false))
+			var w_ok2: bool = bool(sanctuary.room_states.get("RD07_R02", {}).get("glide_solved", false))
+			room_status_lbl.text = "云端风标星锚：1F有向最短路(%s) + 2F高空滑翔(%s)" % ["✓" if w_ok1 else "待7拍", "✓" if w_ok2 else "待8拍"]
+			body_box.add_child(_btn("点亮云端风标星锚总枢纽" if not lit7 else "★ RD07 云端星锚已点亮", GOLD if (w_ok1 and w_ok2) else Color("607679"), INK, func():
+				var res: Dictionary = sanctuary.activate_rd07_hub()
+				if bool(res.get("ok", false)):
+					anchor_completed.emit(sanctuary.sanctuary_id)
+				_refresh()
+			, Vector2(260, 52), 17))
+		"RD08_R01":
+			var bu_st: Dictionary = sanctuary.room_states["RD08_R01"]
+			var sl: int = int(bu_st.get("salt_load", 14))
+			var bu_ok: bool = bool(bu_st.get("buoyancy_solved", false))
+			room_status_lbl.text = "盐晶浮台：自重 6 + 载重 %d = %d（目标安全排水 18）· %s" % [sl, 6 + sl, "✓ 浮力线性配平！" if bu_ok else "超载吃水过深，需卸下 2 份盐晶"]
+			var r_bu := HBoxContainer.new()
+			r_bu.add_theme_constant_override("separation", 16)
+			body_box.add_child(r_bu)
+			r_bu.add_child(_btn("载重 14（总重 20 超载）", SEA, PAPER, func():
+				sanctuary.solve_rd08_buoyancy(14)
+				_refresh()
+			, Vector2(216, 52), 16))
+			r_bu.add_child(_btn("配平载重 12（6+12=18）", GOLD if not bu_ok else MINT, INK, func():
+				sanctuary.solve_rd08_buoyancy(12)
+				_refresh()
+			, Vector2(226, 52), 16))
+		"RD08_R02":
+			var wg_st: Dictionary = sanctuary.room_states["RD08_R02"]
+			var wgs: Array = wg_st.get("wings", [8, 4, 4, 6])
+			var wg_ok: bool = bool(wg_st.get("wings_solved", false))
+			room_status_lbl.text = "零号星锚四翼 %s（每翼须在 [4,7] 且总和 22，北翼小满锁定 6）· %s" % [str(wgs), "✓ 四翼区间协同通过！" if wg_ok else "西翼 8 超出上限 7"]
+			var r_wg := HBoxContainer.new()
+			r_wg.add_theme_constant_override("separation", 16)
+			body_box.add_child(r_wg)
+			r_wg.add_child(_btn("越界方案 [8,4,4,6]", SEA, PAPER, func():
+				sanctuary.solve_rd08_four_wings([8, 4, 4, 6])
+				_refresh()
+			, Vector2(204, 52), 16))
+			r_wg.add_child(_btn("四翼配平 [6,5,5,6]（和22）", GOLD if not wg_ok else MINT, INK, func():
+				sanctuary.solve_rd08_four_wings([6, 5, 5, 6])
+				_refresh()
+			, Vector2(246, 52), 16))
+		"RD08_R03":
+			var ab_st: Dictionary = sanctuary.room_states["RD08_R03"]
+			var lit8: bool = bool(ab_st.get("abyss_lit", false))
+			var a_ok1: bool = bool(sanctuary.room_states.get("RD08_R01", {}).get("buoyancy_solved", false))
+			var a_ok2: bool = bool(sanctuary.room_states.get("RD08_R02", {}).get("wings_solved", false))
+			room_status_lbl.text = "深海零号星锚：1F浮力配平(%s) + 2F四翼协同(%s)" % ["✓" if a_ok1 else "待12载重", "✓" if a_ok2 else "待[4,7]和22"]
+			body_box.add_child(_btn("点亮深海零号星锚总枢纽" if not lit8 else "★ RD08 终局零号星锚已点亮", GOLD if (a_ok1 and a_ok2) else Color("607679"), INK, func():
+				var res: Dictionary = sanctuary.activate_rd08_hub()
+				if bool(res.get("ok", false)):
+					anchor_completed.emit(sanctuary.sanctuary_id)
+				_refresh()
+			, Vector2(280, 52), 17))
 
 	# 跨层通道导航按钮（虹吸梯 / 旋梯 / 单向滑道 / 捷径梯 / 星桥）
 	for edge in rdef.get("edges", []):

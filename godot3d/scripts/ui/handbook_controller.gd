@@ -239,6 +239,11 @@ func _build_tab_voyage():
 	right_detail.add_child(_btn("RD06 · 晶簇磁极暗窟（抽屉界/弹性星潮）", MINT, INK, func(): vertical_slice_requested.emit("RD06"), Vector2(360, 54), 18))
 	right_detail.add_child(_btn("BG05 · 苍苔鹿灵（3×4 等差光苔）", SEA, PAPER, func(): vertical_slice_requested.emit("BG05"), Vector2(360, 54), 18))
 	right_detail.add_child(_btn("BG06 · 玄晶巨穿山甲（3×4 磁极冲锋）", SEA, PAPER, func(): vertical_slice_requested.emit("BG06"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("▶ 第二部 Vol.4《万象共生约》终章剧场（WJ19–24）", GOLD, INK, func(): vertical_slice_requested.emit("VOL4"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("RD07 · 云端逆风巢穴（有向最短路/滑翔）", MINT, INK, func(): vertical_slice_requested.emit("RD07"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("RD08 · 深海盐晶残垣（浮力/四翼配平）", MINT, INK, func(): vertical_slice_requested.emit("RD08"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("BG07 · 苍穹信天翁王（3×4 侧风棋盘）", SEA, PAPER, func(): vertical_slice_requested.emit("BG07"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("BG08 · 瀚海晶鲸（四阶段终局大合奏）", GOLD, INK, func(): vertical_slice_requested.emit("BG08"), Vector2(360, 54), 18))
 
 	right_detail.add_child(_lbl("当前可推进的并行线索（DAG 开放节点）", INK, 20))
 	var avail: Array = book.available_stages()
@@ -375,7 +380,7 @@ func _build_tab_growth():
 				switch_tab(3)
 		, Vector2(220, 52), 18))
 
-	right_detail.add_child(_lbl("30 核心能力簇 · 零时间衰减学习证据（点击启动 P1 隔离盲测）", INK, 21))
+	right_detail.add_child(_lbl("全 30 核心能力簇 · 360 份隔离盲测满覆盖（零时间衰减）", INK, 20))
 	var clusters: Dictionary = book.profile().learning_ledger.get("clusters", {})
 	var flagged := Learning.refresh_review_bookmarks(book.profile().learning_ledger)
 	right_detail.add_child(_lbl("已追踪主干簇：%d / %d · 待复核柔和书签：%d" % [clusters.size(), Learning.CORE_CLUSTERS.size(), flagged.size()], SEA, 18))
@@ -403,7 +408,13 @@ func _build_tab_growth():
 		["MATH_MEASUREMENT", "长度面积体积与换算（12题盲测）"],
 		["MATH_MUL_DIV", "乘除建模与余数约束（12题盲测）"],
 		["CN_SENTENCE_LOGIC", "句式重组与语境衔接（12题盲测）"],
-		["EN_GRAMMAR_FRAME", "基础时态与句法框架（12题盲测）"]
+		["EN_GRAMMAR_FRAME", "基础时态与句法框架（12题盲测）"],
+		["MATH_PLACE_VALUE", "数位与进退位运算（12题盲测）"],
+		["CN_CHAR_STRUCTURE", "字形构造与声调辨识（12题盲测）"],
+		["CN_VOCAB_NUANCE", "词语搭配与近反义辨析（12题盲测）"],
+		["CN_EXPRESSION_NARRATIVE", "条理表达与证据复述（12题盲测）"],
+		["EN_PHONICS_VOCAB", "自然拼读与高频词（12题盲测）"],
+		["EN_DAILY_DIALOG", "情境对话与功能句型（12题盲测）"]
 	]
 	for pair in p1_clusters:
 		var cid: String = pair[0]

@@ -298,6 +298,109 @@ const PRESET_BG06_3X4 := {
 	]
 }
 
+const PRESET_BG07_3X4 := {
+	"battle_id": "BG07_SKY_ALBATROSS",
+	"title": "BG07 苍穹信天翁王 · 3×4 高空侧风棋盘",
+	"rows": 3,
+	"cols": 4,
+	"beat_interval": 1.45,
+	"max_hearts": 5,
+	"stages": [
+		{
+			"stage": 1,
+			"name": "阶段一 · 顺逆侧风走廊",
+			"goal_hits": 2,
+			"waves": [
+				[Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)],
+				[Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)],
+				[Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]
+			],
+			"combo_triggers": [
+				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC02", "EC04"], "public_instrument_cell": Vector2i(1, 3)}
+			]
+		},
+		{
+			"stage": 2,
+			"name": "阶段二 · 浮石交叉气流",
+			"goal_hits": 2,
+			"waves": [
+				[Vector2i(0, 0), Vector2i(0, 2), Vector2i(2, 1), Vector2i(2, 3)],
+				[Vector2i(0, 1), Vector2i(0, 3), Vector2i(2, 0), Vector2i(2, 2)]
+			],
+			"combo_triggers": [
+				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC02", "EC04"], "public_instrument_cell": Vector2i(1, 2)}
+			]
+		},
+		{
+			"stage": 3,
+			"name": "阶段三 · WE02 航程紧界反制",
+			"goal_hits": 1,
+			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
+			"core_workbench": "WB_WE02_DISPATCH",
+			"combo_triggers": [
+				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC02", "EC04"], "public_instrument_cell": Vector2i(0, 0)}
+			]
+		}
+	]
+}
+
+const PRESET_BG08_3X4 := {
+	"battle_id": "BG08_CRYSTAL_WHALE",
+	"title": "BG08 瀚海晶鲸 · 3×4 四阶段终局大合奏",
+	"rows": 3,
+	"cols": 4,
+	"beat_interval": 1.45,
+	"max_hearts": 6,
+	"stages": [
+		{
+			"stage": 1,
+			"name": "阶段一 · 水相潮汐共振",
+			"goal_hits": 2,
+			"waves": [
+				[Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3)],
+				[Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2), Vector2i(2, 3)]
+			],
+			"combo_triggers": [
+				{"id": "CB12_STAR_ANCHOR_SYMPHONY", "squad_req": ["EC36", "EC01", "EC19"], "public_instrument_cell": Vector2i(1, 3)}
+			]
+		},
+		{
+			"stage": 2,
+			"name": "阶段二 · 风相斜向和鸣",
+			"goal_hits": 2,
+			"waves": [
+				[Vector2i(0, 0), Vector2i(1, 1), Vector2i(2, 2)],
+				[Vector2i(0, 3), Vector2i(1, 2), Vector2i(2, 1)]
+			],
+			"combo_triggers": [
+				{"id": "CB12_STAR_ANCHOR_SYMPHONY", "squad_req": ["EC36", "EC01", "EC19"], "public_instrument_cell": Vector2i(2, 0)}
+			]
+		},
+		{
+			"stage": 3,
+			"name": "阶段三 · 光相黑白奇偶潮",
+			"goal_hits": 2,
+			"waves": [
+				[Vector2i(0, 0), Vector2i(0, 2), Vector2i(1, 1), Vector2i(1, 3), Vector2i(2, 0), Vector2i(2, 2)],
+				[Vector2i(0, 1), Vector2i(0, 3), Vector2i(1, 0), Vector2i(1, 2), Vector2i(2, 1), Vector2i(2, 3)]
+			],
+			"combo_triggers": [
+				{"id": "CB12_STAR_ANCHOR_SYMPHONY", "squad_req": ["EC36", "EC01", "EC19"], "public_instrument_cell": Vector2i(0, 2)}
+			]
+		},
+		{
+			"stage": 4,
+			"name": "阶段四 · 零号星锚终局反制台",
+			"goal_hits": 1,
+			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
+			"core_workbench": "WB_WE04_DUAL",
+			"combo_triggers": [
+				{"id": "CB12_STAR_ANCHOR_SYMPHONY", "squad_req": ["EC36", "EC01", "EC19"], "public_instrument_cell": Vector2i(1, 0)}
+			]
+		}
+	]
+}
+
 var config: Dictionary = {}
 var rows: int = 3
 var cols: int = 4

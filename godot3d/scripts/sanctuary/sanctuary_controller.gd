@@ -52,6 +52,8 @@ var rd03_prism_core: MeshInstance3D = null
 var rd04_anchor_core: MeshInstance3D = null
 var rd05_moss_core: MeshInstance3D = null
 var rd06_crystal_core: MeshInstance3D = null
+var rd07_wind_core: MeshInstance3D = null
+var rd08_abyss_core: MeshInstance3D = null
 
 func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved_bookmark: Dictionary = {}, hero_id: String = "fox", hat_id: String = "none") -> bool:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(dsl_path))
@@ -389,6 +391,54 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"label": "点亮晶簇磁极星锚总枢纽",
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
+		"RD07_R01":
+			_make_prop(r_root, Vector3(0.0, 0.8, -2.0), Vector3(4.0, 0.5, 2.6), Color("8ae5df"))
+			_register_interactable(rid, {
+				"id": "rd07_shortest_map",
+				"kind": "rd07_shortest",
+				"label": "提交有向风图最短航线 0→1→2→3（7 拍）",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD07_R02":
+			_make_prop(r_root, Vector3(0.0, 1.2, -2.0), Vector3(3.4, 1.6, 0.9), Color("a4f4ce"))
+			_register_interactable(rid, {
+				"id": "rd07_glide_console",
+				"kind": "rd07_glide",
+				"label": "切换高空顺风滑翔（2+6=8 拍 < 12 拍）",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD07_R03":
+			rd07_wind_core = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.6, 2.4, 1.6), Color("7b8c95"))
+			_register_interactable(rid, {
+				"id": "rd07_wind_hub",
+				"kind": "rd07_hub",
+				"label": "点亮云端风标星锚总枢纽",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD08_R01":
+			_make_prop(r_root, Vector3(0.0, 0.7, -2.0), Vector3(3.8, 0.8, 2.2), Color("62c8d8"))
+			_register_interactable(rid, {
+				"id": "rd08_buoyancy_platform",
+				"kind": "rd08_buoyancy",
+				"label": "配平浮台盐晶载重 12（6+12=18 排水）",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD08_R02":
+			_make_prop(r_root, Vector3(0.0, 1.1, -2.0), Vector3(3.8, 1.5, 1.2), Color("ffce68"))
+			_register_interactable(rid, {
+				"id": "rd08_wings_panel",
+				"kind": "rd08_wings",
+				"label": "同步四翼区间配平 [6, 5, 5, 6]（和 22）",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD08_R03":
+			rd08_abyss_core = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.8, 2.6, 1.8), Color("7b8c95"))
+			_register_interactable(rid, {
+				"id": "rd08_abyss_hub",
+				"kind": "rd08_hub",
+				"label": "点亮深海零号星锚终局总枢纽",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
 
 	return r_root
 
@@ -570,6 +620,18 @@ func trigger_nearby_interactable() -> Dictionary:
 			return solve_rd06_elastic(4)
 		"rd06_hub":
 			return activate_rd06_hub()
+		"rd07_shortest":
+			return solve_rd07_shortest([0, 1, 2, 3])
+		"rd07_glide":
+			return solve_rd07_glide("high")
+		"rd07_hub":
+			return activate_rd07_hub()
+		"rd08_buoyancy":
+			return solve_rd08_buoyancy(12)
+		"rd08_wings":
+			return solve_rd08_four_wings([6, 5, 5, 6])
+		"rd08_hub":
+			return activate_rd08_hub()
 	return {"ok": false, "reason": "unknown_kind"}
 
 # RD02_R01 中国剩余定理同余风闸（t ≡ 2 mod 3 且 t ≡ 1 mod 4 -> 最小正解 t = 5）
@@ -937,6 +999,156 @@ func activate_rd06_hub() -> Dictionary:
 	_sync_3d_props()
 	return {"ok": true, "crystal_lit": true}
 
+# RD07_R01 有向加权最短路 Dijkstra（OM03/M19：顺逆风非对称图，0->1->2->3=7 < 0->1->3=8 < 0->3=9）
+const RD07_EDGES := [[0, 3, 9], [0, 1, 2], [1, 2, 2], [2, 3, 3], [0, 2, 6], [1, 3, 6]]
+
+static func shortest_directed_path(node_count: int, directed_edges: Array, start_node: int, end_node: int) -> Dictionary:
+	var INF_COST: int = 999999
+	var dist: Array = []
+	var prev_n: Array = []
+	var used: Array = []
+	for _i in node_count:
+		dist.append(INF_COST)
+		prev_n.append(-1)
+		used.append(false)
+	dist[start_node] = 0
+	for _step in node_count:
+		var u: int = -1
+		var best: int = INF_COST
+		for i in node_count:
+			if not bool(used[i]) and int(dist[i]) < best:
+				best = int(dist[i])
+				u = i
+		if u < 0:
+			break
+		used[u] = true
+		for e in directed_edges:
+			if int(e[0]) == u:
+				var v: int = int(e[1])
+				var w: int = int(e[2])
+				if int(dist[u]) + w < int(dist[v]):
+					dist[v] = int(dist[u]) + w
+					prev_n[v] = u
+	var reachable: bool = int(dist[end_node]) < INF_COST
+	var path: Array = []
+	if reachable:
+		var cur: int = end_node
+		while cur >= 0:
+			path.push_front(cur)
+			cur = int(prev_n[cur])
+	return {"reachable": reachable, "distance": int(dist[end_node]), "path": path}
+
+func solve_rd07_shortest(chosen_path: Array) -> Dictionary:
+	if not room_states.has("RD07_R01"):
+		return {"ok": false}
+	var opt: Dictionary = shortest_directed_path(4, RD07_EDGES, 0, 3)
+	var total_cost: int = 0
+	var valid_edges: bool = chosen_path.size() >= 2 and int(chosen_path[0]) == 0 and int(chosen_path[chosen_path.size() - 1]) == 3
+	if valid_edges:
+		for i in range(chosen_path.size() - 1):
+			var u: int = int(chosen_path[i])
+			var v: int = int(chosen_path[i + 1])
+			var found_w: int = -1
+			for e in RD07_EDGES:
+				if int(e[0]) == u and int(e[1]) == v:
+					found_w = int(e[2])
+					break
+			if found_w < 0:
+				valid_edges = false
+				break
+			total_cost += found_w
+	var ok: bool = valid_edges and total_cost == int(opt.distance)
+	var st: Dictionary = room_states["RD07_R01"]
+	st.chosen_path = chosen_path.duplicate()
+	st.cost = total_cost if valid_edges else -1
+	st.shortest_solved = ok
+	return {"ok": ok, "cost": st.cost, "optimal_distance": int(opt.distance), "optimal_path": opt.path}
+
+# RD07_R02 高低双层顺逆风滑翔换层（EC30：爬升耗 2 拍 + 高空顺风速 2 格/拍）
+static func evaluate_wind_layer_switch(distance: int, climb_cost: int = 2) -> Dictionary:
+	var low_beats: int = distance
+	var high_beats: int = climb_cost + int(ceil(float(distance) / 2.0))
+	return {
+		"distance": distance,
+		"low_beats": low_beats,
+		"high_beats": high_beats,
+		"saved": low_beats - high_beats,
+		"high_better": high_beats < low_beats
+	}
+
+func solve_rd07_glide(mode: String) -> Dictionary:
+	if not room_states.has("RD07_R02"):
+		return {"ok": false}
+	var ev: Dictionary = evaluate_wind_layer_switch(12, 2)
+	var ok: bool = (mode == "high") and bool(ev.high_better)
+	var st: Dictionary = room_states["RD07_R02"]
+	st.mode = mode
+	st.glide_solved = ok
+	ev["ok"] = ok
+	ev["mode"] = mode
+	return ev
+
+func activate_rd07_hub() -> Dictionary:
+	var r1_ok: bool = bool(room_states.get("RD07_R01", {}).get("shortest_solved", false))
+	var r2_ok: bool = bool(room_states.get("RD07_R02", {}).get("glide_solved", false))
+	if not r1_ok or not r2_ok:
+		return {"ok": false, "reason": "need_rd07_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
+	room_states["RD07_R03"].wind_lit = true
+	_sync_3d_props()
+	return {"ok": true, "wind_lit": true}
+
+# RD08_R01 阿基米德浮力线性吃水配平（排水量 = 自重 + 载重；6 + 12 = 18 恰好稳态吃水）
+static func evaluate_buoyancy_balance(hull_weight: int, salt_load: int, target_disp: int) -> Dictionary:
+	var total: int = hull_weight + salt_load
+	return {
+		"total_weight": total,
+		"target_displacement": target_disp,
+		"overloaded": total > target_disp,
+		"balanced": total == target_disp and salt_load > 0
+	}
+
+func solve_rd08_buoyancy(salt_load: int) -> Dictionary:
+	if not room_states.has("RD08_R01"):
+		return {"ok": false}
+	var ev: Dictionary = evaluate_buoyancy_balance(6, salt_load, 18)
+	var st: Dictionary = room_states["RD08_R01"]
+	st.salt_load = salt_load
+	st.buoyancy_solved = bool(ev.balanced)
+	ev["ok"] = bool(ev.balanced)
+	return ev
+
+# RD08_R02 零号星锚四翼区间约束与总和配平（MP07：每翼 ∈ [4, 7] 且总和 == 22，多解共存！）
+static func evaluate_four_wings_mp07(wings: Array, lo: int = 4, hi: int = 7, target_sum: int = 22) -> Dictionary:
+	if wings.size() != 4:
+		return {"valid": false, "sum": 0, "all_in_range": false}
+	var s: int = 0
+	var in_rng: bool = true
+	for w in wings:
+		var v: int = int(w)
+		s += v
+		if v < lo or v > hi:
+			in_rng = false
+	return {"valid": in_rng and (s == target_sum), "sum": s, "all_in_range": in_rng, "target": target_sum}
+
+func solve_rd08_four_wings(wings: Array) -> Dictionary:
+	if not room_states.has("RD08_R02"):
+		return {"ok": false}
+	var ev: Dictionary = evaluate_four_wings_mp07(wings, 4, 7, 22)
+	var st: Dictionary = room_states["RD08_R02"]
+	st.wings = wings.duplicate()
+	st.wings_solved = bool(ev.valid)
+	ev["ok"] = bool(ev.valid)
+	return ev
+
+func activate_rd08_hub() -> Dictionary:
+	var r1_ok: bool = bool(room_states.get("RD08_R01", {}).get("buoyancy_solved", false))
+	var r2_ok: bool = bool(room_states.get("RD08_R02", {}).get("wings_solved", false))
+	if not r1_ok or not r2_ok:
+		return {"ok": false, "reason": "need_rd08_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
+	room_states["RD08_R03"].abyss_lit = true
+	_sync_3d_props()
+	return {"ok": true, "abyss_lit": true}
+
 func move_via_edge(target_room_id: String) -> bool:
 	if not rooms_by_id.has(current_room_id):
 		return false
@@ -1045,6 +1257,14 @@ func _sync_3d_props():
 		var lit_c: bool = bool(room_states.get("RD06_R03", {}).get("crystal_lit", false))
 		var cr_mat: StandardMaterial3D = rd06_crystal_core.mesh.material
 		cr_mat.albedo_color = Color("ffce68") if lit_c else Color("7b8c95")
+	if rd07_wind_core != null and is_instance_valid(rd07_wind_core):
+		var lit_w: bool = bool(room_states.get("RD07_R03", {}).get("wind_lit", false))
+		var wmat: StandardMaterial3D = rd07_wind_core.mesh.material
+		wmat.albedo_color = Color("ffce68") if lit_w else Color("7b8c95")
+	if rd08_abyss_core != null and is_instance_valid(rd08_abyss_core):
+		var lit_ab: bool = bool(room_states.get("RD08_R03", {}).get("abyss_lit", false))
+		var abmat: StandardMaterial3D = rd08_abyss_core.mesh.material
+		abmat.albedo_color = Color("ffce68") if lit_ab else Color("7b8c95")
 
 func set_r01_valve(valve_idx: int, value: int) -> Dictionary:
 	if not room_states.has("RD01_R01") or valve_idx < 0 or valve_idx >= 3:

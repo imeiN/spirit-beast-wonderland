@@ -1,0 +1,46 @@
+{
+  "sanctuary_id": "RD08",
+  "title": "RD08 深海盐晶残垣（三层三室 · 阿基米德浮力与四翼区间配平）",
+  "floors": 3,
+  "floor_height_m": 5.0,
+  "rooms": [
+    {
+      "room_id": "RD08_R01",
+      "floor": 1,
+      "title": "一层 · 盐晶浮台吃水厅（排水 18 = 自重 6 + 载重 12）",
+      "center": [0.0, 0.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "salt_load": 14, "buoyancy_solved": false },
+      "edges": [
+        { "to": "RD08_R02", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "abyss_lift_1_2", "door_pos": [5.2, 0.0, 0.0] }
+      ],
+      "signals": []
+    },
+    {
+      "room_id": "RD08_R02",
+      "floor": 2,
+      "title": "二层 · 零号星锚四翼配平盘（MP07：各翼 ∈ [4, 7] 且总和 22）",
+      "center": [0.0, 5.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "wings": [8, 4, 4, 6], "wings_solved": false },
+      "edges": [
+        { "to": "RD08_R01", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "abyss_lift_1_2", "door_pos": [5.2, 0.0, 0.0] },
+        { "to": "RD08_R03", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "abyss_stair_2_3", "door_pos": [0.0, 0.0, -5.2] }
+      ],
+      "signals": []
+    },
+    {
+      "room_id": "RD08_R03",
+      "floor": 3,
+      "title": "三层 · 深海零号星锚终局总枢纽",
+      "center": [0.0, 10.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "abyss_lit": false },
+      "edges": [
+        { "to": "RD08_R02", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "abyss_stair_2_3", "door_pos": [0.0, 0.0, 5.2] },
+        { "to": "RD08_R01", "kind": "one_way_chute", "bidirectional": false, "shortcut_id": "abyss_chute_3_1", "door_pos": [-5.2, 0.0, 0.0] }
+      ],
+      "signals": []
+    }
+  ]
+}

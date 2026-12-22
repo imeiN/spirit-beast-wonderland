@@ -99,10 +99,11 @@ func _ensure_built():
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title_lbl)
 
-	top.add_child(_btn("第一卷 · 潮汐", SEA, GOLD, func(): switch_volume("VOL1"), Vector2(138, 52), 16))
-	top.add_child(_btn("第二卷 · 镜海", SEA, MINT, func(): switch_volume("VOL2"), Vector2(138, 52), 16))
-	top.add_child(_btn("第三卷 · 星锚", GOLD, INK, func(): switch_volume("VOL3"), Vector2(138, 52), 16))
-	top.add_child(_btn("关闭剧场", INK, PAPER, close_campaign, Vector2(106, 52), 17))
+	top.add_child(_btn("卷一·潮汐", SEA, GOLD, func(): switch_volume("VOL1"), Vector2(106, 52), 15))
+	top.add_child(_btn("卷二·镜海", SEA, MINT, func(): switch_volume("VOL2"), Vector2(106, 52), 15))
+	top.add_child(_btn("卷三·星锚", SEA, PAPER, func(): switch_volume("VOL3"), Vector2(106, 52), 15))
+	top.add_child(_btn("卷四·共生", GOLD, INK, func(): switch_volume("VOL4"), Vector2(106, 52), 15))
+	top.add_child(_btn("关闭", INK, PAPER, close_campaign, Vector2(82, 52), 16))
 
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL

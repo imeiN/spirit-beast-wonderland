@@ -7,7 +7,8 @@ const STORY_PATH := "res://data/part2_vol1_story.json"
 const VOLUME_PATHS := {
 	"VOL1": "res://data/part2_vol1_story.json",
 	"VOL2": "res://data/part2_vol2_story.json",
-	"VOL3": "res://data/part2_vol3_story.json"
+	"VOL3": "res://data/part2_vol3_story.json",
+	"VOL4": "res://data/part2_vol4_story.json"
 }
 const Dag = preload("res://scripts/core/dag_evaluator.gd")
 

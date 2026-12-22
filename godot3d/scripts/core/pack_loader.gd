@@ -47,7 +47,16 @@ const VOLUME_MANIFEST := {
 			"res://data/reserved_p6_bank.json"
 		]
 	},
-	"vol4": {"pck": "vol4.pck", "budget_mb": 6.0, "resources": []}
+	"vol4": {
+		"pck": "vol4.pck",
+		"budget_mb": 6.0,
+		"resources": [
+			"res://data/part2_vol4_story.json",
+			"res://data/sanctuary_rd07.json",
+			"res://data/sanctuary_rd08.json",
+			"res://data/reserved_p7_bank.json"
+		]
+	}
 }
 
 var mounted_volumes: Dictionary = {"core": "embedded"}

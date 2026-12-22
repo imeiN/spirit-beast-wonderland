@@ -62,6 +62,22 @@ const SPEC_EC10 := {
 	]
 }
 
+const SPEC_EC36 := {
+	"beast_id": "EC36",
+	"name": "星锚领航鲸",
+	"lineage": "潮汐外海谱系",
+	"true_preference": {"color": "elastic", "light": "bright", "humidity": "mist"},
+	"target_variable": "color", # EP04：固定海面星光与潮雾，单变量对比「弹性 12+e 呼吸节律」与「锁死 12 拍」！
+	"traces": [
+		{"id": "W1", "text": "当零号星锚留出 e∈{1..4} 弹性呼吸拍时，领航鲸发出长波和鸣并护航货船"},
+		{"id": "W2", "text": "历史上强行打死 12 拍铁楔的年份，外海领航鲸群全部被迫滞留深海雾外"}
+	],
+	"hypotheses": [
+		{"id": "H_LOCKED_12", "text": "强行把周期锁死在 12 拍、不留呼吸拍也能让领航鲸与货船共生", "valid": false},
+		{"id": "H_ELASTIC_SYMBIOSIS", "text": "在固定星光与潮雾条件下，弹性周期 12+e（1≤e≤4）同时保障 ≥3/4 航道与百兽和鸣", "valid": true}
+	]
+}
+
 static func load_catalog() -> Dictionary:
 	if not FileAccess.file_exists(CATALOG_PATH):
 		return {"species": [], "combos": []}
@@ -115,6 +131,8 @@ func reset(species_spec: Dictionary):
 	last_feedback = "第一步：先安静观察并记录至少 2 条生态痕迹。"
 
 func _target_var_label() -> String:
+	if str(spec.get("beast_id", "")) == "EC36":
+		return "潮汐节律"
 	var tv := str(spec.get("target_variable", "color"))
 	if tv == "light":
 		return "光照"
@@ -181,8 +199,8 @@ func verify_hypothesis(hypothesis_id: String, book = null) -> Dictionary:
 		step = Step.PACT_FORMED
 		var bid := str(spec.beast_id)
 		var sp_name := _species_name()
-		var ep_code := "EP03" if bid == "EC10" else ("EP02" if bid == "EC34" else "EP01")
-		var v_root := "V_EP03_DEW_DEER" if bid == "EC10" else ("V_EP02_SALT_SNAIL" if bid == "EC34" else "V_EP01_PRISM_BUTTERFLY")
+		var ep_code := "EP04" if bid == "EC36" else ("EP03" if bid == "EC10" else ("EP02" if bid == "EC34" else "EP01"))
+		var v_root := "V_EP04_STAR_WHALE" if bid == "EC36" else ("V_EP03_DEW_DEER" if bid == "EC10" else ("V_EP02_SALT_SNAIL" if bid == "EC34" else "V_EP01_PRISM_BUTTERFLY"))
 		last_feedback = "★ 严谨结论通过！%s（%s）与你温柔缔约，已可编入三槽小队！" % [sp_name, bid]
 		if book != null:
 			book.profile().ecology.field_notes[bid] = {
@@ -191,13 +209,16 @@ func verify_hypothesis(hypothesis_id: String, book = null) -> Dictionary:
 				"tested_pairs": tested_pairs.size()
 			}
 			book.record_pact(bid, {"stage": "grown", "branch": "A", "nickname": sp_name, "coops": 1})
-			# 同时确保默认三槽小队可直接使用
-			var cur_sq: Array = book.profile().ecology.get("active_squad", [])
-			var next_sq := cur_sq.duplicate()
-			for member in ["EC01", "EC14", bid]:
-				if not (member in next_sq) and next_sq.size() < 3:
-					next_sq.append(member)
-			book.set_active_squad(next_sq)
+			# 终章 EC36 缔约直接编成 CB12 星锚潮汐大合奏主力队；其余物种确保三槽就绪
+			if bid == "EC36":
+				book.set_active_squad(["EC36", "EC01", "EC19"])
+			else:
+				var cur_sq: Array = book.profile().ecology.get("active_squad", [])
+				var next_sq := cur_sq.duplicate()
+				for member in ["EC01", "EC14", bid]:
+					if not (member in next_sq) and next_sq.size() < 3:
+						next_sq.append(member)
+				book.set_active_squad(next_sq)
 			book.record_evidence({
 				"cluster_id": "SCI_CONTROL_VAR",
 				"item_id": "STORY_" + ep_code + "_" + bid,

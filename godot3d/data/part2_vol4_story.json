@@ -1,0 +1,121 @@
+{
+  "volume_id": "VOL4",
+  "title": "第二部 第四卷 · 万象共生约（WJ19–WJ24 终章）",
+  "chapters": [
+    {
+      "id": "WJ19",
+      "title": "WJ19 · 弹性潮汐公听与百兽驿站（CX12）",
+      "prereq": {},
+      "entry_speaker": "岩叔与猫头鹰爷爷",
+      "lines_after_g06": [
+        "云海迎来百年大潮汐总共振！商帮想把周期锁死在 12 拍，但三十六种灵兽群落需要 e 拍呼吸窗。",
+        "去工坊签收压轴第十二项旗舰工程 CX12「百兽弹性潮汐驿站」，用 48 筹满配出弹性泊位与音叉标的最优方案！"
+      ],
+      "lines_early_c22": [
+        "第四卷终章开启！先前往双职筹码工坊完成压轴第十二项工程 CX12，为弹性潮汐周期 T = 12 + e 奠定实体驿站！"
+      ],
+      "memory_echo": {
+        "D06": {
+          "elastic_plan": "【记忆回响 · D06】岩叔高举你在四时原野校对过的实载回单，全场代表一致通过试行弹性星潮！"
+        }
+      },
+      "target_slice": "CX12",
+      "completion_rule": {"badge": "CX12_DONE"},
+      "reward_badge": "WJ19_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ20",
+      "title": "WJ20 · 云端逆风巢穴（RD07）",
+      "prereq": {"quest": "WJ19", "state": "completed"},
+      "entry_speaker": "风帆航海家·巡风信天翁",
+      "lines_after_g06": [
+        "第七座三层秘境「RD07 云端逆风巢穴」浮现在高空浮石带！一层要在顺逆风非对称有向加权图上找出从起点到终点的唯一最短耗时路径（7 拍，绕开看似更直的 9 拍逆风道），二层要核算借暖流升空再顺风俯冲的省拍阈值！"
+      ],
+      "lines_early_c22": [
+        "第七座三层秘境 RD07 云端逆风巢穴已开启！算清有向加权最短路（7 拍）与高空顺风换层拍数，点亮云端风标！"
+      ],
+      "target_slice": "RD07",
+      "completion_rule": {"badge": "RD07_ANCHOR_LIT"},
+      "reward_badge": "WJ20_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ21",
+      "title": "WJ21 · 苍穹信天翁王（BG07）",
+      "prereq": {"quest": "WJ20", "state": "completed"},
+      "entry_speaker": "晨曦金乌",
+      "lines_after_g06": [
+        "云端霸主「BG07 苍穹信天翁王」掀起强侧风滑移波纹！在 3×4 棋盘巧用「晨雾航道清障（CB06）」或金色高塔信号旗稳住落点，三阶段完成高空共鸣！"
+      ],
+      "lines_early_c22": [
+        "苍穹信天翁王在 3×4 棋盘展开侧风阵！用小队连携或金色公用器械格稳步破除风盾！"
+      ],
+      "target_slice": "BG07",
+      "completion_rule": {"badge": "BG07_CLEARED"},
+      "reward_badge": "WJ21_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ22",
+      "title": "WJ22 · 深海盐晶残垣与四翼配平（RD08）",
+      "prereq": {"quest": "WJ21", "state": "completed"},
+      "entry_speaker": "学徒小满",
+      "lines_after_g06": [
+        "第八座终局秘境「RD08 深海盐晶残垣」从大潮中心升起！一层按阿基米德浮力线性吃水公式配平浮台盐晶（排水 18 = 自重 6 + 载重 12），二层与北翼小满远程同步四翼区间约束（MP07：每翼落入 [4, 7] 且总和恰好 22）！"
+      ],
+      "lines_early_c22": [
+        "第八座终局秘境 RD08 深海盐晶残垣开启！完成浮力线性配平与四翼总和 22 的区间协同，开启终极潮汐核！"
+      ],
+      "memory_echo": {
+        "C20": {
+          "wait_quiet": "【记忆回响 · C20】小满按你在镜海词湾教她的「先静听再发报」节奏，北翼读数一字不差地同步到了总盘！"
+        }
+      },
+      "target_slice": "RD08",
+      "completion_rule": {"badge": "RD08_ANCHOR_LIT"},
+      "reward_badge": "WJ22_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ23",
+      "title": "WJ23 · 瀚海晶鲸四阶段终局合奏（BG08）",
+      "prereq": {"quest": "WJ22", "state": "completed"},
+      "entry_speaker": "星锚领航鲸·潮汐回声",
+      "lines_after_g06": [
+        "全剧高潮！「BG08 瀚海晶鲸」开启四阶段史诗节拍棋盘，依次重演水、风、光、逻辑四相潮汐！激活终极连携「CB12 星锚潮汐大合奏」（或金色古星锚总控制台），在第四阶段输入反证锁栓平息百年失步！"
+      ],
+      "lines_early_c22": [
+        "终局四阶段首领战 BG08 瀚海晶鲸开启！连续跨越水、风、光、逻辑四相节拍波纹，奏响三海潮汐大合奏！"
+      ],
+      "target_slice": "BG08",
+      "completion_rule": {"badge": "BG08_CLEARED"},
+      "reward_badge": "WJ23_CLEARED",
+      "reward_star_rank": 2
+    },
+    {
+      "id": "WJ24",
+      "title": "WJ24 · 星锚领航鲸与万象共生约（EP04）",
+      "prereq": {"quest": "WJ23", "state": "completed"},
+      "entry_speaker": "十三岛全员与小满",
+      "lines_after_g06": [
+        "百年失谐彻底平息！前往生态观察台切换到终章 EP04，用严谨的单变量对照邀请「EC36 星锚领航鲸」和平缔约，与小满共同在《万象共生约》上盖下双人刻度印！"
+      ],
+      "lines_early_c22": [
+        "最后一步！在生态观察台完成终章 EP04 与 EC36 星锚领航鲸和平缔约，签下《万象共生约》，开启无限星海新航季！"
+      ],
+      "memory_echo": {
+        "A02": {
+          "upper_ladder": "【记忆回响 · A02】从晨曦草甸第一道跨渠水闸到十三岛零号星锚，你始终守住了不漏一滴的守恒初心。"
+        },
+        "B22": {
+          "zoned_clocks": "【记忆回响 · B22】四时原野的分区钟面如今与三海弹性星潮合拍跳动，成为外海新航季的永久时间标尺。"
+        }
+      },
+      "target_slice": "EP04",
+      "completion_rule": {"badge": "PACT_EC36"},
+      "reward_badge": "VOL4_COMPLETE",
+      "reward_star_rank": 3
+    }
+  ]
+}

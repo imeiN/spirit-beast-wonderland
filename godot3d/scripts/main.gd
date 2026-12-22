@@ -173,6 +173,7 @@ func _setup_modular_v2():
 	pack_loader.mount_volume_pack("vol1")
 	pack_loader.mount_volume_pack("vol2")
 	pack_loader.mount_volume_pack("vol3")
+	pack_loader.mount_volume_pack("vol4")
 
 	ui_v2_layer=CanvasLayer.new()
 	ui_v2_layer.name="UiV2Layer"
@@ -454,7 +455,7 @@ func open_campaign_vol1(vol_id:String="VOL1"):
 	_release_active_preview()
 	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"campaign":vol_id},true)
 	campaign_layer.open_campaign(book,vol_id)
-	var vtag:String="第二部Vol3剧场" if vol_id=="VOL3" else ("第二部Vol2剧场" if vol_id=="VOL2" else "第二部Vol1剧场")
+	var vtag:String="第二部Vol4剧场" if vol_id=="VOL4" else ("第二部Vol3剧场" if vol_id=="VOL3" else ("第二部Vol2剧场" if vol_id=="VOL2" else "第二部Vol1剧场"))
 	_set_web_journey_tag(vtag)
 	_sync_input_arbiter_zones()
 
@@ -468,6 +469,8 @@ func _on_vertical_slice_requested(slice_id:String):
 			open_campaign_vol1("VOL2")
 		"VOL3":
 			open_campaign_vol1("VOL3")
+		"VOL4":
+			open_campaign_vol1("VOL4")
 		"WE01":
 			open_workbench()
 		"WE02":
@@ -491,6 +494,10 @@ func _on_vertical_slice_requested(slice_id:String):
 			enter_sanctuary_slice("RD05")
 		"RD06":
 			enter_sanctuary_slice("RD06")
+		"RD07":
+			enter_sanctuary_slice("RD07")
+		"RD08":
+			enter_sanctuary_slice("RD08")
 		"BG01":
 			enter_boss_board_slice("BG01")
 		"BG02":
@@ -503,12 +510,18 @@ func _on_vertical_slice_requested(slice_id:String):
 			enter_boss_board_slice("BG05")
 		"BG06":
 			enter_boss_board_slice("BG06")
+		"BG07":
+			enter_boss_board_slice("BG07")
+		"BG08":
+			enter_boss_board_slice("BG08")
 		"EP01":
 			open_ecology_observe("EC09")
 		"EP02":
 			open_ecology_observe("EC34")
 		"EP03":
 			open_ecology_observe("EC10")
+		"EP04":
+			open_ecology_observe("EC36")
 		_:
 			if slice_id.begins_with("CX"):
 				open_profession_workshop(slice_id)
@@ -518,7 +531,7 @@ func _on_vertical_slice_requested(slice_id:String):
 func enter_sanctuary_slice(sanctuary_id:String="RD01"):
 	var dsl_path:String="res://data/sanctuary_%s.json"%sanctuary_id.to_lower()
 	if pack_loader!=null:
-		var vol_key:String="vol3" if sanctuary_id in ["RD05","RD06"] else ("vol2" if sanctuary_id in ["RD03","RD04"] else "vol1")
+		var vol_key:String="vol4" if sanctuary_id in ["RD07","RD08"] else ("vol3" if sanctuary_id in ["RD05","RD06"] else ("vol2" if sanctuary_id in ["RD03","RD04"] else "vol1"))
 		pack_loader.mount_volume_pack(vol_key)
 		pack_loader.preload_scene_async([dsl_path])
 	var do_enter:=func():
@@ -582,6 +595,8 @@ func enter_boss_board_slice(boss_id:String="BG01"):
 		"BG04": preset=BoardBattleScript.PRESET_BG04_3X4
 		"BG05": preset=BoardBattleScript.PRESET_BG05_3X4
 		"BG06": preset=BoardBattleScript.PRESET_BG06_3X4
+		"BG07": preset=BoardBattleScript.PRESET_BG07_3X4
+		"BG08": preset=BoardBattleScript.PRESET_BG08_3X4
 	board_battle=BoardBattleScript.new(preset,squad,step_mode)
 	boss_waiting_workbench=false
 	game_root.transition_to(GameRootScript.UiState.BOSS_BOARD,{"battle_id":boss_id},true)

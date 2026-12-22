@@ -1,0 +1,1959 @@
+{
+  "bank_version": 7,
+  "exposure_scope": "blind_reserved",
+  "clusters": [
+    "MATH_PLACE_VALUE",
+    "CN_CHAR_STRUCTURE",
+    "CN_VOCAB_NUANCE",
+    "CN_EXPRESSION_NARRATIVE",
+    "EN_PHONICS_VOCAB",
+    "EN_DAILY_DIALOG"
+  ],
+  "total_items": 72,
+  "items": [
+    {
+      "item_id": "RES_PV_01",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "M01"
+      ],
+      "family_id": "FAM_PLACE_EXPAND",
+      "variant_root": "V_PV_407_DIGIT_VALUE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "在三位数 407 中，百位上的数字 4 表示多少？",
+      "choices": [
+        "4 个百（即 400）",
+        "4 个十（即 40）",
+        "4 个一"
+      ],
+      "answer_index": 0,
+      "light_hint": "从右往左数：个位、十位、百位，4 站在哪一位？",
+      "full_solution": "4 在百位上，表示 4 个一百，即 400。"
+    },
+    {
+      "item_id": "RES_PV_02",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "M01"
+      ],
+      "family_id": "FAM_CARRY_ADD",
+      "variant_root": "V_PV_278_PLUS_145",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "仓库上午收进 278 颗橡果，下午收进 145 颗橡果，一天共收进多少颗？",
+      "choices": [
+        "423 颗",
+        "413 颗",
+        "323 颗"
+      ],
+      "answer_index": 0,
+      "light_hint": "个位 8+5=13 进 1，十位 7+4+1=12 再向百位进 1。",
+      "full_solution": "278 + 145 = 423。"
+    },
+    {
+      "item_id": "RES_PV_03",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "M01"
+      ],
+      "family_id": "FAM_BORROW_ZERO",
+      "variant_root": "V_PV_500_MINUS_164",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "连续退位减法：500 − 164 等于多少？",
+      "choices": [
+        "336",
+        "346",
+        "436"
+      ],
+      "answer_index": 0,
+      "light_hint": "可以把 500 拆成 499 + 1，先算 499 − 164 再加 1！",
+      "full_solution": "499 − 164 = 335，335 + 1 = 336。"
+    },
+    {
+      "item_id": "RES_PV_04",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "M01"
+      ],
+      "family_id": "FAM_BUILD_MIN_NUM",
+      "variant_root": "V_PV_MIN3_FROM_052",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "用卡片 0、5、2 各一次组成最小的三位数（百位不能为 0），这个数是多少？",
+      "choices": [
+        "205",
+        "025",
+        "250"
+      ],
+      "answer_index": 0,
+      "light_hint": "三位数百位不能放 0，先挑除 0 外最小的数放百位，再把 0 放十位。",
+      "full_solution": "百位放 2、十位放 0、个位放 5，得最小三位数 205。"
+    },
+    {
+      "item_id": "RES_PV_05",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "M01"
+      ],
+      "family_id": "FAM_SHIFT_TEN",
+      "variant_root": "V_PV_36_TIMES_10_SHIFT",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "把 36 的末尾添写一个 0 变成 360，数值扩大为原来的几倍？",
+      "choices": [
+        "10 倍（各位左移一位）",
+        "100 倍",
+        "多了 10"
+      ],
+      "answer_index": 0,
+      "light_hint": "36 变成 360，原来十位上的 3 变成了百位上的 3。",
+      "full_solution": "末尾添 0 相当于乘 10，数值扩大为原来的 10 倍。"
+    },
+    {
+      "item_id": "RES_PV_06",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "M01"
+      ],
+      "family_id": "FAM_ROUND_HUNDRED",
+      "variant_root": "V_PV_ROUND_648_TO_100",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "把 648 四舍五入到最接近的整百数，结果是多少？",
+      "choices": [
+        "600（十位是 4 < 5 舍去）",
+        "700",
+        "650"
+      ],
+      "answer_index": 0,
+      "light_hint": "看十位上的数字 4 是小于 5 还是大于等于 5。",
+      "full_solution": "十位数字 4 < 5，四舍五入到整百为 600。"
+    },
+    {
+      "item_id": "RES_PV_07",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "M01"
+      ],
+      "family_id": "FAM_MENTAL_COMP",
+      "variant_root": "V_PV_385_PLUS_99",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "巧算 385 + 99：把 99 看成 100 − 1，结果是多少？",
+      "choices": [
+        "484（385 + 100 − 1）",
+        "486",
+        "474"
+      ],
+      "answer_index": 0,
+      "light_hint": "多加了 1，最后要记得减回 1！",
+      "full_solution": "385 + 100 − 1 = 484。"
+    },
+    {
+      "item_id": "RES_PV_08",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "M01"
+      ],
+      "family_id": "FAM_DIGIT_SWAP_DIFF",
+      "variant_root": "V_PV_SWAP_72_27",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "把两位数 72 的十位和个位对调变成 27，原数与新数相差多少？",
+      "choices": [
+        "45（正好是 9 × (7 − 2)）",
+        "55",
+        "35"
+      ],
+      "answer_index": 0,
+      "light_hint": "算一算 72 − 27，顺便观察任意两位数与反序数之差是否总能被 9 整除。",
+      "full_solution": "72 − 27 = 45 = 9 × (7 − 2)。"
+    },
+    {
+      "item_id": "RES_PV_09",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "M01"
+      ],
+      "family_id": "FAM_ZERO_PLACEHOLDER",
+      "variant_root": "V_PV_READ_3008",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "四位数「三千零八」写出来时，中间需要写几个 0 占位？",
+      "choices": [
+        "2 个 0（写作 3008）",
+        "1 个 0（308）",
+        "3 个 0（30008）"
+      ],
+      "answer_index": 0,
+      "light_hint": "千位是 3、个位是 8，中间百位和十位都没有数，各需一个 0 占位。",
+      "full_solution": "百位和十位皆为 0，写作 3008。"
+    },
+    {
+      "item_id": "RES_PV_10",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "M01"
+      ],
+      "family_id": "FAM_TEN_GROUPS",
+      "variant_root": "V_PV_HOW_MANY_TENS_240",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "240 颗星砂每 10 颗装满 1 小袋，一共可以装满多少小袋？",
+      "choices": [
+        "24 袋（240 含 24 个十）",
+        "4 袋",
+        "240 袋"
+      ],
+      "answer_index": 0,
+      "light_hint": "2 个百是 20 个十，再加上 4 个十。",
+      "full_solution": "240 ÷ 10 = 24 袋。"
+    },
+    {
+      "item_id": "RES_PV_11",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "M01"
+      ],
+      "family_id": "FAM_DEC_TENTHS",
+      "variant_root": "V_PV_DECIMAL_0_7_VS_0_29",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "比较两个小数 0.7 与 0.29，哪一个更大？",
+      "choices": [
+        "0.7 更大（十分位 7 > 2，0.70 > 0.29）",
+        "0.29 更大（因为 29 > 7）",
+        "两者相等"
+      ],
+      "answer_index": 0,
+      "light_hint": "比较小数要先对齐小数点，从十分位（小数点后第一位）比起！",
+      "full_solution": "0.7 = 0.70，十分位 7 > 2，故 0.7 > 0.29。"
+    },
+    {
+      "item_id": "RES_PV_12",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "M01"
+      ],
+      "family_id": "FAM_ESTIMATE_SUM",
+      "variant_root": "V_PV_ESTIMATE_398_205",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "估算 398 + 205 的和，最接近下面哪一个整百数？",
+      "choices": [
+        "600（400 + 200）",
+        "500",
+        "700"
+      ],
+      "answer_index": 0,
+      "light_hint": "398 很接近 400，205 很接近 200。",
+      "full_solution": "398 + 205 = 603，最接近 600。"
+    },
+    {
+      "item_id": "RES_CS_01",
+      "cluster_id": "CN_CHAR_STRUCTURE",
+      "behavior_ids": [
+        "C01"
+      ],
+      "family_id": "FAM_RADICAL_WATER",
+      "variant_root": "V_CS_WATER_RADICAL_GROUP",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「河、海、潮、涌」这四个字都带有三点水「氵」，它们在造字本义上共同与什么有关？",
+      "choices": [
+        "水或水流现象",
+        "树木植物",
+        "火焰光照"
+      ],
+      "answer_index": 0,
+      "light_hint": "三点水「氵」是「水」字作偏旁时的变形。",
+      "full_solution": "形声字中「氵」作形旁，提示字义与水有关。"
+    },
+    {
+      "item_id": "RES_CS_02",
+      "cluster_id": "CN_CHAR_STRUCTURE",
+      "behavior_ids": [
+        "C01"
+      ],
+      "family_id": "FAM_PICTOGRAPH",
+      "variant_root": "V_CS_PICTO_SUN_MOUNTAIN",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「日、月、山、水」这类直接摹画自然物象轮廓而造出来的汉字属于哪种造字法？",
+      "choices": [
+        "象形字",
+        "形声字",
+        "外来音译字"
+      ],
+      "answer_index": 0,
+      "light_hint": "古人照着太阳、弯月、山峰的形状画出线条。",
+      "full_solution": "摹拟事物形状而成的独体字称为象形字。"
+    },
+    {
+      "item_id": "RES_CS_03",
+      "cluster_id": "CN_CHAR_STRUCTURE",
+      "behavior_ids": [
+        "C01"
+      ],
+      "family_id": "FAM_IDEOGRAPH",
+      "variant_root": "V_CS_HUIYI_XIU_MING",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「休」字左边是「亻（人）」右边是「木（树）」，合起来表示人靠在树旁歇息。这种造字法叫？",
+      "choices": [
+        "会意字",
+        "单纯象形字",
+        "拼音字母"
+      ],
+      "answer_index": 0,
+      "light_hint": "把两个部件的意思组合在一起会合出新意思。",
+      "full_solution": "由两个及以上表义部件合义构字称为会意字（如休、明、林）。"
+    },
+    {
+      "item_id": "RES_CS_04",
+      "cluster_id": "CN_CHAR_STRUCTURE",
+      "behavior_ids": [
+        "C01"
+      ],
+      "family_id": "FAM_PHONO_SEMANTIC",
+      "variant_root": "V_CS_QING_FAMILY",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「晴、清、请、情」四个形声字里，哪一个字的形旁表示与「太阳天气」有关？",
+      "choices": [
+        "晴（日字旁）",
+        "清（三点水）",
+        "请（言字旁）"
+      ],
+      "answer_index": 0,
+      "light_hint": "看四个字左边的形旁，哪个是太阳「日」？",
+      "full_solution": "「晴」以「日」表义、以「青」表音，指天朗无云。"
+    },
+    {
+      "item_id": "RES_CS_05",
+      "cluster_id": "CN_CHAR_STRUCTURE",
+      "behavior_ids": [
+        "C01"
+      ],
+      "family_id": "FAM_TONE_4",
+      "variant_root": "V_CS_TONE_CONTOUR_3",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "普通话四声里，声调先降后升（像小勾 ˇ）、读作「水（shuǐ）、海（hǎi）」的是第几声？",
+      "choices": [
+        "第三声（上声）",
+        "第一声（阴平）",
+        "第四声（去声）"
+      ],
+      "answer_index": 0,
+      "light_hint": "回忆四声歌：一声平、二声扬、三声拐弯、四声降。",
+      "full_solution": "先降后升的拐弯调是第三声（上声）。"
+    },
+    {
+      "item_id": "RES_CS_06",
+      "cluster_id": "CN_CHAR_STRUCTURE",
+      "behavior_ids": [
+        "C02"
+      ],
+      "family_id": "FAM_POLYPHONE_XING",
+      "variant_root": "V_CS_DUOYIN_HANG_XING",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "多音字「行」在词语「夜航银行 / 排列成行」中分别读什么？其中「排列成行」里的「行」读作？",
+      "choices": [
+        "háng（行列）",
+        "xíng（行走）",
+        "hèng"
+      ],
+      "answer_index": 0,
+      "light_hint": "表示一排一列（如一行白鹭、行列）时读 háng。",
+      "full_solution": "「排列成行」的「行」指排成的队列，读 háng。"
+    },
+    {
+      "item_id": "RES_CS_07",
+      "cluster_id": "CN_CHAR_STRUCTURE",
+      "behavior_ids": [
+        "C02"
+      ],
+      "family_id": "FAM_POLYPHONE_CHONG",
+      "variant_root": "V_CS_DUOYIN_CHONG_ZHONG",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「为了不重复计算，请重新核对重量」一句中，「重复」和「重量」里的「重」依次读作？",
+      "choices": [
+        "chóng、zhòng",
+        "zhòng、chóng",
+        "两个都读 chóng"
+      ],
+      "answer_index": 0,
+      "light_hint": "表示「再次、重叠」读 chóng，表示「分量轻重」读 zhòng。",
+      "full_solution": "重复（chóng fù）、重量（zhòng liàng）。"
+    },
+    {
+      "item_id": "RES_CS_08",
+      "cluster_id": "CN_CHAR_STRUCTURE",
+      "behavior_ids": [
+        "C01"
+      ],
+      "family_id": "FAM_RADICAL_WOOD_METAL",
+      "variant_root": "V_CS_RADICAL_GOLD_BELL",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「钟、锚、镜、铁」四个字的共同偏旁「钅」提示它们原本多与什么材质有关？",
+      "choices": [
+        "金属",
+        "草木",
+        "纺织丝绸"
+      ],
+      "answer_index": 0,
+      "light_hint": "「钅」是「金」字旁。",
+      "full_solution": "金字旁「钅」多用于金属及金属器物（如铜钟、铁锚、铜镜）。"
+    },
+    {
+      "item_id": "RES_CS_09",
+      "cluster_id": "CN_CHAR_STRUCTURE",
+      "behavior_ids": [
+        "C01"
+      ],
+      "family_id": "FAM_STRUCT_ENCLOSE",
+      "variant_root": "V_CS_QUANBAOWEI_GUO",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "按汉字间架结构分类，「国、园、围、圆」四个字属于哪一种结构？",
+      "choices": [
+        "全包围结构",
+        "左右结构",
+        "上下结构"
+      ],
+      "answer_index": 0,
+      "light_hint": "外面的大口框「囗」把里面的部件四面包住了。",
+      "full_solution": "四面包围的汉字属全包围结构，笔顺遵循「先外后内再封口」。"
+    },
+    {
+      "item_id": "RES_CS_10",
+      "cluster_id": "CN_CHAR_STRUCTURE",
+      "behavior_ids": [
+        "C02"
+      ],
+      "family_id": "FAM_HOMOPHONE_DIST",
+      "variant_root": "V_CS_DIST_ZAI_ZAI",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "选字填空：「请（　）试一次，看看船停（　）哪个码头。」依次应填？",
+      "choices": [
+        "再、在",
+        "在、再",
+        "再、再"
+      ],
+      "answer_index": 0,
+      "light_hint": "表示「又一次」用「再」，表示「位置所在」用「在」。",
+      "full_solution": "再试一次（重复），停在码头（处所）。"
+    },
+    {
+      "item_id": "RES_CS_11",
+      "cluster_id": "CN_CHAR_STRUCTURE",
+      "behavior_ids": [
+        "C02"
+      ],
+      "family_id": "FAM_RADICAL_HEART",
+      "variant_root": "V_CS_HEART_RADICAL_THOUGHT",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「思、想、念、感」都带有心字底「心」，说明这类字多与什么活动有关？",
+      "choices": [
+        "心理思维与情感",
+        "奔跑动作",
+        "房屋建筑"
+      ],
+      "answer_index": 0,
+      "light_hint": "古人认为思维和情感由内心生发，因此常用心字底或竖心旁。",
+      "full_solution": "「心 / 忄」作为形旁多表心理、思想与情绪。"
+    },
+    {
+      "item_id": "RES_CS_12",
+      "cluster_id": "CN_CHAR_STRUCTURE",
+      "behavior_ids": [
+        "C02"
+      ],
+      "family_id": "FAM_POLYPHONE_LE",
+      "variant_root": "V_CS_DUOYIN_YUE_LE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「大家在乐（　）曲声中快乐（　）地起舞」两处读音依次是？",
+      "choices": [
+        "yuè、lè",
+        "lè、yuè",
+        "两个都读 lè"
+      ],
+      "answer_index": 0,
+      "light_hint": "指音乐、乐谱时读 yuè，指欢喜时读 lè。",
+      "full_solution": "乐曲（yuè qǔ），快乐（kuài lè）。"
+    },
+    {
+      "item_id": "RES_VN_01",
+      "cluster_id": "CN_VOCAB_NUANCE",
+      "behavior_ids": [
+        "C03"
+      ],
+      "family_id": "FAM_SYNONYM_WATCH",
+      "variant_root": "V_VN_OBSERVE_VS_GLANCE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "科学笔记里要表达「有目的、细致持续地看棱镜蝶习性」，选哪个词最精准？",
+      "choices": [
+        "观察",
+        "张望",
+        "瞥了一眼"
+      ],
+      "answer_index": 0,
+      "light_hint": "哪个词最符合科学实验里认真细致记录的语境？",
+      "full_solution": "「观察」强调有目的、有计划、细致持久地察看。"
+    },
+    {
+      "item_id": "RES_VN_02",
+      "cluster_id": "CN_VOCAB_NUANCE",
+      "behavior_ids": [
+        "C03"
+      ],
+      "family_id": "FAM_ANTONYM_PAIR",
+      "variant_root": "V_VN_ANT_CAUTIOUS",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「谨慎」和下面哪一个词语是一对准确反义词？",
+      "choices": [
+        "草率（或粗心大意）",
+        "仔细",
+        "认真"
+      ],
+      "answer_index": 0,
+      "light_hint": "谨慎指小心慎重，它的反面是马虎不加思考。",
+      "full_solution": "「谨慎」与「草率」语义相反。"
+    },
+    {
+      "item_id": "RES_VN_03",
+      "cluster_id": "CN_VOCAB_NUANCE",
+      "behavior_ids": [
+        "C03"
+      ],
+      "family_id": "FAM_MEASURE_WORD",
+      "variant_root": "V_VN_QUANTIFIER_BRIDGE_BOAT",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "量词搭配最贴切的一项是：「一（　）石桥、一（　）帆船、一（　）星图」",
+      "choices": [
+        "座、艘、幅",
+        "条、棵、只",
+        "片、辆、根"
+      ],
+      "answer_index": 0,
+      "light_hint": "大型建筑/桥常用「座」，轮船帆船常用「艘」，图画星图常用「幅」。",
+      "full_solution": "一座石桥、一艘帆船、一幅星图。"
+    },
+    {
+      "item_id": "RES_VN_04",
+      "cluster_id": "CN_VOCAB_NUANCE",
+      "behavior_ids": [
+        "C03"
+      ],
+      "family_id": "FAM_COLLOCATION",
+      "variant_root": "V_VN_VERB_NOUN_RULE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "下面哪组动宾搭配完全准确？",
+      "choices": [
+        "发现规律 · 发明器械",
+        "发明规律 · 发现器械",
+        "制造天气 · 修理风向"
+      ],
+      "answer_index": 0,
+      "light_hint": "自然界本来就存在的叫「发现」，人类原本没有而造出来的叫「发明」！",
+      "full_solution": "自然规律靠「发现」，新工具器械靠「发明」。"
+    },
+    {
+      "item_id": "RES_VN_05",
+      "cluster_id": "CN_VOCAB_NUANCE",
+      "behavior_ids": [
+        "C04"
+      ],
+      "family_id": "FAM_IDIOM_CONTEXT",
+      "variant_root": "V_VN_IDIOM_HUA_LONG",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「她最后补上的那张奇偶反证卡，让整份报告瞬间点明了要害，真是＿＿＿＿！」横线最宜填？",
+      "choices": [
+        "画龙点睛",
+        "画蛇添足",
+        "刻舟求剑"
+      ],
+      "answer_index": 0,
+      "light_hint": "在关键处加上一笔让整体生动有力，是哪个成语？",
+      "full_solution": "「画龙点睛」比喻在关键处用精辟一笔点明主旨。"
+    },
+    {
+      "item_id": "RES_VN_06",
+      "cluster_id": "CN_VOCAB_NUANCE",
+      "behavior_ids": [
+        "C04"
+      ],
+      "family_id": "FAM_IDIOM_EXCESS",
+      "variant_root": "V_VN_IDIOM_SNAKE_FEET",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "本来 2 张证据卡就已经严密证明无解，强行多塞 1 张无关的干扰卡反而出错，这可以用哪个成语形容？",
+      "choices": [
+        "画蛇添足",
+        "雪中送炭",
+        "精益求精"
+      ],
+      "answer_index": 0,
+      "light_hint": "做了多余的事反而把本来做好的事弄糟了。",
+      "full_solution": "「画蛇添足」比喻多此一举，反坏其事。"
+    },
+    {
+      "item_id": "RES_VN_07",
+      "cluster_id": "CN_VOCAB_NUANCE",
+      "behavior_ids": [
+        "C04"
+      ],
+      "family_id": "FAM_QUIET_SYN",
+      "variant_root": "V_VN_QUIET_NUANCE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「深夜的镜海港湾万籁俱寂，格外＿＿＿＿。」最契合宽广宁静夜海意境的词是？",
+      "choices": [
+        "静谧",
+        "寂寞",
+        "冷清"
+      ],
+      "answer_index": 0,
+      "light_hint": "「静谧」常用来赞美安宁优美的环境，不带孤单消极色彩。",
+      "full_solution": "「静谧」形容安静美好，最契合深夜星海氛围。"
+    },
+    {
+      "item_id": "RES_VN_08",
+      "cluster_id": "CN_VOCAB_NUANCE",
+      "behavior_ids": [
+        "C03"
+      ],
+      "family_id": "FAM_DIST_RESULT",
+      "variant_root": "V_VN_CONSEQUENCE_NEUTRAL",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「成果、结果、后果」中，带有明显褒义、用来称赞科研或工程收获的是哪一个？",
+      "choices": [
+        "成果",
+        "后果",
+        "结果"
+      ],
+      "answer_index": 0,
+      "light_hint": "「结果」中性，「后果」多指不好的结果，哪一个表正面收获？",
+      "full_solution": "「成果」指工作或研究取得的有价值的正面收获。"
+    },
+    {
+      "item_id": "RES_VN_09",
+      "cluster_id": "CN_VOCAB_NUANCE",
+      "behavior_ids": [
+        "C03"
+      ],
+      "family_id": "FAM_COUPLET_MATCH",
+      "variant_root": "V_VN_COUPLET_ANT",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "对联讲究词性相对、意境相合。上联「风吹柳绿」，最工整的下联是？",
+      "choices": [
+        "雨润花红",
+        "大家一起唱歌",
+        "大船开得很快"
+      ],
+      "answer_index": 0,
+      "light_hint": "风对雨（名词）、吹对润（动词）、柳对花（植物）、绿对红（颜色）！",
+      "full_solution": "「雨润花红」字数、词性、颜色与意境与「风吹柳绿」一一工对。"
+    },
+    {
+      "item_id": "RES_VN_10",
+      "cluster_id": "CN_VOCAB_NUANCE",
+      "behavior_ids": [
+        "C04"
+      ],
+      "family_id": "FAM_EXACT_VS_ROUGH",
+      "variant_root": "V_VN_PRECISION_WORDS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "工程图纸上要求每个齿轮齿数丝毫不差，形容这种态度最恰当的词语是？",
+      "choices": [
+        "一丝不苟",
+        "差不多就行",
+        "囫囵吞枣"
+      ],
+      "answer_index": 0,
+      "light_hint": "形容做事极其细致认真、一点也不马虎。",
+      "full_solution": "「一丝不苟」指连最细微的地方也不马虎。"
+    },
+    {
+      "item_id": "RES_VN_11",
+      "cluster_id": "CN_VOCAB_NUANCE",
+      "behavior_ids": [
+        "C04"
+      ],
+      "family_id": "FAM_IDIOM_TEAMWORK",
+      "variant_root": "V_VN_IDIOM_UNITY",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "十三岛岛民与灵兽齐心协力完成共创节大合奏，最贴切赞美这种团队精神的成语是？",
+      "choices": [
+        "同心协力",
+        "各自为政",
+        "孤掌难鸣"
+      ],
+      "answer_index": 0,
+      "light_hint": "心往一处想、劲往一处使。",
+      "full_solution": "「同心协力」形容思想一致、共同努力。"
+    },
+    {
+      "item_id": "RES_VN_12",
+      "cluster_id": "CN_VOCAB_NUANCE",
+      "behavior_ids": [
+        "C04"
+      ],
+      "family_id": "FAM_ADJ_WATER",
+      "variant_root": "V_VN_CLEAR_WATER",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "形容溪水非常清亮、一眼能望见水底石子，最贴切的词语是？",
+      "choices": [
+        "清澈见底",
+        "浑浊不堪",
+        "波涛汹涌"
+      ],
+      "answer_index": 0,
+      "light_hint": "水很清亮、能看到水底。",
+      "full_solution": "「清澈见底」准确形容水质清亮透明。"
+    },
+    {
+      "item_id": "RES_EN_01",
+      "cluster_id": "CN_EXPRESSION_NARRATIVE",
+      "behavior_ids": [
+        "C07"
+      ],
+      "family_id": "FAM_FACT_VS_OPINION",
+      "variant_root": "V_EN_FACT_OPINION_TEMP",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "下面哪一句属于可以直接测量核实的「客观观察事实」，而不是主观猜测？",
+      "choices": [
+        "今天上午十点，晨曦水尺读数为 6 格。",
+        "我觉得水尺今天看起来好像不太开心。",
+        "肯定是有魔法把水变多了。"
+      ],
+      "answer_index": 0,
+      "light_hint": "客观事实可以用仪器读数或目击核实，不含个人臆想。",
+      "full_solution": "具体时间与水尺刻度属于可复核的客观观察事实。"
+    },
+    {
+      "item_id": "RES_EN_02",
+      "cluster_id": "CN_EXPRESSION_NARRATIVE",
+      "behavior_ids": [
+        "C07"
+      ],
+      "family_id": "FAM_SUMMARY_CORE",
+      "variant_root": "V_EN_RETELL_CONCISE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "要向刚到码头的小满用一句话讲清「RD01 为何不用爬三趟楼就能调好 3F 水位」，哪句最清晰有条理？",
+      "choices": [
+        "先在 3F 插下代理桩，回到 1F 调阀时右上卡就会实时显示 3F 水位，调到 6/6 即可。",
+        "楼很高，水蓝蓝的，我走了一圈很好玩。",
+        "按了很多按钮然后就亮了。"
+      ],
+      "answer_index": 0,
+      "light_hint": "好复述应包含「关键步骤 + 因果机制 + 目标结果」。",
+      "full_solution": "第一句完整交代了工具（代理桩）、操作（1F 调阀）与目标（6/6）。"
+    },
+    {
+      "item_id": "RES_EN_03",
+      "cluster_id": "CN_EXPRESSION_NARRATIVE",
+      "behavior_ids": [
+        "C07"
+      ],
+      "family_id": "FAM_EVIDENCE_SUPPORT",
+      "variant_root": "V_EN_CLAIM_WITH_PROOF",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "讨论「为何不能把周期锁死在 12 拍」时，哪种发言最有说服力？",
+      "choices": [
+        "引用实测数据：若 T=12+e 取 e∈{1,2,3,4}，货船通航率仍 ≥ 3/4，同时保住灵兽迁徙窗。",
+        "我大声喊三次「必须听我的」就行。",
+        "反正我觉得 12 这个数字不好看。"
+      ],
+      "answer_index": 0,
+      "light_hint": "有理有据的表达需要摆出双方关切和可核验的数据依据。",
+      "full_solution": "结合通航底线与生态需求的数据论证最能促成共识。"
+    },
+    {
+      "item_id": "RES_EN_04",
+      "cluster_id": "CN_EXPRESSION_NARRATIVE",
+      "behavior_ids": [
+        "C07"
+      ],
+      "family_id": "FAM_STEP_EXPLAIN",
+      "variant_root": "V_EN_EXPLAIN_9BALL",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "向低年级伙伴讲解「9 颗珠子怎样 2 次找出轻珠」，最清楚的分步表述是？",
+      "choices": [
+        "第一步分 3-3-3，取两组上天平锁定较轻的那 3 颗；第二步从这 3 颗里拿 1 对 1 称即定位。",
+        "随便拿几颗放上去多称几次试试看。",
+        "因为 3 的平方是 9 所以直接就能猜出来。"
+      ],
+      "answer_index": 0,
+      "light_hint": "好的分步说明要说清「第一步做什么、怎么缩小范围、第二步怎么收尾」。",
+      "full_solution": "明确给出两次称量的分组与分支判断，听者可直接照做。"
+    },
+    {
+      "item_id": "RES_EN_05",
+      "cluster_id": "CN_EXPRESSION_NARRATIVE",
+      "behavior_ids": [
+        "C07"
+      ],
+      "family_id": "FAM_POLITE_DISAGREE",
+      "variant_root": "V_EN_CONSTRUCTIVE_FEEDBACK",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "同伴在对照实验里同时改变了花色和光照，你想善意提醒她修改，怎么说最恰当？",
+      "choices": [
+        "你把蓝花白花分开想得很好！如果把两台光照也调成一样，就能单独看出花色的作用啦。",
+        "你全做错了，真笨，让我来！",
+        "随便吧，反正都一样。"
+      ],
+      "answer_index": 0,
+      "light_hint": "建设性沟通：先肯定合理部分，再给出具体可行的改进建议。",
+      "full_solution": "先肯定、再说明原因与修改方向，既尊重伙伴又解决问题。"
+    },
+    {
+      "item_id": "RES_EN_06",
+      "cluster_id": "CN_EXPRESSION_NARRATIVE",
+      "behavior_ids": [
+        "C07"
+      ],
+      "family_id": "FAM_MISSING_DATA_NOTE",
+      "variant_root": "V_EN_BOUNDARY_WORDING",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "做完「强光+微湿下蓝花比白花更吸引棱镜蝶」的实验后，写进野账最严谨的表述是？",
+      "choices": [
+        "在已测的强光与微湿条件下，蓝花更吸引棱镜蝶；阴凉或干燥情形尚未测试，待续验。",
+        "棱镜蝶在宇宙任何地方都永远只爱蓝花。",
+        "实验证明白花在所有条件下都是零吸引。"
+      ],
+      "answer_index": 0,
+      "light_hint": "严谨表达必须如实写明已测条件，不对未测范围夸大下结论。",
+      "full_solution": "第一句严守实验边界（S14），准确区分已测事实与待测空白。"
+    },
+    {
+      "item_id": "RES_EN_07",
+      "cluster_id": "CN_EXPRESSION_NARRATIVE",
+      "behavior_ids": [
+        "C07"
+      ],
+      "family_id": "FAM_TITLE_EXTRACT",
+      "variant_root": "V_EN_PICK_BEST_TITLE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "一段短文先介绍湿地芦苇能拦截泥沙，再写它吸收过剩养分，最后写鱼虾在清水中安家。最贴切的标题是？",
+      "choices": [
+        "星湖湿地：自然的清水滤网",
+        "今天天气真好",
+        "我的新草帽"
+      ],
+      "answer_index": 0,
+      "light_hint": "好标题应概括整段的核心对象和主要作用。",
+      "full_solution": "全段围绕湿地净化水质与庇护水生生物展开。"
+    },
+    {
+      "item_id": "RES_EN_08",
+      "cluster_id": "CN_EXPRESSION_NARRATIVE",
+      "behavior_ids": [
+        "C07"
+      ],
+      "family_id": "FAM_AUDIENCE_ADAPT",
+      "variant_root": "V_EN_SIGN_FOR_ALL",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "为码头制作让「老人、儿童和色弱访客」都能一眼看懂的潮汐警示牌，最佳表达方案是？",
+      "choices": [
+        "大字号简明短句 + 形状图标（圆/三角/方） + 清晰刻度，不单靠颜色区分",
+        "写满 800 字密密麻麻的小号文言文",
+        "只画红绿两个小圆点，不写任何文字或形状"
+      ],
+      "answer_index": 0,
+      "light_hint": "无障碍信息传达要兼顾清晰度与多通道辨识（图文形兼备）。",
+      "full_solution": "简明文字 + 几何形状 + 刻度可同时服务各类访客。"
+    },
+    {
+      "item_id": "RES_EN_09",
+      "cluster_id": "CN_EXPRESSION_NARRATIVE",
+      "behavior_ids": [
+        "C07"
+      ],
+      "family_id": "FAM_CAUSE_CHAIN",
+      "variant_root": "V_EN_TRACE_CAUSE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "复盘一次水渠断流原因，最清晰的逻辑链条汇报是？",
+      "choices": [
+        "现象：末畦水位降为 0 → 排查：中段支阀错开消耗了 4 格 → 措施：关支阀并留 2 格余量。",
+        "水没了，我跑过去看了看，后来又有了。",
+        "太阳很晒，河狸在修桥，草地绿油油的。"
+      ],
+      "answer_index": 0,
+      "light_hint": "清晰复盘包含「现象 → 根因排查 → 解决措施」三段结构。",
+      "full_solution": "第一句按现象-排查-措施清晰呈现完整因果链。"
+    },
+    {
+      "item_id": "RES_EN_10",
+      "cluster_id": "CN_EXPRESSION_NARRATIVE",
+      "behavior_ids": [
+        "C07"
+      ],
+      "family_id": "FAM_LISTEN_CONFIRM",
+      "variant_root": "V_EN_PARAPHRASE_CHECK",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "异地协同调校四翼星锚时，为了防止听错小满传来的北翼读数，最好的做法是？",
+      "choices": [
+        "复述一遍确认：「收到，北翼已锁定为 6，我把西东南三翼配成 6、5、5，总和 22，对吗？」",
+        "听个大概就直接拉闸，不用回复",
+        "猜一个数字直接填上去"
+      ],
+      "answer_index": 0,
+      "light_hint": "关键协同任务中，「复述核对」能极大降低传错风险。",
+      "full_solution": "复述关键数值并请求确认，是工程协同的黄金表达习惯。"
+    },
+    {
+      "item_id": "RES_EN_11",
+      "cluster_id": "CN_EXPRESSION_NARRATIVE",
+      "behavior_ids": [
+        "C07"
+      ],
+      "family_id": "FAM_COMPARE_STRUCT",
+      "variant_root": "V_EN_COMPARE_TWO_PLANS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "汇报两种展馆方案的优劣时，哪种组织方式最方便听众决策？",
+      "choices": [
+        "按同一维度对照列出：方案 A 用 36 筹容 34 人；方案 B 用 36 筹容 36 人（2 大 4 小），推荐 B。",
+        "先夸 A 很好，再夸 B 也很好，不说具体人数和筹码。",
+        "只念出方案 A 的名字就结束汇报。"
+      ],
+      "answer_index": 0,
+      "light_hint": "对比表达需要用统一标准（预算、效益）把方案并排呈现。",
+      "full_solution": "按预算与容量同一指标并列比较，决策依据一目了然。"
+    },
+    {
+      "item_id": "RES_EN_12",
+      "cluster_id": "CN_EXPRESSION_NARRATIVE",
+      "behavior_ids": [
+        "C07"
+      ],
+      "family_id": "FAM_JOURNAL_REFLECT",
+      "variant_root": "V_EN_LEARN_FROM_FAIL",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "实验失败后写探险日志，最有价值的记录内容是？",
+      "choices": [
+        "记下本次参数、冲突现象以及由此排除的错误猜测，为下一步提供线索。",
+        "把失败那一页撕掉，假装没发生过。",
+        "只写「今天运气不好」五个字。"
+      ],
+      "answer_index": 0,
+      "light_hint": "科学记录里，一次清晰的失败排除往往和成功一样宝贵！",
+      "full_solution": "记录参数与排除原因能避免重复踩坑，推动反证与优化。"
+    },
+    {
+      "item_id": "RES_EP_01",
+      "cluster_id": "EN_PHONICS_VOCAB",
+      "behavior_ids": [
+        "E01"
+      ],
+      "family_id": "FAM_SILENT_E",
+      "variant_root": "V_EP_CAP_VS_CAPE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "In phonics, adding a silent 'e' turns \"cap\" into \"cape\". How does the vowel 'a' sound in \"cape\"?",
+      "choices": [
+        "Long /eɪ/ (says its letter name A)",
+        "Short /æ/ as in cat",
+        "Silent (not pronounced)"
+      ],
+      "answer_index": 0,
+      "light_hint": "词尾不发音的 e（Magic e）会让前面的元音发长音（字母本身读音）。",
+      "full_solution": "Magic-e 规则：cape 中的 a 发长元音 /eɪ/。"
+    },
+    {
+      "item_id": "RES_EP_02",
+      "cluster_id": "EN_PHONICS_VOCAB",
+      "behavior_ids": [
+        "E01"
+      ],
+      "family_id": "FAM_RHYME_PAIR",
+      "variant_root": "V_EP_RHYME_LIGHT_NIGHT",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Which word rhymes with \"light\" (shares the same ending sound /aɪt/)?",
+      "choices": [
+        "bright",
+        "leaf",
+        "boat"
+      ],
+      "answer_index": 0,
+      "light_hint": "读出 light，听听哪个选项尾音同样是 -ight /aɪt/。",
+      "full_solution": "light 与 bright 同含 -ight /aɪt/ 韵尾。"
+    },
+    {
+      "item_id": "RES_EP_03",
+      "cluster_id": "EN_PHONICS_VOCAB",
+      "behavior_ids": [
+        "E01"
+      ],
+      "family_id": "FAM_DIGRAPH_SH",
+      "variant_root": "V_EP_DIGRAPH_SHELL_SHIP",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Both \"ship\" and \"shell\" begin with the two letters \"sh\". What single sound do they make?",
+      "choices": [
+        "/ʃ/ (like 'shh!' for quiet)",
+        "/s/ + /h/ separately",
+        "/k/"
+      ],
+      "answer_index": 0,
+      "light_hint": "sh 是一个字母组合（digraph），合发一个柔和的嘘声音 /ʃ/。",
+      "full_solution": "sh 组合发清辅音 /ʃ/。"
+    },
+    {
+      "item_id": "RES_EP_04",
+      "cluster_id": "EN_PHONICS_VOCAB",
+      "behavior_ids": [
+        "E01"
+      ],
+      "family_id": "FAM_DIGRAPH_PH",
+      "variant_root": "V_EP_PH_DOLPHIN",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "In the word \"dolphin\", what sound do the letters \"ph\" make?",
+      "choices": [
+        "/f/ (same as 'f' in fish)",
+        "/p/",
+        "/v/"
+      ],
+      "answer_index": 0,
+      "light_hint": "想想 photo、phone、dolphin 里的 ph 都发什么音？",
+      "full_solution": "字母组合 ph 在英语中发 /f/ 音。"
+    },
+    {
+      "item_id": "RES_EP_05",
+      "cluster_id": "EN_PHONICS_VOCAB",
+      "behavior_ids": [
+        "E01"
+      ],
+      "family_id": "FAM_VOCAB_NATURE",
+      "variant_root": "V_EP_WORD_BRIDGE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Which English word means 「桥梁」 (used to cross a river between islands)?",
+      "choices": [
+        "bridge",
+        "cloud",
+        "feather"
+      ],
+      "answer_index": 0,
+      "light_hint": "cloud 是云，feather 是羽毛，哪一个是桥？",
+      "full_solution": "bridge 意为「桥、桥梁」。"
+    },
+    {
+      "item_id": "RES_EP_06",
+      "cluster_id": "EN_PHONICS_VOCAB",
+      "behavior_ids": [
+        "E01"
+      ],
+      "family_id": "FAM_VOCAB_TIDE",
+      "variant_root": "V_EP_WORD_TIDE_WAVE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "The sea water rises and falls twice a day. Which English word means 「潮汐」?",
+      "choices": [
+        "tide",
+        "forest",
+        "pencil"
+      ],
+      "answer_index": 0,
+      "light_hint": "forest 是森林，pencil 是铅笔，与海水涨落相关的是？",
+      "full_solution": "tide 意为「潮汐、潮水」。"
+    },
+    {
+      "item_id": "RES_EP_07",
+      "cluster_id": "EN_PHONICS_VOCAB",
+      "behavior_ids": [
+        "E01"
+      ],
+      "family_id": "FAM_COMPOUND_WORD",
+      "variant_root": "V_EP_LIGHTHOUSE_SPLIT",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "The compound word \"lighthouse\" combines \"light\" + \"house\". What does it mean?",
+      "choices": [
+        "灯塔（发光指引船只的高塔）",
+        "很轻的石头",
+        "白天的小屋"
+      ],
+      "answer_index": 0,
+      "light_hint": "把 light（光）和 house（屋/塔）合起来想象海边指引航船的建筑！",
+      "full_solution": "lighthouse 是复合词，意为「灯塔」。"
+    },
+    {
+      "item_id": "RES_EP_08",
+      "cluster_id": "EN_PHONICS_VOCAB",
+      "behavior_ids": [
+        "E01"
+      ],
+      "family_id": "FAM_SYLLABLE_COUNT",
+      "variant_root": "V_EP_SYLLABLES_BUTTERFLY",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Clap the beats of the word \"but-ter-fly\". How many syllables does it have?",
+      "choices": [
+        "3 syllables",
+        "1 syllable",
+        "5 syllables"
+      ],
+      "answer_index": 0,
+      "light_hint": "边拍手边读：but - ter - fly，一共拍了几下？",
+      "full_solution": "butterfly 分为 but-ter-fly 共 3 个音节。"
+    },
+    {
+      "item_id": "RES_EP_09",
+      "cluster_id": "EN_PHONICS_VOCAB",
+      "behavior_ids": [
+        "E01"
+      ],
+      "family_id": "FAM_OPPOSITE_VOCAB",
+      "variant_root": "V_EP_OPP_QUIET_LOUD",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "What is the opposite of \"quiet\" (安静的)?",
+      "choices": [
+        "loud (or noisy)",
+        "soft",
+        "calm"
+      ],
+      "answer_index": 0,
+      "light_hint": "棱镜蝶喜欢 quiet（安静），讨厌它的反义词（吵闹/大声）。",
+      "full_solution": "quiet 的反义词是 loud / noisy。"
+    },
+    {
+      "item_id": "RES_EP_10",
+      "cluster_id": "EN_PHONICS_VOCAB",
+      "behavior_ids": [
+        "E01"
+      ],
+      "family_id": "FAM_VOWEL_TEAM_EA",
+      "variant_root": "V_EP_EA_SEA_LEAF",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "In \"sea\", \"leaf\", and \"beam\", what sound does the vowel team \"ea\" usually make?",
+      "choices": [
+        "Long /iː/ (like 'ee' in tree)",
+        "Short /ɒ/",
+        "/uː/"
+      ],
+      "answer_index": 0,
+      "light_hint": "读一读 sea（大海）和 leaf（树叶），中间元音发什么长音？",
+      "full_solution": "ea 在 sea/leaf/beam 中均发长元音 /iː/。"
+    },
+    {
+      "item_id": "RES_EP_11",
+      "cluster_id": "EN_PHONICS_VOCAB",
+      "behavior_ids": [
+        "E01"
+      ],
+      "family_id": "FAM_PREFIX_RE",
+      "variant_root": "V_EP_PREFIX_REBUILD",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "If \"build\" means 「建造」, what does adding the prefix \"re-\" in \"rebuild\" mean?",
+      "choices": [
+        "重新建造（build again）",
+        "停止建造",
+        "拆毁"
+      ],
+      "answer_index": 0,
+      "light_hint": "前缀 re- 常表示「再一次、重新」（如 replay、rewrite）。",
+      "full_solution": "re- 表「再次」，rebuild 意为「重建」。"
+    },
+    {
+      "item_id": "RES_EP_12",
+      "cluster_id": "EN_PHONICS_VOCAB",
+      "behavior_ids": [
+        "E01"
+      ],
+      "family_id": "FAM_VOCAB_COMPASS",
+      "variant_root": "V_EP_WORD_COMPASS",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Which tool helps sailors find North, South, East, and West?",
+      "choices": [
+        "compass (罗盘/指南针)",
+        "pillow",
+        "spoon"
+      ],
+      "answer_index": 0,
+      "light_hint": "用来辨认东南西北四个方向的航海工具叫什么？",
+      "full_solution": "compass 意为「罗盘、指南针」。"
+    },
+    {
+      "item_id": "RES_ED_01",
+      "cluster_id": "EN_DAILY_DIALOG",
+      "behavior_ids": [
+        "E03"
+      ],
+      "family_id": "FAM_GREETING_REPLY",
+      "variant_root": "V_ED_NICE_TO_MEET",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "A new island friend smiles and says: \"Nice to meet you!\" What is the best reply?",
+      "choices": [
+        "Nice to meet you, too!",
+        "Goodbye!",
+        "It is ten o'clock."
+      ],
+      "answer_index": 0,
+      "light_hint": "初次见面回应「我也很高兴认识你」。",
+      "full_solution": "Nice to meet you! 的标准礼貌回应是 Nice to meet you, too!"
+    },
+    {
+      "item_id": "RES_ED_02",
+      "cluster_id": "EN_DAILY_DIALOG",
+      "behavior_ids": [
+        "E03"
+      ],
+      "family_id": "FAM_POLITE_HELP",
+      "variant_root": "V_ED_COULD_YOU_HELP",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "You need help carrying a wooden plank. Which is the most polite way to ask?",
+      "choices": [
+        "Excuse me, could you help me carry this plank, please?",
+        "Carry this right now!",
+        "You must give me water."
+      ],
+      "answer_index": 0,
+      "light_hint": "礼貌请求通常使用 Excuse me / Could you ... please?",
+      "full_solution": "使用 Excuse me、could you 和 please 表达得体礼貌的请求。"
+    },
+    {
+      "item_id": "RES_ED_03",
+      "cluster_id": "EN_DAILY_DIALOG",
+      "behavior_ids": [
+        "E03"
+      ],
+      "family_id": "FAM_ASK_DIRECTION",
+      "variant_root": "V_ED_HOW_TO_PIER",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "A visitor asks: \"How can I get to the Wind Bell Tower?\" Which answer gives clear directions?",
+      "choices": [
+        "Go straight and turn left at the bridge.",
+        "I like blue flowers.",
+        "Yesterday was sunny."
+      ],
+      "answer_index": 0,
+      "light_hint": "指路答句需要包含直走（go straight）、左转/右转（turn left/right）等方向信息。",
+      "full_solution": "Go straight and turn left at the bridge 清晰回应了问路。"
+    },
+    {
+      "item_id": "RES_ED_04",
+      "cluster_id": "EN_DAILY_DIALOG",
+      "behavior_ids": [
+        "E03"
+      ],
+      "family_id": "FAM_THANKS_REPLY",
+      "variant_root": "V_ED_YOURE_WELCOME",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "After you fix the beaver's waterwheel, he says: \"Thank you so much!\" You can reply:",
+      "choices": [
+        "You're welcome! Happy to help.",
+        "Thank you too much!",
+        "No, I don't know."
+      ],
+      "answer_index": 0,
+      "light_hint": "回应感谢时最常用的礼貌表达是「不客气」。",
+      "full_solution": "You're welcome! 是回应 Thank you 的标准用语。"
+    },
+    {
+      "item_id": "RES_ED_05",
+      "cluster_id": "EN_DAILY_DIALOG",
+      "behavior_ids": [
+        "E03"
+      ],
+      "family_id": "FAM_ASK_TIME",
+      "variant_root": "V_ED_WHAT_TIME_IS_IT",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "You want to know the current clock time on Dawn Island. What should you ask?",
+      "choices": [
+        "What time is it now?",
+        "How many apples are there?",
+        "Where is my hat?"
+      ],
+      "answer_index": 0,
+      "light_hint": "询问当前几点钟的常用英文句型是 What time ...?",
+      "full_solution": "What time is it now? 用于询问现在几点。"
+    },
+    {
+      "item_id": "RES_ED_06",
+      "cluster_id": "EN_DAILY_DIALOG",
+      "behavior_ids": [
+        "E03"
+      ],
+      "family_id": "FAM_SUGGESTION",
+      "variant_root": "V_ED_LETS_TEST_IT",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "You want to invite your teammate to run a fair experiment together. Which sentence fits best?",
+      "choices": [
+        "Let's test one variable at a time!",
+        "Let's to testing yesterday!",
+        "Don't look at anything."
+      ],
+      "answer_index": 0,
+      "light_hint": "Let's + 动词原形，用于友好提议一起做某事。",
+      "full_solution": "Let's test one variable at a time! 语法正确且契合科学协作场景。"
+    },
+    {
+      "item_id": "RES_ED_07",
+      "cluster_id": "EN_DAILY_DIALOG",
+      "behavior_ids": [
+        "E04"
+      ],
+      "family_id": "FAM_APOLOGY_REPLY",
+      "variant_root": "V_ED_SORRY_THATS_OK",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Your friend accidentally bumps your lantern and says: \"I'm sorry!\" How do you reply kindly?",
+      "choices": [
+        "That's okay! No problem.",
+        "You're welcome!",
+        "See you tomorrow!"
+      ],
+      "answer_index": 0,
+      "light_hint": "接受道歉时说「没关系」。",
+      "full_solution": "That's okay! / No problem. 用于友善回应道歉。"
+    },
+    {
+      "item_id": "RES_ED_08",
+      "cluster_id": "EN_DAILY_DIALOG",
+      "behavior_ids": [
+        "E04"
+      ],
+      "family_id": "FAM_ASK_PERMISSION",
+      "variant_root": "V_ED_MAY_I_BORROW",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "You want to borrow the owl's compass for a moment. What should you say?",
+      "choices": [
+        "May I borrow your compass, please?",
+        "Give me your compass now.",
+        "Is your compass blue yesterday?"
+      ],
+      "answer_index": 0,
+      "light_hint": "礼貌征求允许借用物品常用 May I borrow ...?",
+      "full_solution": "May I borrow your compass, please? 礼貌规范。"
+    },
+    {
+      "item_id": "RES_ED_09",
+      "cluster_id": "EN_DAILY_DIALOG",
+      "behavior_ids": [
+        "E04"
+      ],
+      "family_id": "FAM_WEATHER_TALK",
+      "variant_root": "V_ED_HOWS_THE_WEATHER",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Captain asks: \"What's the weather like at Mirror Sea today?\" Which reply makes sense?",
+      "choices": [
+        "It's clear and windy, great for sailing!",
+        "It's five meters long.",
+        "It's Monday morning."
+      ],
+      "answer_index": 0,
+      "light_hint": "问天气要回答晴朗/多风/下雨等气候状况。",
+      "full_solution": "It's clear and windy 准确回答了天气询问。"
+    },
+    {
+      "item_id": "RES_ED_10",
+      "cluster_id": "EN_DAILY_DIALOG",
+      "behavior_ids": [
+        "E04"
+      ],
+      "family_id": "FAM_OFFER_HELP",
+      "variant_root": "V_ED_CAN_I_HELP_YOU",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "You see the deer carrying heavy watering cans. How do you offer to help?",
+      "choices": [
+        "Can I help you carry those cans?",
+        "Can you help me sleep?",
+        "Why are you walking?"
+      ],
+      "answer_index": 0,
+      "light_hint": "主动提供帮助常用 Can I help you ...?",
+      "full_solution": "Can I help you carry those cans? 热情自然地提出协助。"
+    },
+    {
+      "item_id": "RES_ED_11",
+      "cluster_id": "EN_DAILY_DIALOG",
+      "behavior_ids": [
+        "E04"
+      ],
+      "family_id": "FAM_CLARIFY_MEANING",
+      "variant_root": "V_ED_SAY_THAT_AGAIN",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "The wind is loud and you didn't catch the tower reading over the radio. What is the polite way to ask for repetition?",
+      "choices": [
+        "Pardon me, could you say that again, please?",
+        "Speak louder or stop talking!",
+        "I hear nothing forever."
+      ],
+      "answer_index": 0,
+      "light_hint": "没听清时礼貌请对方再说一遍。",
+      "full_solution": "Pardon me, could you say that again, please? 得体清晰。"
+    },
+    {
+      "item_id": "RES_ED_12",
+      "cluster_id": "EN_DAILY_DIALOG",
+      "behavior_ids": [
+        "E04"
+      ],
+      "family_id": "FAM_CELEBRATE_TEAM",
+      "variant_root": "V_ED_GREAT_JOB_TEAM",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Your whole team solves the four-wing star anchor puzzle together! Which phrase celebrates teamwork?",
+      "choices": [
+        "Great job, everyone! We did it together!",
+        "I did it all by myself and you did nothing.",
+        "Let's forget this trip."
+      ],
+      "answer_index": 0,
+      "light_hint": "赞扬团队合作成果的积极表达。",
+      "full_solution": "Great job, everyone! We did it together! 温暖鼓励团队协作。"
+    }
+  ]
+}
