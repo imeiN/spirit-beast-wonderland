@@ -1,0 +1,1310 @@
+{
+  "bank_version": 5,
+  "exposure_scope": "blind_reserved",
+  "clusters": [
+    "MATH_GEOM_SHAPE",
+    "MATH_SEQUENCE_PATTERN",
+    "SCI_ECOLOGY_CHAIN",
+    "LOG_DEDUCTION"
+  ],
+  "total_items": 48,
+  "items": [
+    {
+      "item_id": "RES_GM_01",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "M14"
+      ],
+      "family_id": "FAM_SYMMETRY_AXIS",
+      "variant_root": "V_GM_SQUARE_4AXES",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "一张正方形星图卡片沿着折痕对折后能完全重合，它一共有多少条对称轴？",
+      "choices": [
+        "4 条（横竖两条 + 对角线两条）",
+        "2 条",
+        "无数条"
+      ],
+      "answer_index": 0,
+      "light_hint": "除了上下、左右对折，试试沿对角线对折能否完全重合。",
+      "full_solution": "正方形有 2 条对边中点连线和 2 条对角线，共 4 条对称轴。"
+    },
+    {
+      "item_id": "RES_GM_02",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "M14"
+      ],
+      "family_id": "FAM_RECT_SYMMETRY",
+      "variant_root": "V_GM_RECT_NOT_DIAG",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "把一张长 8 厘米、宽 5 厘米的长方形纸沿对角线对折，折过去的两个三角形能完全重合吗？",
+      "choices": [
+        "不能重合（长方形只有 2 条对称轴，不含对角线）",
+        "能完全重合",
+        "只有边长为偶数才能重合"
+      ],
+      "answer_index": 0,
+      "light_hint": "沿对角线翻折后，长边会落到短边上吗？",
+      "full_solution": "非正方形长方形沿对角线翻折后两角错位，故对称轴只有 2 条。"
+    },
+    {
+      "item_id": "RES_GM_03",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "M14"
+      ],
+      "family_id": "FAM_TRIANGLE_SUM",
+      "variant_root": "V_GM_TRI_ANGLE_50_60",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "风帆三角形的两个内角分别是 50° 和 60°，第三个内角是多少度？",
+      "choices": [
+        "70°",
+        "80°",
+        "90°"
+      ],
+      "answer_index": 0,
+      "light_hint": "任意平面三角形的三个内角之和恒等于多少度？",
+      "full_solution": "180° − 50° − 60° = 70°。"
+    },
+    {
+      "item_id": "RES_GM_04",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "M14"
+      ],
+      "family_id": "FAM_MIRROR_VIEW",
+      "variant_root": "V_GM_CLOCK_MIRROR_3",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "倒影回声舰的镜面里看到无数字钟表指向 3 点整，真实钟表指向几点？",
+      "choices": [
+        "9 点整（左右镜像翻转）",
+        "3 点整",
+        "6 点整"
+      ],
+      "answer_index": 0,
+      "light_hint": "竖直平面镜会把左边和右边互换，12 和 6 不变。",
+      "full_solution": "竖直镜像把 3 点翻到对称的 9 点位置。"
+    },
+    {
+      "item_id": "RES_GM_05",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "M14"
+      ],
+      "family_id": "FAM_AREA_DISSECT",
+      "variant_root": "V_GM_PARALLELOGRAM_CUT",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "把底为 6 米、高为 4 米的平行四边形花圃剪下一块直角三角形平移到另一端，拼成的长方形面积是多少？",
+      "choices": [
+        "24 平方米（面积割补守恒）",
+        "20 平方米",
+        "12 平方米"
+      ],
+      "answer_index": 0,
+      "light_hint": "剪拼平移只改变形状，总面积变化了吗？",
+      "full_solution": "平行四边形割补成长 6 米、宽 4 米的长方形，面积 6×4 = 24 平方米。"
+    },
+    {
+      "item_id": "RES_GM_06",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "M14"
+      ],
+      "family_id": "FAM_PERIM_VS_AREA",
+      "variant_root": "V_GM_FIXED_PERIM_16",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "用一根 16 米长的围绳围成边长为整米数的长方形（含正方形），哪种围法面积最大？",
+      "choices": [
+        "边长 4 米 × 4 米（正方形，16 平方米）",
+        "长 7 米 × 宽 1 米（7 平方米）",
+        "长 6 米 × 宽 2 米（12 平方米）"
+      ],
+      "answer_index": 0,
+      "light_hint": "周长固定为 16 时，长 + 宽 = 8，试试 4×4、5×3、6×2、7×1 谁乘积最大。",
+      "full_solution": "和一定时两数越接近乘积越大，4×4 = 16 最大。"
+    },
+    {
+      "item_id": "RES_GM_07",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "M14"
+      ],
+      "family_id": "FAM_CUT_CORNER_PERIM",
+      "variant_root": "V_GM_LSHAPE_PERIM_SAME",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "从边长 10 厘米的正方形纸右上角剪去一个 3×3 厘米的小正方形，剩余 L 形纸片的周长比原来怎样变化？",
+      "choices": [
+        "周长完全不变（仍是 40 厘米）",
+        "减少了 6 厘米",
+        "增加了 6 厘米"
+      ],
+      "answer_index": 0,
+      "light_hint": "把凹进去的两条 3 厘米边分别向右和向上平移补齐看看！",
+      "full_solution": "平移补边后外框恰好还原为原 10×10 正方形，周长仍为 40 厘米。"
+    },
+    {
+      "item_id": "RES_GM_08",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "M14"
+      ],
+      "family_id": "FAM_CUBE_NET",
+      "variant_root": "V_GM_CUBE_OPPOSITE_141",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "正方体展开图呈「一字排开 4 格（左到右 1-2-3-4），2 上方连 5，2 下方连 6」，折成正方体后哪个面与 1 号面相对？",
+      "choices": [
+        "3 号面（间隔一格相对）",
+        "2 号面",
+        "5 号面"
+      ],
+      "answer_index": 0,
+      "light_hint": "在同一行连续 4 格中，折成环状侧面时隔开 1 格的两面互为对面。",
+      "full_solution": "1-2-3-4 折成四周侧面，1 与 3 相对，2 与 4 相对，5 与 6 相对。"
+    },
+    {
+      "item_id": "RES_GM_09",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "M14"
+      ],
+      "family_id": "FAM_TRI_INEQ",
+      "variant_root": "V_GM_STICKS_3_4_8",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "有三根木条长度分别为 3 米、4 米和 8 米，首尾相接能拼成一个三角形桥架吗？",
+      "choices": [
+        "不能（3 + 4 = 7 < 8，两边之和须严格大于第三边）",
+        "能拼成钝角三角形",
+        "能拼成直角三角形"
+      ],
+      "answer_index": 0,
+      "light_hint": "把 3 米和 4 米拉成一条直线也只有 7 米，够得到 8 米的两端吗？",
+      "full_solution": "三角形任意两边之和必须大于第三边，3+4<8 无法闭合。"
+    },
+    {
+      "item_id": "RES_GM_10",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "M14"
+      ],
+      "family_id": "FAM_ROTATE_90",
+      "variant_root": "V_GM_ROTATE_NORTH_CW90",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "风向标指针原本朝正北，顺时针连续旋转 90° 三次后，最终指向哪个方向？",
+      "choices": [
+        "正西（顺转 270° 等价于逆转 90°）",
+        "正东",
+        "正南"
+      ],
+      "answer_index": 0,
+      "light_hint": "北 → 东 → 南 → ？顺时针一步步数三次。",
+      "full_solution": "北顺时针转 90° 到东、180° 到南、270° 到西。"
+    },
+    {
+      "item_id": "RES_GM_11",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "M14"
+      ],
+      "family_id": "FAM_SCALE_AREA",
+      "variant_root": "V_GM_DOUBLE_SIDE_4X_AREA",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "把一座正方形展台的边长扩大为原来的 2 倍，它的占地面积会扩大为原来的几倍？",
+      "choices": [
+        "4 倍（2 × 2）",
+        "2 倍",
+        "8 倍"
+      ],
+      "answer_index": 0,
+      "light_hint": "原来 1×1=1，边长加倍变成 2×2 等于多少？",
+      "full_solution": "面积随边长平方缩放，边长×2 则面积×4。"
+    },
+    {
+      "item_id": "RES_GM_12",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "M14"
+      ],
+      "family_id": "FAM_POLY_ANGLE_SUM",
+      "variant_root": "V_GM_PENTAGON_540",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "把一个凸五边形从一个顶点连对角线拆分成不重叠的三角形，由此推算五边形内角和是多少度？",
+      "choices": [
+        "540°（可拆成 3 个三角形：3×180°）",
+        "360°",
+        "720°"
+      ],
+      "answer_index": 0,
+      "light_hint": "从五边形一个顶点向不相邻顶点画对角线，能切成几个三角形？",
+      "full_solution": "n 边形内角和 = (n−2)×180°，五边形 = 3×180° = 540°。"
+    },
+    {
+      "item_id": "RES_SQ_01",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "M04"
+      ],
+      "family_id": "FAM_ARITH_TERM",
+      "variant_root": "V_SQ_ARITH_3_7_11_N6",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "雾林光苔按规律亮起：3、7、11、15……（每次多亮 4 朵），第 6 拍会亮起多少朵？",
+      "choices": [
+        "23 朵",
+        "19 朵",
+        "27 朵"
+      ],
+      "answer_index": 0,
+      "light_hint": "先找公差是 4，再依次算出第 5 拍和第 6 拍。",
+      "full_solution": "第 5 拍 19，第 6 拍 19+4 = 23（或 3 + 5×4 = 23）。"
+    },
+    {
+      "item_id": "RES_SQ_02",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "M04",
+        "EP03"
+      ],
+      "family_id": "FAM_ARITH_3SUM",
+      "variant_root": "V_SQ_EP03_14_IMPOSSIBLE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "三只露水杯装整勺露水且相邻两杯差 2 勺（如 x−2, x, x+2）。为什么 14 勺露水绝不可能这样整勺装完？",
+      "choices": [
+        "三杯总数必为中间杯的 3 倍，14 不是 3 的倍数",
+        "因为 14 是偶数",
+        "因为杯子数量太少"
+      ],
+      "answer_index": 0,
+      "light_hint": "把 (x−2) + x + (x+2) 化简看看结果与 3 有什么关系。",
+      "full_solution": "(x−2)+x+(x+2)=3x 必被 3 整除，14÷3 余 2，故无整数解。"
+    },
+    {
+      "item_id": "RES_SQ_03",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "M05"
+      ],
+      "family_id": "FAM_SECOND_DIFF",
+      "variant_root": "V_SQ_DIFF2_1_2_4_7_11",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "观察数列 1, 2, 4, 7, 11, ( ? )，相邻两项的差分别是 +1, +2, +3, +4，括号里应填几？",
+      "choices": [
+        "16（加 5）",
+        "15",
+        "18"
+      ],
+      "answer_index": 0,
+      "light_hint": "下一个增量比 +4 再多 1，也就是 +5。",
+      "full_solution": "11 + 5 = 16。"
+    },
+    {
+      "item_id": "RES_SQ_04",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "M05"
+      ],
+      "family_id": "FAM_FIB_SEQ",
+      "variant_root": "V_SQ_FIB_1_1_2_3_5_8",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "星花瓣数依次是 1, 1, 2, 3, 5, 8, ( ? )（每项等于前两项之和），下一项是几？",
+      "choices": [
+        "13（5 + 8）",
+        "11",
+        "16"
+      ],
+      "answer_index": 0,
+      "light_hint": "把倒数两项 5 和 8 相加。",
+      "full_solution": "5 + 8 = 13。"
+    },
+    {
+      "item_id": "RES_SQ_05",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "M05"
+      ],
+      "family_id": "FAM_GEOM_DOUBLE",
+      "variant_root": "V_SQ_POW2_2_6_18_54",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "等比数列 2, 6, 18, 54, ( ? ) 每后一项都是前一项的 3 倍，括号里是多少？",
+      "choices": [
+        "162",
+        "108",
+        "72"
+      ],
+      "answer_index": 0,
+      "light_hint": "计算 54 × 3。",
+      "full_solution": "54 × 3 = 162。"
+    },
+    {
+      "item_id": "RES_SQ_06",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "M05"
+      ],
+      "family_id": "FAM_INTERLEAVED",
+      "variant_root": "V_SQ_DUAL_TRACK_2_10_4_9",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "双轨交错数列：2, 10, 4, 9, 6, 8, ( ? ), 7。奇数位递增、偶数位递减，括号里填几？",
+      "choices": [
+        "8（奇数位 2, 4, 6, 8）",
+        "7",
+        "10"
+      ],
+      "answer_index": 0,
+      "light_hint": "把第 1、3、5、7 项单独拎出来看规律。",
+      "full_solution": "奇数位是 2, 4, 6, 8，故第 7 项为 8。"
+    },
+    {
+      "item_id": "RES_SQ_07",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "M05"
+      ],
+      "family_id": "FAM_PERIOD_INDEX",
+      "variant_root": "V_SQ_CYCLE4_AT_23",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "彩旗按「红、黄、蓝、绿」4 色循环挂起，第 23 面彩旗是什么颜色？",
+      "choices": [
+        "蓝色（23 ÷ 4 = 5 余 3）",
+        "红色",
+        "绿色"
+      ],
+      "answer_index": 0,
+      "light_hint": "用 23 除以周期长度 4，看余数对应第几个颜色。",
+      "full_solution": "23 = 4×5 + 3，余 3 对应第 3 色「蓝」。"
+    },
+    {
+      "item_id": "RES_SQ_08",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "M04"
+      ],
+      "family_id": "FAM_GAUSS_SUM",
+      "variant_root": "V_SQ_SUM_1_TO_10",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "首尾配对巧算 1 + 2 + 3 + … + 10 的总和是多少？",
+      "choices": [
+        "55（5 对 11）",
+        "50",
+        "45"
+      ],
+      "answer_index": 0,
+      "light_hint": "1+10=11，2+9=11……一共能配成几对 11？",
+      "full_solution": "(1+10)×10÷2 = 55。"
+    },
+    {
+      "item_id": "RES_SQ_09",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "M05"
+      ],
+      "family_id": "FAM_SQUARE_NUMS",
+      "variant_root": "V_SQ_DOTS_1_4_9_16",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "正方形石阵点阵数依次是 1, 4, 9, 16, 25, ( ? )，第 6 个正方形阵有多少颗石子？",
+      "choices": [
+        "36（6 × 6）",
+        "30",
+        "35"
+      ],
+      "answer_index": 0,
+      "light_hint": "1², 2², 3², 4², 5² 后面是几的平方？",
+      "full_solution": "6 × 6 = 36。"
+    },
+    {
+      "item_id": "RES_SQ_10",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "M05"
+      ],
+      "family_id": "FAM_RECUR_STEP",
+      "variant_root": "V_SQ_DOUBLE_PLUS1",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "发条计数机规则：下一个数 = 上一个数 × 2 + 1。若第 1 个数是 1，第 4 个数是多少？",
+      "choices": [
+        "15（1 → 3 → 7 → 15）",
+        "13",
+        "9"
+      ],
+      "answer_index": 0,
+      "light_hint": "一步一步递推：1×2+1=3，3×2+1=7，再算一次。",
+      "full_solution": "a1=1, a2=3, a3=7, a4=7×2+1=15。"
+    },
+    {
+      "item_id": "RES_SQ_11",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "M04"
+      ],
+      "family_id": "FAM_FENCE_POST",
+      "variant_root": "V_SQ_TREES_BOTH_ENDS",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "长 40 米的栈道一侧每隔 5 米立 1 盏星灯，起点和终点两端都要立灯，一共要立几盏？",
+      "choices": [
+        "9 盏（8 段间隔 + 1）",
+        "8 盏",
+        "7 盏"
+      ],
+      "answer_index": 0,
+      "light_hint": "先算 40 ÷ 5 = 8 段间隔，两端都立灯时灯数比段数多 1 还是少 1？",
+      "full_solution": "40÷5 + 1 = 9 盏（植树问题两端都栽）。"
+    },
+    {
+      "item_id": "RES_SQ_12",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "M05"
+      ],
+      "family_id": "FAM_CLOSED_RING_POST",
+      "variant_root": "V_SQ_RING_LAMPS_60_6",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "周长 60 米的圆形星湖岸边，每隔 6 米立 1 盏灯，环形首尾相接一共要立几盏灯？",
+      "choices": [
+        "10 盏（封闭圆环灯数 = 间隔数）",
+        "11 盏",
+        "9 盏"
+      ],
+      "answer_index": 0,
+      "light_hint": "在封闭圆环上，起点和终点重合了，灯数和间隔数相等吗？",
+      "full_solution": "封闭图形棵数 = 间隔数 = 60 ÷ 6 = 10 盏。"
+    },
+    {
+      "item_id": "RES_EC_01",
+      "cluster_id": "SCI_ECOLOGY_CHAIN",
+      "behavior_ids": [
+        "S06"
+      ],
+      "family_id": "FAM_PRODUCER_ROLE",
+      "variant_root": "V_EC_SUN_PLANTS_BASE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "在「阳光 → 水草 → 小鱼 → 白鹭」这条食物链中，能直接利用阳光制造养分的生产者是？",
+      "choices": [
+        "水草",
+        "小鱼",
+        "白鹭"
+      ],
+      "answer_index": 0,
+      "light_hint": "谁能进行光合作用把太阳能转化为化学能？",
+      "full_solution": "绿色植物（水草）通过光合作用制造有机物，是生态系统的生产者。"
+    },
+    {
+      "item_id": "RES_EC_02",
+      "cluster_id": "SCI_ECOLOGY_CHAIN",
+      "behavior_ids": [
+        "S06"
+      ],
+      "family_id": "FAM_DECOMPOSER_ROLE",
+      "variant_root": "V_EC_FUNGI_RECYCLE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "森林地面上的蘑菇（真菌）和细菌把落叶分解成养分回归土壤，它们在生态系统中扮演什么角色？",
+      "choices": [
+        "分解者",
+        "顶级捕食者",
+        "太阳能量源"
+      ],
+      "answer_index": 0,
+      "light_hint": "没有它们，枯枝落叶会怎样？它们把有机物重新还给大自然。",
+      "full_solution": "真菌与腐生细菌将动植物遗体分解为无机盐，属于分解者。"
+    },
+    {
+      "item_id": "RES_EC_03",
+      "cluster_id": "SCI_ECOLOGY_CHAIN",
+      "behavior_ids": [
+        "S06"
+      ],
+      "family_id": "FAM_CHAIN_ARROW_DIR",
+      "variant_root": "V_EC_ENERGY_FLOW_ARROW",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "书写食物链「草 → 兔 → 狐」时，箭头方向「→」表示什么科学含义？",
+      "choices": [
+        "物质与能量从被吃者流向吃者",
+        "动物跑步的方向",
+        "体型从大到小排列"
+      ],
+      "answer_index": 0,
+      "light_hint": "兔子吃草后，草里的能量进了谁的身体？",
+      "full_solution": "食物链箭头始终指向捕食者，表示能量流动方向。"
+    },
+    {
+      "item_id": "RES_EC_04",
+      "cluster_id": "SCI_ECOLOGY_CHAIN",
+      "behavior_ids": [
+        "S07"
+      ],
+      "family_id": "FAM_TROPHIC_RIPPLE",
+      "variant_root": "V_EC_PREDATOR_LOSS_BOOM",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "在简单的「草 → 虫 → 鸟」生态链中，若鸟类因噪音突然全部迁走，短期内虫和草最可能怎样变化？",
+      "choices": [
+        "虫数量先猛增，草被大量啃食而减少",
+        "虫马上全部消失",
+        "草长得比以前更茂密"
+      ],
+      "answer_index": 0,
+      "light_hint": "少了天敌鸟之后，虫的数量会先变多还是变少？",
+      "full_solution": "天敌减少导致植食昆虫短期激增，进而过度消耗植物。"
+    },
+    {
+      "item_id": "RES_EC_05",
+      "cluster_id": "SCI_ECOLOGY_CHAIN",
+      "behavior_ids": [
+        "S07"
+      ],
+      "family_id": "FAM_MUTUALISM",
+      "variant_root": "V_EC_POLLINATOR_FLOWER",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "棱镜蝶吸食花蜜获得能量，同时身上沾附的花粉帮助花朵传粉结籽，这种双方都受益的关系叫什么？",
+      "choices": [
+        "互利共生",
+        "单方寄生",
+        "残酷捕食"
+      ],
+      "answer_index": 0,
+      "light_hint": "花朵和蝴蝶在这场合作里是不是两方都得了好处？",
+      "full_solution": "双方彼此获利、共同繁荣的生态关系称为互利共生。"
+    },
+    {
+      "item_id": "RES_EC_06",
+      "cluster_id": "SCI_ECOLOGY_CHAIN",
+      "behavior_ids": [
+        "S07"
+      ],
+      "family_id": "FAM_ADAPTATION_CAMO",
+      "variant_root": "V_EC_MOSS_CAMOUFLAGE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "苔灯穿山甲背部花纹与青苔石块极为相似，这种保护色在自然界的主要作用是？",
+      "choices": [
+        "融入环境躲避天敌发现，提高生存机会",
+        "让自己在远处更容易被看到",
+        "增加身体重量"
+      ],
+      "answer_index": 0,
+      "light_hint": "和周围石头长得差不多，天敌从远处好找吗？",
+      "full_solution": "保护色能降低被捕食者发现的概率，是对栖息环境的适应。"
+    },
+    {
+      "item_id": "RES_EC_07",
+      "cluster_id": "SCI_ECOLOGY_CHAIN",
+      "behavior_ids": [
+        "S07"
+      ],
+      "family_id": "FAM_HABITAT_NICHE",
+      "variant_root": "V_EC_NOCTURNAL_DAY_SPLIT",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "同一片林地里，日行彩雀白天觅食、夜灯鸮夜晚捕鼠，它们错开活动时间的主要生态意义是？",
+      "choices": [
+        "错峰利用空间与资源，减少直接竞争",
+        "因为它们害怕阳光和月光同时存在",
+        "为了把食物全部留给昆虫"
+      ],
+      "answer_index": 0,
+      "light_hint": "错开上班时间，就能避免抢同一份资源和领地。",
+      "full_solution": "时间生态位分化能减少种间竞争，让更多物种在同一栖息地共存。"
+    },
+    {
+      "item_id": "RES_EC_08",
+      "cluster_id": "SCI_ECOLOGY_CHAIN",
+      "behavior_ids": [
+        "S07"
+      ],
+      "family_id": "FAM_BIODIVERSITY_STAB",
+      "variant_root": "V_EC_WEB_VS_SINGLE_CHAIN",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "为什么由多种生物交织成的「食物网」比只有 3 个物种的「单条食物链」更稳定？",
+      "choices": [
+        "某一种生物波动时，其他物种有替代食物来源不易瞬间崩溃",
+        "因为物种越多太阳越亮",
+        "单条食物链没有生产者"
+      ],
+      "answer_index": 0,
+      "light_hint": "如果一只鸟只吃 1 种虫，和能吃 5 种虫相比，哪种抗风险更强？",
+      "full_solution": "生物多样性越高，食物网营养结构越复杂，生态系统自我调节能力越强。"
+    },
+    {
+      "item_id": "RES_EC_09",
+      "cluster_id": "SCI_ECOLOGY_CHAIN",
+      "behavior_ids": [
+        "S07"
+      ],
+      "family_id": "FAM_ENERGY_PYRAMID",
+      "variant_root": "V_EC_TEN_PERCENT_PYRAMID",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "生态系统中能量沿食物链逐级传递时会大量以呼吸散热形式损耗，因此通常哪一层的生物总量最大？",
+      "choices": [
+        "最底层的绿色植物（生产者）",
+        "最顶层的大型猛禽",
+        "每一层重量必须完全相等"
+      ],
+      "answer_index": 0,
+      "light_hint": "能量每往上传一层大约只留下一小部分，所以底盘需要多宽才能养活顶层？",
+      "full_solution": "能量流动逐级递减，故构成下宽上窄的能量金字塔，生产者总量最大。"
+    },
+    {
+      "item_id": "RES_EC_10",
+      "cluster_id": "SCI_ECOLOGY_CHAIN",
+      "behavior_ids": [
+        "S07"
+      ],
+      "family_id": "FAM_WETLAND_FILTER",
+      "variant_root": "V_EC_REED_MARSH_WATER",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "星湖浅滩的大片芦苇与湿地植物除了给水鸟筑巢，还对湖水有什么重要作用？",
+      "choices": [
+        "根系截留泥沙并吸收过剩养分，净化水质",
+        "把所有湖水全部抽干",
+        "阻断鱼类产卵"
+      ],
+      "answer_index": 0,
+      "light_hint": "湿地常被称为「自然界之肾」，想一想它对水流起什么过滤作用。",
+      "full_solution": "湿地植物与微生物协同过滤泥沙、吸附污染物，维护水体清澈。"
+    },
+    {
+      "item_id": "RES_EC_11",
+      "cluster_id": "SCI_ECOLOGY_CHAIN",
+      "behavior_ids": [
+        "S07"
+      ],
+      "family_id": "FAM_MIGRATION_CUE",
+      "variant_root": "V_EC_SEASON_BIRD_MOVE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "候鸟群在秋冬来临前成群向温暖南方迁徙，最主要的生态驱动原因是什么？",
+      "choices": [
+        "适应季节变化，寻找充足食物与适宜越冬温度",
+        "因为北方的天空在冬天会消失",
+        "为了躲避雨水"
+      ],
+      "answer_index": 0,
+      "light_hint": "冬天北方气温骤降、昆虫和浆果大幅减少，候鸟怎么度过寒冬？",
+      "full_solution": "季节性迁徙让候鸟随食物与气候周期往返繁殖地与越冬地。"
+    },
+    {
+      "item_id": "RES_EC_12",
+      "cluster_id": "SCI_ECOLOGY_CHAIN",
+      "behavior_ids": [
+        "S07"
+      ],
+      "family_id": "FAM_INVASIVE_CAUTION",
+      "variant_root": "V_EC_NO_RANDOM_RELEASE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "为什么生态巡察员严禁把外海陌生强势物种随意放生到封闭的小岛淡水溪流中？",
+      "choices": [
+        "可能缺乏本地天敌并挤压本土物种生存空间，破坏生态平衡",
+        "外来物种一定活不过一天",
+        "放生会让溪水立即结冰"
+      ],
+      "answer_index": 0,
+      "light_hint": "若新来者长得极快又没有天敌，本土小鱼小蛙会面临什么？",
+      "full_solution": "随意引入外来物种易造成生物入侵，打破原有食物网平衡。"
+    },
+    {
+      "item_id": "RES_LD_01",
+      "cluster_id": "LOG_DEDUCTION",
+      "behavior_ids": [
+        "L01"
+      ],
+      "family_id": "FAM_TRANSITIVE_ORDER",
+      "variant_root": "V_LD_HEIGHT_ABC",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "已知晨曦塔比风钟塔高，星锚塔比晨曦塔更高。三座塔里最矮的是哪一座？",
+      "choices": [
+        "风钟塔",
+        "晨曦塔",
+        "星锚塔"
+      ],
+      "answer_index": 0,
+      "light_hint": "按从高到低排成一列：星锚 > 晨曦 > ？",
+      "full_solution": "星锚 > 晨曦 > 风钟，最矮的是风钟塔。"
+    },
+    {
+      "item_id": "RES_LD_02",
+      "cluster_id": "LOG_DEDUCTION",
+      "behavior_ids": [
+        "L01"
+      ],
+      "family_id": "FAM_ELIMINATION_3X3",
+      "variant_root": "V_LD_3HATS_ASSIGN",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "狐狸、熊猫、兔子分别戴红、黄、蓝三顶不同的帽子。已知狐狸没戴红帽，兔子戴的是黄帽，请问狐狸戴什么颜色？",
+      "choices": [
+        "蓝帽",
+        "红帽",
+        "黄帽"
+      ],
+      "answer_index": 0,
+      "light_hint": "先把确定的黄帽划掉给兔子，剩下红和蓝，狐狸又没戴红……",
+      "full_solution": "兔子=黄，余红与蓝；狐狸≠红 ⇒ 狐狸=蓝，熊猫=红。"
+    },
+    {
+      "item_id": "RES_LD_03",
+      "cluster_id": "LOG_DEDUCTION",
+      "behavior_ids": [
+        "L02"
+      ],
+      "family_id": "FAM_CONTRAPOSITIVE",
+      "variant_root": "V_LD_RAIN_WET_CONTRA",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "已知规则「只要下大雨，石板路就一定湿」（A → B）。现在观察到石板路是干的（非 B），可以必然推出什么？",
+      "choices": [
+        "现在一定没下大雨（逆否命题等价）",
+        "一定刚下过大雨",
+        "无法做出任何判断"
+      ],
+      "answer_index": 0,
+      "light_hint": "如果真的下大雨了，路面还会是干的吗？",
+      "full_solution": "原命题「下大雨→路湿」与逆否命题「路不湿→没下大雨」逻辑等价。"
+    },
+    {
+      "item_id": "RES_LD_04",
+      "cluster_id": "LOG_DEDUCTION",
+      "behavior_ids": [
+        "L02"
+      ],
+      "family_id": "FAM_CONVERSE_FALLACY",
+      "variant_root": "V_LD_WET_NOT_IMPLY_RAIN",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "仍已知「只要下大雨，石板路就一定湿」。现在看到石板路是湿的，能不能断定「刚才一定下过大雨」？",
+      "choices": [
+        "不能（洒水车或潮水溅湿也会让路湿，逆命题未必成立）",
+        "一定下过大雨",
+        "说明今天一定没下雨"
+      ],
+      "answer_index": 0,
+      "light_hint": "除了下大雨，还有没有别的原因会让石板路变湿？",
+      "full_solution": "A → B 不能推出 B → A（肯定后件谬误），路湿可能有其他原因。"
+    },
+    {
+      "item_id": "RES_LD_05",
+      "cluster_id": "LOG_DEDUCTION",
+      "behavior_ids": [
+        "L02"
+      ],
+      "family_id": "FAM_ONLY_ONE_TRUE",
+      "variant_root": "V_LD_3BOXES_1TRUTH",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "金、银、木三只箱子中只有 1 只藏着星钥，且三句标签里【只有 1 句真话】：金箱说「在金箱」、银箱说「不在银箱」、木箱说「不在金箱」。星钥在哪个箱子？",
+      "choices": [
+        "银箱（此时仅木箱说真话）",
+        "金箱",
+        "木箱"
+      ],
+      "answer_index": 0,
+      "light_hint": "注意金箱和木箱的话互相矛盾，必为一真一假！那银箱的话一定是真还是假？",
+      "full_solution": "金与木互为矛盾（恰一真），故银箱「不在银箱」必为假 ⇒ 星钥在银箱！"
+    },
+    {
+      "item_id": "RES_LD_06",
+      "cluster_id": "LOG_DEDUCTION",
+      "behavior_ids": [
+        "L02"
+      ],
+      "family_id": "FAM_NECESSARY_VS_SUFF",
+      "variant_root": "V_LD_DIV6_DIV3",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "关于正整数 n：「n 能被 6 整除」与「n 能被 3 整除」之间的关系，下面哪句完全正确？",
+      "choices": [
+        "能被 6 整除一定能被 3 整除，但能被 3 整除未必能被 6 整除（如 9）",
+        "两句话完全等价",
+        "能被 3 整除一定能被 6 整除"
+      ],
+      "answer_index": 0,
+      "light_hint": "找个数试试：9 能被 3 整除，但能被 6 整除吗？",
+      "full_solution": "6=2×3，6 的倍数必是 3 的倍数；反例 n=9 是 3 的倍数但不是 6 的倍数。"
+    },
+    {
+      "item_id": "RES_LD_07",
+      "cluster_id": "LOG_DEDUCTION",
+      "behavior_ids": [
+        "L02"
+      ],
+      "family_id": "FAM_NEGATE_ALL",
+      "variant_root": "V_LD_NEGATE_ALL_BLUE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "有人断言「这座岛上所有的蝶都是蓝色的」。要推翻这句话，至少需要找到什么事实？",
+      "choices": [
+        "至少找到 1 只不是蓝色的蝶",
+        "必须证明全岛 1 只蓝蝶都没有",
+        "只要找到 1 只蓝蝶就推翻了"
+      ],
+      "answer_index": 0,
+      "light_hint": "「所有都是」的反面是「所有都不是」，还是「至少有一个不是」？",
+      "full_solution": "全称命题「∀x P(x)」的否定是特称命题「∃x ¬P(x)」，只需 1 个反例。"
+    },
+    {
+      "item_id": "RES_LD_08",
+      "cluster_id": "LOG_DEDUCTION",
+      "behavior_ids": [
+        "L02"
+      ],
+      "family_id": "FAM_SEATING_CIRCLE",
+      "variant_root": "V_LD_4SEATS_ORDER",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "甲、乙、丙、丁排成一排照相。已知乙在最左边，甲紧挨着乙的右边，丙在最右边。从左到右的唯一顺序是？",
+      "choices": [
+        "乙、甲、丁、丙",
+        "乙、丁、甲、丙",
+        "甲、乙、丁、丙"
+      ],
+      "answer_index": 0,
+      "light_hint": "先把 1 号位乙、2 号位甲、4 号位丙固定下来，只剩 3 号位给谁？",
+      "full_solution": "1=乙、2=甲、4=丙，唯一空位 3 只能是丁，即乙、甲、丁、丙。"
+    },
+    {
+      "item_id": "RES_LD_09",
+      "cluster_id": "LOG_DEDUCTION",
+      "behavior_ids": [
+        "L02"
+      ],
+      "family_id": "FAM_AND_OR_GATE",
+      "variant_root": "V_LD_DOOR_AND_SWITCH",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "古闸门设定为「A 阀开启 AND B 阀开启」才放水。如果 A 阀开着、B 阀关着，闸门会怎样？",
+      "choices": [
+        "保持关闭（与门须全部满足）",
+        "立即放一半水",
+        "立即全开"
+      ],
+      "answer_index": 0,
+      "light_hint": "「并且（AND）」要求两个条件同时成立还是只需一个？",
+      "full_solution": "逻辑与（AND）仅当全部输入为真时输出才为真。"
+    },
+    {
+      "item_id": "RES_LD_10",
+      "cluster_id": "LOG_DEDUCTION",
+      "behavior_ids": [
+        "L02"
+      ],
+      "family_id": "FAM_OR_GATE",
+      "variant_root": "V_LD_ALARM_OR_SENSOR",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "灯塔警报器设定为「水位超限 OR 风速超限」即响铃。当水位正常但风速超限时，警报器会响吗？",
+      "choices": [
+        "会响（或门任一满足即触发）",
+        "不会响",
+        "只有两项同时正常才响"
+      ],
+      "answer_index": 0,
+      "light_hint": "「或者（OR）」只要满足其中至少一个条件就会触发。",
+      "full_solution": "逻辑或（OR）只要有至少一个条件为真即输出真。"
+    },
+    {
+      "item_id": "RES_LD_11",
+      "cluster_id": "LOG_DEDUCTION",
+      "behavior_ids": [
+        "L02"
+      ],
+      "family_id": "FAM_SYLLOGISM_CHAIN",
+      "variant_root": "V_LD_CHAIN_IMPLY",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "已知：① 所有星锚匠都懂几何；② 小满是星锚匠。由此可以严格推出？",
+      "choices": [
+        "小满懂几何",
+        "所有懂几何的都是星锚匠",
+        "小满只懂几何不懂别的"
+      ],
+      "answer_index": 0,
+      "light_hint": "用三段论把「小满 → 星锚匠 → 懂几何」连起来。",
+      "full_solution": "由全称前提与个体归属可直接推出小满懂几何。"
+    },
+    {
+      "item_id": "RES_LD_12",
+      "cluster_id": "LOG_DEDUCTION",
+      "behavior_ids": [
+        "L02"
+      ],
+      "family_id": "FAM_CASE_SPLIT",
+      "variant_root": "V_LD_TRUTH_LIAR_PAIR",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "岛上诚实族总说真话，玩笑族总说假话。甲指着乙说：「我们俩里至少有一个是玩笑族。」请问甲和乙分别是什么族？",
+      "choices": [
+        "甲是诚实族，乙是玩笑族",
+        "两人都是诚实族",
+        "甲是玩笑族，乙是诚实族"
+      ],
+      "answer_index": 0,
+      "light_hint": "假设甲是玩笑族，那他说的「至少有一个玩笑族」反而成了真话，矛盾！",
+      "full_solution": "若甲为玩笑族则其话为真（矛盾），故甲必为诚实族；其话为真则乙必为玩笑族。"
+    }
+  ]
+}

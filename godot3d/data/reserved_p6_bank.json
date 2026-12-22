@@ -1,0 +1,1309 @@
+{
+  "bank_version": 6,
+  "exposure_scope": "blind_reserved",
+  "clusters": [
+    "MATH_MEASUREMENT",
+    "MATH_MUL_DIV",
+    "CN_SENTENCE_LOGIC",
+    "EN_GRAMMAR_FRAME"
+  ],
+  "total_items": 48,
+  "items": [
+    {
+      "item_id": "RES_MS_01",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "M06"
+      ],
+      "family_id": "FAM_UNIT_M_CM",
+      "variant_root": "V_MS_2M35CM_TO_CM",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "木桥单块桥板长 2 米 35 厘米，换算成厘米一共是多少厘米？",
+      "choices": [
+        "235 厘米",
+        "2035 厘米",
+        "55 厘米"
+      ],
+      "answer_index": 0,
+      "light_hint": "1 米等于多少厘米？先把 2 米变成厘米再加 35。",
+      "full_solution": "2 米 = 200 厘米，200 + 35 = 235 厘米。"
+    },
+    {
+      "item_id": "RES_MS_02",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "M06"
+      ],
+      "family_id": "FAM_UNIT_KG_G",
+      "variant_root": "V_MS_3500G_VS_3KG",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "天平左边放 3 千克 200 克星砂，右边放 3500 克星砂，哪边更重？",
+      "choices": [
+        "右边更重（3500 克 > 3200 克）",
+        "左边更重",
+        "两边一样重"
+      ],
+      "answer_index": 0,
+      "light_hint": "1 千克 = 1000 克，先把两边统一换算成克再比较。",
+      "full_solution": "3 千克 200 克 = 3200 克 < 3500 克，右边重 300 克。"
+    },
+    {
+      "item_id": "RES_MS_03",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "M06"
+      ],
+      "family_id": "FAM_UNIT_L_ML",
+      "variant_root": "V_MS_1L500ML_CUPS",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "一只水壶装满 1 升 500 毫升清水，倒进每杯 250 毫升的量杯里，恰好能倒满几杯？",
+      "choices": [
+        "6 杯（1500 ÷ 250）",
+        "4 杯",
+        "5 杯"
+      ],
+      "answer_index": 0,
+      "light_hint": "1 升 = 1000 毫升，总水量是多少毫升？",
+      "full_solution": "1500 ÷ 250 = 6 杯。"
+    },
+    {
+      "item_id": "RES_MS_04",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "M06"
+      ],
+      "family_id": "FAM_TIME_ELAPSED",
+      "variant_root": "V_MS_CLOCK_0845_1020",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "潮汐船上午 8:45 离港，10:20 抵达雾角岛，这趟航程共耗时多久？",
+      "choices": [
+        "1 小时 35 分钟",
+        "2 小时 25 分钟",
+        "1 小时 25 分钟"
+      ],
+      "answer_index": 0,
+      "light_hint": "先从 8:45 算到 9:45（1 小时），再算 9:45 到 10:20 有几分钟。",
+      "full_solution": "8:45 → 9:45 为 1 小时，9:45 → 10:20 为 35 分钟，共 1 小时 35 分钟。"
+    },
+    {
+      "item_id": "RES_MS_05",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "M06"
+      ],
+      "family_id": "FAM_TIME_MIDNIGHT",
+      "variant_root": "V_MS_NIGHT_2230_0115",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "夜航守灯班从晚上 22:30 开始，到次日凌晨 01:15 交班，这一班值守了多久？",
+      "choices": [
+        "2 小时 45 分钟",
+        "3 小时 15 分钟",
+        "1 小时 45 分钟"
+      ],
+      "answer_index": 0,
+      "light_hint": "以午夜 24:00 分成两段：22:30 到 24:00，加上 00:00 到 01:15。",
+      "full_solution": "1 小时 30 分 + 1 小时 15 分 = 2 小时 45 分钟。"
+    },
+    {
+      "item_id": "RES_MS_06",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "M06"
+      ],
+      "family_id": "FAM_AREA_UNITS",
+      "variant_root": "V_MS_SQM_TO_SQDM",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "1 平方米的正方形地砖，能严丝合缝地铺满多少块 1 平方分米的小方砖？",
+      "choices": [
+        "100 块（10 × 10）",
+        "10 块",
+        "1000 块"
+      ],
+      "answer_index": 0,
+      "light_hint": "1 米 = 10 分米，长边排 10 块、宽边排 10 块，一共几块？",
+      "full_solution": "1 平方米 = 10 分米 × 10 分米 = 100 平方分米。"
+    },
+    {
+      "item_id": "RES_MS_07",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "M06"
+      ],
+      "family_id": "FAM_VOLUME_BOX",
+      "variant_root": "V_MS_TANK_5X4X3",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "长方体蓄水箱内长 5 分米、宽 4 分米、高 3 分米，装满水时容积是多少升？（1 立方分米 = 1 升）",
+      "choices": [
+        "60 升",
+        "12 升",
+        "47 升"
+      ],
+      "answer_index": 0,
+      "light_hint": "长方体体积 = 长 × 宽 × 高。",
+      "full_solution": "5 × 4 × 3 = 60 立方分米 = 60 升。"
+    },
+    {
+      "item_id": "RES_MS_08",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "M06"
+      ],
+      "family_id": "FAM_DISPLACEMENT",
+      "variant_root": "V_MS_STONE_RISE_2CM",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "底面积为 50 平方厘米的量筒里装着水，把一块星晶石完全浸没后水位上升了 2 厘米（未溢出），这块星晶石体积是多少？",
+      "choices": [
+        "100 立方厘米（50 × 2）",
+        "52 立方厘米",
+        "25 立方厘米"
+      ],
+      "answer_index": 0,
+      "light_hint": "阿基米德排水法：浸没物体体积 = 容器底面积 × 水面上升高度。",
+      "full_solution": "V = 50 × 2 = 100 立方厘米。"
+    },
+    {
+      "item_id": "RES_MS_09",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "M06"
+      ],
+      "family_id": "FAM_RULER_OFFSET",
+      "variant_root": "V_MS_BROKEN_RULER_3_11",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "断尺的起点从 3 厘米刻度开始，测得一根木栓右端对齐 11 厘米刻度，木栓实际长度是多少？",
+      "choices": [
+        "8 厘米（11 − 3）",
+        "11 厘米",
+        "14 厘米"
+      ],
+      "answer_index": 0,
+      "light_hint": "从 3 厘米量到 11 厘米，要用末端刻度减去起始刻度。",
+      "full_solution": "11 − 3 = 8 厘米。"
+    },
+    {
+      "item_id": "RES_MS_10",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "M06"
+      ],
+      "family_id": "FAM_SPEED_UNIT",
+      "variant_root": "V_MS_60M_MIN_TO_MS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "货船以每分钟 180 米的速度匀速行驶，换算成每秒行驶多少米？",
+      "choices": [
+        "3 米/秒（180 ÷ 60）",
+        "30 米/秒",
+        "18 米/秒"
+      ],
+      "answer_index": 0,
+      "light_hint": "1 分钟有 60 秒，把每分钟路程平均分到 60 秒里。",
+      "full_solution": "180 ÷ 60 = 3 米/秒。"
+    },
+    {
+      "item_id": "RES_MS_11",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "M06"
+      ],
+      "family_id": "FAM_PERIM_RECT_REV",
+      "variant_root": "V_MS_PERIM26_L8_W",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "长方形花圃周长是 26 米，已知长是 8 米，宽是多少米？",
+      "choices": [
+        "5 米（26÷2 − 8）",
+        "10 米",
+        "18 米"
+      ],
+      "answer_index": 0,
+      "light_hint": "长方形周长的一半等于「长 + 宽」。",
+      "full_solution": "长 + 宽 = 26 ÷ 2 = 13 米，宽 = 13 − 8 = 5 米。"
+    },
+    {
+      "item_id": "RES_MS_12",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "M06"
+      ],
+      "family_id": "FAM_NET_WEIGHT",
+      "variant_root": "V_MS_BUCKET_TARE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "一桶连桶带水共重 12 千克，倒出一半水后连桶共重 7 千克。空桶本身重多少千克？",
+      "choices": [
+        "2 千克（半桶水重 5 千克，整桶水 10 千克）",
+        "5 千克",
+        "4 千克"
+      ],
+      "answer_index": 0,
+      "light_hint": "倒出的那一半水重 12 − 7 = 5 千克，整桶水多重？",
+      "full_solution": "半桶水 = 5 千克 ⇒ 整桶水 = 10 千克 ⇒ 空桶 = 12 − 10 = 2 千克。"
+    },
+    {
+      "item_id": "RES_MD_01",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "M03"
+      ],
+      "family_id": "FAM_CEIL_DIV_BOAT",
+      "variant_root": "V_MD_23KIDS_BOAT4",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "23 名探险小队员划船过河，每条船最多坐 4 人，至少需要租几条船才能一次全过河？",
+      "choices": [
+        "6 条（进一法：5 条只能坐 20 人）",
+        "5 条",
+        "4 条"
+      ],
+      "answer_index": 0,
+      "light_hint": "23 ÷ 4 = 5 余 3，剩下的 3 个人也需要船吗？",
+      "full_solution": "余下的 3 人必须再租 1 条船，共 5 + 1 = 6 条（进一法）。"
+    },
+    {
+      "item_id": "RES_MD_02",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "M03"
+      ],
+      "family_id": "FAM_FLOOR_DIV_ROPE",
+      "variant_root": "V_MD_25M_ROPE_4M",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "一根 25 米长的绳子，每 4 米剪成 1 根跳绳，最多能剪出几根完整的跳绳？",
+      "choices": [
+        "6 根（去尾法：余 1 米不够做一根）",
+        "7 根",
+        "5 根"
+      ],
+      "answer_index": 0,
+      "light_hint": "25 ÷ 4 = 6 余 1，剩下的 1 米能变成第 7 根 4 米跳绳吗？",
+      "full_solution": "剩余 1 米不足 4 米不能凑成完整跳绳，最多 6 根（去尾法）。"
+    },
+    {
+      "item_id": "RES_MD_03",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "M03"
+      ],
+      "family_id": "FAM_REMAINDER_BOUND",
+      "variant_root": "V_MD_DIV7_MAX_REM",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "在整数除法 □ ÷ 7 = 5 …… ☆ 中，余数 ☆ 最大可能是多少？",
+      "choices": [
+        "6（余数必须严格小于除数 7）",
+        "7",
+        "8"
+      ],
+      "answer_index": 0,
+      "light_hint": "如果余数达到 7，是不是又可以多商 1 了？",
+      "full_solution": "余数必须小于除数，除数为 7 时最大余数是 6。"
+    },
+    {
+      "item_id": "RES_MD_04",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "M03"
+      ],
+      "family_id": "FAM_DIVIDEND_CHECK",
+      "variant_root": "V_MD_CHECK_Q8_D6_R5",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "已知某数除以 6 商是 8、余数是 5，原来的被除数是多少？",
+      "choices": [
+        "53（6 × 8 + 5）",
+        "48",
+        "43"
+      ],
+      "answer_index": 0,
+      "light_hint": "验算公式：被除数 = 除数 × 商 + 余数。",
+      "full_solution": "6 × 8 + 5 = 48 + 5 = 53。"
+    },
+    {
+      "item_id": "RES_MD_05",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "M03"
+      ],
+      "family_id": "FAM_DISTRIBUTIVE",
+      "variant_root": "V_MD_25X12_SPLIT",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "下面哪种拆法用乘法分配律或结合律算 25 × 12 既正确又最简便？",
+      "choices": [
+        "25 × 4 × 3 = 100 × 3 = 300",
+        "25 × 10 + 2 = 252",
+        "25 × 10 × 2 = 500"
+      ],
+      "answer_index": 0,
+      "light_hint": "把 12 拆成 4 × 3 或 10 + 2，注意分配律两项都要乘 25！",
+      "full_solution": "12 = 4×3 ⇒ (25×4)×3 = 300；若用 10+2 则应为 25×10 + 25×2 = 300。"
+    },
+    {
+      "item_id": "RES_MD_06",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "M03"
+      ],
+      "family_id": "FAM_COMMON_FACTOR",
+      "variant_root": "V_MD_37X6_PLUS_37X4",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "巧算 37 × 6 + 37 × 4，提取公因数后的结果是？",
+      "choices": [
+        "370（37 × (6 + 4)）",
+        "3700",
+        "740"
+      ],
+      "answer_index": 0,
+      "light_hint": "6 个 37 加上 4 个 37，合起来是几个 37？",
+      "full_solution": "37 × (6 + 4) = 37 × 10 = 370。"
+    },
+    {
+      "item_id": "RES_MD_07",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "M03"
+      ],
+      "family_id": "FAM_DIV_BY_PRODUCT",
+      "variant_root": "V_MD_360_DIV_9_DIV_4",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "连续除法 360 ÷ 9 ÷ 4 等价于下面哪道算式？",
+      "choices": [
+        "360 ÷ (9 × 4) = 10",
+        "360 ÷ (9 + 4)",
+        "360 ÷ 9 × 4"
+      ],
+      "answer_index": 0,
+      "light_hint": "连除两个数等于除以这两个数的积还是和？",
+      "full_solution": "360 ÷ 9 ÷ 4 = 360 ÷ 36 = 10。"
+    },
+    {
+      "item_id": "RES_MD_08",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "M03"
+      ],
+      "family_id": "FAM_MULTIPLE_DIFF",
+      "variant_root": "V_MD_3X_PLUS_2_IS_29",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "星尘袋里装的星尘颗数是橡果的 3 倍还多 2 颗。已知星尘有 29 颗，橡果有多少颗？",
+      "choices": [
+        "9 颗（(29 − 2) ÷ 3）",
+        "11 颗",
+        "8 颗"
+      ],
+      "answer_index": 0,
+      "light_hint": "先把多出来的 2 颗去掉，剩下的正好是橡果的 3 倍。",
+      "full_solution": "(29 − 2) ÷ 3 = 27 ÷ 3 = 9 颗。"
+    },
+    {
+      "item_id": "RES_MD_09",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "M03"
+      ],
+      "family_id": "FAM_UNIT_PRICE_CMP",
+      "variant_root": "V_MD_PACK_3_FOR_12_VS_5_FOR_15",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "A 包 3 颗果干卖 12 筹，B 包 5 颗果干卖 15 筹，单买平均每颗果干哪一种更划算？",
+      "choices": [
+        "B 包更划算（3 筹/颗 < 4 筹/颗）",
+        "A 包更划算",
+        "单价完全一样"
+      ],
+      "answer_index": 0,
+      "light_hint": "分别算出两包里平均每 1 颗果干需要几筹。",
+      "full_solution": "A 单价 12÷3=4 筹，B 单价 15÷5=3 筹，B 更省筹。"
+    },
+    {
+      "item_id": "RES_MD_10",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "M03"
+      ],
+      "family_id": "FAM_ZERO_PROD_TAIL",
+      "variant_root": "V_MD_25X40_ZEROS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "计算 25 × 40 的积，末尾一共有几个 0？",
+      "choices": [
+        "3 个 0（结果 1000）",
+        "1 个 0",
+        "2 个 0"
+      ],
+      "answer_index": 0,
+      "light_hint": "别只看乘数末尾的 1 个 0，25 × 4 还会新产生两个 0！",
+      "full_solution": "25 × 40 = 1000，末尾共 3 个 0。"
+    },
+    {
+      "item_id": "RES_MD_11",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "M03"
+      ],
+      "family_id": "FAM_DIVISIBILITY_3",
+      "variant_root": "V_MD_DIV3_DIGIT_SUM",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "不用竖式长除，用「各位数字之和」规律判断，下面哪个数能被 3 整除？",
+      "choices": [
+        "417（4+1+7=12，是 3 的倍数）",
+        "418（和为 13）",
+        "416（和为 11）"
+      ],
+      "answer_index": 0,
+      "light_hint": "把每个数各位上的数字加起来，看谁的和能被 3 整除。",
+      "full_solution": "4+1+7=12 可被 3 整除，故 417 = 3×139。"
+    },
+    {
+      "item_id": "RES_MD_12",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "M03"
+      ],
+      "family_id": "FAM_LCM_PACK",
+      "variant_root": "V_MD_6_AND_8_EQUAL_PACK",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "红灯笼 6 盏一盒，黄灯笼 8 盏一盒。要买到数量刚好一样多的红黄灯笼，每种至少买多少盏？",
+      "choices": [
+        "24 盏（6 和 8 的最小公倍数）",
+        "48 盏",
+        "14 盏"
+      ],
+      "answer_index": 0,
+      "light_hint": "求 6 和 8 的最小公倍数：6 的倍数 6,12,18,24……",
+      "full_solution": "lcm(6, 8) = 24，红买 4 盒、黄买 3 盒，各 24 盏。"
+    },
+    {
+      "item_id": "RES_SL_01",
+      "cluster_id": "CN_SENTENCE_LOGIC",
+      "behavior_ids": [
+        "C05"
+      ],
+      "family_id": "FAM_CONN_CONCESSIVE",
+      "variant_root": "V_SL_SUI_RAN_DAN_SHI",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "填入最恰当的关联词：「（　　）海雾很浓，（　　）灯塔的节拍依然清晰可辨。」",
+      "choices": [
+        "虽然……但是……",
+        "因为……所以……",
+        "只要……就……"
+      ],
+      "answer_index": 0,
+      "light_hint": "前后两句意思形成转折关系，应选表示转折的关联词。",
+      "full_solution": "雾浓与灯清晰构成转折关系，用「虽然……但是……」。"
+    },
+    {
+      "item_id": "RES_SL_02",
+      "cluster_id": "CN_SENTENCE_LOGIC",
+      "behavior_ids": [
+        "C05"
+      ],
+      "family_id": "FAM_CONN_NECESSARY",
+      "variant_root": "V_SL_ZHI_YOU_CAI",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「（　　）同时固定光照和湿度，（　　）能严谨判断花色的作用。」应填入哪组必要条件关联词？",
+      "choices": [
+        "只有……才……",
+        "尽管……还是……",
+        "一边……一边……"
+      ],
+      "answer_index": 0,
+      "light_hint": "前面是后面成立必不可少的条件，常用「只有……才……」。",
+      "full_solution": "「只有……才……」精准表达必要条件关系。"
+    },
+    {
+      "item_id": "RES_SL_03",
+      "cluster_id": "CN_SENTENCE_LOGIC",
+      "behavior_ids": [
+        "C05"
+      ],
+      "family_id": "FAM_CONN_CAUSAL",
+      "variant_root": "V_SL_YIN_WEI_SUO_YI",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「（　　）上游水闸提前留出了两格余量，（　　）下游花圃在午后没有干涸。」最贴切的关联词是？",
+      "choices": [
+        "因为……所以……",
+        "不是……而是……",
+        "哪怕……也……"
+      ],
+      "answer_index": 0,
+      "light_hint": "前句讲原因，后句讲结果。",
+      "full_solution": "前后为因果关系，用「因为……所以……」。"
+    },
+    {
+      "item_id": "RES_SL_04",
+      "cluster_id": "CN_SENTENCE_LOGIC",
+      "behavior_ids": [
+        "C05"
+      ],
+      "family_id": "FAM_CONN_PROGRESSIVE",
+      "variant_root": "V_SL_BU_DAN_ER_QIE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「这座阶梯鱼道（　　）保住了水车发电，（　　）帮回游幼鱼顺利跃过了陡坎。」应填？",
+      "choices": [
+        "不但……而且……",
+        "虽然……但是……",
+        "或者……或者……"
+      ],
+      "answer_index": 0,
+      "light_hint": "两项好处层层递进叠加，应选递进关联词。",
+      "full_solution": "「不但……而且……」准确体现双赢递进关系。"
+    },
+    {
+      "item_id": "RES_SL_05",
+      "cluster_id": "CN_SENTENCE_LOGIC",
+      "behavior_ids": [
+        "C06"
+      ],
+      "family_id": "FAM_SICK_DUP",
+      "variant_root": "V_SL_FIX_REDUNDANT",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "下面哪一句没有「语义重复」语病？",
+      "choices": [
+        "她兴高采烈地跑回树屋报喜。",
+        "她大约大概走了十米路。",
+        "我忍不住情不自禁地笑起来。"
+      ],
+      "answer_index": 0,
+      "light_hint": "看看哪两句把意思完全相同的词叠在了一起。",
+      "full_solution": "「大约/大概」与「忍不住/情不自禁」均语义重复；第一句通顺规范。"
+    },
+    {
+      "item_id": "RES_SL_06",
+      "cluster_id": "CN_SENTENCE_LOGIC",
+      "behavior_ids": [
+        "C06"
+      ],
+      "family_id": "FAM_SICK_MISMATCH",
+      "variant_root": "V_SL_FIX_VERB_OBJ",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "病句「我们听到了灿烂的星光」错在哪里？应该怎么改最恰当？",
+      "choices": [
+        "动宾搭配不当：改为「看到了灿烂的星光」",
+        "缺少主语",
+        "语序颠倒"
+      ],
+      "answer_index": 0,
+      "light_hint": "「星光」能用耳朵「听到」吗？",
+      "full_solution": "视觉对象应搭配「看到/望见」，属典型动宾搭配不当。"
+    },
+    {
+      "item_id": "RES_SL_07",
+      "cluster_id": "CN_SENTENCE_LOGIC",
+      "behavior_ids": [
+        "C06"
+      ],
+      "family_id": "FAM_RHETORICAL",
+      "variant_root": "V_SL_FANWEN_MEANING",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "反问句「三杯等差露水和必为三的倍数，十四勺难道能整勺平分吗？」实际表达的意思是？",
+      "choices": [
+        "十四勺绝对不能整勺平分。",
+        "十四勺一定可以整勺平分。",
+        "作者不知道能不能平分。"
+      ],
+      "answer_index": 0,
+      "light_hint": "反问句用疑问的语气强调相反的肯定或否定态度。",
+      "full_solution": "「难道能……吗？」强烈表达「不能」的否定判断。"
+    },
+    {
+      "item_id": "RES_SL_08",
+      "cluster_id": "CN_SENTENCE_LOGIC",
+      "behavior_ids": [
+        "C06"
+      ],
+      "family_id": "FAM_SENT_ORDER",
+      "variant_root": "V_SL_CHRONO_ORDER",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "把下面三句按实验先后顺序排列最合理的是：① 得出结论并记录在野账 ② 提出关于蓝花的猜想 ③ 固定光照湿度做对照观察",
+      "choices": [
+        "② → ③ → ①",
+        "① → ② → ③",
+        "③ → ① → ②"
+      ],
+      "answer_index": 0,
+      "light_hint": "科学探究的正常顺序是先猜想、再实验、最后总结。",
+      "full_solution": "先提出假设(②)，再对照实验(③)，最后得出结论(①)。"
+    },
+    {
+      "item_id": "RES_SL_09",
+      "cluster_id": "CN_SENTENCE_LOGIC",
+      "behavior_ids": [
+        "C06"
+      ],
+      "family_id": "FAM_DOUBLE_NEG",
+      "variant_root": "V_SL_DOUBLE_NEG_POS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "双重否定句「在场岛民无一不为弹性潮汐方案鼓掌」的准确意思是？",
+      "choices": [
+        "在场所有岛民都为弹性潮汐方案鼓掌。",
+        "没有一个岛民鼓掌。",
+        "只有一半岛民鼓掌。"
+      ],
+      "answer_index": 0,
+      "light_hint": "「无一（没有一个）」+「不（否定）」负负得正！",
+      "full_solution": "双重否定表示强烈的肯定，意为全部鼓掌。"
+    },
+    {
+      "item_id": "RES_SL_10",
+      "cluster_id": "CN_SENTENCE_LOGIC",
+      "behavior_ids": [
+        "C06"
+      ],
+      "family_id": "FAM_SUBJECT_MISSING",
+      "variant_root": "V_SL_FIX_SUBJ_LOSS",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "病句「通过这次三层秘境探险，使我懂得了不变量的力量」怎么修改最规范？",
+      "choices": [
+        "删去「通过」或删去「使」，恢复主语「我」",
+        "把「懂得」改成「听懂」",
+        "在句尾加一个感叹号"
+      ],
+      "answer_index": 0,
+      "light_hint": "同时用「通过……」和「使……」，整句话的主语被藏进了介词里。",
+      "full_solution": "「通过……使……」造成主语残缺，删去其一即可。"
+    },
+    {
+      "item_id": "RES_SL_11",
+      "cluster_id": "CN_SENTENCE_LOGIC",
+      "behavior_ids": [
+        "C06"
+      ],
+      "family_id": "FAM_TOPIC_COHESION",
+      "variant_root": "V_SL_COHESIVE_NEXT",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "横线上接哪一句最连贯？「镜海退潮时，浅滩露出细密的波纹，＿＿＿＿，仿佛大地摊开的乐谱。」",
+      "choices": [
+        "一行行亮晶晶的盐晶顺着沙脊排开",
+        "于是船长决定明天去买新帽子",
+        "去年冬天山上曾经下过雪"
+      ],
+      "answer_index": 0,
+      "light_hint": "注意前后描写对象（浅滩、波纹）与比喻（乐谱）的呼应。",
+      "full_solution": "「一行行盐晶排开」既承接浅滩景物，又自然引出「乐谱」比喻。"
+    },
+    {
+      "item_id": "RES_SL_12",
+      "cluster_id": "CN_SENTENCE_LOGIC",
+      "behavior_ids": [
+        "C06"
+      ],
+      "family_id": "FAM_PRONOUN_REF",
+      "variant_root": "V_SL_REF_CLARITY",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "「河狸把新修好的水准仪递给小鹿，它立刻用这件器械量出了水位。」句中「这件器械」指代什么？",
+      "choices": [
+        "新修好的水准仪",
+        "河狸",
+        "水位"
+      ],
+      "answer_index": 0,
+      "light_hint": "向前找最近提到的工具名词。",
+      "full_solution": "「这件器械」明确回指前句的「新修好的水准仪」。"
+    },
+    {
+      "item_id": "RES_EG_01",
+      "cluster_id": "EN_GRAMMAR_FRAME",
+      "behavior_ids": [
+        "E05"
+      ],
+      "family_id": "FAM_3RD_SINGULAR",
+      "variant_root": "V_EG_SHE_READS_MAP",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Choose the correct verb: \"The little fox _____ the star map every morning.\"",
+      "choices": [
+        "reads",
+        "read",
+        "reading"
+      ],
+      "answer_index": 0,
+      "light_hint": "主语 The little fox 是第三人称单数，一般现在时动词要加什么？",
+      "full_solution": "第三人称单数主语在一般现在时中动词加 -s，选 reads。"
+    },
+    {
+      "item_id": "RES_EG_02",
+      "cluster_id": "EN_GRAMMAR_FRAME",
+      "behavior_ids": [
+        "E05"
+      ],
+      "family_id": "FAM_PRES_CONT",
+      "variant_root": "V_EG_LOOK_IS_GLOWING",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Choose the correct form: \"Look! The blue lantern _____ brightly now.\"",
+      "choices": [
+        "is glowing",
+        "glows",
+        "glowed"
+      ],
+      "answer_index": 0,
+      "light_hint": "句首有 Look! 句尾有 now，表示动作正在发生（现在进行时）。",
+      "full_solution": "现在进行时结构为 be + V-ing，单数主语用 is glowing。"
+    },
+    {
+      "item_id": "RES_EG_03",
+      "cluster_id": "EN_GRAMMAR_FRAME",
+      "behavior_ids": [
+        "E05"
+      ],
+      "family_id": "FAM_PAST_IRREG",
+      "variant_root": "V_EG_YESTERDAY_WENT",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Choose the correct past tense: \"Yesterday we _____ to the Wind Bell Tower.\"",
+      "choices": [
+        "went",
+        "go",
+        "going"
+      ],
+      "answer_index": 0,
+      "light_hint": "Yesterday 表示昨天发生的事，go 的过去式是不规则变化。",
+      "full_solution": "go 的一般过去式是 went。"
+    },
+    {
+      "item_id": "RES_EG_04",
+      "cluster_id": "EN_GRAMMAR_FRAME",
+      "behavior_ids": [
+        "E05"
+      ],
+      "family_id": "FAM_THERE_BE_PLURAL",
+      "variant_root": "V_EG_THERE_ARE_3_BOATS",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Choose the right word: \"There _____ three small boats near the pier.\"",
+      "choices": [
+        "are",
+        "is",
+        "am"
+      ],
+      "answer_index": 0,
+      "light_hint": "后面的主语 three small boats 是单数还是复数？",
+      "full_solution": "复数名词前用 There are。"
+    },
+    {
+      "item_id": "RES_EG_05",
+      "cluster_id": "EN_GRAMMAR_FRAME",
+      "behavior_ids": [
+        "E05"
+      ],
+      "family_id": "FAM_HOW_MANY_MUCH",
+      "variant_root": "V_EG_HOW_MANY_SHELLS",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Fill in the blank: \"_____ shells did you count on the beach?\"",
+      "choices": [
+        "How many",
+        "How much",
+        "How old"
+      ],
+      "answer_index": 0,
+      "light_hint": "shells（贝壳）是可数名词复数，问数量用 How many 还是 How much？",
+      "full_solution": "可数名词复数前用 How many 提问数量。"
+    },
+    {
+      "item_id": "RES_EG_06",
+      "cluster_id": "EN_GRAMMAR_FRAME",
+      "behavior_ids": [
+        "E05"
+      ],
+      "family_id": "FAM_PREP_TIME_AT_ON",
+      "variant_root": "V_EG_AT_SEVEN_OCLOCK",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Choose the right preposition: \"The tide rises _____ 7:00 every evening.\"",
+      "choices": [
+        "at",
+        "on",
+        "in"
+      ],
+      "answer_index": 0,
+      "light_hint": "具体几点钟（时刻点）前用哪个时间介词？",
+      "full_solution": "具体时刻前用介词 at（如 at 7:00）。"
+    },
+    {
+      "item_id": "RES_EG_07",
+      "cluster_id": "EN_GRAMMAR_FRAME",
+      "behavior_ids": [
+        "E06"
+      ],
+      "family_id": "FAM_PREP_DAY_ON",
+      "variant_root": "V_EG_ON_MONDAY",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Choose the right preposition: \"We have a workshop _____ Monday.\"",
+      "choices": [
+        "on",
+        "at",
+        "in"
+      ],
+      "answer_index": 0,
+      "light_hint": "星期几或具体某一天前用哪个介词？",
+      "full_solution": "具体某一天/星期几前用 on（on Monday）。"
+    },
+    {
+      "item_id": "RES_EG_08",
+      "cluster_id": "EN_GRAMMAR_FRAME",
+      "behavior_ids": [
+        "E06"
+      ],
+      "family_id": "FAM_CAN_BASE",
+      "variant_root": "V_EG_CAN_SWIM_BASE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Choose the correct sentence:",
+      "choices": [
+        "The otter can swim across the stream.",
+        "The otter can swims across the stream.",
+        "The otter can to swim across the stream."
+      ],
+      "answer_index": 0,
+      "light_hint": "情态动词 can 后面必须接动词的什么形式？",
+      "full_solution": "情态动词 can 后接动词原形，即 can swim。"
+    },
+    {
+      "item_id": "RES_EG_09",
+      "cluster_id": "EN_GRAMMAR_FRAME",
+      "behavior_ids": [
+        "E06"
+      ],
+      "family_id": "FAM_COMPARATIVE",
+      "variant_root": "V_EG_TALLER_THAN",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Complete the comparison: \"The Prism Tower is _____ than the wooden house.\"",
+      "choices": [
+        "taller",
+        "tall",
+        "tallest"
+      ],
+      "answer_index": 0,
+      "light_hint": "句中有 than（比……），形容词要用比较级还是最高级？",
+      "full_solution": "两者比较带 than 时用比较级 taller。"
+    },
+    {
+      "item_id": "RES_EG_10",
+      "cluster_id": "EN_GRAMMAR_FRAME",
+      "behavior_ids": [
+        "E06"
+      ],
+      "family_id": "FAM_DOES_NEG",
+      "variant_root": "V_EG_DOESNT_LIKE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Choose the correct negative sentence: \"The butterfly _____ loud noise.\"",
+      "choices": [
+        "doesn't like",
+        "doesn't likes",
+        "don't like"
+      ],
+      "answer_index": 0,
+      "light_hint": "助动词 doesn't 已经承担了三单变化，后面的实义动词要还原吗？",
+      "full_solution": "三单否定用 doesn't + 动词原形 like。"
+    },
+    {
+      "item_id": "RES_EG_11",
+      "cluster_id": "EN_GRAMMAR_FRAME",
+      "behavior_ids": [
+        "E06"
+      ],
+      "family_id": "FAM_POSSESSIVE",
+      "variant_root": "V_EG_ITS_WINGS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Choose the right word: \"The firefly spreads _____ bright wings.\"",
+      "choices": [
+        "its",
+        "it's",
+        "they"
+      ],
+      "answer_index": 0,
+      "light_hint": "it's 是 it is 的缩写，表示「它的」物主代词不带撇号！",
+      "full_solution": "形容词性物主代词「它的」拼作 its（无撇号）。"
+    },
+    {
+      "item_id": "RES_EG_12",
+      "cluster_id": "EN_GRAMMAR_FRAME",
+      "behavior_ids": [
+        "E06"
+      ],
+      "family_id": "FAM_FUTURE_WILL",
+      "variant_root": "V_EG_TOMORROW_WILL_SAIL",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "Choose the right tense: \"Tomorrow the team _____ to the Mirror Sea.\"",
+      "choices": [
+        "will sail",
+        "sailed",
+        "sails yesterday"
+      ],
+      "answer_index": 0,
+      "light_hint": "Tomorrow 表示明天将要发生的动作，应选用一般将来时。",
+      "full_solution": "一般将来时用 will + 动词原形，选 will sail。"
+    }
+  ]
+}

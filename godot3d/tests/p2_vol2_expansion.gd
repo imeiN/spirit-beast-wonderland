@@ -186,8 +186,8 @@ func run():
 
 	# 9. 192 份隔离盲测库（16 大能力簇 × 12 份，全部唯一 variant_root）
 	var bank := AssessmentBankScript.new()
-	assert(bank.items.size() == 192, "P1–P4 隔离盲测库应为 192 份，实得 %d" % bank.items.size())
-	assert(bank.by_cluster.size() == 16, "应覆盖 16 大能力簇，实得 %d" % bank.by_cluster.size())
+	assert(bank.items.size() >= 192, "P1–P4 隔离盲测库应至少 192 份，实得 %d" % bank.items.size())
+	assert(bank.by_cluster.size() >= 16, "应覆盖至少 16 大能力簇，实得 %d" % bank.by_cluster.size())
 	var seen_roots: Dictionary = {}
 	for it in bank.items:
 		assert(str(it.exposure_scope) == "blind_reserved")

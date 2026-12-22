@@ -424,6 +424,94 @@ func _refresh():
 					anchor_completed.emit(sanctuary.sanctuary_id)
 				_refresh()
 			, Vector2(260, 52), 17))
+		"RD05_R01":
+			var mp_st: Dictionary = sanctuary.room_states["RD05_R01"]
+			var cur_c: int = int(mp_st.get("selected_count", 35))
+			var mp_ok: bool = bool(mp_st.get("paths_solved", false))
+			room_status_lbl.text = "4×3 含暗礁 (2,1) 格图：全路径 35 − 经暗礁 3×6=18 · 当前提交 %d 条%s" % [cur_c, " ✓ 精准 17 条！" if mp_ok else ""]
+			var r_mp := HBoxContainer.new()
+			r_mp.add_theme_constant_override("separation", 16)
+			body_box.add_child(r_mp)
+			r_mp.add_child(_btn("误答 35 条（未扣暗礁）", SEA, PAPER, func():
+				sanctuary.solve_rd05_paths(35)
+				_refresh()
+			, Vector2(210, 52), 16))
+			r_mp.add_child(_btn("扣除暗礁：17 条安全路径", GOLD if not mp_ok else MINT, INK, func():
+				sanctuary.solve_rd05_paths(17)
+				_refresh()
+			, Vector2(236, 52), 16))
+		"RD05_R02":
+			var dw_st: Dictionary = sanctuary.room_states["RD05_R02"]
+			var sp_n: int = int(dw_st.get("total_spoons", 14))
+			var dw_ok: bool = bool(dw_st.get("dew_solved", false))
+			room_status_lbl.text = "三杯等差配露（公差 2，总量=%d 勺）：%s" % [sp_n, "✓ 12 勺可配 [2, 4, 6] 勺！" if dw_ok else "14 不是 3 的倍数，三杯整勺必无解"]
+			var r_dw := HBoxContainer.new()
+			r_dw.add_theme_constant_override("separation", 16)
+			body_box.add_child(r_dw)
+			r_dw.add_child(_btn("试配 14 勺（模 3 余 2 无解）", SEA, PAPER, func():
+				sanctuary.solve_rd05_dew(14)
+				_refresh()
+			, Vector2(236, 52), 16))
+			r_dw.add_child(_btn("调为 12 勺 → [2, 4, 6]", GOLD if not dw_ok else MINT, INK, func():
+				sanctuary.solve_rd05_dew(12)
+				_refresh()
+			, Vector2(226, 52), 16))
+		"RD05_R03":
+			var m5_st: Dictionary = sanctuary.room_states["RD05_R03"]
+			var lit5: bool = bool(m5_st.get("moss_lit", false))
+			var m_ok1: bool = bool(sanctuary.room_states.get("RD05_R01", {}).get("paths_solved", false))
+			var m_ok2: bool = bool(sanctuary.room_states.get("RD05_R02", {}).get("dew_solved", false))
+			room_status_lbl.text = "雾林苍苔星锚：1F有障路径(%s) + 2F等差配露(%s)" % ["✓" if m_ok1 else "待17条", "✓" if m_ok2 else "待12勺"]
+			body_box.add_child(_btn("点亮雾林苍苔星锚总枢纽" if not lit5 else "★ RD05 雾林星锚已点亮", GOLD if (m_ok1 and m_ok2) else Color("607679"), INK, func():
+				var res: Dictionary = sanctuary.activate_rd05_hub()
+				if bool(res.get("ok", false)):
+					anchor_completed.emit(sanctuary.sanctuary_id)
+				_refresh()
+			, Vector2(260, 52), 17))
+		"RD06_R01":
+			var pg_st: Dictionary = sanctuary.room_states["RD06_R01"]
+			var pr_n: int = int(pg_st.get("probe_rounds", 2))
+			var pg_ok: bool = bool(pg_st.get("pigeonhole_solved", false))
+			room_status_lbl.text = "10 航槽三态校验：当前 %d 轮（容量 3^%d = %d）· %s" % [pr_n, pr_n, int(round(pow(3.0, float(pr_n)))), "✓ 27 ≥ 10 可唯一锁定！" if pg_ok else "9 < 10 抽屉原则必撞箱"]
+			var r_pg := HBoxContainer.new()
+			r_pg.add_theme_constant_override("separation", 16)
+			body_box.add_child(r_pg)
+			r_pg.add_child(_btn("试测 2 轮（3²=9 < 10）", SEA, PAPER, func():
+				sanctuary.solve_rd06_pigeonhole(2)
+				_refresh()
+			, Vector2(216, 52), 16))
+			r_pg.add_child(_btn("升至 3 轮（3³=27 ≥ 10）", GOLD if not pg_ok else MINT, INK, func():
+				sanctuary.solve_rd06_pigeonhole(3)
+				_refresh()
+			, Vector2(226, 52), 16))
+		"RD06_R02":
+			var el_st: Dictionary = sanctuary.room_states["RD06_R02"]
+			var e_v: int = int(el_st.get("elastic_e", 5))
+			var el_ok: bool = bool(el_st.get("elastic_solved", false))
+			room_status_lbl.text = "弹性星潮 T=12+e（当前 e=%d，通航率 12/%d）· %s" % [e_v, 12 + e_v, "✓ 落入完整可行区间 1 ≤ e ≤ 4！" if el_ok else "e=5 时 12/17 < 3/4 违背通航底线"]
+			var r_el := HBoxContainer.new()
+			r_el.add_theme_constant_override("separation", 16)
+			body_box.add_child(r_el)
+			r_el.add_child(_btn("试设 e=5（12/17 < 3/4）", SEA, PAPER, func():
+				sanctuary.solve_rd06_elastic(5)
+				_refresh()
+			, Vector2(216, 52), 16))
+			r_el.add_child(_btn("校准 e=4（12/16 = 3/4）", GOLD if not el_ok else MINT, INK, func():
+				sanctuary.solve_rd06_elastic(4)
+				_refresh()
+			, Vector2(226, 52), 16))
+		"RD06_R03":
+			var c6_st: Dictionary = sanctuary.room_states["RD06_R03"]
+			var lit6_c: bool = bool(c6_st.get("crystal_lit", false))
+			var c_ok1: bool = bool(sanctuary.room_states.get("RD06_R01", {}).get("pigeonhole_solved", false))
+			var c_ok2: bool = bool(sanctuary.room_states.get("RD06_R02", {}).get("elastic_solved", false))
+			room_status_lbl.text = "晶簇磁极星锚：1F抽屉界(%s) + 2F弹性通式(%s)" % ["✓" if c_ok1 else "待3轮", "✓" if c_ok2 else "待1≤e≤4"]
+			body_box.add_child(_btn("点亮晶簇磁极星锚总枢纽" if not lit6_c else "★ RD06 卷三星锚已点亮", GOLD if (c_ok1 and c_ok2) else Color("607679"), INK, func():
+				var res: Dictionary = sanctuary.activate_rd06_hub()
+				if bool(res.get("ok", false)):
+					anchor_completed.emit(sanctuary.sanctuary_id)
+				_refresh()
+			, Vector2(260, 52), 17))
 
 	# 跨层通道导航按钮（虹吸梯 / 旋梯 / 单向滑道 / 捷径梯 / 星桥）
 	for edge in rdef.get("edges", []):

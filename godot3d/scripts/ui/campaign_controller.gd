@@ -92,16 +92,17 @@ func _ensure_built():
 	sheet.add_child(vbox)
 
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 16)
+	top.add_theme_constant_override("separation", 12)
 	vbox.add_child(top)
 
-	title_lbl = _lbl("第二部 · 连续剧场与双螺旋任务链", INK, 22)
+	title_lbl = _lbl("第二部 · 连续剧场与双螺旋任务链", INK, 20)
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title_lbl)
 
-	top.add_child(_btn("第一卷 · 潮汐初信", SEA, GOLD, func(): switch_volume("VOL1"), Vector2(172, 52), 17))
-	top.add_child(_btn("第二卷 · 镜海回声", SEA, MINT, func(): switch_volume("VOL2"), Vector2(172, 52), 17))
-	top.add_child(_btn("关闭剧场", INK, PAPER, close_campaign, Vector2(118, 52), 18))
+	top.add_child(_btn("第一卷 · 潮汐", SEA, GOLD, func(): switch_volume("VOL1"), Vector2(138, 52), 16))
+	top.add_child(_btn("第二卷 · 镜海", SEA, MINT, func(): switch_volume("VOL2"), Vector2(138, 52), 16))
+	top.add_child(_btn("第三卷 · 星锚", GOLD, INK, func(): switch_volume("VOL3"), Vector2(138, 52), 16))
+	top.add_child(_btn("关闭剧场", INK, PAPER, close_campaign, Vector2(106, 52), 17))
 
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL

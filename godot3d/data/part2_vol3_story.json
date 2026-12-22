@@ -1,0 +1,113 @@
+{
+  "volume_id": "VOL3",
+  "title": "第二部 第三卷 · 星锚合奏（WJ13–WJ18）",
+  "chapters": [
+    {
+      "id": "WJ13",
+      "title": "WJ13 · 群岛共创节对偶上界（WE04）",
+      "prereq": {},
+      "entry_speaker": "工坊统筹师·河狸",
+      "lines_after_g06": [
+        "十三岛居民把改良后的水车、校验机和花圃都搬到了主岛共创节！大展台占 3 格耗 5 筹容 8 人，小展台占 2 格耗 3 筹容 5 人。",
+        "场地限 14 格、预算限 22 筹，为什么 37 人严格办不到、而 2 大 4 小恰好达到 36 人上限？来 WE04 对偶上界反证台验证吧！"
+      ],
+      "lines_early_c22": [
+        "群岛共创节展馆筹备告急！进入 WE04 对偶上界台，亲手验证 8x+5y = (3x+2y)+(5x+3y) ≤ 14+22 = 36，反证 37 人不可达！"
+      ],
+      "memory_echo": {
+        "A02": {
+          "upper_ladder": "【记忆回响 · A02】你在森林引水练就的守恒账本，正好能把展馆的空地格与预算筹两本账直接相加求和！"
+        }
+      },
+      "target_slice": "WE04",
+      "completion_rule": {"quest": "WE04", "state": "completed"},
+      "reward_badge": "WJ13_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ14",
+      "title": "WJ14 · 蓄露灵麂与等差配露（EP03）",
+      "prereq": {"quest": "WJ13", "state": "completed"},
+      "entry_speaker": "生态巡察员·小鹿",
+      "lines_after_g06": [
+        "高枝三阶台栖息着敏感的蓄露灵麂（EC10）！要证明「微湿晨露」而非单纯颜色或强光吸引它，先去生态观察台切到 EP03 做单变量湿度对照！"
+      ],
+      "lines_early_c22": [
+        "打开生态观察台切换到 EP03（EC10 蓄露灵麂），固定基质与光照，单变量验证湿度条件并与它和平缔约！"
+      ],
+      "target_slice": "EP03",
+      "completion_rule": {"badge": "PACT_EC10"},
+      "reward_badge": "WJ14_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ15",
+      "title": "WJ15 · 雾林回音迷径（RD05）",
+      "prereq": {"quest": "WJ14", "state": "completed"},
+      "entry_speaker": "雾林守望鹿",
+      "lines_after_g06": [
+        "第五座三层秘境「RD05 雾林回音迷径」在林冠深处展开！一层要在 4×3 含暗礁障碍格图上精准扣除绕障路径（35 − 18 = 17 条），二层要解开三杯等差配露的整除不变量。"
+      ],
+      "lines_early_c22": [
+        "第五座三层秘境 RD05 雾林回音迷径已开放！算清有障格图 17 条最短路径与 12 勺等差配露 [2,4,6]，点亮雾林星锚！"
+      ],
+      "target_slice": "RD05",
+      "completion_rule": {"badge": "RD05_ANCHOR_LIT"},
+      "reward_badge": "WJ15_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ16",
+      "title": "WJ16 · 苍苔鹿灵节拍棋盘（BG05）",
+      "prereq": {"quest": "WJ15", "state": "completed"},
+      "entry_speaker": "算珠木偶鸭",
+      "lines_after_g06": [
+        "雾林守护灵「BG05 苍苔鹿灵」踏着等差步距亮起了安全光苔！在 3×4 棋盘用筹码帕累托算阵（或金色公用工坊算板）三阶段平息雾潮！"
+      ],
+      "lines_early_c22": [
+        "苍苔鹿灵现身 3×4 棋盘！按等差波纹走位，利用小队连携或金色公用器械格三阶段完成共鸣！"
+      ],
+      "target_slice": "BG05",
+      "completion_rule": {"badge": "BG05_CLEARED"},
+      "reward_badge": "WJ16_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ17",
+      "title": "WJ17 · 云端磁偏灯塔统筹（CX09）",
+      "prereq": {"quest": "WJ16", "state": "completed"},
+      "entry_speaker": "星陨探险家·小满",
+      "lines_after_g06": [
+        "全十二项双职旗舰工程进入收官！风帆航海家与水道测绘师联手发起 CX09 云端磁偏校准灯塔，快去筹码工坊完成 44 筹预算下的帕累托最优配比！"
+      ],
+      "lines_early_c22": [
+        "去双职筹码工坊切换到 CX09（同时开放 CX09–CX12 全部十二项旗舰工单），完成云端灯塔最优统筹！"
+      ],
+      "target_slice": "CX09",
+      "completion_rule": {"badge": "CX09_DONE"},
+      "reward_badge": "WJ17_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ18",
+      "title": "WJ18 · 晶簇磁极暗窟与弹性星潮（RD06）",
+      "prereq": {"quest": "WJ17", "state": "completed"},
+      "entry_speaker": "岩叔与猫头鹰爷爷",
+      "lines_after_g06": [
+        "第六座三层秘境「RD06 晶簇磁极暗窟」浮现！一层证伪 2 次三态锁 10 槽的抽屉死锁（3²=9 < 10，需 3 次），二层校准弹性星潮通式 12/(12+e) ≥ 3/4 的完整整数区间 e ∈ {1,2,3,4}！"
+      ],
+      "lines_early_c22": [
+        "第六座三层秘境 RD06 晶簇磁极暗窟开启！破除 10 槽抽屉死锁并求解弹性星潮区间 1 ≤ e ≤ 4，完成第三卷远征！"
+      ],
+      "memory_echo": {
+        "D06": {
+          "elastic_plan": "【记忆回响 · D06】岩叔拿着你曾核对过的实载回单站在暗窟口，亲自为弹性星潮通式 12 + e 签下了担保印！"
+        }
+      },
+      "target_slice": "RD06",
+      "completion_rule": {"badge": "RD06_ANCHOR_LIT"},
+      "reward_badge": "VOL3_COMPLETE",
+      "reward_star_rank": 1
+    }
+  ]
+}

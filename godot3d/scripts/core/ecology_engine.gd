@@ -46,6 +46,22 @@ const SPEC_EC34 := {
 	]
 }
 
+const SPEC_EC10 := {
+	"beast_id": "EC10",
+	"name": "蓄露灵麂",
+	"lineage": "林草谱系",
+	"true_preference": {"color": "moss", "light": "dim", "humidity": "mist"},
+	"target_variable": "humidity", # EP03：固定苔藓台与阴凉，单变量检验微湿晨露！
+	"traces": [
+		{"id": "D1", "text": "清晨微湿的苔藓三阶台上常留有灵麂蹄印，正午干燥苔台却空无一兽"},
+		{"id": "D2", "text": "蓄露灵麂在阴凉林间按 2、4、6 勺等差晨露停留，干燥石台无人问津"}
+	],
+	"hypotheses": [
+		{"id": "H_DRY_OK", "text": "只要是苔藓台，不管干燥还是微湿都会吸引蓄露灵麂", "valid": false},
+		{"id": "H_HUMIDITY_CONTROLLED", "text": "在固定「苔藓台 + 阴凉」条件下，微湿晨露显著吸引蓄露灵麂（未测极端大雨待续验）", "valid": true}
+	]
+}
+
 static func load_catalog() -> Dictionary:
 	if not FileAccess.file_exists(CATALOG_PATH):
 		return {"species": [], "combos": []}
@@ -99,7 +115,12 @@ func reset(species_spec: Dictionary):
 	last_feedback = "第一步：先安静观察并记录至少 2 条生态痕迹。"
 
 func _target_var_label() -> String:
-	return "光照" if str(spec.get("target_variable", "color")) == "light" else "花色"
+	var tv := str(spec.get("target_variable", "color"))
+	if tv == "light":
+		return "光照"
+	if tv == "humidity":
+		return "湿度"
+	return "花色"
 
 func _species_name() -> String:
 	return str(spec.get("name", "棱镜蝶"))
@@ -160,8 +181,8 @@ func verify_hypothesis(hypothesis_id: String, book = null) -> Dictionary:
 		step = Step.PACT_FORMED
 		var bid := str(spec.beast_id)
 		var sp_name := _species_name()
-		var ep_code := "EP02" if bid == "EC34" else "EP01"
-		var v_root := "V_EP02_SALT_SNAIL" if bid == "EC34" else "V_EP01_PRISM_BUTTERFLY"
+		var ep_code := "EP03" if bid == "EC10" else ("EP02" if bid == "EC34" else "EP01")
+		var v_root := "V_EP03_DEW_DEER" if bid == "EC10" else ("V_EP02_SALT_SNAIL" if bid == "EC34" else "V_EP01_PRISM_BUTTERFLY")
 		last_feedback = "★ 严谨结论通过！%s（%s）与你温柔缔约，已可编入三槽小队！" % [sp_name, bid]
 		if book != null:
 			book.profile().ecology.field_notes[bid] = {

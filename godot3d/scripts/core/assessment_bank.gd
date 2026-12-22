@@ -7,7 +7,9 @@ const DEFAULT_PATHS := [
 	"res://data/reserved_p1_bank.json",
 	"res://data/reserved_p2_bank.json",
 	"res://data/reserved_p3_bank.json",
-	"res://data/reserved_p4_bank.json"
+	"res://data/reserved_p4_bank.json",
+	"res://data/reserved_p5_bank.json",
+	"res://data/reserved_p6_bank.json"
 ]
 
 var items: Array = []

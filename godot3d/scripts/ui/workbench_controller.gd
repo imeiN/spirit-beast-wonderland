@@ -121,18 +121,19 @@ func _ensure_built():
 	sheet.add_child(vbox)
 
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 12)
+	header.add_theme_constant_override("separation", 10)
 	vbox.add_child(header)
 
-	title_label = _lbl("现场建模与三步实验反证台", INK, 22)
+	title_label = _lbl("现场建模与三步实验反证台", INK, 20)
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title_label)
 
-	header.add_child(_btn("(4,3,4) 构造", SEA, PAPER, func(): switch_periods([4, 3, 4], true), Vector2(124, 52), 16))
-	header.add_child(_btn("(2,3,4) 反证", SEA, GOLD, func(): switch_periods([2, 3, 4], false), Vector2(124, 52), 16))
-	header.add_child(_btn("WE02 船运紧界", MINT, INK, open_we02_tight_bound, Vector2(138, 52), 16))
-	header.add_child(_btn("WE03 校验紧界", GOLD, INK, open_we03_secded_bound, Vector2(138, 52), 16))
-	header.add_child(_btn("暂存返回", INK, PAPER, dismiss_keep_draft, Vector2(106, 52), 17))
+	header.add_child(_btn("(4,3,4)", SEA, PAPER, func(): switch_periods([4, 3, 4], true), Vector2(92, 52), 15))
+	header.add_child(_btn("(2,3,4)", SEA, GOLD, func(): switch_periods([2, 3, 4], false), Vector2(92, 52), 15))
+	header.add_child(_btn("WE02 紧界", MINT, INK, open_we02_tight_bound, Vector2(108, 52), 15))
+	header.add_child(_btn("WE03 校验", GOLD, INK, open_we03_secded_bound, Vector2(108, 52), 15))
+	header.add_child(_btn("WE04 对偶", MINT, INK, open_we04_dual_bound, Vector2(108, 52), 15))
+	header.add_child(_btn("暂存返回", INK, PAPER, dismiss_keep_draft, Vector2(98, 52), 16))
 
 	# 12 拍灯塔圆环时间条（可视化 1..12 拍点亮与暗窗）
 	beat_summary_label = _lbl("", SEA, 19)
@@ -405,6 +406,41 @@ func open_we03_secded_bound():
 	}
 	open_workbench(we03_dsl)
 	trial_feedback_label.text = "WE03 校验紧界：d=3 无法兼得单纠与双检，请先试运行记录冲突，再勾选反证卡 [S1]+[S2] 交付！"
+
+# WE04 群岛共创节对偶上界精确评估（OM04：3x+2y≤14 与 5x+3y≤22 相加得 8x+5y≤36，37 人严格不可达！）
+static func evaluate_we04_dual(x: int, y: int) -> Dictionary:
+	var area: int = 3 * x + 2 * y
+	var chips: int = 5 * x + 3 * y
+	var guests: int = 8 * x + 5 * y
+	var feasible: bool = (x >= 0) and (y >= 0) and (area <= 14) and (chips <= 22)
+	return {
+		"x": x,
+		"y": y,
+		"area": area,
+		"chips": chips,
+		"guests": guests,
+		"dual_upper_bound": 36,
+		"feasible": feasible,
+		"is_optimal": feasible and (guests == 36)
+	}
+
+func open_we04_dual_bound():
+	var we04_dsl := {
+		"workbench_id": "WB_WE04_DUAL",
+		"title": "WE04 共创节对偶上界反证台（8x+5y = (3x+2y)+(5x+3y) ≤ 36，37 人无解）",
+		"mode": "construct_or_disprove",
+		"periods": [2, 3, 4],
+		"has_solution": false,
+		"min_conflict_trials_before_disprove": 1,
+		"evidence_cards": [
+			{"id": "U1", "icon": "dual_sum", "text": "大展台占 3 格耗 5 筹、小展台占 2 格耗 3 筹，两约束直接相加恰得 (3x+2y)+(5x+3y) = 8x+5y"},
+			{"id": "U2", "icon": "bound_36", "text": "空地上限 14 格加预算上限 22 筹等于 36，故总容量 8x+5y ≤ 36，37 人严格不可达（2 大 4 小取等）"},
+			{"id": "UD1", "icon": "round_booth", "text": "只要把大展台摆成圆形就能凭空多挤进 1 个人达到 37 人", "distractor": true}
+		],
+		"accepted_proof_sets": [["U1", "U2"]]
+	}
+	open_workbench(we04_dsl)
+	trial_feedback_label.text = "WE04 对偶上界：3x+2y≤14 与 5x+3y≤22 直接相加封顶 36 人，试运行后勾选 [U1]+[U2] 提交反证！"
 
 # 精确数学内核：评估 12 拍环上的三灯覆盖与连续两拍暗窗数量（已由 proof10.py 完备校验）
 static func evaluate_12beat(p_arr: Array, ph_arr: Array) -> Dictionary:

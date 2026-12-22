@@ -26,6 +26,7 @@ var feedback_lbl: Label
 var content_box: VBoxContainer
 var ep01_btn: Button
 var ep02_btn: Button
+var ep03_btn: Button
 
 func _ready():
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -102,11 +103,13 @@ func _ensure_built():
 	step_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(step_lbl)
 
-	ep01_btn = _btn("EP01 棱镜蝶", GOLD, INK, func(): switch_species("EC09"), Vector2(142, 52), 16)
-	ep02_btn = _btn("EP02 盐晶螺", SEA, PAPER, func(): switch_species("EC34"), Vector2(142, 52), 16)
+	ep01_btn = _btn("EP01 棱镜蝶", GOLD, INK, func(): switch_species("EC09"), Vector2(128, 52), 16)
+	ep02_btn = _btn("EP02 盐晶螺", SEA, PAPER, func(): switch_species("EC34"), Vector2(128, 52), 16)
+	ep03_btn = _btn("EP03 蓄露麂", SEA, PAPER, func(): switch_species("EC10"), Vector2(128, 52), 16)
 	top.add_child(ep01_btn)
 	top.add_child(ep02_btn)
-	top.add_child(_btn("返回探索", INK, PAPER, _on_close, Vector2(116, 52), 17))
+	top.add_child(ep03_btn)
+	top.add_child(_btn("返回探索", INK, PAPER, _on_close, Vector2(110, 52), 17))
 
 	content_box = VBoxContainer.new()
 	content_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -123,12 +126,18 @@ func open_observation(book_ref, species_id: String = "EC09"):
 	switch_species(species_id)
 
 func switch_species(species_id: String):
-	active_species_id = "EC34" if species_id == "EC34" else "EC09"
-	if active_species_id == "EC34":
+	if species_id == "EC34":
+		active_species_id = "EC34"
 		engine = EcologyScript.new(EcologyScript.SPEC_EC34)
 		setup_a = {"color": "salt", "light": "bright", "humidity": "mist"}
-		setup_b = {"color": "rock", "light": "dim", "humidity": "mist"} # 故意初始为双变量混淆（基质+光照）
+		setup_b = {"color": "rock", "light": "dim", "humidity": "mist"} # 初始双变量混淆（基质+光照）
+	elif species_id == "EC10":
+		active_species_id = "EC10"
+		engine = EcologyScript.new(EcologyScript.SPEC_EC10)
+		setup_a = {"color": "moss", "light": "dim", "humidity": "mist"}
+		setup_b = {"color": "moss", "light": "bright", "humidity": "dry"} # 初始双变量混淆（光照+湿度）
 	else:
+		active_species_id = "EC09"
 		engine = EcologyScript.new(EcologyScript.SPEC_EC09)
 		setup_a = {"color": "blue", "light": "bright", "humidity": "mist"}
 		setup_b = {"color": "white", "light": "dim", "humidity": "mist"}
@@ -146,13 +155,16 @@ func _refresh():
 	if engine == null:
 		return
 	var is_ep02: bool = (active_species_id == "EC34")
-	var ep_tag: String = "EP02" if is_ep02 else "EP01"
+	var is_ep03: bool = (active_species_id == "EC10")
+	var ep_tag: String = "EP03" if is_ep03 else ("EP02" if is_ep02 else "EP01")
 	var sp_name: String = str(engine.spec.get("name", "棱镜蝶"))
-	if ep01_btn != null and ep02_btn != null:
-		ep01_btn.add_theme_stylebox_override("normal", _style_box(SEA if is_ep02 else GOLD, 16))
-		ep01_btn.add_theme_color_override("font_color", PAPER if is_ep02 else INK)
+	if ep01_btn != null and ep02_btn != null and ep03_btn != null:
+		ep01_btn.add_theme_stylebox_override("normal", _style_box(GOLD if active_species_id == "EC09" else SEA, 16))
+		ep01_btn.add_theme_color_override("font_color", INK if active_species_id == "EC09" else PAPER)
 		ep02_btn.add_theme_stylebox_override("normal", _style_box(GOLD if is_ep02 else SEA, 16))
 		ep02_btn.add_theme_color_override("font_color", INK if is_ep02 else PAPER)
+		ep03_btn.add_theme_stylebox_override("normal", _style_box(GOLD if is_ep03 else SEA, 16))
+		ep03_btn.add_theme_color_override("font_color", INK if is_ep03 else PAPER)
 	var names := ["① 潜行观察留痕", "② 单变量对照设邀（%s）" % ep_tag, "③ 习性边界核证（S14）", "④ 和平缔约入三槽小队"]
 	step_lbl.text = "%s %s · %s" % [active_species_id, sp_name, names[clampi(engine.step, 0, 3)]]
 	feedback_lbl.text = engine.last_feedback
@@ -170,13 +182,18 @@ func _refresh():
 				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				content_box.add_child(b)
 		EcologyScript.Step.DESIGN_EXPERIMENT:
-			var goal_txt := "目标：固定「盐晶石 + 微湿」，单独验证盐晶晶背螺是否需要「强光」。提示：先统一基质再对比光照！" if is_ep02 else "目标：设计两组公平对照实验，单独验证棱镜蝶是否偏好「蓝花」。提示：别让光照或湿度同时不同！"
+			var goal_txt := "目标：固定「苔藓台 + 阴凉」，单独验证蓄露灵麂是否需要「微湿晨露」。提示：先统一光照再对比湿度！" if is_ep03 else ("目标：固定「盐晶石 + 微湿」，单独验证盐晶晶背螺是否需要「强光」。提示：先统一基质再对比光照！" if is_ep02 else "目标：设计两组公平对照实验，单独验证棱镜蝶是否偏好「蓝花」。提示：别让光照或湿度同时不同！")
 			content_box.add_child(_lbl(goal_txt, INK, 19))
 			var row_a := HBoxContainer.new()
 			row_a.add_theme_constant_override("separation", 16)
 			content_box.add_child(row_a)
 			row_a.add_child(_lbl("实验台 A：", INK, 19))
-			if is_ep02:
+			if is_ep03:
+				row_a.add_child(_btn("台面：" + ("苔藓台" if setup_a.color == "moss" else "光石台"), SEA, PAPER, func():
+					setup_a.color = "stone" if setup_a.color == "moss" else "moss"
+					_refresh()
+				, Vector2(160, 52), 17))
+			elif is_ep02:
 				row_a.add_child(_btn("基质：" + ("盐晶石" if setup_a.color == "salt" else "普通礁石"), SEA, PAPER, func():
 					setup_a.color = "rock" if setup_a.color == "salt" else "salt"
 					_refresh()
@@ -199,7 +216,12 @@ func _refresh():
 			row_b.add_theme_constant_override("separation", 16)
 			content_box.add_child(row_b)
 			row_b.add_child(_lbl("对照台 B：", INK, 19))
-			if is_ep02:
+			if is_ep03:
+				row_b.add_child(_btn("台面：" + ("苔藓台" if setup_b.color == "moss" else "光石台"), GOLD, INK, func():
+					setup_b.color = "stone" if setup_b.color == "moss" else "moss"
+					_refresh()
+				, Vector2(160, 52), 17))
+			elif is_ep02:
 				row_b.add_child(_btn("基质：" + ("盐晶石" if setup_b.color == "salt" else "普通礁石"), GOLD, INK, func():
 					setup_b.color = "rock" if setup_b.color == "salt" else "salt"
 					_refresh()

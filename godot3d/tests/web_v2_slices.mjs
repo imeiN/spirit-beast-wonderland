@@ -139,6 +139,21 @@ try {
   await wait(400);
   await expectJourney('探索');
 
+  // 5k. 第二部 Vol.3《星锚合奏》六章剧场（右侧栏 x=722, y=586）
+  await openHandbook2();
+  await tap(722, 586);
+  await expectJourney('第二部Vol3剧场');
+  await t.keyboard.press('Escape');
+  await wait(400);
+  await expectJourney('探索');
+
+  // 5l. RD05 雾林回音迷径（右侧栏 x=722, y=641，经纸船淡切进入后挂签暂离）
+  await openHandbook2();
+  await tap(722, 641);
+  await expectJourney('三层秘境RD05');
+  await tap(886, 176);
+  await expectJourney('探索');
+
   // 6. 切到手册 2.0 第 4 页签「成长天赋星图」并启动 P1 隔离盲测
   await openHandbook2();
   await tap(769, 50);

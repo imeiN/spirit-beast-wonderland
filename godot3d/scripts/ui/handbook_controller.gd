@@ -234,6 +234,11 @@ func _build_tab_voyage():
 	right_detail.add_child(_btn("RD04 · 冰晶棋盘地宫（黑白奇偶/哈密顿）", MINT, INK, func(): vertical_slice_requested.emit("RD04"), Vector2(360, 54), 18))
 	right_detail.add_child(_btn("BG03 · 镜海折光水母（3×4 三色折光）", SEA, PAPER, func(): vertical_slice_requested.emit("BG03"), Vector2(360, 54), 18))
 	right_detail.add_child(_btn("BG04 · 冰晶重甲龟（3×4 棋盘波纹）", SEA, PAPER, func(): vertical_slice_requested.emit("BG04"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("▶ 第二部 Vol.3《星锚合奏》六章剧场（WJ13–18）", GOLD, INK, func(): vertical_slice_requested.emit("VOL3"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("RD05 · 雾林回音迷径（有障路径/等差露）", MINT, INK, func(): vertical_slice_requested.emit("RD05"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("RD06 · 晶簇磁极暗窟（抽屉界/弹性星潮）", MINT, INK, func(): vertical_slice_requested.emit("RD06"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("BG05 · 苍苔鹿灵（3×4 等差光苔）", SEA, PAPER, func(): vertical_slice_requested.emit("BG05"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("BG06 · 玄晶巨穿山甲（3×4 磁极冲锋）", SEA, PAPER, func(): vertical_slice_requested.emit("BG06"), Vector2(360, 54), 18))
 
 	right_detail.add_child(_lbl("当前可推进的并行线索（DAG 开放节点）", INK, 20))
 	var avail: Array = book.available_stages()
@@ -334,7 +339,7 @@ func _build_tab_craft():
 		var rec: Dictionary = profs_saved.get(pr_id, {"tier": 1, "works": []})
 		var tier_n: int = clampi(int(rec.get("tier", 1)), 1, 5)
 		right_detail.add_child(_lbl("• %s %s（%d阶 · 器械：%s）" % [pr_id, str(meta.name), tier_n, str(meta.tool)], SEA, 17))
-	right_detail.add_child(_btn("打开双职融合筹码工坊（CX01–CX08）", GOLD, INK, func(): vertical_slice_requested.emit("CX01"), Vector2(300, 54), 18))
+	right_detail.add_child(_btn("打开双职融合筹码工坊（CX01–CX12 全十二项）", GOLD, INK, func(): vertical_slice_requested.emit("CX01"), Vector2(300, 54), 18))
 
 func _build_tab_growth():
 	var lv: int = book.level()
@@ -390,7 +395,15 @@ func _build_tab_growth():
 		["LOG_CODING_VERIFY", "校验编码与纠错定位（12题盲测）"],
 		["MATH_FRACTION_RATIO", "分数比例与等量代换（12题盲测）"],
 		["MATH_COMBINATORICS", "分类计数与枚举规划（12题盲测）"],
-		["SCI_MECH_ENERGY", "机械杠杆与能量传递（12题盲测）"]
+		["SCI_MECH_ENERGY", "机械杠杆与能量传递（12题盲测）"],
+		["MATH_GEOM_SHAPE", "图形拼折与对称变换（12题盲测）"],
+		["MATH_SEQUENCE_PATTERN", "数列规律与递推推理（12题盲测）"],
+		["SCI_ECOLOGY_CHAIN", "生态习性与食物链（12题盲测）"],
+		["LOG_DEDUCTION", "条件推演与排除法（12题盲测）"],
+		["MATH_MEASUREMENT", "长度面积体积与换算（12题盲测）"],
+		["MATH_MUL_DIV", "乘除建模与余数约束（12题盲测）"],
+		["CN_SENTENCE_LOGIC", "句式重组与语境衔接（12题盲测）"],
+		["EN_GRAMMAR_FRAME", "基础时态与句法框架（12题盲测）"]
 	]
 	for pair in p1_clusters:
 		var cid: String = pair[0]

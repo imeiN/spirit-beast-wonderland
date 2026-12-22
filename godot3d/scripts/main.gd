@@ -172,6 +172,7 @@ func _setup_modular_v2():
 	pack_loader=PackLoaderScript.new()
 	pack_loader.mount_volume_pack("vol1")
 	pack_loader.mount_volume_pack("vol2")
+	pack_loader.mount_volume_pack("vol3")
 
 	ui_v2_layer=CanvasLayer.new()
 	ui_v2_layer.name="UiV2Layer"
@@ -252,6 +253,8 @@ func _setup_modular_v2():
 			workbench_layer.open_we02_tight_bound()
 		elif wid=="WB_WE03_SECDED" and workbench_layer:
 			workbench_layer.open_we03_secded_bound()
+		elif wid=="WB_WE04_DUAL" and workbench_layer:
+			workbench_layer.open_we04_dual_bound()
 	)
 	boss_board_layer.hud_update_requested.connect(func(snap):
 		if game_root: game_root.publish_hud_snapshot(snap)
@@ -367,7 +370,17 @@ func _on_workbench_submitted(wid:String,res:Dictionary):
 		game_root.submit_workbench_result(wid,res)
 	var passed:bool=bool(res.get("passed",false))
 	if passed:
-		if wid=="WB_WE03_SECDED":
+		if wid=="WB_WE04_DUAL":
+			book.set_quest_state("WE04","completed")
+			book.record_evidence({
+				"cluster_id":"MATH_OPT_LP",
+				"item_id":wid+"_"+str(res.get("mode","")),
+				"family_id":"FAM_WE04_DUAL",
+				"variant_root":"V_WE04_DUAL_36",
+				"exposure":"public_story",
+				"independent":true
+			})
+		elif wid=="WB_WE03_SECDED":
 			book.set_quest_state("WE03","completed")
 			book.record_evidence({
 				"cluster_id":"LOG_CODING_VERIFY",
@@ -441,7 +454,8 @@ func open_campaign_vol1(vol_id:String="VOL1"):
 	_release_active_preview()
 	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"campaign":vol_id},true)
 	campaign_layer.open_campaign(book,vol_id)
-	_set_web_journey_tag("第二部Vol2剧场" if vol_id=="VOL2" else "第二部Vol1剧场")
+	var vtag:String="第二部Vol3剧场" if vol_id=="VOL3" else ("第二部Vol2剧场" if vol_id=="VOL2" else "第二部Vol1剧场")
+	_set_web_journey_tag(vtag)
 	_sync_input_arbiter_zones()
 
 func _on_vertical_slice_requested(slice_id:String):
@@ -452,6 +466,8 @@ func _on_vertical_slice_requested(slice_id:String):
 			open_campaign_vol1("VOL1")
 		"VOL2":
 			open_campaign_vol1("VOL2")
+		"VOL3":
+			open_campaign_vol1("VOL3")
 		"WE01":
 			open_workbench()
 		"WE02":
@@ -460,6 +476,9 @@ func _on_vertical_slice_requested(slice_id:String):
 		"WE03":
 			open_workbench()
 			if workbench_layer: workbench_layer.open_we03_secded_bound()
+		"WE04":
+			open_workbench()
+			if workbench_layer: workbench_layer.open_we04_dual_bound()
 		"RD01":
 			enter_sanctuary_slice("RD01")
 		"RD02":
@@ -468,6 +487,10 @@ func _on_vertical_slice_requested(slice_id:String):
 			enter_sanctuary_slice("RD03")
 		"RD04":
 			enter_sanctuary_slice("RD04")
+		"RD05":
+			enter_sanctuary_slice("RD05")
+		"RD06":
+			enter_sanctuary_slice("RD06")
 		"BG01":
 			enter_boss_board_slice("BG01")
 		"BG02":
@@ -476,10 +499,16 @@ func _on_vertical_slice_requested(slice_id:String):
 			enter_boss_board_slice("BG03")
 		"BG04":
 			enter_boss_board_slice("BG04")
+		"BG05":
+			enter_boss_board_slice("BG05")
+		"BG06":
+			enter_boss_board_slice("BG06")
 		"EP01":
 			open_ecology_observe("EC09")
 		"EP02":
 			open_ecology_observe("EC34")
+		"EP03":
+			open_ecology_observe("EC10")
 		_:
 			if slice_id.begins_with("CX"):
 				open_profession_workshop(slice_id)
@@ -489,7 +518,8 @@ func _on_vertical_slice_requested(slice_id:String):
 func enter_sanctuary_slice(sanctuary_id:String="RD01"):
 	var dsl_path:String="res://data/sanctuary_%s.json"%sanctuary_id.to_lower()
 	if pack_loader!=null:
-		pack_loader.mount_volume_pack("vol2" if sanctuary_id in ["RD03","RD04"] else "vol1")
+		var vol_key:String="vol3" if sanctuary_id in ["RD05","RD06"] else ("vol2" if sanctuary_id in ["RD03","RD04"] else "vol1")
+		pack_loader.mount_volume_pack(vol_key)
 		pack_loader.preload_scene_async([dsl_path])
 	var do_enter:=func():
 		if sanctuary_ctrl!=null and is_instance_valid(sanctuary_ctrl):
@@ -550,6 +580,8 @@ func enter_boss_board_slice(boss_id:String="BG01"):
 		"BG02": preset=BoardBattleScript.PRESET_BG02_3X4
 		"BG03": preset=BoardBattleScript.PRESET_BG03_3X4
 		"BG04": preset=BoardBattleScript.PRESET_BG04_3X4
+		"BG05": preset=BoardBattleScript.PRESET_BG05_3X4
+		"BG06": preset=BoardBattleScript.PRESET_BG06_3X4
 	board_battle=BoardBattleScript.new(preset,squad,step_mode)
 	boss_waiting_workbench=false
 	game_root.transition_to(GameRootScript.UiState.BOSS_BOARD,{"battle_id":boss_id},true)

@@ -50,6 +50,8 @@ var r06_core_beacon: MeshInstance3D = null
 var rd02_bell_core: MeshInstance3D = null
 var rd03_prism_core: MeshInstance3D = null
 var rd04_anchor_core: MeshInstance3D = null
+var rd05_moss_core: MeshInstance3D = null
+var rd06_crystal_core: MeshInstance3D = null
 
 func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved_bookmark: Dictionary = {}, hero_id: String = "fox", hat_id: String = "none") -> bool:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(dsl_path))
@@ -338,6 +340,55 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"label": "点亮冰晶棋盘卷终星锚",
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
+		"RD05_R01":
+			_make_prop(r_root, Vector3(0.0, 0.7, -2.0), Vector3(3.8, 0.5, 3.0), Color("8ae5df"))
+			_register_interactable(rid, {
+				"id": "rd05_path_board",
+				"kind": "rd05_paths",
+				"label": "提交有障格图最短路径数（17 条）",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD05_R02":
+			for ci in 3:
+				_make_prop(r_root, Vector3((ci - 1) * 1.9, 0.7 + ci * 0.3, -2.2), Vector3(0.9, 0.8 + ci * 0.4, 0.9), Color("a4f4ce"))
+			_register_interactable(rid, {
+				"id": "rd05_dew_cups",
+				"kind": "rd05_dew",
+				"label": "配平 12 勺等差晨露（2, 4, 6）",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD05_R03":
+			rd05_moss_core = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.6, 2.4, 1.6), Color("7b8c95"))
+			_register_interactable(rid, {
+				"id": "rd05_moss_hub",
+				"kind": "rd05_hub",
+				"label": "点亮雾林苍苔星锚总枢纽",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD06_R01":
+			_make_prop(r_root, Vector3(0.0, 1.1, -2.0), Vector3(4.0, 1.6, 0.9), Color("62c8d8"))
+			_register_interactable(rid, {
+				"id": "rd06_pigeonhole_console",
+				"kind": "rd06_pigeonhole",
+				"label": "升至 3 轮三态校验（3³=27 ≥ 10）",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD06_R02":
+			_make_prop(r_root, Vector3(0.0, 1.1, -2.0), Vector3(3.2, 1.5, 1.0), Color("ffce68"))
+			_register_interactable(rid, {
+				"id": "rd06_elastic_dial",
+				"kind": "rd06_elastic",
+				"label": "校准弹性呼吸拍 e=4（12/16 ≥ 3/4）",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD06_R03":
+			rd06_crystal_core = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.6, 2.4, 1.6), Color("7b8c95"))
+			_register_interactable(rid, {
+				"id": "rd06_crystal_hub",
+				"kind": "rd06_hub",
+				"label": "点亮晶簇磁极星锚总枢纽",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
 
 	return r_root
 
@@ -507,6 +558,18 @@ func trigger_nearby_interactable() -> Dictionary:
 			return solve_rd04_hamilton()
 		"rd04_hub":
 			return activate_rd04_hub()
+		"rd05_paths":
+			return solve_rd05_paths(17)
+		"rd05_dew":
+			return solve_rd05_dew(12)
+		"rd05_hub":
+			return activate_rd05_hub()
+		"rd06_pigeonhole":
+			return solve_rd06_pigeonhole(3)
+		"rd06_elastic":
+			return solve_rd06_elastic(4)
+		"rd06_hub":
+			return activate_rd06_hub()
 	return {"ok": false, "reason": "unknown_kind"}
 
 # RD02_R01 中国剩余定理同余风闸（t ≡ 2 mod 3 且 t ≡ 1 mod 4 -> 最小正解 t = 5）
@@ -763,6 +826,117 @@ func activate_rd04_hub() -> Dictionary:
 	_sync_3d_props()
 	return {"ok": true, "anchor_lit": true}
 
+# RD05_R01 4×3 有障格图最短路径精确 DP 计数（MP05：全路径 35 − 经障碍 (2,1) 的 3×6=18 = 17 条）
+static func count_grid_paths_blocked(dx: int, dy: int, blocked: Array) -> int:
+	var blk: Dictionary = {}
+	for pt in blocked:
+		if pt is Array and pt.size() == 2:
+			blk["%d,%d" % [int(pt[0]), int(pt[1])]] = true
+	var dp: Array = []
+	for y in range(dy + 1):
+		var row: Array = []
+		for x in range(dx + 1):
+			row.append(0)
+		dp.append(row)
+	if not blk.has("0,0"):
+		dp[0][0] = 1
+	for y in range(dy + 1):
+		for x in range(dx + 1):
+			if (x == 0 and y == 0) or blk.has("%d,%d" % [x, y]):
+				continue
+			var ways: int = 0
+			if x > 0:
+				ways += int(dp[y][x - 1])
+			if y > 0:
+				ways += int(dp[y - 1][x])
+			dp[y][x] = ways
+	return int(dp[dy][dx])
+
+func solve_rd05_paths(guess: int) -> Dictionary:
+	if not room_states.has("RD05_R01"):
+		return {"ok": false}
+	var exact: int = count_grid_paths_blocked(4, 3, [[2, 1]])
+	var ok: bool = (guess == exact)
+	var st: Dictionary = room_states["RD05_R01"]
+	st.selected_count = guess
+	st.paths_solved = ok
+	return {"ok": ok, "guess": guess, "exact": exact}
+
+# RD05_R02 三杯等差配露不变量（EP03：公差 d=2 时三杯和必为中间杯 3 倍；14 勺无整解，12 勺为 [2,4,6]）
+static func evaluate_arithmetic_dew(total_spoons: int, diff: int = 2) -> Dictionary:
+	var div3: bool = (total_spoons % 3 == 0)
+	var mid: int = total_spoons / 3
+	var ok: bool = div3 and (mid > diff)
+	var cups: Array = [mid - diff, mid, mid + diff] if ok else []
+	return {"solvable": ok, "total": total_spoons, "mod3": total_spoons % 3, "cups": cups}
+
+func solve_rd05_dew(total_spoons: int) -> Dictionary:
+	if not room_states.has("RD05_R02"):
+		return {"ok": false}
+	var ev: Dictionary = evaluate_arithmetic_dew(total_spoons, 2)
+	var st: Dictionary = room_states["RD05_R02"]
+	st.total_spoons = total_spoons
+	st.dew_solved = bool(ev.solvable)
+	ev["ok"] = bool(ev.solvable)
+	return ev
+
+func activate_rd05_hub() -> Dictionary:
+	var r1_ok: bool = bool(room_states.get("RD05_R01", {}).get("paths_solved", false))
+	var r2_ok: bool = bool(room_states.get("RD05_R02", {}).get("dew_solved", false))
+	if not r1_ok or not r2_ok:
+		return {"ok": false, "reason": "need_rd05_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
+	room_states["RD05_R03"].moss_lit = true
+	_sync_3d_props()
+	return {"ok": true, "moss_lit": true}
+
+# RD06_R01 十航槽三态抽屉信息界（EP06：2 轮最多 3²=9 < 10 必有盲区，3 轮 3³=27 ≥ 10 可唯一锁定）
+static func evaluate_ternary_pigeonhole(slot_count: int, probe_rounds: int) -> Dictionary:
+	var cap: int = int(round(pow(3.0, float(maxi(0, probe_rounds)))))
+	var ok: bool = cap >= slot_count
+	return {"slots": slot_count, "rounds": probe_rounds, "capacity": cap, "unique_possible": ok, "pigeonhole_blocked": not ok}
+
+func solve_rd06_pigeonhole(probe_rounds: int) -> Dictionary:
+	if not room_states.has("RD06_R01"):
+		return {"ok": false}
+	var ev: Dictionary = evaluate_ternary_pigeonhole(10, probe_rounds)
+	var st: Dictionary = room_states["RD06_R01"]
+	st.probe_rounds = probe_rounds
+	st.pigeonhole_solved = bool(ev.unique_possible)
+	ev["ok"] = bool(ev.unique_possible)
+	return ev
+
+# RD06_R02 弹性星潮通式区间（OM05：T=12+e，12/(12+e) ≥ 3/4 ⇔ 48 ≥ 36+3e ⇔ e ≤ 4，且 e ≥ 1）
+static func evaluate_elastic_tide(e: int, min_e: int = 1) -> Dictionary:
+	var total_t: int = 12 + e
+	var shipping_ok: bool = (48 >= 3 * total_t)
+	var wildlife_ok: bool = (e >= min_e)
+	return {
+		"e": e,
+		"total_period": total_t,
+		"shipping_ok": shipping_ok,
+		"wildlife_ok": wildlife_ok,
+		"valid": shipping_ok and wildlife_ok
+	}
+
+func solve_rd06_elastic(e: int) -> Dictionary:
+	if not room_states.has("RD06_R02"):
+		return {"ok": false}
+	var ev: Dictionary = evaluate_elastic_tide(e, 1)
+	var st: Dictionary = room_states["RD06_R02"]
+	st.elastic_e = e
+	st.elastic_solved = bool(ev.valid)
+	ev["ok"] = bool(ev.valid)
+	return ev
+
+func activate_rd06_hub() -> Dictionary:
+	var r1_ok: bool = bool(room_states.get("RD06_R01", {}).get("pigeonhole_solved", false))
+	var r2_ok: bool = bool(room_states.get("RD06_R02", {}).get("elastic_solved", false))
+	if not r1_ok or not r2_ok:
+		return {"ok": false, "reason": "need_rd06_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
+	room_states["RD06_R03"].crystal_lit = true
+	_sync_3d_props()
+	return {"ok": true, "crystal_lit": true}
+
 func move_via_edge(target_room_id: String) -> bool:
 	if not rooms_by_id.has(current_room_id):
 		return false
@@ -863,6 +1037,14 @@ func _sync_3d_props():
 		var lit_a: bool = bool(room_states.get("RD04_R03", {}).get("anchor_lit", false))
 		var amat: StandardMaterial3D = rd04_anchor_core.mesh.material
 		amat.albedo_color = Color("ffce68") if lit_a else Color("7b8c95")
+	if rd05_moss_core != null and is_instance_valid(rd05_moss_core):
+		var lit_m: bool = bool(room_states.get("RD05_R03", {}).get("moss_lit", false))
+		var mmat: StandardMaterial3D = rd05_moss_core.mesh.material
+		mmat.albedo_color = Color("ffce68") if lit_m else Color("7b8c95")
+	if rd06_crystal_core != null and is_instance_valid(rd06_crystal_core):
+		var lit_c: bool = bool(room_states.get("RD06_R03", {}).get("crystal_lit", false))
+		var cr_mat: StandardMaterial3D = rd06_crystal_core.mesh.material
+		cr_mat.albedo_color = Color("ffce68") if lit_c else Color("7b8c95")
 
 func set_r01_valve(valve_idx: int, value: int) -> Dictionary:
 	if not room_states.has("RD01_R01") or valve_idx < 0 or valve_idx >= 3:

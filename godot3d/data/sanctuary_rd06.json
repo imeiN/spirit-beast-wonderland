@@ -1,0 +1,46 @@
+{
+  "sanctuary_id": "RD06",
+  "title": "RD06 晶簇磁极暗窟（三层三室 · 抽屉信息界与弹性星潮通式）",
+  "floors": 3,
+  "floor_height_m": 5.0,
+  "rooms": [
+    {
+      "room_id": "RD06_R01",
+      "floor": 1,
+      "title": "一层 · 十槽三态校验廊（EP06：3²=9 < 10，需 3 轮）",
+      "center": [0.0, 0.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "probe_rounds": 2, "pigeonhole_solved": false },
+      "edges": [
+        { "to": "RD06_R02", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "mag_lift_1_2", "door_pos": [5.2, 0.0, 0.0] }
+      ],
+      "signals": []
+    },
+    {
+      "room_id": "RD06_R02",
+      "floor": 2,
+      "title": "二层 · 弹性星潮通式盘（OM05：12/(12+e) ≥ 3/4 ⇒ 1 ≤ e ≤ 4）",
+      "center": [0.0, 5.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "elastic_e": 5, "elastic_solved": false },
+      "edges": [
+        { "to": "RD06_R01", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "mag_lift_1_2", "door_pos": [5.2, 0.0, 0.0] },
+        { "to": "RD06_R03", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "mag_stair_2_3", "door_pos": [0.0, 0.0, -5.2] }
+      ],
+      "signals": []
+    },
+    {
+      "room_id": "RD06_R03",
+      "floor": 3,
+      "title": "三层 · 晶簇磁极星锚总枢纽",
+      "center": [0.0, 10.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "crystal_lit": false },
+      "edges": [
+        { "to": "RD06_R02", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "mag_stair_2_3", "door_pos": [0.0, 0.0, 5.2] },
+        { "to": "RD06_R01", "kind": "one_way_chute", "bidirectional": false, "shortcut_id": "mag_chute_3_1", "door_pos": [-5.2, 0.0, 0.0] }
+      ],
+      "signals": []
+    }
+  ]
+}
