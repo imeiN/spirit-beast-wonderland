@@ -343,6 +343,87 @@ func _refresh():
 					anchor_completed.emit(sanctuary.sanctuary_id)
 				_refresh()
 			, Vector2(260, 52), 17))
+		"RD03_R01":
+			var t_st: Dictionary = sanctuary.room_states["RD03_R01"]
+			var cur_sp: Array = t_st.get("split", [4, 4, 1])
+			var t_ok: bool = bool(t_st.get("ternary_solved", false))
+			room_status_lbl.text = "九珠无砝码天平分组 %s · 最坏需 %d 称（3²=9 仅 3-3-3 可两称必出）%s" % [str(cur_sp), int(t_st.get("total_weighings", 3)), " ✓ 已解开！" if t_ok else ""]
+			var r_t := HBoxContainer.new()
+			r_t.add_theme_constant_override("separation", 16)
+			body_box.add_child(r_t)
+			r_t.add_child(_btn("试分 4-4-1（最坏 3 称）", SEA, PAPER, func():
+				sanctuary.solve_rd03_ternary_scale([4, 4, 1])
+				_refresh()
+			, Vector2(210, 52), 16))
+			r_t.add_child(_btn("三分法 3-3-3（2 称必出）", GOLD if not t_ok else MINT, INK, func():
+				sanctuary.solve_rd03_ternary_scale([3, 3, 3])
+				_refresh()
+			, Vector2(220, 52), 16))
+		"RD03_R02":
+			var s_st: Dictionary = sanctuary.room_states["RD03_R02"]
+			var md: int = int(s_st.get("min_distance", 3))
+			var s_ok: bool = bool(s_st.get("secded_solved", false))
+			room_status_lbl.text = "校验码最小汉明距 d=%d · %s" % [md, "✓ d=4 SECDED 单纠双检绝不误纠！" if s_ok else "d=3 遇双比特错会误纠为错误码字"]
+			var r_s := HBoxContainer.new()
+			r_s.add_theme_constant_override("separation", 16)
+			body_box.add_child(r_s)
+			r_s.add_child(_btn("试测 d=3（仅单纠）", SEA, PAPER, func():
+				sanctuary.solve_rd03_secded(3)
+				_refresh()
+			, Vector2(180, 52), 16))
+			r_s.add_child(_btn("升级 d=4 SECDED（单纠双检）", GOLD if not s_ok else MINT, INK, func():
+				sanctuary.solve_rd03_secded(4)
+				_refresh()
+			, Vector2(248, 52), 16))
+		"RD03_R03":
+			var p3_st: Dictionary = sanctuary.room_states["RD03_R03"]
+			var lit3: bool = bool(p3_st.get("prism_lit", false))
+			var p_ok1: bool = bool(sanctuary.room_states.get("RD03_R01", {}).get("ternary_solved", false))
+			var p_ok2: bool = bool(sanctuary.room_states.get("RD03_R02", {}).get("secded_solved", false))
+			room_status_lbl.text = "镜海棱镜总枢纽：1F九珠两称(%s) + 2F SECDED(%s)" % ["✓" if p_ok1 else "待3-3-3", "✓" if p_ok2 else "待d=4"]
+			body_box.add_child(_btn("点亮镜海折光棱镜枢纽" if not lit3 else "★ RD03 镜海棱镜已点亮", GOLD if (p_ok1 and p_ok2) else Color("607679"), INK, func():
+				var res: Dictionary = sanctuary.activate_rd03_hub()
+				if bool(res.get("ok", false)):
+					anchor_completed.emit(sanctuary.sanctuary_id)
+				_refresh()
+			, Vector2(260, 52), 17))
+		"RD04_R01":
+			var b_st: Dictionary = sanctuary.room_states["RD04_R01"]
+			var rem: Array = b_st.get("removed_cells", [[0, 0], [3, 3]])
+			var pev: Dictionary = SanctuaryScript.evaluate_board_parity(4, rem)
+			var b_ok: bool = bool(b_st.get("parity_solved", false))
+			room_status_lbl.text = "4×4 棋盘剩余 %d 黑 %d 白 · %s" % [int(pev.black), int(pev.white), "✓ 7黑7白，7块骨牌可完整铺满！" if b_ok else "挖同色两角剩 8黑6白，绝不可能铺满 7 块 1×2 骨牌"]
+			var r_b := HBoxContainer.new()
+			r_b.add_theme_constant_override("separation", 16)
+			body_box.add_child(r_b)
+			r_b.add_child(_btn("保持对角 (0,0)+(3,3)", SEA, PAPER, func():
+				sanctuary.solve_rd04_parity([[0, 0], [3, 3]])
+				_refresh()
+			, Vector2(204, 52), 16))
+			r_b.add_child(_btn("移冰柱至异色格 (0,0)+(3,2)", GOLD if not b_ok else MINT, INK, func():
+				sanctuary.solve_rd04_parity([[0, 0], [3, 2]])
+				_refresh()
+			, Vector2(246, 52), 16))
+		"RD04_R02":
+			var ham_st: Dictionary = sanctuary.room_states["RD04_R02"]
+			var h_ok: bool = bool(ham_st.get("cycle_verified", false))
+			room_status_lbl.text = "4×4 蛇形哈密顿闭环：%s" % ("✓ 已校验 16/16 格不重不漏且首尾相邻！" if h_ok else "点击验证 4×4 偶网格蛇形闭环（每格恰好走 1 次）")
+			body_box.add_child(_btn("校验 4×4 蛇形哈密顿闭环（16 格）" if not h_ok else "★ 16 格闭环校验通过", GOLD if not h_ok else MINT, INK, func():
+				sanctuary.solve_rd04_hamilton()
+				_refresh()
+			, Vector2(300, 52), 17))
+		"RD04_R03":
+			var a4_st: Dictionary = sanctuary.room_states["RD04_R03"]
+			var lit4: bool = bool(a4_st.get("anchor_lit", false))
+			var f_ok1: bool = bool(sanctuary.room_states.get("RD04_R01", {}).get("parity_solved", false))
+			var f_ok2: bool = bool(sanctuary.room_states.get("RD04_R02", {}).get("cycle_verified", false))
+			room_status_lbl.text = "冰晶卷终星锚：1F黑白配平(%s) + 2F哈密顿闭环(%s)" % ["✓" if f_ok1 else "待7黑7白", "✓" if f_ok2 else "待16格闭环"]
+			body_box.add_child(_btn("点亮冰晶棋盘卷终星锚" if not lit4 else "★ RD04 卷二终章星锚已点亮", GOLD if (f_ok1 and f_ok2) else Color("607679"), INK, func():
+				var res: Dictionary = sanctuary.activate_rd04_hub()
+				if bool(res.get("ok", false)):
+					anchor_completed.emit(sanctuary.sanctuary_id)
+				_refresh()
+			, Vector2(260, 52), 17))
 
 	# 跨层通道导航按钮（虹吸梯 / 旋梯 / 单向滑道 / 捷径梯 / 星桥）
 	for edge in rdef.get("edges", []):

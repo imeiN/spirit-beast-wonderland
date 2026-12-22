@@ -171,6 +171,7 @@ func _setup_modular_v2():
 	input_arbiter=InputArbiterScript.new()
 	pack_loader=PackLoaderScript.new()
 	pack_loader.mount_volume_pack("vol1")
+	pack_loader.mount_volume_pack("vol2")
 
 	ui_v2_layer=CanvasLayer.new()
 	ui_v2_layer.name="UiV2Layer"
@@ -249,6 +250,8 @@ func _setup_modular_v2():
 		open_workbench()
 		if wid=="WB_WE02_DISPATCH" and workbench_layer:
 			workbench_layer.open_we02_tight_bound()
+		elif wid=="WB_WE03_SECDED" and workbench_layer:
+			workbench_layer.open_we03_secded_bound()
 	)
 	boss_board_layer.hud_update_requested.connect(func(snap):
 		if game_root: game_root.publish_hud_snapshot(snap)
@@ -364,15 +367,36 @@ func _on_workbench_submitted(wid:String,res:Dictionary):
 		game_root.submit_workbench_result(wid,res)
 	var passed:bool=bool(res.get("passed",false))
 	if passed:
-		book.set_quest_state("WE01","stage_3_coordinating")
-		book.record_evidence({
-			"cluster_id":"MATH_MOD_CYCLE",
-			"item_id":wid+"_"+str(res.get("mode","")),
-			"family_id":"FAM_WE01_12BEAT",
-			"variant_root":"V_WE01_BEACON",
-			"exposure":"public_story",
-			"independent":true
-		})
+		if wid=="WB_WE03_SECDED":
+			book.set_quest_state("WE03","completed")
+			book.record_evidence({
+				"cluster_id":"LOG_CODING_VERIFY",
+				"item_id":wid+"_"+str(res.get("mode","")),
+				"family_id":"FAM_WE03_SECDED",
+				"variant_root":"V_WE03_SECDED",
+				"exposure":"public_story",
+				"independent":true
+			})
+		elif wid=="WB_WE02_DISPATCH":
+			book.set_quest_state("WE02","completed")
+			book.record_evidence({
+				"cluster_id":"MATH_OPT_LP",
+				"item_id":wid+"_"+str(res.get("mode","")),
+				"family_id":"FAM_WE02_DISPATCH",
+				"variant_root":"V_WE02_DISPATCH",
+				"exposure":"public_story",
+				"independent":true
+			})
+		else:
+			book.set_quest_state("WE01","stage_3_coordinating")
+			book.record_evidence({
+				"cluster_id":"MATH_MOD_CYCLE",
+				"item_id":wid+"_"+str(res.get("mode","")),
+				"family_id":"FAM_WE01_12BEAT",
+				"variant_root":"V_WE01_BEACON",
+				"exposure":"public_story",
+				"independent":true
+			})
 		persist()
 	if boss_waiting_workbench:
 		boss_waiting_workbench=false
@@ -396,11 +420,11 @@ func open_blind_assessment(cluster_id:String="MATH_PART_WHOLE"):
 	_set_web_journey_tag("隔离盲测")
 	_sync_input_arbiter_zones()
 
-func open_ecology_observe():
+func open_ecology_observe(species_id:String="EC09"):
 	if ecology_observe_layer==null or game_root==null: return
 	_release_active_preview()
-	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"ecology":"EC09"},true)
-	ecology_observe_layer.open_observation(book)
+	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"ecology":species_id},true)
+	ecology_observe_layer.open_observation(book,species_id)
 	_set_web_journey_tag("灵兽生态观察")
 	_sync_input_arbiter_zones()
 
@@ -412,12 +436,12 @@ func open_profession_workshop(project_id:String="CX01"):
 	_set_web_journey_tag("双职筹码工坊")
 	_sync_input_arbiter_zones()
 
-func open_campaign_vol1():
+func open_campaign_vol1(vol_id:String="VOL1"):
 	if campaign_layer==null or game_root==null: return
 	_release_active_preview()
-	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"campaign":"VOL1"},true)
-	campaign_layer.open_campaign(book)
-	_set_web_journey_tag("第二部Vol1剧场")
+	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"campaign":vol_id},true)
+	campaign_layer.open_campaign(book,vol_id)
+	_set_web_journey_tag("第二部Vol2剧场" if vol_id=="VOL2" else "第二部Vol1剧场")
 	_sync_input_arbiter_zones()
 
 func _on_vertical_slice_requested(slice_id:String):
@@ -425,31 +449,47 @@ func _on_vertical_slice_requested(slice_id:String):
 		handbook_2.close_handbook()
 	match slice_id:
 		"VOL1":
-			open_campaign_vol1()
+			open_campaign_vol1("VOL1")
+		"VOL2":
+			open_campaign_vol1("VOL2")
 		"WE01":
 			open_workbench()
 		"WE02":
 			open_workbench()
 			if workbench_layer: workbench_layer.open_we02_tight_bound()
+		"WE03":
+			open_workbench()
+			if workbench_layer: workbench_layer.open_we03_secded_bound()
 		"RD01":
 			enter_sanctuary_slice("RD01")
 		"RD02":
 			enter_sanctuary_slice("RD02")
+		"RD03":
+			enter_sanctuary_slice("RD03")
+		"RD04":
+			enter_sanctuary_slice("RD04")
 		"BG01":
 			enter_boss_board_slice("BG01")
 		"BG02":
 			enter_boss_board_slice("BG02")
+		"BG03":
+			enter_boss_board_slice("BG03")
+		"BG04":
+			enter_boss_board_slice("BG04")
 		"EP01":
-			open_ecology_observe()
-		"CX01":
-			open_profession_workshop("CX01")
+			open_ecology_observe("EC09")
+		"EP02":
+			open_ecology_observe("EC34")
 		_:
-			open_workbench()
+			if slice_id.begins_with("CX"):
+				open_profession_workshop(slice_id)
+			else:
+				open_workbench()
 
 func enter_sanctuary_slice(sanctuary_id:String="RD01"):
 	var dsl_path:String="res://data/sanctuary_%s.json"%sanctuary_id.to_lower()
 	if pack_loader!=null:
-		pack_loader.mount_volume_pack("vol1")
+		pack_loader.mount_volume_pack("vol2" if sanctuary_id in ["RD03","RD04"] else "vol1")
 		pack_loader.preload_scene_async([dsl_path])
 	var do_enter:=func():
 		if sanctuary_ctrl!=null and is_instance_valid(sanctuary_ctrl):
@@ -505,7 +545,11 @@ func enter_boss_board_slice(boss_id:String="BG01"):
 	active_boss_id=boss_id
 	var squad:Array=book.profile().ecology.get("active_squad",[])
 	var step_mode:bool=bool(book.accessibility().get("step_by_step_boss",true))
-	var preset:Dictionary=BoardBattleScript.PRESET_BG02_3X4 if boss_id=="BG02" else BoardBattleScript.PRESET_BG01_3X4
+	var preset:Dictionary=BoardBattleScript.PRESET_BG01_3X4
+	match boss_id:
+		"BG02": preset=BoardBattleScript.PRESET_BG02_3X4
+		"BG03": preset=BoardBattleScript.PRESET_BG03_3X4
+		"BG04": preset=BoardBattleScript.PRESET_BG04_3X4
 	board_battle=BoardBattleScript.new(preset,squad,step_mode)
 	boss_waiting_workbench=false
 	game_root.transition_to(GameRootScript.UiState.BOSS_BOARD,{"battle_id":boss_id},true)

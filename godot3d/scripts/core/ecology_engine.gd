@@ -98,44 +98,52 @@ func reset(species_spec: Dictionary):
 	valid_control_passed = false
 	last_feedback = "第一步：先安静观察并记录至少 2 条生态痕迹。"
 
+func _target_var_label() -> String:
+	return "光照" if str(spec.get("target_variable", "color")) == "light" else "花色"
+
+func _species_name() -> String:
+	return str(spec.get("name", "棱镜蝶"))
+
 func observe_trace(trace_id: String) -> Dictionary:
 	if not (trace_id in collected_traces):
 		collected_traces.append(trace_id)
 	if collected_traces.size() >= 2 and step == Step.OBSERVE_TRACES:
 		step = Step.DESIGN_EXPERIMENT
-		last_feedback = "已收集 %d 条生态线索！进入第二步：设计「单变量对照」设邀台，验证花色偏好。" % collected_traces.size()
+		last_feedback = "已收集 %d 条生态线索！进入第二步：设计「单变量对照」设邀台，验证「%s」的作用。" % [collected_traces.size(), _target_var_label()]
 	else:
 		last_feedback = "已记录线索 %d / 2，再观察一条生态痕迹吧。" % collected_traces.size()
 	return {"step": step, "clues": collected_traces.size(), "feedback": last_feedback}
 
-# EP01 单变量对照实验评估（严格抓双变量混淆，且按 S14 限制外推边界）
+# EP01/EP02 单变量对照实验评估（严格抓双变量混淆，且按 S14 限制外推边界）
 func run_controlled_experiment(setup_a: Dictionary, setup_b: Dictionary) -> Dictionary:
 	if step < Step.DESIGN_EXPERIMENT:
 		return {"ok": false, "reason": "need_traces_first", "feedback": "请先完成第一步：收集至少 2 条生态线索。"}
+	var var_lbl := _target_var_label()
+	var sp_name := _species_name()
 	var diff_vars := []
 	for k in ["color", "light", "humidity"]:
 		if str(setup_a.get(k, "")) != str(setup_b.get(k, "")):
 			diff_vars.append(k)
 	if diff_vars.is_empty():
-		last_feedback = "A、B 两座设邀台所有条件完全一样，没有形成对照，请只改变「花色」一个变量！"
+		last_feedback = "A、B 两座设邀台所有条件完全一样，没有形成对照，请只改变「%s」一个变量！" % var_lbl
 		return {"ok": false, "reason": "identical_setups", "diff_vars": diff_vars, "feedback": last_feedback}
 	if diff_vars.size() > 1:
 		var tag := "confound_" + "_".join(diff_vars)
 		if not (tag in rejected_hypotheses):
 			rejected_hypotheses.append(tag)
-		last_feedback = "出现双变量混淆！你同时改变了 %s，分不清是哪个条件吸引了棱镜蝶。请固定其他条件，只改变「花色」！" % str(diff_vars)
+		last_feedback = "出现双变量混淆！你同时改变了 %s，分不清是哪个条件吸引了%s。请固定其他条件，只改变「%s」！" % [str(diff_vars), sp_name, var_lbl]
 		return {"ok": false, "reason": "multi_variable_confound", "diff_vars": diff_vars, "feedback": last_feedback}
 
 	var changed_var := str(diff_vars[0])
 	var target_var := str(spec.get("target_variable", "color"))
 	if changed_var != target_var:
-		last_feedback = "这是一组严谨的单变量对照（检验了 %s），但本轮要验证的是「花色（color）」偏好，请改测花色差异！" % changed_var
+		last_feedback = "这是一组严谨的单变量对照（检验了 %s），但本轮要验证的是「%s（%s）」，请改测该变量差异！" % [changed_var, var_lbl, target_var]
 		return {"ok": false, "reason": "wrong_target_variable", "diff_vars": diff_vars, "feedback": last_feedback}
 
 	tested_pairs.append({"a": setup_a.duplicate(), "b": setup_b.duplicate()})
 	valid_control_passed = true
 	step = Step.VERIFY_HABIT
-	last_feedback = "单变量对照成功！其他条件完全一致时，棱镜蝶稳稳落在了蓝色花盆上。进入第三步：选择严谨结论（注意 S14 边界）！"
+	last_feedback = "单变量对照成功！其他条件完全一致时，%s稳稳偏向了目标条件。进入第三步：选择严谨结论（注意 S14 边界）！" % sp_name
 	return {"ok": true, "reason": "single_variable_valid", "diff_vars": diff_vars, "step": step, "feedback": last_feedback}
 
 func verify_hypothesis(hypothesis_id: String, book = null) -> Dictionary:
@@ -147,18 +155,21 @@ func verify_hypothesis(hypothesis_id: String, book = null) -> Dictionary:
 		if not bool(h.get("valid", false)):
 			if not (hypothesis_id in rejected_hypotheses):
 				rejected_hypotheses.append(hypothesis_id)
-			last_feedback = "这个猜测被现场反例推翻啦（甜糖袋或过度外推不成立），再看哪一条结论严守了已测条件边界！"
+			last_feedback = "这个猜测被现场反例推翻啦（或存在过度外推），再看哪一条结论严守了已测条件边界！"
 			return {"ok": false, "reason": "hypothesis_refuted", "feedback": last_feedback}
 		step = Step.PACT_FORMED
-		last_feedback = "★ 严谨结论通过！棱镜蝶（EC09）与你温柔缔约，已可编入三槽小队（EC01 + EC14 + EC09）！"
+		var bid := str(spec.beast_id)
+		var sp_name := _species_name()
+		var ep_code := "EP02" if bid == "EC34" else "EP01"
+		var v_root := "V_EP02_SALT_SNAIL" if bid == "EC34" else "V_EP01_PRISM_BUTTERFLY"
+		last_feedback = "★ 严谨结论通过！%s（%s）与你温柔缔约，已可编入三槽小队！" % [sp_name, bid]
 		if book != null:
-			var bid := str(spec.beast_id)
 			book.profile().ecology.field_notes[bid] = {
 				"clues": collected_traces.size(),
 				"rejected_hypotheses": rejected_hypotheses.duplicate(),
 				"tested_pairs": tested_pairs.size()
 			}
-			book.record_pact(bid, {"stage": "grown", "branch": "A", "nickname": str(spec.name), "coops": 1})
+			book.record_pact(bid, {"stage": "grown", "branch": "A", "nickname": sp_name, "coops": 1})
 			# 同时确保默认三槽小队可直接使用
 			var cur_sq: Array = book.profile().ecology.get("active_squad", [])
 			var next_sq := cur_sq.duplicate()
@@ -168,12 +179,12 @@ func verify_hypothesis(hypothesis_id: String, book = null) -> Dictionary:
 			book.set_active_squad(next_sq)
 			book.record_evidence({
 				"cluster_id": "SCI_CONTROL_VAR",
-				"item_id": "STORY_EP01_" + bid,
-				"family_id": "FAM_EP01_OBSERVE",
-				"variant_root": "V_EP01_PRISM_BUTTERFLY",
+				"item_id": "STORY_" + ep_code + "_" + bid,
+				"family_id": "FAM_" + ep_code + "_OBSERVE",
+				"variant_root": v_root,
 				"exposure": "public_story",
 				"independent": true
 			})
 			book.save()
-		return {"ok": true, "step": step, "beast_id": str(spec.beast_id), "feedback": last_feedback}
+		return {"ok": true, "step": step, "beast_id": bid, "feedback": last_feedback}
 	return {"ok": false, "reason": "unknown_hypothesis"}

@@ -1,0 +1,113 @@
+{
+  "volume_id": "VOL2",
+  "title": "第二部 第二卷 · 镜海回声（WJ07–WJ12）",
+  "chapters": [
+    {
+      "id": "WJ07",
+      "title": "WJ07 · 镜海噪波与校验码（WE03）",
+      "prereq": {},
+      "entry_speaker": "古文译史官·猫头鹰",
+      "lines_after_g06": [
+        "潮汐与季风航网接通后，镜海远洋传回了带有海雾噪声的星标电文！",
+        "要想在单比特出错时自动定位纠正、双比特出错时绝不误纠，必须搞懂最小汉明距 d=4（SECDED）与 d=3 的严格边界。"
+      ],
+      "lines_early_c22": [
+        "镜海远洋发来带噪声的星标电文！先在 WE03 校验台搞清楚单纠双检（d=4）与纯单纠（d=3）的区别吧。"
+      ],
+      "memory_echo": {
+        "B22": {
+          "zoned_clocks": "【记忆回响 · B22】你在四时原野留下的分区钟表法，正好能给镜海多波段电文做时间切片校准！"
+        }
+      },
+      "target_slice": "WE03",
+      "completion_rule": {"quest": "WE03", "state": "completed"},
+      "reward_badge": "WJ07_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ08",
+      "title": "WJ08 · 盐晶晶背螺与光照对照（EP02）",
+      "prereq": {"quest": "WJ07", "state": "completed"},
+      "entry_speaker": "潮汐白豚·领航伴侣",
+      "lines_after_g06": [
+        "礁石滩上的盐晶晶背螺只在某些向阳盐石停留。要确认“强光”是不是在固定盐晶下的必要条件，快去做单变量对照实验 EP02！"
+      ],
+      "lines_early_c22": [
+        "去生态观察台切到 EP02（盐晶晶背螺），固定盐晶与微湿，单变量检验光照的作用并和平缔约！"
+      ],
+      "target_slice": "EP02",
+      "completion_rule": {"badge": "PACT_EC34"},
+      "reward_badge": "WJ08_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ09",
+      "title": "WJ09 · 镜海折光棱镜塔（RD03）",
+      "prereq": {"quest": "WJ08", "state": "completed"},
+      "entry_speaker": "光学潜望蟹",
+      "lines_after_g06": [
+        "第三座三层秘境「RD03 镜海折光棱镜塔」浮出镜面！一层要靠无砝码天平两次称出 9 颗星珠里的次品（3²=9），二层要校准 SECDED 奇偶校验位。"
+      ],
+      "lines_early_c22": [
+        "第三座三层秘境 RD03 已开启！进塔完成 9 珠两次称量与 SECDED 校验位校准，点亮镜海棱镜总枢纽。"
+      ],
+      "target_slice": "RD03",
+      "completion_rule": {"badge": "RD03_ANCHOR_LIT"},
+      "reward_badge": "WJ09_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ10",
+      "title": "WJ10 · 折光水母节拍棋盘（BG03）",
+      "prereq": {"quest": "WJ09", "state": "completed"},
+      "entry_speaker": "绕绕水獭",
+      "lines_after_g06": [
+        "棱镜折光惊动了三色镜海折光水母！在 3×4 棋盘避开交叉折光束，利用三态声呐矩阵（或公用三频声呐筒）稳步唤醒它！"
+      ],
+      "lines_early_c22": [
+        "镜海折光水母在 3×4 棋盘上亮起了折光幕！用小队连携或金色公用器械格三阶段唤醒它。"
+      ],
+      "target_slice": "BG03",
+      "completion_rule": {"badge": "BG03_CLEARED"},
+      "reward_badge": "WJ10_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ11",
+      "title": "WJ11 · 远洋航线筹码统筹（CX05）",
+      "prereq": {"quest": "WJ10", "state": "completed"},
+      "entry_speaker": "河狸木匠",
+      "lines_after_g06": [
+        "风帆航海家与古文译史官联手发起 CX05 镜海折光碑拓航线工程！在 40 筹预算内权衡高速快艇与拓印航标，找出帕累托最优配比。"
+      ],
+      "lines_early_c22": [
+        "去双职筹码工坊切换到 CX05，完成 40 筹预算下的镜海航线最优配置！"
+      ],
+      "target_slice": "CX05",
+      "completion_rule": {"badge": "CX05_DONE"},
+      "reward_badge": "WJ11_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ12",
+      "title": "WJ12 · 冰晶棋盘地宫与卷终汇合（RD04）",
+      "prereq": {"quest": "WJ11", "state": "completed"},
+      "entry_speaker": "晨曦观星官·猫头鹰",
+      "lines_after_g06": [
+        "镜海深处出现了第四座三层秘境「RD04 冰晶棋盘地宫」！用黑白奇偶不变量（移冰柱配平 7 黑 7 白）与 4×4 蛇形哈密顿回路点亮卷二终章星锚！"
+      ],
+      "lines_early_c22": [
+        "第四座三层秘境 RD04 冰晶棋盘地宫已开放！解开黑白奇偶铺砖与 4×4 蛇形回环，完成第二卷远征！"
+      ],
+      "memory_echo": {
+        "C20": {
+          "wait_quiet": "【记忆回响 · C20】你在镜海词湾静候潮声的耐心，让冰晶地宫的回声石柱自动为你让出了第一道入口。"
+        }
+      },
+      "target_slice": "RD04",
+      "completion_rule": {"badge": "RD04_ANCHOR_LIT"},
+      "reward_badge": "VOL2_COMPLETE",
+      "reward_star_rank": 1
+    }
+  ]
+}

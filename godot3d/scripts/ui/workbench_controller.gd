@@ -121,17 +121,18 @@ func _ensure_built():
 	sheet.add_child(vbox)
 
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 16)
+	header.add_theme_constant_override("separation", 12)
 	vbox.add_child(header)
 
-	title_label = _lbl("现场建模与三步实验反证台", INK, 24)
+	title_label = _lbl("现场建模与三步实验反证台", INK, 22)
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title_label)
 
-	header.add_child(_btn("切为 (4,3,4) 构造模式", SEA, PAPER, func(): switch_periods([4, 3, 4], true), Vector2(180, 52), 17))
-	header.add_child(_btn("切为 (2,3,4) 反证模式", SEA, GOLD, func(): switch_periods([2, 3, 4], false), Vector2(180, 52), 17))
-	header.add_child(_btn("WE02 (3,5,7) 潮汐紧界", MINT, INK, open_we02_tight_bound, Vector2(188, 52), 17))
-	header.add_child(_btn("暂存并返回", INK, PAPER, dismiss_keep_draft, Vector2(120, 52), 18))
+	header.add_child(_btn("(4,3,4) 构造", SEA, PAPER, func(): switch_periods([4, 3, 4], true), Vector2(124, 52), 16))
+	header.add_child(_btn("(2,3,4) 反证", SEA, GOLD, func(): switch_periods([2, 3, 4], false), Vector2(124, 52), 16))
+	header.add_child(_btn("WE02 船运紧界", MINT, INK, open_we02_tight_bound, Vector2(138, 52), 16))
+	header.add_child(_btn("WE03 校验紧界", GOLD, INK, open_we03_secded_bound, Vector2(138, 52), 16))
+	header.add_child(_btn("暂存返回", INK, PAPER, dismiss_keep_draft, Vector2(106, 52), 17))
 
 	# 12 拍灯塔圆环时间条（可视化 1..12 拍点亮与暗窗）
 	beat_summary_label = _lbl("", SEA, 19)
@@ -377,6 +378,33 @@ func open_we02_tight_bound():
 	}
 	open_workbench(we02_dsl)
 	trial_feedback_label.text = "WE02 星形船运三档精确最少航段为 %d / %d / %d（第 3 档 6 航段必无解），试运行后勾选反证卡提交！" % [s1, s2, s3]
+
+# WE03 镜海校验码最小汉明距精确校验（d=3 仅单纠会误纠双错；d=4 SECDED 兼得单纠双检！）
+static func evaluate_secded_distance(d: int) -> Dictionary:
+	return {
+		"min_distance": d,
+		"correct_1": d >= 3,
+		"detect_2_without_miscorrect": d >= 4,
+		"is_secded": d >= 4
+	}
+
+func open_we03_secded_bound():
+	var we03_dsl := {
+		"workbench_id": "WB_WE03_SECDED",
+		"title": "WE03 镜海校验码紧界反证台（d=3 不可兼得单纠双检，SECDED 必取 d=4）",
+		"mode": "construct_or_disprove",
+		"periods": [2, 3, 4],
+		"has_solution": false,
+		"min_conflict_trials_before_disprove": 1,
+		"evidence_cards": [
+			{"id": "S1", "icon": "hamming_d3", "text": "最小汉明距 d=3 时，2 比特错误会落入另一合法码字的 1 比特纠错球内，导致误纠"},
+			{"id": "S2", "icon": "secded_d4", "text": "要同时纠正 1 比特错且绝不误纠 2 比特错，码字间距必须满足 d ≥ 4（SECDED）"},
+			{"id": "SD1", "icon": "slow_send", "text": "只要把发送速度放慢一半，d=3 就能自动分辨 2 比特错误", "distractor": true}
+		],
+		"accepted_proof_sets": [["S1", "S2"]]
+	}
+	open_workbench(we03_dsl)
+	trial_feedback_label.text = "WE03 校验紧界：d=3 无法兼得单纠与双检，请先试运行记录冲突，再勾选反证卡 [S1]+[S2] 交付！"
 
 # 精确数学内核：评估 12 拍环上的三灯覆盖与连续两拍暗窗数量（已由 proof10.py 完备校验）
 static func evaluate_12beat(p_arr: Array, ph_arr: Array) -> Dictionary:

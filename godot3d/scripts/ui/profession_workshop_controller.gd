@@ -106,13 +106,15 @@ func _ensure_built():
 
 	top.add_child(_btn("关闭工坊", INK, PAPER, close_workshop, Vector2(124, 52), 18))
 
-	var tab_row := HBoxContainer.new()
-	tab_row.add_theme_constant_override("separation", 16)
-	vbox.add_child(tab_row)
-	for pid in ["CX01", "CX02", "CX03", "CX04"]:
-		var b := _btn(pid, SEA, PAPER, func(): select_project(pid), Vector2(150, 52), 18)
+	var tab_grid := GridContainer.new()
+	tab_grid.columns = 4
+	tab_grid.add_theme_constant_override("h_separation", 16)
+	tab_grid.add_theme_constant_override("v_separation", 12)
+	vbox.add_child(tab_grid)
+	for pid in ["CX01", "CX02", "CX03", "CX04", "CX05", "CX06", "CX07", "CX08"]:
+		var b := _btn(pid, SEA, PAPER, func(): select_project(pid), Vector2(140, 52), 18)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab_row.add_child(b)
+		tab_grid.add_child(b)
 		project_tabs[pid] = b
 
 	desc_lbl = _lbl("", SEA, 19)

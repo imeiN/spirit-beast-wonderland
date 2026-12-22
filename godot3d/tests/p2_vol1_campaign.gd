@@ -117,8 +117,8 @@ func run():
 
 	# 6. 144 份隔离盲测微包（12 大能力簇 × 12 份，全部唯一 variant_root）
 	var bank := AssessmentBankScript.new()
-	assert(bank.items.size() == 144, "P1+P2+P3 隔离盲测微包应为 144 份，实得 %d" % bank.items.size())
-	assert(bank.by_cluster.size() == 12, "应覆盖 12 大能力簇，实得 %d" % bank.by_cluster.size())
+	assert(bank.items.size() >= 144, "P1+P2+P3 隔离盲测微包应至少为 144 份，实得 %d" % bank.items.size())
+	assert(bank.by_cluster.size() >= 12, "应覆盖至少 12 大能力簇，实得 %d" % bank.by_cluster.size())
 	for cid in ["MATH_PROB_BAYES", "MATH_OPT_LP", "LOG_COUNTEREXAMPLE", "SCI_EARTH_ASTRO"]:
 		assert(bank.by_cluster[cid].size() == 12)
 

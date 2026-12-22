@@ -48,6 +48,8 @@ var r04_balance_beam: MeshInstance3D = null
 var r05_mirror_disc: MeshInstance3D = null
 var r06_core_beacon: MeshInstance3D = null
 var rd02_bell_core: MeshInstance3D = null
+var rd03_prism_core: MeshInstance3D = null
+var rd04_anchor_core: MeshInstance3D = null
 
 func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved_bookmark: Dictionary = {}, hero_id: String = "fox", hat_id: String = "none") -> bool:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(dsl_path))
@@ -288,6 +290,54 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"label": "敲响季风风钟总枢纽",
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
+		"RD03_R01":
+			_make_prop(r_root, Vector3(0.0, 1.0, -2.0), Vector3(4.2, 0.4, 0.9), Color("ffce68"))
+			_register_interactable(rid, {
+				"id": "rd03_ternary_scale",
+				"kind": "rd03_ternary",
+				"label": "按 3-3-3 三分法称量九颗星珠",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD03_R02":
+			_make_prop(r_root, Vector3(0.0, 1.2, -2.0), Vector3(2.8, 1.8, 0.8), Color("62c8d8"))
+			_register_interactable(rid, {
+				"id": "rd03_secded_console",
+				"kind": "rd03_secded",
+				"label": "切换至 d=4 SECDED 单纠双检码",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD03_R03":
+			rd03_prism_core = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.6, 2.4, 1.6), Color("7b8c95"))
+			_register_interactable(rid, {
+				"id": "rd03_prism_hub",
+				"kind": "rd03_hub",
+				"label": "点亮镜海折光棱镜总枢纽",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD04_R01":
+			_make_prop(r_root, Vector3(0.0, 0.6, -2.0), Vector3(3.4, 0.6, 3.4), Color("8ae5df"))
+			_register_interactable(rid, {
+				"id": "rd04_parity_board",
+				"kind": "rd04_parity",
+				"label": "移冰柱至异色格达成 7 黑 7 白",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD04_R02":
+			_make_prop(r_root, Vector3(0.0, 0.7, -2.0), Vector3(3.6, 0.5, 3.6), Color("a4f4ce"))
+			_register_interactable(rid, {
+				"id": "rd04_hamilton_board",
+				"kind": "rd04_hamilton",
+				"label": "验证 4×4 蛇形哈密顿闭环",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD04_R03":
+			rd04_anchor_core = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.6, 2.4, 1.6), Color("7b8c95"))
+			_register_interactable(rid, {
+				"id": "rd04_anchor_hub",
+				"kind": "rd04_hub",
+				"label": "点亮冰晶棋盘卷终星锚",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
 
 	return r_root
 
@@ -445,6 +495,18 @@ func trigger_nearby_interactable() -> Dictionary:
 			return build_rd02_euler_bridge()
 		"rd02_hub":
 			return activate_rd02_hub()
+		"rd03_ternary":
+			return solve_rd03_ternary_scale([3, 3, 3])
+		"rd03_secded":
+			return solve_rd03_secded(4)
+		"rd03_hub":
+			return activate_rd03_hub()
+		"rd04_parity":
+			return solve_rd04_parity([[0, 0], [3, 2]])
+		"rd04_hamilton":
+			return solve_rd04_hamilton()
+		"rd04_hub":
+			return activate_rd04_hub()
 	return {"ok": false, "reason": "unknown_kind"}
 
 # RD02_R01 中国剩余定理同余风闸（t ≡ 2 mod 3 且 t ≡ 1 mod 4 -> 最小正解 t = 5）
@@ -540,6 +602,167 @@ func activate_rd02_hub() -> Dictionary:
 	_sync_3d_props()
 	return {"ok": true, "bell_lit": true}
 
+# RD03_R01 九珠无砝码三进制天平（3² = 9，首次称量必分 3-3-3 才能两称必出！）
+static func evaluate_ternary_balance(total_balls: int, first_split: Array) -> Dictionary:
+	if first_split.size() != 3:
+		return {"valid_split": false, "max_branch": total_balls, "total_weighings": 99, "solved_in_two": false, "info_capacity": 9}
+	var left_n: int = int(first_split[0])
+	var right_n: int = int(first_split[1])
+	var rest_n: int = int(first_split[2])
+	var valid: bool = (left_n >= 1) and (left_n == right_n) and (rest_n >= 0) and (left_n + right_n + rest_n == total_balls)
+	if not valid:
+		return {"valid_split": false, "max_branch": total_balls, "total_weighings": 99, "solved_in_two": false, "info_capacity": 9}
+	var max_branch: int = maxi(left_n, rest_n)
+	var extra_w: int = 0
+	var rem: int = max_branch
+	while rem > 1:
+		rem = int(ceil(float(rem) / 3.0))
+		extra_w += 1
+	var total_w: int = 1 + extra_w
+	return {
+		"valid_split": true,
+		"max_branch": max_branch,
+		"total_weighings": total_w,
+		"solved_in_two": total_w <= 2,
+		"info_capacity": 9
+	}
+
+func solve_rd03_ternary_scale(split: Array) -> Dictionary:
+	if not room_states.has("RD03_R01"):
+		return {"ok": false}
+	var ev: Dictionary = evaluate_ternary_balance(9, split)
+	var st: Dictionary = room_states["RD03_R01"]
+	st.split = split.duplicate()
+	st.total_weighings = int(ev.total_weighings)
+	st.ternary_solved = bool(ev.solved_in_two)
+	ev["ok"] = bool(ev.solved_in_two)
+	return ev
+
+# RD03_R02 SECDED 奇偶校验廊（d=3 仅单纠会误纠双错；d=4 单纠双检不误纠！）
+static func evaluate_secded(min_hamming_dist: int) -> Dictionary:
+	var correct_1: bool = min_hamming_dist >= 3
+	var detect_2_safe: bool = min_hamming_dist >= 4
+	return {
+		"min_distance": min_hamming_dist,
+		"correct_1_bit": correct_1,
+		"detect_2_bit_no_miscorrect": detect_2_safe,
+		"secded_valid": correct_1 and detect_2_safe
+	}
+
+func solve_rd03_secded(min_dist: int) -> Dictionary:
+	if not room_states.has("RD03_R02"):
+		return {"ok": false}
+	var ev: Dictionary = evaluate_secded(min_dist)
+	var st: Dictionary = room_states["RD03_R02"]
+	st.min_distance = min_dist
+	st.secded_solved = bool(ev.secded_valid)
+	ev["ok"] = bool(ev.secded_valid)
+	return ev
+
+func activate_rd03_hub() -> Dictionary:
+	var r1_ok: bool = bool(room_states.get("RD03_R01", {}).get("ternary_solved", false))
+	var r2_ok: bool = bool(room_states.get("RD03_R02", {}).get("secded_solved", false))
+	if not r1_ok or not r2_ok:
+		return {"ok": false, "reason": "need_rd03_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
+	room_states["RD03_R03"].prism_lit = true
+	_sync_3d_props()
+	return {"ok": true, "prism_lit": true}
+
+# RD04_R01 4×4 残角冰砖黑白奇偶不变量（MP04：挖同色两角剩 8黑6白 必无解；移至异色格成 7黑7白 可解！）
+static func evaluate_board_parity(board_size: int, removed_cells: Array) -> Dictionary:
+	var rem_map: Dictionary = {}
+	for cell in removed_cells:
+		if cell is Array and cell.size() == 2:
+			rem_map["%d,%d" % [int(cell[0]), int(cell[1])]] = true
+	var black_cnt: int = 0
+	var white_cnt: int = 0
+	for r in board_size:
+		for c in board_size:
+			var key := "%d,%d" % [r, c]
+			if rem_map.has(key):
+				continue
+			if (r + c) % 2 == 1:
+				black_cnt += 1
+			else:
+				white_cnt += 1
+	return {
+		"black": black_cnt,
+		"white": white_cnt,
+		"balanced": black_cnt == white_cnt,
+		"domino_possible": black_cnt == white_cnt
+	}
+
+func solve_rd04_parity(removed_cells: Array) -> Dictionary:
+	if not room_states.has("RD04_R01"):
+		return {"ok": false}
+	var ev: Dictionary = evaluate_board_parity(4, removed_cells)
+	var st: Dictionary = room_states["RD04_R01"]
+	st.removed_cells = removed_cells.duplicate(true)
+	st.parity_solved = bool(ev.balanced)
+	ev["ok"] = bool(ev.balanced)
+	return ev
+
+# RD04_R02 4×4 蛇形哈密顿闭环校验（OM07：每格恰好走一次且首尾正交相邻成环）
+static func default_serpentine_cycle_4x4() -> Array:
+	return [
+		[0, 0], [0, 1], [0, 2], [0, 3],
+		[1, 3], [1, 2], [1, 1], [2, 1],
+		[2, 2], [2, 3], [3, 3], [3, 2],
+		[3, 1], [3, 0], [2, 0], [1, 0]
+	]
+
+static func verify_hamiltonian_cycle_4x4(path: Array) -> Dictionary:
+	var seen: Dictionary = {}
+	for i in path.size():
+		var pt = path[i]
+		if not (pt is Array) or pt.size() != 2:
+			return {"valid_cycle": false, "visited_count": seen.size(), "closed": false, "reason": "bad_point"}
+		var r: int = int(pt[0])
+		var c: int = int(pt[1])
+		if r < 0 or r >= 4 or c < 0 or c >= 4:
+			return {"valid_cycle": false, "visited_count": seen.size(), "closed": false, "reason": "out_of_bounds"}
+		var k := "%d,%d" % [r, c]
+		if seen.has(k):
+			return {"valid_cycle": false, "visited_count": seen.size(), "closed": false, "reason": "duplicate_cell"}
+		seen[k] = true
+		if i > 0:
+			var prev: Array = path[i - 1]
+			var md: int = absi(r - int(prev[0])) + absi(c - int(prev[1]))
+			if md != 1:
+				return {"valid_cycle": false, "visited_count": seen.size(), "closed": false, "reason": "non_adjacent_step"}
+	if path.size() != 16:
+		return {"valid_cycle": false, "visited_count": seen.size(), "closed": false, "reason": "incomplete_cells"}
+	var first_pt: Array = path[0]
+	var last_pt: Array = path[15]
+	var close_d: int = absi(int(first_pt[0]) - int(last_pt[0])) + absi(int(first_pt[1]) - int(last_pt[1]))
+	var closed: bool = (close_d == 1)
+	return {
+		"valid_cycle": closed,
+		"visited_count": seen.size(),
+		"closed": closed,
+		"reason": "ok" if closed else "not_closed"
+	}
+
+func solve_rd04_hamilton(path: Array = []) -> Dictionary:
+	if not room_states.has("RD04_R02"):
+		return {"ok": false}
+	var use_path: Array = default_serpentine_cycle_4x4() if path.is_empty() else path
+	var ev: Dictionary = verify_hamiltonian_cycle_4x4(use_path)
+	var st: Dictionary = room_states["RD04_R02"]
+	st.cycle_verified = bool(ev.valid_cycle)
+	st.path_len = int(ev.visited_count)
+	ev["ok"] = bool(ev.valid_cycle)
+	return ev
+
+func activate_rd04_hub() -> Dictionary:
+	var r1_ok: bool = bool(room_states.get("RD04_R01", {}).get("parity_solved", false))
+	var r2_ok: bool = bool(room_states.get("RD04_R02", {}).get("cycle_verified", false))
+	if not r1_ok or not r2_ok:
+		return {"ok": false, "reason": "need_rd04_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
+	room_states["RD04_R03"].anchor_lit = true
+	_sync_3d_props()
+	return {"ok": true, "anchor_lit": true}
+
 func move_via_edge(target_room_id: String) -> bool:
 	if not rooms_by_id.has(current_room_id):
 		return false
@@ -632,6 +855,14 @@ func _sync_3d_props():
 		var lit_b: bool = bool(room_states.get("RD02_R04", {}).get("bell_lit", false))
 		var cmat: StandardMaterial3D = rd02_bell_core.mesh.material
 		cmat.albedo_color = Color("ffce68") if lit_b else Color("7b8c95")
+	if rd03_prism_core != null and is_instance_valid(rd03_prism_core):
+		var lit_p: bool = bool(room_states.get("RD03_R03", {}).get("prism_lit", false))
+		var pmat: StandardMaterial3D = rd03_prism_core.mesh.material
+		pmat.albedo_color = Color("ffce68") if lit_p else Color("7b8c95")
+	if rd04_anchor_core != null and is_instance_valid(rd04_anchor_core):
+		var lit_a: bool = bool(room_states.get("RD04_R03", {}).get("anchor_lit", false))
+		var amat: StandardMaterial3D = rd04_anchor_core.mesh.material
+		amat.albedo_color = Color("ffce68") if lit_a else Color("7b8c95")
 
 func set_r01_valve(valve_idx: int, value: int) -> Dictionary:
 	if not room_states.has("RD01_R01") or valve_idx < 0 or valve_idx >= 3:

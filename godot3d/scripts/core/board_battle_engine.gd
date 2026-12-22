@@ -115,6 +115,97 @@ const PRESET_BG02_3X4 := {
 	]
 }
 
+const PRESET_BG03_3X4 := {
+	"battle_id": "BG03_PRISM_JELLY",
+	"title": "BG03 镜海折光水母 · 3×4 三色折光棋盘",
+	"rows": 3,
+	"cols": 4,
+	"beat_interval": 1.5,
+	"max_hearts": 5,
+	"stages": [
+		{
+			"stage": 1,
+			"name": "阶段一 · 三色折光交叉幕",
+			"goal_hits": 2,
+			"waves": [
+				[Vector2i(0, 0), Vector2i(0, 3), Vector2i(2, 0), Vector2i(2, 3)],
+				[Vector2i(1, 0), Vector2i(1, 1), Vector2i(1, 2), Vector2i(1, 3)],
+				[Vector2i(0, 1), Vector2i(0, 2), Vector2i(2, 1), Vector2i(2, 2)]
+			],
+			"combo_triggers": [
+				{"id": "CB03_TERNARY_SONAR", "squad_req": ["EC15", "EC33"], "public_instrument_cell": Vector2i(0, 2)}
+			]
+		},
+		{
+			"stage": 2,
+			"name": "阶段二 · 镜海偏振脉冲",
+			"goal_hits": 2,
+			"waves": [
+				[Vector2i(0, 0), Vector2i(1, 1), Vector2i(2, 2), Vector2i(0, 3)],
+				[Vector2i(2, 0), Vector2i(1, 2), Vector2i(0, 1), Vector2i(2, 3)]
+			],
+			"combo_triggers": [
+				{"id": "CB03_TERNARY_SONAR", "squad_req": ["EC15", "EC33"], "public_instrument_cell": Vector2i(2, 1)}
+			]
+		},
+		{
+			"stage": 3,
+			"name": "阶段三 · WE03 校验紧界反制",
+			"goal_hits": 1,
+			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
+			"core_workbench": "WB_WE03_SECDED",
+			"combo_triggers": [
+				{"id": "CB03_TERNARY_SONAR", "squad_req": ["EC15", "EC33"], "public_instrument_cell": Vector2i(1, 3)}
+			]
+		}
+	]
+}
+
+const PRESET_BG04_3X4 := {
+	"battle_id": "BG04_FROST_CARAPACE",
+	"title": "BG04 冰晶重甲龟 · 3×4 棋盘奇偶波纹",
+	"rows": 3,
+	"cols": 4,
+	"beat_interval": 1.5,
+	"max_hearts": 5,
+	"stages": [
+		{
+			"stage": 1,
+			"name": "阶段一 · 黑白交替霜阵",
+			"goal_hits": 2,
+			"waves": [
+				[Vector2i(0, 0), Vector2i(0, 2), Vector2i(1, 1), Vector2i(1, 3), Vector2i(2, 0), Vector2i(2, 2)],
+				[Vector2i(0, 1), Vector2i(0, 3), Vector2i(1, 0), Vector2i(1, 2), Vector2i(2, 1), Vector2i(2, 3)]
+			],
+			"combo_triggers": [
+				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC25", "EC17"], "public_instrument_cell": Vector2i(2, 3)}
+			]
+		},
+		{
+			"stage": 2,
+			"name": "阶段二 · 蛇形寒流巡航",
+			"goal_hits": 2,
+			"waves": [
+				[Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3)],
+				[Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2), Vector2i(2, 3)]
+			],
+			"combo_triggers": [
+				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC25", "EC17"], "public_instrument_cell": Vector2i(1, 2)}
+			]
+		},
+		{
+			"stage": 3,
+			"name": "阶段三 · 冰甲校验反制台",
+			"goal_hits": 1,
+			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
+			"core_workbench": "WB_WE03_SECDED",
+			"combo_triggers": [
+				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC25", "EC17"], "public_instrument_cell": Vector2i(0, 1)}
+			]
+		}
+	]
+}
+
 var config: Dictionary = {}
 var rows: int = 3
 var cols: int = 4

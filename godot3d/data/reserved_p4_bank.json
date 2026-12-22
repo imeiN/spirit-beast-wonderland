@@ -1,0 +1,1317 @@
+{
+  "bank_version": 4,
+  "exposure_scope": "blind_reserved",
+  "clusters": [
+    "LOG_CODING_VERIFY",
+    "MATH_FRACTION_RATIO",
+    "MATH_COMBINATORICS",
+    "SCI_MECH_ENERGY"
+  ],
+  "total_items": 48,
+  "items": [
+    {
+      "item_id": "RES_CV_01",
+      "cluster_id": "LOG_CODING_VERIFY",
+      "behavior_ids": [
+        "L07",
+        "WE03"
+      ],
+      "family_id": "FAM_PARITY_BIT",
+      "variant_root": "V_CV_EVEN_PARITY_1011",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "采用偶校验（含校验位后 1 的总个数必须为偶数），数据位 1011 末尾应补哪个校验位？",
+      "choices": [
+        "补 1（共 4 个 1）",
+        "补 0（共 3 个 1）",
+        "补 10 两位"
+      ],
+      "answer_index": 0,
+      "light_hint": "先数一数 1011 里有几个 1，再看需要补 0 还是 1 让总数成偶数。",
+      "full_solution": "1011 中有 3 个 1（奇数），补 1 后共 4 个 1，满足偶校验。"
+    },
+    {
+      "item_id": "RES_CV_02",
+      "cluster_id": "LOG_CODING_VERIFY",
+      "behavior_ids": [
+        "L07",
+        "WE03"
+      ],
+      "family_id": "FAM_HAMMING_DIST",
+      "variant_root": "V_CV_HDIST_1010_0011",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "两个 4 位码字 1010 与 0011 之间，有多少个对应位置上的数字不同（汉明距离）？",
+      "choices": [
+        "2 位（第 1 位与第 4 位）",
+        "1 位",
+        "4 位"
+      ],
+      "answer_index": 0,
+      "light_hint": "把 1010 和 0011 上下对齐，逐位比对是否相同。",
+      "full_solution": "第 1 位 1≠0、第 2 位 0=0、第 3 位 1=1、第 4 位 0≠1，汉明距离为 2。"
+    },
+    {
+      "item_id": "RES_CV_03",
+      "cluster_id": "LOG_CODING_VERIFY",
+      "behavior_ids": [
+        "L08",
+        "WE03"
+      ],
+      "family_id": "FAM_SINGLE_DETECT",
+      "variant_root": "V_CV_D2_DETECT1",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "若所有合法码字之间的最小汉明距离 d=2（例如加了 1 位总偶校验），这套编码能做到什么？",
+      "choices": [
+        "能检测出任意 1 位错误，但无法定位纠正",
+        "能自动纠正 1 位错误",
+        "能检测出任意 2 位错误"
+      ],
+      "answer_index": 0,
+      "light_hint": "翻 1 位后新串距两个合法码字的距离都是 1，你能判断它原来是谁吗？",
+      "full_solution": "d=2 时 1 位翻转一定落到非法串（可检错），但距多个合法码字等距，不能唯一定位纠错。"
+    },
+    {
+      "item_id": "RES_CV_04",
+      "cluster_id": "LOG_CODING_VERIFY",
+      "behavior_ids": [
+        "L08",
+        "WE03"
+      ],
+      "family_id": "FAM_SECDED_BOUND",
+      "variant_root": "V_CV_D3_VS_D4_SECDED",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "若要求同时满足「1 位错自动纠正」且「2 位错必被警报而不误纠」，最小汉明距离 d 至少应为多少？",
+      "choices": [
+        "d ≥ 4（SECDED）",
+        "d = 3 即可",
+        "d = 2 即可"
+      ],
+      "answer_index": 0,
+      "light_hint": "想想看：当 d=3 时，某个合法码字发生 2 位翻转，会离另一个合法码字只差几位？",
+      "full_solution": "d=3 时 2 位错距离另一合法码字仅 1 位，会被纠错器误判并错改；d≥4 才能兼得单纠双检。"
+    },
+    {
+      "item_id": "RES_CV_05",
+      "cluster_id": "LOG_CODING_VERIFY",
+      "behavior_ids": [
+        "L08",
+        "RD03"
+      ],
+      "family_id": "FAM_TERNARY_SCALE",
+      "variant_root": "V_CV_9BALL_2WEIGH",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "9 颗外观相同的星珠中恰有 1 颗偏轻，用无砝码天平称 2 次就一定找出它，第 1 次必须怎么分？",
+      "choices": [
+        "分 3-3-3（天平左 3 右 3，留 3 颗）",
+        "分 4-4-1（左 4 右 4，留 1 颗）",
+        "分 2-2-5（左 2 右 2，留 5 颗）"
+      ],
+      "answer_index": 0,
+      "light_hint": "第 2 次称量最多区分 3 种结果，所以第 1 次称完后最大嫌疑堆不能超过几颗？",
+      "full_solution": "一次称量有左倾/平衡/右倾 3 态，2 次最多区分 3²=9 种；只有 3-3-3 保证剩余嫌疑堆 ≤ 3。"
+    },
+    {
+      "item_id": "RES_CV_06",
+      "cluster_id": "LOG_CODING_VERIFY",
+      "behavior_ids": [
+        "L07",
+        "RD03"
+      ],
+      "family_id": "FAM_2D_PARITY",
+      "variant_root": "V_CV_MATRIX_PARITY",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "3×3 偶校验电文矩阵收报后，发现第 2 行和第 3 列的 1 的个数同时变成奇数，其余行列正常，说明哪一格出错？",
+      "choices": [
+        "第 2 行第 3 列交叉格",
+        "第 3 行第 2 列",
+        "整行都出错无法判断"
+      ],
+      "answer_index": 0,
+      "light_hint": "只有一个单格翻转时，它同时属于哪一行、哪一列？",
+      "full_solution": "行校验锁定第 2 行、列校验锁定第 3 列，唯一交点 (2,3) 即为翻转比特。"
+    },
+    {
+      "item_id": "RES_CV_07",
+      "cluster_id": "LOG_CODING_VERIFY",
+      "behavior_ids": [
+        "L07"
+      ],
+      "family_id": "FAM_PREFIX_CODE",
+      "variant_root": "V_CV_PREFIX_FREE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "灯塔编码规定：A=0，B=10，C=110，D=111。收到无分隔符电文 110010 时，能唯一译出什么？",
+      "choices": [
+        "CAB（前缀码无歧义）",
+        "无法唯一译出",
+        "DBA"
+      ],
+      "answer_index": 0,
+      "light_hint": "从左往右匹配，看看有没有某个码字是另一个码字的开头。",
+      "full_solution": "无任一码字是另一码字前缀：110=C，0=A，10=B，唯一译作 CAB。"
+    },
+    {
+      "item_id": "RES_CV_08",
+      "cluster_id": "LOG_CODING_VERIFY",
+      "behavior_ids": [
+        "L07"
+      ],
+      "family_id": "FAM_PREFIX_AMBIG",
+      "variant_root": "V_CV_PREFIX_CLASH",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "若有人误设编码 A=0，B=1，C=01，则无分隔符电文 01 会产生什么问题？",
+      "choices": [
+        "二义性：既可能是 AB 又可能是 C",
+        "完全没有问题",
+        "只能译作 C"
+      ],
+      "answer_index": 0,
+      "light_hint": "检查 A=0 是不是 C=01 的前缀。",
+      "full_solution": "因为 A 是 C 的前缀，连续码流 01 可拆为 0+1 (AB) 或 01 (C)，破坏唯一可译性。"
+    },
+    {
+      "item_id": "RES_CV_09",
+      "cluster_id": "LOG_CODING_VERIFY",
+      "behavior_ids": [
+        "L08"
+      ],
+      "family_id": "FAM_MOD10_CHECK",
+      "variant_root": "V_CV_WEIGHTED_SUM",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "船票号校验规则：把前 3 位乘权重 (1,2,3) 求和取 mod 10 作校验位。若号码 234 错抄成 324，为何加权校验能抓出相邻对调错误？",
+      "choices": [
+        "因为 2×1+3×2 ≠ 3×1+2×2，加权和改变了",
+        "因为总和变大了 10",
+        "因为加权校验能自动改正所有错"
+      ],
+      "answer_index": 0,
+      "light_hint": "普通各位直接相加在 23 和 32 时相等，加上不同权重后还相等吗？",
+      "full_solution": "2×1+3×2+4×3=20(余0)，对调成 324 得 3×1+2×2+4×3=19(余9)≠0，成功检出换位错。"
+    },
+    {
+      "item_id": "RES_CV_10",
+      "cluster_id": "LOG_CODING_VERIFY",
+      "behavior_ids": [
+        "L08",
+        "WE03"
+      ],
+      "family_id": "FAM_REP3_MAJORITY",
+      "variant_root": "V_CV_REPEAT3_VOTE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "三重复编码把 0 编为 000、把 1 编为 111。收到 010 后按多数表决译成 0，它能容忍最多几位翻转？",
+      "choices": [
+        "最多 1 位翻转（d=3 纠错半径为 1）",
+        "最多 2 位翻转",
+        "最多 3 位翻转"
+      ],
+      "answer_index": 0,
+      "light_hint": "如果 000 发生了 2 位翻转变成 110，多数表决会把它译成什么？",
+      "full_solution": "三重复码最小距离 d=3，1 位错时多数仍正确；若错 2 位则会误判为另一码字。"
+    },
+    {
+      "item_id": "RES_CV_11",
+      "cluster_id": "LOG_CODING_VERIFY",
+      "behavior_ids": [
+        "L08",
+        "RD03"
+      ],
+      "family_id": "FAM_SYNDROME_ZERO",
+      "variant_root": "V_CV_HAMMING74_SYN",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "汉明码接收端算出 3 位伴随式（校验子）为二进制 101（十进制 5），这代表什么含义？",
+      "choices": [
+        "第 5 个比特发生单比特翻转，将其取反即可恢复",
+        "一共错了 5 个比特",
+        "电文没有任何错误"
+      ],
+      "answer_index": 0,
+      "light_hint": "伴随式的二进制数值直接对应哪一位的编号？",
+      "full_solution": "标准汉明码中非零伴随式直接指示出错位序号，101₂=5 表示第 5 位出错。"
+    },
+    {
+      "item_id": "RES_CV_12",
+      "cluster_id": "LOG_CODING_VERIFY",
+      "behavior_ids": [
+        "L08"
+      ],
+      "family_id": "FAM_INFO_BITS",
+      "variant_root": "V_CV_LOG2_16PORTS",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "镜海有 16 座港口，要用等长二进制电报给每座港口编唯一编号，至少需要几位二进制？",
+      "choices": [
+        "4 位（2⁴ = 16）",
+        "3 位（2³ = 8）",
+        "8 位"
+      ],
+      "answer_index": 0,
+      "light_hint": "算算 2 的几次方刚好能装下 16 个不同编号。",
+      "full_solution": "3 位最多编 8 个，4 位刚好编 2⁴=16 个不同编号。"
+    },
+    {
+      "item_id": "RES_FR_01",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "M07"
+      ],
+      "family_id": "FAM_UNIT_FRAC",
+      "variant_root": "V_FR_COMPARE_1_5_1_8",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "两块同样大的星饼，一块平均分 5 份取 1 份，另一块平均分 8 份取 1 份，哪一份更大？",
+      "choices": [
+        "1/5 更大（分的份数越少每份越大）",
+        "1/8 更大（因为 8 > 5）",
+        "两份一样大"
+      ],
+      "answer_index": 0,
+      "light_hint": "整体相同时，分给 5 个人还是分给 8 个人，每人拿到得更多？",
+      "full_solution": "分子都是 1 时，分母越小单份越大，故 1/5 > 1/8。"
+    },
+    {
+      "item_id": "RES_FR_02",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "M07"
+      ],
+      "family_id": "FAM_EQUIV_FRAC",
+      "variant_root": "V_FR_EQUIV_3_4_12",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "水渠闸门开了 3/4，如果把总刻度细分成 12 格，等效于开了多少格？",
+      "choices": [
+        "9 格（9/12）",
+        "6 格（6/12）",
+        "8 格（8/12）"
+      ],
+      "answer_index": 0,
+      "light_hint": "分母从 4 扩大到 12 乘以了 3，分子也要同步乘以几？",
+      "full_solution": "3/4 = (3×3)/(4×3) = 9/12，对应 9 格。"
+    },
+    {
+      "item_id": "RES_FR_03",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "M08"
+      ],
+      "family_id": "FAM_RATIO_MIXTURE",
+      "variant_root": "V_FR_SALT_WATER_2_5",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "配制盐晶养护液需盐与清水质量比为 2:5。现有 6 克盐晶，需配多少克清水才能保持浓度不变？",
+      "choices": [
+        "15 克清水",
+        "9 克清水",
+        "12 克清水"
+      ],
+      "answer_index": 0,
+      "light_hint": "盐从 2 克扩大到 6 克变成原来的几倍？清水也要乘同倍数。",
+      "full_solution": "6÷2=3 倍，清水需 5×3=15 克。"
+    },
+    {
+      "item_id": "RES_FR_04",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "M08"
+      ],
+      "family_id": "FAM_WHOLE_FROM_PART",
+      "variant_root": "V_FR_2_5_IS_12",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "船队已驶过全程的 2/5，刚好是 12 海里。整条航线全长多少海里？",
+      "choices": [
+        "30 海里",
+        "24 海里",
+        "48 海里"
+      ],
+      "answer_index": 0,
+      "light_hint": "先算出全程的 1/5 是多少海里，再乘以 5。",
+      "full_solution": "1/5 是 12÷2=6 海里，全程 6×5=30 海里。"
+    },
+    {
+      "item_id": "RES_FR_05",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "M08"
+      ],
+      "family_id": "FAM_SUBSTITUTION",
+      "variant_root": "V_FR_SCALE_GEM_SUB",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "天平上 2 颗海蓝晶 = 3 枚铜螺，1 枚铜螺 = 4 颗星砂。那么 2 颗海蓝晶等于多少颗星砂？",
+      "choices": [
+        "12 颗星砂",
+        "7 颗星砂",
+        "8 颗星砂"
+      ],
+      "answer_index": 0,
+      "light_hint": "把 3 枚铜螺逐枚替换成星砂。",
+      "full_solution": "2 蓝晶 = 3 铜螺 = 3×4 = 12 颗星砂。"
+    },
+    {
+      "item_id": "RES_FR_06",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "M08"
+      ],
+      "family_id": "FAM_PART_PARTITION",
+      "variant_root": "V_FR_ALLOC_3_4_28",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "把 28 份草药按 3:4 分给东岛和北岛，北岛分到几份？",
+      "choices": [
+        "16 份",
+        "12 份",
+        "21 份"
+      ],
+      "answer_index": 0,
+      "light_hint": "先算总共分成 3+4=7 份，每份是多少。",
+      "full_solution": "每份 28÷7=4，北岛占 4 份即 4×4=16 份。"
+    },
+    {
+      "item_id": "RES_FR_07",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "M08"
+      ],
+      "family_id": "FAM_CONSERVATION_TRANS",
+      "variant_root": "V_FR_POUR_CONSERVE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "甲桶原有 18 升水、乙桶原有 10 升水。从甲桶倒多少升给乙桶，两桶水量正好相等？",
+      "choices": [
+        "4 升（不是 8 升）",
+        "8 升",
+        "5 升"
+      ],
+      "answer_index": 0,
+      "light_hint": "甲比乙多 8 升，倒出多出部分的一半即可平衡。",
+      "full_solution": "总水量 28 升，平分每桶 14 升，甲需倒出 18−14=4 升。"
+    },
+    {
+      "item_id": "RES_FR_08",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "M08"
+      ],
+      "family_id": "FAM_MAP_SCALE",
+      "variant_root": "V_FR_MAP_1_500",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "海图比例尺为 1:500（图上 1 厘米代表实地 500 厘米 = 5 米）。图上两座灯塔相距 6 厘米，实际相距多少米？",
+      "choices": [
+        "30 米",
+        "300 米",
+        "3000 米"
+      ],
+      "answer_index": 0,
+      "light_hint": "注意单位换算：500 厘米 = 5 米。",
+      "full_solution": "6 × 500 厘米 = 3000 厘米 = 30 米。"
+    },
+    {
+      "item_id": "RES_FR_09",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "M09"
+      ],
+      "family_id": "FAM_INVERSE_RATIO",
+      "variant_root": "V_FR_SPEED_TIME_INV",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "同一条镜海航道，快艇速度是木船的 3/2 倍，走完相同路程时，快艇与木船所用时间之比是多少？",
+      "choices": [
+        "2:3（路程相同时时间与速度成反比）",
+        "3:2",
+        "1:3"
+      ],
+      "answer_index": 0,
+      "light_hint": "速度越快，走同样路程花的时间越短还是越长？",
+      "full_solution": "s 相同，t = s/v 与速度成反比，速度比 3:2 对应时间比 2:3。"
+    },
+    {
+      "item_id": "RES_FR_10",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "M09"
+      ],
+      "family_id": "FAM_REMAINING_FRAC",
+      "variant_root": "V_FR_SEQ_SPEND_HALF_THIRD",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "一箱干粮第一天吃掉 1/2，第二天吃掉「剩下的」1/3，这时还剩整箱干粮的几分之几？",
+      "choices": [
+        "1/3",
+        "1/6",
+        "1/2"
+      ],
+      "answer_index": 0,
+      "light_hint": "第二天吃的是剩下 1/2 里的 1/3，也就是吃掉整体的 1/6。",
+      "full_solution": "剩余 = (1 − 1/2) × (1 − 1/3) = 1/2 × 2/3 = 1/3。"
+    },
+    {
+      "item_id": "RES_FR_11",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "M09"
+      ],
+      "family_id": "FAM_DILUTE_CONC",
+      "variant_root": "V_FR_WATER_RATIO_CHANGE",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "20 克盐水含盐 4 克（浓度 20%）。再加入 20 克纯清水后，新盐水的含盐浓度变为多少？",
+      "choices": [
+        "10%（4/40）",
+        "20% 不变",
+        "5%"
+      ],
+      "answer_index": 0,
+      "light_hint": "加水后盐还是 4 克，总重量变成多少克？",
+      "full_solution": "盐仍 4 克，总重 20+20=40 克，浓度 4/40=10%。"
+    },
+    {
+      "item_id": "RES_FR_12",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "M09"
+      ],
+      "family_id": "FAM_WORK_RATE",
+      "variant_root": "V_FR_COOP_PUMP_3_6",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "主水泵单独注满水池需 3 小时，副水泵单独注满需 6 小时。两泵齐开几小时注满？",
+      "choices": [
+        "2 小时",
+        "4.5 小时",
+        "9 小时"
+      ],
+      "answer_index": 0,
+      "light_hint": "算出两台泵每小时合起来能注满水池的几分之几。",
+      "full_solution": "合作速率 1/3 + 1/6 = 3/6 = 1/2 池/时，故 2 小时注满。"
+    },
+    {
+      "item_id": "RES_CB_01",
+      "cluster_id": "MATH_COMBINATORICS",
+      "behavior_ids": [
+        "M11"
+      ],
+      "family_id": "FAM_MULT_RULE",
+      "variant_root": "V_CB_OUTFIT_3X4",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "探险家有 3 顶不同帽子和 4 条不同围巾，各选 1 件搭配，共有多少种不同穿法？",
+      "choices": [
+        "12 种（3 × 4）",
+        "7 种（3 + 4）",
+        "9 种"
+      ],
+      "answer_index": 0,
+      "light_hint": "每选 1 顶帽子，都有 4 种围巾可配，这是分步还是分类？",
+      "full_solution": "分步乘法原理：3 × 4 = 12 种。"
+    },
+    {
+      "item_id": "RES_CB_02",
+      "cluster_id": "MATH_COMBINATORICS",
+      "behavior_ids": [
+        "M11"
+      ],
+      "family_id": "FAM_ADD_RULE",
+      "variant_root": "V_CB_ROUTE_ADD_2_3",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "从晨曦港去雾角岛有 2 条水路和 3 条风桥路，任选其中 1 条直达，共有几种走法？",
+      "choices": [
+        "5 种（2 + 3）",
+        "6 种（2 × 3）",
+        "3 种"
+      ],
+      "answer_index": 0,
+      "light_hint": "水路和风桥路只需要选一种就能到达，这是分类相加还是分步相乘？",
+      "full_solution": "分类加法原理：2 + 3 = 5 种。"
+    },
+    {
+      "item_id": "RES_CB_03",
+      "cluster_id": "MATH_COMBINATORICS",
+      "behavior_ids": [
+        "M11"
+      ],
+      "family_id": "FAM_HANDSHAKE",
+      "variant_root": "V_CB_PAIR_5_ISLANDS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "5 座小岛两两之间都要通 1 条直达信鸽航线（不分来回方向），一共需要几条航线？",
+      "choices": [
+        "10 条（5×4÷2）",
+        "20 条（5×4）",
+        "5 条"
+      ],
+      "answer_index": 0,
+      "light_hint": "每座岛连向其余 4 座岛共算 20 次，但 A-B 和 B-A 被重复算了两次。",
+      "full_solution": "无序两两组合 C(5,2) = 5×4÷2 = 10 条。"
+    },
+    {
+      "item_id": "RES_CB_04",
+      "cluster_id": "MATH_COMBINATORICS",
+      "behavior_ids": [
+        "M11"
+      ],
+      "family_id": "FAM_ORDER_PERM",
+      "variant_root": "V_CB_FLAGS_3_ORDER",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "用红、黄、蓝 3 面不同信号旗排成一竖列（上下顺序不同算不同信号），全挂出共有几种信号？",
+      "choices": [
+        "6 种（3×2×1）",
+        "3 种",
+        "9 种"
+      ],
+      "answer_index": 0,
+      "light_hint": "最上面有 3 种选法，中间剩 2 种，最下面剩 1 种。",
+      "full_solution": "全排列 3! = 3×2×1 = 6 种。"
+    },
+    {
+      "item_id": "RES_CB_05",
+      "cluster_id": "MATH_COMBINATORICS",
+      "behavior_ids": [
+        "M11"
+      ],
+      "family_id": "FAM_NO_DUP_DIGIT",
+      "variant_root": "V_CB_2DIGIT_FROM_0123",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "用数字卡片 0、1、2、3 组成没有重复数字的两位数，共有多少个？（注意十位不能是 0）",
+      "choices": [
+        "9 个（3 × 3）",
+        "12 个（4 × 3）",
+        "16 个（4 × 4）"
+      ],
+      "answer_index": 0,
+      "light_hint": "先排十位（不能放 0，有 3 种），再排个位（从剩下 3 张含 0 里选）。",
+      "full_solution": "十位 3 选 1，个位在余下 3 张中 3 选 1，共 3×3=9 个。"
+    },
+    {
+      "item_id": "RES_CB_06",
+      "cluster_id": "MATH_COMBINATORICS",
+      "behavior_ids": [
+        "M12"
+      ],
+      "family_id": "FAM_CHOOSE_UNORDERED",
+      "variant_root": "V_CB_SQUAD_C4_2",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "从 4 只不同灵兽里挑 2 只组成小队（不区分先后顺序），共有几种组合？",
+      "choices": [
+        "6 种",
+        "12 种",
+        "8 种"
+      ],
+      "answer_index": 0,
+      "light_hint": "挑第 1 只有 4 种、第 2 只有 3 种，再除以重复的 2 种顺序。",
+      "full_solution": "C(4,2) = 4×3÷2 = 6 种。"
+    },
+    {
+      "item_id": "RES_CB_07",
+      "cluster_id": "MATH_COMBINATORICS",
+      "behavior_ids": [
+        "M12"
+      ],
+      "family_id": "FAM_GRID_SHORTEST",
+      "variant_root": "V_CB_GRID_2X3_PATHS",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "在 2 行 3 列的格线图中，从左下角走到右上角，每次只能向右 1 步或向上 1 步（共需右 3 步、上 2 步），共有几条最短路线？",
+      "choices": [
+        "10 条（C(5,2)）",
+        "6 条",
+        "12 条"
+      ],
+      "answer_index": 0,
+      "light_hint": "一共走 5 步，只要选出哪 2 步向上走，其余 3 步自然向右走。",
+      "full_solution": "在 5 步中选 2 步向上，共 C(5,2) = 5×4÷2 = 10 条。"
+    },
+    {
+      "item_id": "RES_CB_08",
+      "cluster_id": "MATH_COMBINATORICS",
+      "behavior_ids": [
+        "M12"
+      ],
+      "family_id": "FAM_STAIR_FIB",
+      "variant_root": "V_CB_STAIR_5_STEPS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "爬一座 5 级灯塔台阶，每次可以跨 1 级或 2 级，共有多少种不同上法？",
+      "choices": [
+        "8 种（1,2,3,5,8）",
+        "5 种",
+        "10 种"
+      ],
+      "answer_index": 0,
+      "light_hint": "到第 n 级只能从第 n-1 级跨 1 步或第 n-2 级跨 2 步上来，逐级相加看看！",
+      "full_solution": "f(1)=1, f(2)=2, f(3)=3, f(4)=5, f(5)=3+5=8 种。"
+    },
+    {
+      "item_id": "RES_CB_09",
+      "cluster_id": "MATH_COMBINATORICS",
+      "behavior_ids": [
+        "M12"
+      ],
+      "family_id": "FAM_INCL_EXCL",
+      "variant_root": "V_CB_VENN_20_12_10_4",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "小队 20 名成员里，12 人会游泳，10 人会划船，其中 4 人两样都会。有几人两样都不会？",
+      "choices": [
+        "2 人",
+        "0 人",
+        "6 人"
+      ],
+      "answer_index": 0,
+      "light_hint": "先用容斥原理算至少会一样的人数：12 + 10 − 4。",
+      "full_solution": "至少会一样：12+10−4=18 人，两样都不会：20−18=2 人。"
+    },
+    {
+      "item_id": "RES_CB_10",
+      "cluster_id": "MATH_COMBINATORICS",
+      "behavior_ids": [
+        "M12"
+      ],
+      "family_id": "FAM_SUBSET_COUNT",
+      "variant_root": "V_CB_FLAGS_SUBSET_3",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "3 盏独立信号灯每盏可亮可灭（至少亮 1 盏才算有效信号），一共能发出多少种有效信号？",
+      "choices": [
+        "7 种（2³ − 1）",
+        "8 种（2³）",
+        "6 种（3×2）"
+      ],
+      "answer_index": 0,
+      "light_hint": "每盏灯 2 种状态共 2×2×2=8 种，扣除哪一种全灭状态？",
+      "full_solution": "2³ − 1 = 7 种有效信号。"
+    },
+    {
+      "item_id": "RES_CB_11",
+      "cluster_id": "MATH_COMBINATORICS",
+      "behavior_ids": [
+        "M12"
+      ],
+      "family_id": "FAM_COMPL_COUNT",
+      "variant_root": "V_CB_ATLEAST_1_STAR",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "从 3 颗星晶和 2 颗普通石中任取 2 颗，「至少取到 1 颗星晶」的取法有几种？",
+      "choices": [
+        "9 种（总数 10 − 全普通石 1）",
+        "6 种",
+        "8 种"
+      ],
+      "answer_index": 0,
+      "light_hint": "正算分情况有点麻烦，反过来用「所有取法 − 一颗星晶都没有」试试！",
+      "full_solution": "总取法 C(5,2)=10，全普通石 C(2,2)=1，故至少 1 颗星晶有 10−1=9 种。"
+    },
+    {
+      "item_id": "RES_CB_12",
+      "cluster_id": "MATH_COMBINATORICS",
+      "behavior_ids": [
+        "M12"
+      ],
+      "family_id": "FAM_ADJ_COLOR",
+      "variant_root": "V_CB_3STRIP_3COLORS",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "把排成一排的 3 块风旗涂色，可选红/黄/蓝 3 色，要求相邻两块颜色不同（两端允许同色），共有几种涂法？",
+      "choices": [
+        "12 种（3 × 2 × 2）",
+        "6 种（3 × 2 × 1）",
+        "27 种（3 × 3 × 3）"
+      ],
+      "answer_index": 0,
+      "light_hint": "第 1 块 3 选 1，第 2 块避开第 1 块有 2 选 1，第 3 块只需避开第 2 块有几选？",
+      "full_solution": "第 3 块只与第 2 块相邻，仍有 2 种选择，共 3×2×2=12 种。"
+    },
+    {
+      "item_id": "RES_ME_01",
+      "cluster_id": "SCI_MECH_ENERGY",
+      "behavior_ids": [
+        "S09"
+      ],
+      "family_id": "FAM_LEVER_BALANCE",
+      "variant_root": "V_ME_LEVER_6X2_EQ_4X3",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "均匀杠杆支点左侧 2 格挂着 6 千克石块，右侧 3 格应挂多重才能水平平衡？",
+      "choices": [
+        "4 千克（6×2 = 4×3）",
+        "6 千克",
+        "9 千克"
+      ],
+      "answer_index": 0,
+      "light_hint": "杠杆平衡满足「左侧力×力臂 = 右侧力×力臂」。",
+      "full_solution": "6 × 2 = 12，右侧力臂 3 格，故需 12 ÷ 3 = 4 千克。"
+    },
+    {
+      "item_id": "RES_ME_02",
+      "cluster_id": "SCI_MECH_ENERGY",
+      "behavior_ids": [
+        "S09"
+      ],
+      "family_id": "FAM_LEVER_EFFORT",
+      "variant_root": "V_ME_LEVER_SAVE_FORCE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "撬动重石块时，想用更小的力气，支点应该放得更靠近哪一边？",
+      "choices": [
+        "更靠近重石块（加长动力臂、缩短阻力臂）",
+        "更靠近手握的一端",
+        "放在正中间最省力"
+      ],
+      "answer_index": 0,
+      "light_hint": "动力臂比阻力臂越长，就越省力。",
+      "full_solution": "支点靠近重物能减小阻力臂、增大动力臂，从而省力。"
+    },
+    {
+      "item_id": "RES_ME_03",
+      "cluster_id": "SCI_MECH_ENERGY",
+      "behavior_ids": [
+        "S09"
+      ],
+      "family_id": "FAM_GEAR_DIR",
+      "variant_root": "V_ME_GEAR_3MESH_DIR",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "三个齿轮依次啮合排成一列（1 号咬 2 号，2 号咬 3 号）。当 1 号齿轮顺时针转时，3 号齿轮朝哪转？",
+      "choices": [
+        "顺时针（与 1 号同向）",
+        "逆时针",
+        "卡死不动"
+      ],
+      "answer_index": 0,
+      "light_hint": "相邻啮合的两个齿轮转向相反，数两次相反会变成什么方向？",
+      "full_solution": "1 号顺时针 → 2 号逆时针 → 3 号顺时针。"
+    },
+    {
+      "item_id": "RES_ME_04",
+      "cluster_id": "SCI_MECH_ENERGY",
+      "behavior_ids": [
+        "S09"
+      ],
+      "family_id": "FAM_GEAR_RATIO",
+      "variant_root": "V_ME_GEAR_24_8_TURNS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "24 齿大齿轮与 8 齿小齿轮直接啮合，大齿轮转 1 圈时，小齿轮转几圈？",
+      "choices": [
+        "3 圈（24 ÷ 8）",
+        "1 圈",
+        "1/3 圈"
+      ],
+      "answer_index": 0,
+      "light_hint": "啮合时两个齿轮走过的总齿数必须相等。",
+      "full_solution": "大齿轮走 24 齿，小齿轮每圈 8 齿，故转 24÷8 = 3 圈。"
+    },
+    {
+      "item_id": "RES_ME_05",
+      "cluster_id": "SCI_MECH_ENERGY",
+      "behavior_ids": [
+        "S10"
+      ],
+      "family_id": "FAM_PULLEY_FIXED_MOV",
+      "variant_root": "V_ME_FIXED_PULLEY_ROLE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "灯塔顶部装了一个单独的「定滑轮」（滑轮轴固定不动）用来拉货，它的主要作用是什么？",
+      "choices": [
+        "改变拉力的方向（向下拉即可把重物往上提），不省力",
+        "能省一半力气",
+        "既省力又省距离"
+      ],
+      "answer_index": 0,
+      "light_hint": "想想升旗杆顶端的滑轮，绳子往下拉旗子往上走，拉力和旗重比怎样？",
+      "full_solution": "定滑轮相当于等臂杠杆，可改变施力方向但不省力。"
+    },
+    {
+      "item_id": "RES_ME_06",
+      "cluster_id": "SCI_MECH_ENERGY",
+      "behavior_ids": [
+        "S10"
+      ],
+      "family_id": "FAM_MOVABLE_PULLEY",
+      "variant_root": "V_ME_MOVABLE_PULLEY_DIST",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "忽略滑轮自重与摩擦，用一个动滑轮把重物竖直提起 2 米，拉绳的手省了一半力，但需要拉动绳子多少米？",
+      "choices": [
+        "4 米（省力必费距离，功守恒）",
+        "2 米",
+        "1 米"
+      ],
+      "answer_index": 0,
+      "light_hint": "机械不省功：拉力减半时，绳子拉过的长度会怎样变化？",
+      "full_solution": "动滑轮由两段绳承重，重物升 2 米需拉绳 2×2=4 米，体现省力费距离。"
+    },
+    {
+      "item_id": "RES_ME_07",
+      "cluster_id": "SCI_MECH_ENERGY",
+      "behavior_ids": [
+        "S10"
+      ],
+      "family_id": "FAM_INCLINED_PLANE",
+      "variant_root": "V_ME_RAMP_SLOPE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "把同一只木箱推上 2 米高的码头平台，坡面更平缓的长木板和陡峭的短木板相比有什么特点？",
+      "choices": [
+        "长缓木板更省力，但推行的距离更长",
+        "短陡木板更省力",
+        "两块木板用的推力完全一样"
+      ],
+      "answer_index": 0,
+      "light_hint": "盘山公路为什么要修成弯曲平缓的长坡？",
+      "full_solution": "斜面越平缓越省推力，但沿斜面行进的路程更长（总功不变）。"
+    },
+    {
+      "item_id": "RES_ME_08",
+      "cluster_id": "SCI_MECH_ENERGY",
+      "behavior_ids": [
+        "S10"
+      ],
+      "family_id": "FAM_SIPHON_HEAD",
+      "variant_root": "V_ME_SIPHON_HEIGHT",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "用满水的弯管做虹吸引水（RD01 跨层原理），要让水持续从甲池流向乙池，必须满足什么高度条件？",
+      "choices": [
+        "乙池出水口液面必须低于甲池水面",
+        "乙池出水口高于甲池也能流",
+        "只要管子够粗，两端同高就能猛流"
+      ],
+      "answer_index": 0,
+      "light_hint": "虹吸依靠重力势能差和大气压驱动，哪一端的水位必须更低？",
+      "full_solution": "虹吸持续流动需要出口低于进水液面，形成有效水位压差。"
+    },
+    {
+      "item_id": "RES_ME_09",
+      "cluster_id": "SCI_MECH_ENERGY",
+      "behavior_ids": [
+        "S10"
+      ],
+      "family_id": "FAM_PENDULUM_PERIOD",
+      "variant_root": "V_ME_PENDULUM_LENGTH",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "星盘摆锤鼠发现两根单摆摆动快慢不同。在小摆角下，决定单摆摆动周期（来回一次时间）的主要因素是？",
+      "choices": [
+        "摆绳的长度（绳越长摆得越慢）",
+        "摆锤的质量越重摆得越快",
+        "摆锤的颜色"
+      ],
+      "answer_index": 0,
+      "light_hint": "用伽利略单摆对照实验想想：改变重量还是改变绳长会明显改变节拍？",
+      "full_solution": "小摆角下单摆周期主要由摆长决定，与摆锤质量基本无关。"
+    },
+    {
+      "item_id": "RES_ME_10",
+      "cluster_id": "SCI_MECH_ENERGY",
+      "behavior_ids": [
+        "S10"
+      ],
+      "family_id": "FAM_ENERGY_TRANSFORM",
+      "variant_root": "V_ME_WATERWHEEL_ENERGY",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "高处溪水落下推动水车转动并带动磨盘磨面，这一过程中主要的能量转化顺序是？",
+      "choices": [
+        "重力势能 → 动能 → 机械能",
+        "热能 → 光能",
+        "化学能直接凭空消失"
+      ],
+      "answer_index": 0,
+      "light_hint": "高处静止的水拥有什么能量？下落变快和推动水车又转化成什么能量？",
+      "full_solution": "高处水流具有重力势能，下落转为水流动能，再驱动水车做机械功。"
+    },
+    {
+      "item_id": "RES_ME_11",
+      "cluster_id": "SCI_MECH_ENERGY",
+      "behavior_ids": [
+        "S10"
+      ],
+      "family_id": "FAM_FRICTION_TRADE",
+      "variant_root": "V_ME_WHEEL_ROLL_SLIDE",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "运送沉重星锚石块时，在石块底部垫上滚木比直接在石地上拖省力得多，科学原因是什么？",
+      "choices": [
+        "滚动摩擦远小于滑动摩擦",
+        "石块变轻了一半",
+        "滚木消除了地球引力"
+      ],
+      "answer_index": 0,
+      "light_hint": "接触面从直接刮擦变成圆木滚动，阻力发生了什么变化？",
+      "full_solution": "垫滚木将滑动摩擦转为滚动摩擦，大幅减小前进阻力。"
+    },
+    {
+      "item_id": "RES_ME_12",
+      "cluster_id": "SCI_MECH_ENERGY",
+      "behavior_ids": [
+        "S10"
+      ],
+      "family_id": "FAM_CONSERVE_NO_PM",
+      "variant_root": "V_ME_NO_PERPETUAL_WHEEL",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "有人宣称造出一台「不用加水也不靠风，转起来就能永远带动磨盘做功」的永动水车，为什么它一定不可行？",
+      "choices": [
+        "违背能量守恒定律：摩擦损耗与对外做功会不断耗尽机械能",
+        "因为水车木头太轻了",
+        "只要多涂润滑油就真的能永远输出能量"
+      ],
+      "answer_index": 0,
+      "light_hint": "没有外部能量输入时，机械摩擦和磨面消耗的能量从哪里来？",
+      "full_solution": "能量既不会凭空产生也不会凭空消失，对外做功且存在摩擦时无法无输入永动。"
+    }
+  ]
+}

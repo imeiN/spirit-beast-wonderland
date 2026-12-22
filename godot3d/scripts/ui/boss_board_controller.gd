@@ -127,7 +127,7 @@ func _ensure_built():
 	drawer_box.visible = false
 	vbox.add_child(drawer_box)
 	drawer_box.add_child(_lbl("已暂停节拍！选择出战灵兽组合或无灵兽模式：", INK, 17))
-	drawer_box.add_child(_btn("小队：星萤+绕绕(连携)", GOLD, INK, func(): _set_squad(["EC01", "EC14"]), Vector2(210, 52), 17))
+	drawer_box.add_child(_btn("匹配本战连携小队", GOLD, INK, _equip_stage_combo_squad, Vector2(210, 52), 17))
 	drawer_box.add_child(_btn("零灵兽（公用器械模式）", PAPER, INK, func(): _set_squad([]), Vector2(210, 52), 17))
 
 	# 3×4 可视交互棋盘网格
@@ -270,6 +270,16 @@ func _on_toggle_drawer():
 	engine.set_paused(next_open)
 	_refresh()
 
+func _equip_stage_combo_squad():
+	if engine == null:
+		return
+	var st: Dictionary = engine.current_stage()
+	var trigs: Array = st.get("combo_triggers", [])
+	var req: Array = ["EC01", "EC14"]
+	if not trigs.is_empty():
+		req = trigs[0].get("squad_req", ["EC01", "EC14"]).duplicate()
+	_set_squad(req)
+
 func _set_squad(squad_ids: Array):
 	if engine == null:
 		return
@@ -349,6 +359,7 @@ func _refresh():
 		b.add_theme_color_override("font_color", fg)
 		b.add_theme_stylebox_override("normal", _style_box(bg, 16, border))
 
+	var bid_short: String = str(engine.config.get("battle_id", "BG01")).split("_")[0]
 	hud_update_requested.emit({
-		"boss_beat_text": "BG01 · 阶段 %d · 第 %d 拍" % [engine.stage_index + 1, engine.beat]
+		"boss_beat_text": "%s · 阶段 %d · 第 %d 拍" % [bid_short, engine.stage_index + 1, engine.beat]
 	})

@@ -4,13 +4,24 @@ class_name StoryCampaignEngine
 # 规则：由 DagEvaluator 驱动前置开放与完成校验，支持 G06 / C22 双入口分支与 memory_choices 记忆回响。
 
 const STORY_PATH := "res://data/part2_vol1_story.json"
+const VOLUME_PATHS := {
+	"VOL1": "res://data/part2_vol1_story.json",
+	"VOL2": "res://data/part2_vol2_story.json"
+}
 const Dag = preload("res://scripts/core/dag_evaluator.gd")
 
+var volume_id: String = "VOL1"
 var data: Dictionary = {}
 var chapters: Array = []
 
 func _init(path: String = STORY_PATH):
 	load_story(path)
+
+func load_volume(vol_id: String) -> bool:
+	if not VOLUME_PATHS.has(vol_id):
+		return false
+	volume_id = vol_id
+	return load_story(str(VOLUME_PATHS[vol_id]))
 
 func load_story(path: String) -> bool:
 	if not FileAccess.file_exists(path):
@@ -19,6 +30,7 @@ func load_story(path: String) -> bool:
 	if not parsed is Dictionary or not parsed.has("chapters"):
 		return false
 	data = parsed
+	volume_id = str(parsed.get("volume_id", volume_id))
 	chapters = parsed.chapters
 	return true
 

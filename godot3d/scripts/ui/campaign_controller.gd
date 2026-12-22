@@ -95,11 +95,13 @@ func _ensure_built():
 	top.add_theme_constant_override("separation", 16)
 	vbox.add_child(top)
 
-	title_lbl = _lbl("第二部 第一卷 · 潮汐初信（WJ01–WJ06）", INK, 23)
+	title_lbl = _lbl("第二部 · 连续剧场与双螺旋任务链", INK, 22)
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title_lbl)
 
-	top.add_child(_btn("关闭剧场", INK, PAPER, close_campaign, Vector2(124, 52), 18))
+	top.add_child(_btn("第一卷 · 潮汐初信", SEA, GOLD, func(): switch_volume("VOL1"), Vector2(172, 52), 17))
+	top.add_child(_btn("第二卷 · 镜海回声", SEA, MINT, func(): switch_volume("VOL2"), Vector2(172, 52), 17))
+	top.add_child(_btn("关闭剧场", INK, PAPER, close_campaign, Vector2(118, 52), 18))
 
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -129,16 +131,21 @@ func _ensure_built():
 	status_lbl = _lbl("双螺旋连续剧情：支持 G06 后正式续接或 C22 后提前体验，自动回响第一部记忆抉择。", SEA, 17)
 	vbox.add_child(status_lbl)
 
-func open_campaign(book_ref):
+func open_campaign(book_ref, vol_id: String = "VOL1"):
 	_ensure_built()
 	if engine == null:
 		engine = CampaignScript.new()
 	book = book_ref
 	visible = true
+	switch_volume(vol_id)
+
+func switch_volume(vol_id: String):
+	if engine == null:
+		engine = CampaignScript.new()
+	engine.load_volume(vol_id)
 	var auto_claimed: Array = engine.sync_auto_claims(book)
 	if not auto_claimed.is_empty():
 		status_lbl.text = "已自动签收完成章节：%s · 当前星航职阶 %d" % [", ".join(auto_claimed), int(book.profile().adventure.star_rank)]
-	# 默认高亮首个未完成活跃章节
 	selected_idx = 0
 	for i in engine.chapters.size():
 		var st := engine.get_chapter_status(book, engine.chapters[i])

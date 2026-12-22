@@ -26,7 +26,16 @@ const VOLUME_MANIFEST := {
 			"res://data/reserved_p3_bank.json"
 		]
 	},
-	"vol2": {"pck": "vol2.pck", "budget_mb": 6.0, "resources": []},
+	"vol2": {
+		"pck": "vol2.pck",
+		"budget_mb": 6.0,
+		"resources": [
+			"res://data/part2_vol2_story.json",
+			"res://data/sanctuary_rd03.json",
+			"res://data/sanctuary_rd04.json",
+			"res://data/reserved_p4_bank.json"
+		]
+	},
 	"vol3": {"pck": "vol3.pck", "budget_mb": 6.0, "resources": []},
 	"vol4": {"pck": "vol4.pck", "budget_mb": 6.0, "resources": []}
 }

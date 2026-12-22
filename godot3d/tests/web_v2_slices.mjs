@@ -101,6 +101,44 @@ try {
   await wait(400);
   await expectJourney('探索');
 
+  // 5f. 第二部 Vol.2《镜海回声》六章剧场（右侧栏 x=722, y=314）
+  await openHandbook2();
+  await tap(722, 314);
+  await expectJourney('第二部Vol2剧场');
+  await t.keyboard.press('Escape');
+  await wait(400);
+  await expectJourney('探索');
+
+  // 5g. RD03 镜海折光棱镜塔（右侧栏 x=722, y=369，经纸船淡切进入后挂签暂离）
+  await openHandbook2();
+  await tap(722, 369);
+  await expectJourney('三层秘境RD03');
+  await tap(886, 176);
+  await expectJourney('探索');
+
+  // 5h. RD04 冰晶棋盘地宫（右侧栏 x=722, y=423，经纸船淡切进入后挂签暂离）
+  await openHandbook2();
+  await tap(722, 423);
+  await expectJourney('三层秘境RD04');
+  await tap(886, 176);
+  await expectJourney('探索');
+
+  // 5i. BG03 镜海折光水母 3x4 节拍棋盘（右侧栏 x=722, y=478）
+  await openHandbook2();
+  await tap(722, 478);
+  await expectJourney('节拍棋盘BG03');
+  await t.keyboard.press('Escape');
+  await wait(400);
+  await expectJourney('探索');
+
+  // 5j. BG04 冰晶重甲龟 3x4 节拍棋盘（右侧栏 x=722, y=532）
+  await openHandbook2();
+  await tap(722, 532);
+  await expectJourney('节拍棋盘BG04');
+  await t.keyboard.press('Escape');
+  await wait(400);
+  await expectJourney('探索');
+
   // 6. 切到手册 2.0 第 4 页签「成长天赋星图」并启动 P1 隔离盲测
   await openHandbook2();
   await tap(769, 50);

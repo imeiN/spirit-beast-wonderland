@@ -229,6 +229,11 @@ func _build_tab_voyage():
 	right_detail.add_child(_btn("▶ 第二部 Vol.1《潮汐初信》六章剧场（WJ01–06）", GOLD, INK, func(): vertical_slice_requested.emit("VOL1"), Vector2(360, 56), 18))
 	right_detail.add_child(_btn("RD02 · 季风风钟古塔（三层同余/欧拉秘境）", MINT, INK, func(): vertical_slice_requested.emit("RD02"), Vector2(360, 54), 18))
 	right_detail.add_child(_btn("BG02 · 季风鸣钟鸮（3×4 斜风节拍首领）", SEA, PAPER, func(): vertical_slice_requested.emit("BG02"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("▶ 第二部 Vol.2《镜海回声》六章剧场（WJ07–12）", GOLD, INK, func(): vertical_slice_requested.emit("VOL2"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("RD03 · 镜海折光棱镜塔（九珠天平/SECDED）", MINT, INK, func(): vertical_slice_requested.emit("RD03"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("RD04 · 冰晶棋盘地宫（黑白奇偶/哈密顿）", MINT, INK, func(): vertical_slice_requested.emit("RD04"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("BG03 · 镜海折光水母（3×4 三色折光）", SEA, PAPER, func(): vertical_slice_requested.emit("BG03"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("BG04 · 冰晶重甲龟（3×4 棋盘波纹）", SEA, PAPER, func(): vertical_slice_requested.emit("BG04"), Vector2(360, 54), 18))
 
 	right_detail.add_child(_lbl("当前可推进的并行线索（DAG 开放节点）", INK, 20))
 	var avail: Array = book.available_stages()
@@ -329,7 +334,7 @@ func _build_tab_craft():
 		var rec: Dictionary = profs_saved.get(pr_id, {"tier": 1, "works": []})
 		var tier_n: int = clampi(int(rec.get("tier", 1)), 1, 5)
 		right_detail.add_child(_lbl("• %s %s（%d阶 · 器械：%s）" % [pr_id, str(meta.name), tier_n, str(meta.tool)], SEA, 17))
-	right_detail.add_child(_btn("打开双职融合筹码工坊（CX01–CX04）", GOLD, INK, func(): vertical_slice_requested.emit("CX01"), Vector2(300, 54), 18))
+	right_detail.add_child(_btn("打开双职融合筹码工坊（CX01–CX08）", GOLD, INK, func(): vertical_slice_requested.emit("CX01"), Vector2(300, 54), 18))
 
 func _build_tab_growth():
 	var lv: int = book.level()
@@ -381,7 +386,11 @@ func _build_tab_growth():
 		["MATH_PROB_BAYES", "概率直觉与贝叶斯（12题盲测）"],
 		["MATH_OPT_LP", "多目标优化与筹码（12题盲测）"],
 		["LOG_COUNTEREXAMPLE", "反例构造与归谬（12题盲测）"],
-		["SCI_EARTH_ASTRO", "潮汐天象与水循环（12题盲测）"]
+		["SCI_EARTH_ASTRO", "潮汐天象与水循环（12题盲测）"],
+		["LOG_CODING_VERIFY", "校验编码与纠错定位（12题盲测）"],
+		["MATH_FRACTION_RATIO", "分数比例与等量代换（12题盲测）"],
+		["MATH_COMBINATORICS", "分类计数与枚举规划（12题盲测）"],
+		["SCI_MECH_ENERGY", "机械杠杆与能量传递（12题盲测）"]
 	]
 	for pair in p1_clusters:
 		var cid: String = pair[0]

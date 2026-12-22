@@ -16,6 +16,7 @@ signal closed(pact_formed: bool, beast_id: String)
 var engine: EcologyScript = null
 var book = null
 var built: bool = false
+var active_species_id: String = "EC09"
 
 var setup_a := {"color": "blue", "light": "bright", "humidity": "mist"}
 var setup_b := {"color": "white", "light": "dim", "humidity": "mist"} # 故意初始为双变量混淆，让孩子亲手修正！
@@ -23,6 +24,8 @@ var setup_b := {"color": "white", "light": "dim", "humidity": "mist"} # 故意�
 var step_lbl: Label
 var feedback_lbl: Label
 var content_box: VBoxContainer
+var ep01_btn: Button
+var ep02_btn: Button
 
 func _ready():
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -92,14 +95,18 @@ func _ensure_built():
 	sheet.add_child(vbox)
 
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 16)
+	top.add_theme_constant_override("separation", 12)
 	vbox.add_child(top)
 
-	step_lbl = _lbl("灵兽生态 · 四步观察缔约（EC09 棱镜蝶 · EP01）", INK, 23)
+	step_lbl = _lbl("灵兽生态 · 四步观察缔约（EC09 棱镜蝶 · EP01）", INK, 22)
 	step_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(step_lbl)
 
-	top.add_child(_btn("返回探索", INK, PAPER, _on_close, Vector2(124, 52), 18))
+	ep01_btn = _btn("EP01 棱镜蝶", GOLD, INK, func(): switch_species("EC09"), Vector2(142, 52), 16)
+	ep02_btn = _btn("EP02 盐晶螺", SEA, PAPER, func(): switch_species("EC34"), Vector2(142, 52), 16)
+	top.add_child(ep01_btn)
+	top.add_child(ep02_btn)
+	top.add_child(_btn("返回探索", INK, PAPER, _on_close, Vector2(116, 52), 17))
 
 	content_box = VBoxContainer.new()
 	content_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -109,13 +116,22 @@ func _ensure_built():
 	feedback_lbl = _lbl("", SEA, 19)
 	vbox.add_child(feedback_lbl)
 
-func open_observation(book_ref):
+func open_observation(book_ref, species_id: String = "EC09"):
 	_ensure_built()
 	book = book_ref
-	engine = EcologyScript.new()
-	setup_a = {"color": "blue", "light": "bright", "humidity": "mist"}
-	setup_b = {"color": "white", "light": "dim", "humidity": "mist"}
 	visible = true
+	switch_species(species_id)
+
+func switch_species(species_id: String):
+	active_species_id = "EC34" if species_id == "EC34" else "EC09"
+	if active_species_id == "EC34":
+		engine = EcologyScript.new(EcologyScript.SPEC_EC34)
+		setup_a = {"color": "salt", "light": "bright", "humidity": "mist"}
+		setup_b = {"color": "rock", "light": "dim", "humidity": "mist"} # 故意初始为双变量混淆（基质+光照）
+	else:
+		engine = EcologyScript.new(EcologyScript.SPEC_EC09)
+		setup_a = {"color": "blue", "light": "bright", "humidity": "mist"}
+		setup_b = {"color": "white", "light": "dim", "humidity": "mist"}
 	_refresh()
 
 func _on_close():
@@ -129,8 +145,16 @@ func _refresh():
 		c.queue_free()
 	if engine == null:
 		return
-	var names := ["① 潜行观察留痕", "② 单变量对照设邀（EP01）", "③ 习性边界核证（S14）", "④ 和平缔约入三槽小队"]
-	step_lbl.text = "EC09 棱镜蝶 · %s" % names[clampi(engine.step, 0, 3)]
+	var is_ep02: bool = (active_species_id == "EC34")
+	var ep_tag: String = "EP02" if is_ep02 else "EP01"
+	var sp_name: String = str(engine.spec.get("name", "棱镜蝶"))
+	if ep01_btn != null and ep02_btn != null:
+		ep01_btn.add_theme_stylebox_override("normal", _style_box(SEA if is_ep02 else GOLD, 16))
+		ep01_btn.add_theme_color_override("font_color", PAPER if is_ep02 else INK)
+		ep02_btn.add_theme_stylebox_override("normal", _style_box(GOLD if is_ep02 else SEA, 16))
+		ep02_btn.add_theme_color_override("font_color", INK if is_ep02 else PAPER)
+	var names := ["① 潜行观察留痕", "② 单变量对照设邀（%s）" % ep_tag, "③ 习性边界核证（S14）", "④ 和平缔约入三槽小队"]
+	step_lbl.text = "%s %s · %s" % [active_species_id, sp_name, names[clampi(engine.step, 0, 3)]]
 	feedback_lbl.text = engine.last_feedback
 
 	match engine.step:
@@ -146,15 +170,22 @@ func _refresh():
 				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				content_box.add_child(b)
 		EcologyScript.Step.DESIGN_EXPERIMENT:
-			content_box.add_child(_lbl("目标：设计两组公平对照实验，单独验证棱镜蝶是否偏好「蓝花」。提示：别让光照或湿度同时不同！", INK, 19))
+			var goal_txt := "目标：固定「盐晶石 + 微湿」，单独验证盐晶晶背螺是否需要「强光」。提示：先统一基质再对比光照！" if is_ep02 else "目标：设计两组公平对照实验，单独验证棱镜蝶是否偏好「蓝花」。提示：别让光照或湿度同时不同！"
+			content_box.add_child(_lbl(goal_txt, INK, 19))
 			var row_a := HBoxContainer.new()
 			row_a.add_theme_constant_override("separation", 16)
 			content_box.add_child(row_a)
 			row_a.add_child(_lbl("实验台 A：", INK, 19))
-			row_a.add_child(_btn("花色：" + ("蓝花" if setup_a.color == "blue" else "白花"), SEA, PAPER, func():
-				setup_a.color = "white" if setup_a.color == "blue" else "blue"
-				_refresh()
-			, Vector2(148, 52), 17))
+			if is_ep02:
+				row_a.add_child(_btn("基质：" + ("盐晶石" if setup_a.color == "salt" else "普通礁石"), SEA, PAPER, func():
+					setup_a.color = "rock" if setup_a.color == "salt" else "salt"
+					_refresh()
+				, Vector2(160, 52), 17))
+			else:
+				row_a.add_child(_btn("花色：" + ("蓝花" if setup_a.color == "blue" else "白花"), SEA, PAPER, func():
+					setup_a.color = "white" if setup_a.color == "blue" else "blue"
+					_refresh()
+				, Vector2(148, 52), 17))
 			row_a.add_child(_btn("光照：" + ("强光" if setup_a.light == "bright" else "阴凉"), SEA, PAPER, func():
 				setup_a.light = "dim" if setup_a.light == "bright" else "bright"
 				_refresh()
@@ -168,10 +199,16 @@ func _refresh():
 			row_b.add_theme_constant_override("separation", 16)
 			content_box.add_child(row_b)
 			row_b.add_child(_lbl("对照台 B：", INK, 19))
-			row_b.add_child(_btn("花色：" + ("蓝花" if setup_b.color == "blue" else "白花"), GOLD, INK, func():
-				setup_b.color = "white" if setup_b.color == "blue" else "blue"
-				_refresh()
-			, Vector2(148, 52), 17))
+			if is_ep02:
+				row_b.add_child(_btn("基质：" + ("盐晶石" if setup_b.color == "salt" else "普通礁石"), GOLD, INK, func():
+					setup_b.color = "rock" if setup_b.color == "salt" else "salt"
+					_refresh()
+				, Vector2(160, 52), 17))
+			else:
+				row_b.add_child(_btn("花色：" + ("蓝花" if setup_b.color == "blue" else "白花"), GOLD, INK, func():
+					setup_b.color = "white" if setup_b.color == "blue" else "blue"
+					_refresh()
+				, Vector2(148, 52), 17))
 			row_b.add_child(_btn("光照：" + ("强光" if setup_b.light == "bright" else "阴凉"), GOLD, INK, func():
 				setup_b.light = "dim" if setup_b.light == "bright" else "bright"
 				_refresh()
@@ -181,10 +218,10 @@ func _refresh():
 				_refresh()
 			, Vector2(148, 52), 17))
 
-			content_box.add_child(_btn("放置对照设邀台并观察棱镜蝶落点", MINT, INK, func():
+			content_box.add_child(_btn("放置对照设邀台并观察%s落点" % sp_name, MINT, INK, func():
 				engine.run_controlled_experiment(setup_a, setup_b)
 				_refresh()
-			, Vector2(340, 56), 19))
+			, Vector2(360, 56), 19))
 		EcologyScript.Step.VERIFY_HABIT:
 			content_box.add_child(_lbl("单变量对照完成！选择符合科学边界（S14）的观察结论以和平缔约：", INK, 19))
 			for hyp in engine.spec.hypotheses:
@@ -196,6 +233,6 @@ func _refresh():
 				hb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				content_box.add_child(hb)
 		EcologyScript.Step.PACT_FORMED:
-			content_box.add_child(_lbl("★ 缔约成功！EC09 棱镜蝶已加入你的生态伙伴图鉴，并自动编入三槽小队（EC01 星萤 + EC14 绕绕 + EC09 棱镜蝶）。", SEA, 21))
-			content_box.add_child(_lbl("无需任何抽卡或数值刷级，在秘境和 BG01 棋盘中可随时激活三槽连携！", INK, 18))
+			content_box.add_child(_lbl("★ 缔约成功！%s %s 已加入你的生态伙伴图鉴，并自动编入三槽小队。" % [active_species_id, sp_name], SEA, 21))
+			content_box.add_child(_lbl("无需任何抽卡或数值刷级，在秘境和 3×4 棋盘中可随时激活三槽连携！", INK, 18))
 			content_box.add_child(_btn("完成并返回探索", GOLD, INK, _on_close, Vector2(220, 56), 19))

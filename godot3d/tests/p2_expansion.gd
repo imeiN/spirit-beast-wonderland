@@ -63,7 +63,7 @@ func run():
 	assert(bool(we02_5.guaranteed_safe))
 
 	# 3. 职业专精 PR01-PR08 & 双职融合筹码工坊 CX01-CX04（零金币，8x+5y <= 36）
-	assert(ProfScript.PROFESSIONS.size() == 8 and ProfScript.FLAGSHIP_PROJECTS.size() == 4)
+	assert(ProfScript.PROFESSIONS.size() == 8 and ProfScript.FLAGSHIP_PROJECTS.size() >= 4)
 	scene.open_profession_workshop("CX01")
 	var ws = scene.profession_workshop_layer
 	assert(ws.visible)

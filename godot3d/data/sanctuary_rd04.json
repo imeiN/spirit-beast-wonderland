@@ -1,0 +1,46 @@
+{
+  "sanctuary_id": "RD04",
+  "title": "RD04 冰晶棋盘地宫（三层三室 · 黑白奇偶与 4×4 哈密顿回路）",
+  "floors": 3,
+  "floor_height_m": 5.0,
+  "rooms": [
+    {
+      "room_id": "RD04_R01",
+      "floor": 1,
+      "title": "一层 · 残角冰砖奇偶厅（MP04 黑白计数配平）",
+      "center": [0.0, 0.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "removed_cells": [[0, 0], [3, 3]], "parity_solved": false },
+      "edges": [
+        { "to": "RD04_R02", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "frost_lift_1_2", "door_pos": [5.2, 0.0, 0.0] }
+      ],
+      "signals": []
+    },
+    {
+      "room_id": "RD04_R02",
+      "floor": 2,
+      "title": "二层 · 4×4 蛇形冰廊回环厅（OM07 哈密顿回路）",
+      "center": [0.0, 5.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "cycle_verified": false, "path_len": 0 },
+      "edges": [
+        { "to": "RD04_R01", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "frost_lift_1_2", "door_pos": [5.2, 0.0, 0.0] },
+        { "to": "RD04_R03", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "frost_stair_2_3", "door_pos": [0.0, 0.0, -5.2] }
+      ],
+      "signals": []
+    },
+    {
+      "room_id": "RD04_R03",
+      "floor": 3,
+      "title": "三层 · 冰晶棋盘卷终星锚枢纽",
+      "center": [0.0, 10.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "anchor_lit": false },
+      "edges": [
+        { "to": "RD04_R02", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "frost_stair_2_3", "door_pos": [0.0, 0.0, 5.2] },
+        { "to": "RD04_R01", "kind": "one_way_chute", "bidirectional": false, "shortcut_id": "frost_chute_3_1", "door_pos": [-5.2, 0.0, 0.0] }
+      ],
+      "signals": []
+    }
+  ]
+}
