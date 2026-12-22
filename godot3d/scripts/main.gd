@@ -7,6 +7,8 @@ const GameRootScript=preload("res://scripts/core/game_root.gd")
 const InputArbiterScript=preload("res://scripts/core/input_arbiter.gd")
 const SanctuaryScript=preload("res://scripts/sanctuary/sanctuary_controller.gd")
 const BoardBattleScript=preload("res://scripts/core/board_battle_engine.gd")
+const PackLoaderScript=preload("res://scripts/core/pack_loader.gd")
+const TransitionScript=preload("res://scripts/ui/paper_boat_transition.gd")
 const HudScene=preload("res://ui/hud_layer.tscn")
 const HandbookScene=preload("res://ui/handbook_2.tscn")
 const WorkbenchScene=preload("res://ui/workbench_layer.tscn")
@@ -15,6 +17,7 @@ const SanctuaryPanelScene=preload("res://ui/sanctuary_panel_layer.tscn")
 const BlindAssessmentScene=preload("res://ui/blind_assessment_layer.tscn")
 const EcologyObserveScene=preload("res://ui/ecology_observe_layer.tscn")
 const ProfessionWorkshopScene=preload("res://ui/profession_workshop_layer.tscn")
+const CampaignScene=preload("res://ui/campaign_layer.tscn")
 const INK=Color("153c45")
 const SEA=Color("155d60")
 const PAPER=Color("fff9e6")
@@ -90,9 +93,13 @@ var sanctuary_panel_layer=null
 var blind_assessment_layer=null
 var ecology_observe_layer=null
 var profession_workshop_layer=null
+var campaign_layer=null
+var pack_loader=null
+var boat_transition=null
 var sanctuary_ctrl=null
 var board_battle=null
 var boss_waiting_workbench:bool=false
+var active_boss_id:String="BG01"
 var handbook_v2_button=null
 var active_preview_frame:Control=null
 var use_hud_v2:bool=false
@@ -162,6 +169,8 @@ func _setup_modular_v2():
 	add_child(game_root)
 	game_root.bind_book(book)
 	input_arbiter=InputArbiterScript.new()
+	pack_loader=PackLoaderScript.new()
+	pack_loader.mount_volume_pack("vol1")
 
 	ui_v2_layer=CanvasLayer.new()
 	ui_v2_layer.name="UiV2Layer"
@@ -183,7 +192,8 @@ func _setup_modular_v2():
 	hud_layer.sanctuary_bookmark_requested.connect(exit_sanctuary_with_bookmark)
 	hud_layer.sanctuary_floor_selected.connect(func(fl):
 		if sanctuary_ctrl!=null:
-			sanctuary_ctrl.enter_room("RD01_R0%d"%clampi(fl,1,3))
+			var prefix:String=sanctuary_ctrl.sanctuary_id
+			sanctuary_ctrl.enter_room("%s_R0%d"%[prefix,clampi(fl,1,3)])
 	)
 	hud_layer.boss_mode_toggled.connect(func(step_mode):
 		if board_battle!=null: board_battle.set_step_by_step(step_mode)
@@ -234,9 +244,11 @@ func _setup_modular_v2():
 
 	boss_board_layer=BossBoardScene.instantiate()
 	ui_v2_layer.add_child(boss_board_layer)
-	boss_board_layer.workbench_requested.connect(func(_wid):
+	boss_board_layer.workbench_requested.connect(func(wid):
 		boss_waiting_workbench=true
 		open_workbench()
+		if wid=="WB_WE02_DISPATCH" and workbench_layer:
+			workbench_layer.open_we02_tight_bound()
 	)
 	boss_board_layer.hud_update_requested.connect(func(snap):
 		if game_root: game_root.publish_hud_snapshot(snap)
@@ -279,6 +291,20 @@ func _setup_modular_v2():
 		_sync_input_arbiter_zones()
 	)
 
+	campaign_layer=CampaignScene.instantiate()
+	ui_v2_layer.add_child(campaign_layer)
+	campaign_layer.closed.connect(func():
+		if game_root: game_root.close_overlay()
+		if screen=="explore": _set_web_journey_tag("探索")
+		_sync_input_arbiter_zones()
+	)
+	campaign_layer.launch_slice_requested.connect(func(sid):
+		_on_vertical_slice_requested(sid)
+	)
+
+	boat_transition=TransitionScript.new()
+	ui_v2_layer.add_child(boat_transition)
+
 func _set_web_journey_tag(tag:String):
 	if OS.has_feature("web"):
 		var doc=JavaScriptBridge.get_interface("document")
@@ -298,6 +324,7 @@ func _sync_input_arbiter_zones():
 		or (blind_assessment_layer and blind_assessment_layer.visible)
 		or (ecology_observe_layer and ecology_observe_layer.visible)
 		or (profession_workshop_layer and profession_workshop_layer.visible)
+		or (campaign_layer and campaign_layer.visible)
 	)
 
 func enable_hud_v2(enabled:bool):
@@ -385,9 +412,20 @@ func open_profession_workshop(project_id:String="CX01"):
 	_set_web_journey_tag("双职筹码工坊")
 	_sync_input_arbiter_zones()
 
+func open_campaign_vol1():
+	if campaign_layer==null or game_root==null: return
+	_release_active_preview()
+	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"campaign":"VOL1"},true)
+	campaign_layer.open_campaign(book)
+	_set_web_journey_tag("第二部Vol1剧场")
+	_sync_input_arbiter_zones()
+
 func _on_vertical_slice_requested(slice_id:String):
-	handbook_2.close_handbook()
+	if handbook_2 and handbook_2.visible:
+		handbook_2.close_handbook()
 	match slice_id:
+		"VOL1":
+			open_campaign_vol1()
 		"WE01":
 			open_workbench()
 		"WE02":
@@ -395,8 +433,12 @@ func _on_vertical_slice_requested(slice_id:String):
 			if workbench_layer: workbench_layer.open_we02_tight_bound()
 		"RD01":
 			enter_sanctuary_slice("RD01")
+		"RD02":
+			enter_sanctuary_slice("RD02")
 		"BG01":
 			enter_boss_board_slice("BG01")
+		"BG02":
+			enter_boss_board_slice("BG02")
 		"EP01":
 			open_ecology_observe()
 		"CX01":
@@ -405,32 +447,41 @@ func _on_vertical_slice_requested(slice_id:String):
 			open_workbench()
 
 func enter_sanctuary_slice(sanctuary_id:String="RD01"):
-	if sanctuary_ctrl!=null and is_instance_valid(sanctuary_ctrl):
-		sanctuary_ctrl.restore_camera(cam)
-		sanctuary_ctrl.restore_outdoor_vegetation()
-		sanctuary_ctrl.queue_free()
-	sanctuary_ctrl=SanctuaryScript.new()
-	sanctuary_ctrl.name="Sanctuary_"+sanctuary_id
-	add_child(sanctuary_ctrl)
-	var bmk:Dictionary=book.get_sanctuary_bookmark(sanctuary_id)
-	sanctuary_ctrl.setup("res://data/sanctuary_rd01.json",self,bmk,selected,book.state.hat)
-	sanctuary_ctrl.activate_camera(cam)
-	sanctuary_ctrl.room_changed.connect(func(rid,fl):
-		if game_root:
-			game_root.publish_hud_snapshot({"sanctuary_floor":fl,"info_text":"室内三层秘境 · "+rid})
-	)
-	sanctuary_ctrl.proxy_reading_updated.connect(func(txt,_val):
-		if game_root:
-			game_root.publish_hud_snapshot({"proxy_reading":txt})
-	)
-	var outdoor_pose:Dictionary={"pos":[pos.x,pos.y,pos.z],"yaw":yaw,"heading":heading}
-	game_root.enter_sanctuary(sanctuary_id,outdoor_pose,sanctuary_ctrl.export_bookmark())
-	if ui: ui.visible=false
-	if hud_layer: hud_layer.visible=true
-	if sanctuary_panel_layer: sanctuary_panel_layer.bind_sanctuary(sanctuary_ctrl)
-	game_root.publish_hud_snapshot({"sanctuary_floor":sanctuary_ctrl.current_floor(),"info_text":"已进入 RD01 三层秘境，右上剖面卡可挂签暂离"})
-	_set_web_journey_tag("三层秘境RD01")
-	_sync_input_arbiter_zones()
+	var dsl_path:String="res://data/sanctuary_%s.json"%sanctuary_id.to_lower()
+	if pack_loader!=null:
+		pack_loader.mount_volume_pack("vol1")
+		pack_loader.preload_scene_async([dsl_path])
+	var do_enter:=func():
+		if sanctuary_ctrl!=null and is_instance_valid(sanctuary_ctrl):
+			sanctuary_ctrl.restore_camera(cam)
+			sanctuary_ctrl.restore_outdoor_vegetation()
+			sanctuary_ctrl.queue_free()
+		sanctuary_ctrl=SanctuaryScript.new()
+		sanctuary_ctrl.name="Sanctuary_"+sanctuary_id
+		add_child(sanctuary_ctrl)
+		var bmk:Dictionary=book.get_sanctuary_bookmark(sanctuary_id)
+		sanctuary_ctrl.setup(dsl_path,self,bmk,selected,book.state.hat)
+		sanctuary_ctrl.activate_camera(cam)
+		sanctuary_ctrl.room_changed.connect(func(rid,fl):
+			if game_root:
+				game_root.publish_hud_snapshot({"sanctuary_floor":fl,"info_text":"室内三层秘境 · "+rid})
+		)
+		sanctuary_ctrl.proxy_reading_updated.connect(func(txt,_val):
+			if game_root:
+				game_root.publish_hud_snapshot({"proxy_reading":txt})
+		)
+		var outdoor_pose:Dictionary={"pos":[pos.x,pos.y,pos.z],"yaw":yaw,"heading":heading}
+		game_root.enter_sanctuary(sanctuary_id,outdoor_pose,sanctuary_ctrl.export_bookmark())
+		if ui: ui.visible=false
+		if hud_layer: hud_layer.visible=true
+		if sanctuary_panel_layer: sanctuary_panel_layer.bind_sanctuary(sanctuary_ctrl)
+		game_root.publish_hud_snapshot({"sanctuary_floor":sanctuary_ctrl.current_floor(),"info_text":"已进入 %s 三层秘境，右上剖面卡可挂签暂离"%sanctuary_id})
+		_set_web_journey_tag("三层秘境"+sanctuary_id)
+		_sync_input_arbiter_zones()
+	if boat_transition!=null:
+		boat_transition.play_transition("正在驶入 %s 三层秘境……"%sanctuary_id,do_enter,bool(book.accessibility().get("reduced_motion",false)))
+	else:
+		do_enter.call()
 
 func exit_sanctuary_with_bookmark():
 	if sanctuary_ctrl==null or not is_instance_valid(sanctuary_ctrl): return
@@ -450,22 +501,24 @@ func exit_sanctuary_with_bookmark():
 	if screen=="explore": _set_web_journey_tag("探索")
 	_sync_input_arbiter_zones()
 
-func enter_boss_board_slice(_boss_id:String="BG01"):
+func enter_boss_board_slice(boss_id:String="BG01"):
+	active_boss_id=boss_id
 	var squad:Array=book.profile().ecology.get("active_squad",[])
 	var step_mode:bool=bool(book.accessibility().get("step_by_step_boss",true))
-	board_battle=BoardBattleScript.new(BoardBattleScript.PRESET_BG01_3X4,squad,step_mode)
+	var preset:Dictionary=BoardBattleScript.PRESET_BG02_3X4 if boss_id=="BG02" else BoardBattleScript.PRESET_BG01_3X4
+	board_battle=BoardBattleScript.new(preset,squad,step_mode)
 	boss_waiting_workbench=false
-	game_root.transition_to(GameRootScript.UiState.BOSS_BOARD,{"battle_id":"BG01"},true)
+	game_root.transition_to(GameRootScript.UiState.BOSS_BOARD,{"battle_id":boss_id},true)
 	if ui: ui.visible=false
 	if hud_layer: hud_layer.visible=false
 	if boss_board_layer: boss_board_layer.open_battle(board_battle)
-	_set_web_journey_tag("节拍棋盘BG01")
+	_set_web_journey_tag("节拍棋盘"+boss_id)
 	_sync_input_arbiter_zones()
 
 func _on_boss_board_closed(won:bool,_summary:Dictionary):
 	boss_waiting_workbench=false
 	if won:
-		book.grant_badge("BG01_CLEARED")
+		book.grant_badge(active_boss_id+"_CLEARED")
 		book.add_star_rank(1)
 		persist()
 	if game_root:
@@ -1240,6 +1293,8 @@ func _unhandled_input(e):
 					ecology_observe_layer._on_close()
 				elif profession_workshop_layer and profession_workshop_layer.visible:
 					profession_workshop_layer.close_workshop()
+				elif campaign_layer and campaign_layer.visible:
+					campaign_layer.close_campaign()
 				elif boss_board_layer and boss_board_layer.visible:
 					boss_board_layer._on_exit_pressed()
 				elif handbook_2 and handbook_2.visible:

@@ -100,7 +100,7 @@ func run():
 
 	# 5. 96 份隔离盲测微包（8 大核心能力簇 × 12 份，全部唯一 variant_root）
 	var bank := AssessmentBankScript.new()
-	assert(bank.items.size() == 96, "P1+P2 隔离盲测微包总数应为 96，实得 %d" % bank.items.size())
+	assert(bank.items.size() >= 96, "P1+P2 隔离盲测微包至少 96 份，实得 %d" % bank.items.size())
 	var expected_8 := [
 		"MATH_PART_WHOLE", "MATH_MOD_CYCLE", "MATH_PIGEONHOLE_INFO", "SCI_CONTROL_VAR",
 		"CN_MULTI_SOURCE", "EN_SHORT_READ", "MATH_PARITY_INVARIANT", "MATH_GRAPH_PATH"

@@ -5,7 +5,8 @@ class_name AssessmentBank
 
 const DEFAULT_PATHS := [
 	"res://data/reserved_p1_bank.json",
-	"res://data/reserved_p2_bank.json"
+	"res://data/reserved_p2_bank.json",
+	"res://data/reserved_p3_bank.json"
 ]
 
 var items: Array = []

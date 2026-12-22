@@ -69,6 +69,52 @@ const PRESET_BG01_3X4 := {
 	]
 }
 
+const PRESET_BG02_3X4 := {
+	"battle_id": "BG02_MONSOON_OWL",
+	"title": "BG02 季风鸣钟鸮 · 3×4 斜风节拍棋盘",
+	"rows": 3,
+	"cols": 4,
+	"beat_interval": 1.5,
+	"max_hearts": 5,
+	"stages": [
+		{
+			"stage": 1,
+			"name": "阶段一 · 季风斜向风带",
+			"goal_hits": 2,
+			"waves": [
+				[Vector2i(0, 0), Vector2i(1, 1), Vector2i(2, 2)],
+				[Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 3)],
+				[Vector2i(0, 3), Vector2i(1, 2), Vector2i(2, 1)]
+			],
+			"combo_triggers": [
+				{"id": "CB05_GEAR_MOD", "squad_req": ["EC19", "EC21"], "public_instrument_cell": Vector2i(2, 0)}
+			]
+		},
+		{
+			"stage": 2,
+			"name": "阶段二 · 双频回声风幕",
+			"goal_hits": 2,
+			"waves": [
+				[Vector2i(0, 0), Vector2i(0, 2), Vector2i(2, 0), Vector2i(2, 2)],
+				[Vector2i(0, 1), Vector2i(0, 3), Vector2i(2, 1), Vector2i(2, 3)]
+			],
+			"combo_triggers": [
+				{"id": "CB05_GEAR_MOD", "squad_req": ["EC19", "EC21"], "public_instrument_cell": Vector2i(1, 3)}
+			]
+		},
+		{
+			"stage": 3,
+			"name": "阶段三 · WE02 船运紧界反制",
+			"goal_hits": 1,
+			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
+			"core_workbench": "WB_WE02_DISPATCH",
+			"combo_triggers": [
+				{"id": "CB05_GEAR_MOD", "squad_req": ["EC19", "EC21"], "public_instrument_cell": Vector2i(0, 2)}
+			]
+		}
+	]
+}
+
 var config: Dictionary = {}
 var rows: int = 3
 var cols: int = 4

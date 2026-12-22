@@ -225,7 +225,12 @@ func _build_tab_voyage():
 	left_list.add_child(_btn("WE02 · 三潮 (3,5,7) 紧界反证", GOLD, INK, func(): vertical_slice_requested.emit("WE02"), Vector2(240, 56)))
 	left_list.add_child(_btn("CX01 · 双职融合筹码工坊", SEA, GOLD, func(): vertical_slice_requested.emit("CX01"), Vector2(240, 56)))
 
-	right_detail.add_child(_lbl("当前可推进的并行线索（DAG 开放节点）", INK, 22))
+	right_detail.add_child(_lbl("第二部 · 连续剧场与进阶试炼（不挤压左侧列表）", SEA, 21))
+	right_detail.add_child(_btn("▶ 第二部 Vol.1《潮汐初信》六章剧场（WJ01–06）", GOLD, INK, func(): vertical_slice_requested.emit("VOL1"), Vector2(360, 56), 18))
+	right_detail.add_child(_btn("RD02 · 季风风钟古塔（三层同余/欧拉秘境）", MINT, INK, func(): vertical_slice_requested.emit("RD02"), Vector2(360, 54), 18))
+	right_detail.add_child(_btn("BG02 · 季风鸣钟鸮（3×4 斜风节拍首领）", SEA, PAPER, func(): vertical_slice_requested.emit("BG02"), Vector2(360, 54), 18))
+
+	right_detail.add_child(_lbl("当前可推进的并行线索（DAG 开放节点）", INK, 20))
 	var avail: Array = book.available_stages()
 	if avail.is_empty():
 		right_detail.add_child(_lbl("本章全部 22 项主线已完成！可前往星图或开启第二部远征。", SEA, 19))
@@ -372,7 +377,11 @@ func _build_tab_growth():
 		["CN_MULTI_SOURCE", "语文多源文本核证（12题盲测）"],
 		["EN_SHORT_READ", "英语短文信息对照（12题盲测）"],
 		["MATH_PARITY_INVARIANT", "奇偶性与不变量（12题盲测）"],
-		["MATH_GRAPH_PATH", "图论路径与一笔画（12题盲测）"]
+		["MATH_GRAPH_PATH", "图论路径与一笔画（12题盲测）"],
+		["MATH_PROB_BAYES", "概率直觉与贝叶斯（12题盲测）"],
+		["MATH_OPT_LP", "多目标优化与筹码（12题盲测）"],
+		["LOG_COUNTEREXAMPLE", "反例构造与归谬（12题盲测）"],
+		["SCI_EARTH_ASTRO", "潮汐天象与水循环（12题盲测）"]
 	]
 	for pair in p1_clusters:
 		var cid: String = pair[0]

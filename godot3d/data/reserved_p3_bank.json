@@ -1,0 +1,1357 @@
+{
+  "bank_version": 3,
+  "exposure_scope": "blind_reserved",
+  "clusters": [
+    "MATH_PROB_BAYES",
+    "MATH_OPT_LP",
+    "LOG_COUNTEREXAMPLE",
+    "SCI_EARTH_ASTRO"
+  ],
+  "total_items": 48,
+  "items": [
+    {
+      "item_id": "RES_PB_01",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "M13",
+        "EP07"
+      ],
+      "family_id": "FAM_PROB_BASIC",
+      "variant_root": "V_PB_BAG_3_1",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "布袋里有 3 颗蓝珠和 1 颗红珠，闭眼摸 1 颗，摸到蓝珠和红珠哪种可能性更大？",
+      "choices": [
+        "蓝珠可能性更大（3/4 > 1/4）",
+        "一样大",
+        "红珠可能性更大"
+      ],
+      "answer_index": 0,
+      "light_hint": "比较袋子里蓝珠和红珠的数量占比。",
+      "full_solution": "蓝珠占 3/4，红珠占 1/4，摸到蓝珠可能性更大。"
+    },
+    {
+      "item_id": "RES_PB_02",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "M13",
+        "EP07"
+      ],
+      "family_id": "FAM_PROB_FAIR",
+      "variant_root": "V_PB_COIN_MEM",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "均匀硬币连续 4 次都掷出正面，第 5 次掷出正面的概率是多少？",
+      "choices": [
+        "仍是 1/2（硬币没有记忆）",
+        "一定变成反面（0）",
+        "高于 90%"
+      ],
+      "answer_index": 0,
+      "light_hint": "每次独立掷硬币，硬币记得前几次结果吗？",
+      "full_solution": "独立事件互不影响，第 5 次正面概率仍为 1/2。"
+    },
+    {
+      "item_id": "RES_PB_03",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "M13",
+        "EP08"
+      ],
+      "family_id": "FAM_BAYES_BASE",
+      "variant_root": "V_PB_12POOL_REV",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "12 处礁池里只有 2 处是稀有星尾池（10 处普通池）。某探测仪对星尾池每次必响（2 处全响），对普通池有 3/10 误报（3 处误响）。现在仪器响了，该池真是星尾池的概率是？",
+      "choices": [
+        "2 / 5（2 个真响 ÷ 共 5 个响池）",
+        "100% 一定是星尾池",
+        "1 / 2"
+      ],
+      "answer_index": 0,
+      "light_hint": "把 12 个池全列出来：真响 2 处，误响 3 处，响的池子一共几处？",
+      "full_solution": "共 2+3=5 处会响，其中仅 2 处为真，故后验概率 2/5（40%），体现基率逆转！"
+    },
+    {
+      "item_id": "RES_PB_04",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "M13",
+        "EP08"
+      ],
+      "family_id": "FAM_BAYES_UPDATE",
+      "variant_root": "V_PB_BOX_CLUE",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "甲箱有 2 蓝 0 白，乙箱有 1 蓝 1 白。随机选一箱摸出 1 颗蓝珠，此时更有可能选的是哪一箱？",
+      "choices": [
+        "甲箱（在甲箱摸蓝概率 1，乙箱仅 1/2，贝叶斯比 2:1）",
+        "乙箱",
+        "两箱后验概率完全一样"
+      ],
+      "answer_index": 0,
+      "light_hint": "想想两箱里分别有几颗蓝珠可供摸出？",
+      "full_solution": "总共 3 颗蓝珠，2 颗在甲箱、1 颗在乙箱，故来自甲箱的概率为 2/3。"
+    },
+    {
+      "item_id": "RES_PB_05",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "M13",
+        "EP07"
+      ],
+      "family_id": "FAM_PROB_SAMPLE",
+      "variant_root": "V_PB_TWO_DICE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "同时掷两枚普通 6 面骰子，点数之和为 7 与点数之和为 12，哪一个更容易出现？",
+      "choices": [
+        "和为 7 更容易（6 种组合 vs 1 种组合）",
+        "和为 12 更容易",
+        "一样容易"
+      ],
+      "answer_index": 0,
+      "light_hint": "数数凑成 7 有几对，凑成 12 只有 (6,6) 几对？",
+      "full_solution": "7 有 6 种组合 (1+6..6+1)，12 仅 1 种 (6+6)。"
+    },
+    {
+      "item_id": "RES_PB_06",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "M13",
+        "EP08"
+      ],
+      "family_id": "FAM_PROB_COMPLEMENT",
+      "variant_root": "V_PB_ATLEAST_1",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "连续掷 2 次硬币，至少出现一次正面的概率是多少？",
+      "choices": [
+        "3 / 4（去掉全反面的 1/4）",
+        "1 / 2",
+        "1 / 4"
+      ],
+      "answer_index": 0,
+      "light_hint": "列出 4 种等可能结果：正正、正反、反正、反反。",
+      "full_solution": "4 种里只有“反反”不满足，故为 3/4。"
+    },
+    {
+      "item_id": "RES_PB_07",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "M13",
+        "EP08"
+      ],
+      "family_id": "FAM_BAYES_SECOND",
+      "variant_root": "V_PB_TWO_TESTS",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "在 12 池贝叶斯探测中，如果换用另一个独立传感器再测一次又响了，真星尾池的后验概率会怎么变化？",
+      "choices": [
+        "显著升高（独立正证据叠加拉高似然比）",
+        "保持 2/5 不变",
+        "反而降低"
+      ],
+      "answer_index": 0,
+      "light_hint": "普通池连续两次同时误报的概率会大幅缩小。",
+      "full_solution": "独立复测大幅压低假阳性比例，使后验概率明显升高。"
+    },
+    {
+      "item_id": "RES_PB_08",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "M13",
+        "EP07"
+      ],
+      "family_id": "FAM_PROB_NO_REPLACE",
+      "variant_root": "V_PB_DRAW_TWO",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "盒子里有 2 颗金橡果和 1 颗木橡果，先摸出 1 颗金橡果不放回，再摸 1 颗还是金橡果的概率是？",
+      "choices": [
+        "1 / 2（剩下 1 金 1 木）",
+        "2 / 3",
+        "1 / 3"
+      ],
+      "answer_index": 0,
+      "light_hint": "摸走 1 颗金橡果不放回后，盒子里还剩什么？",
+      "full_solution": "剩余 1 金 1 木，第二次摸金概率为 1/2。"
+    },
+    {
+      "item_id": "RES_PB_09",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "M13",
+        "EP07"
+      ],
+      "family_id": "FAM_PROB_EXPECTED",
+      "variant_root": "V_PB_SPINNER_EV",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "一个转盘一半写 2 分、一半写 6 分，反复转很多次后，每次平均大约得几分？",
+      "choices": [
+        "4 分",
+        "2 分",
+        "6 分"
+      ],
+      "answer_index": 0,
+      "light_hint": "把 2 分和 6 分按各自占比 1/2 求平均。",
+      "full_solution": "0.5×2 + 0.5×6 = 4 分。"
+    },
+    {
+      "item_id": "RES_PB_10",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "M13",
+        "EP08"
+      ],
+      "family_id": "FAM_PROB_SURE",
+      "variant_root": "V_PB_CERTAIN_0",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "袋子里全是白贝壳，闭眼摸出黑贝壳的概率是？",
+      "choices": [
+        "0（不可能事件）",
+        "1 / 2",
+        "1"
+      ],
+      "answer_index": 0,
+      "light_hint": "袋子里有黑贝壳吗？",
+      "full_solution": "没有黑贝壳，概率为 0。"
+    },
+    {
+      "item_id": "RES_PB_11",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "M13",
+        "EP08"
+      ],
+      "family_id": "FAM_BAYES_BASE",
+      "variant_root": "V_PB_BASE_RATE_2",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "100 艘船中只有 1 艘漏水。检漏仪对漏水船 100% 报警，对好船有 10% 误报（约 10 艘）。若报警响了，最接近真实漏水的比例是？",
+      "choices": [
+        "约 1 / 11（1 艘真漏 ÷ 约 11 艘报警）",
+        "90%",
+        "100%"
+      ],
+      "answer_index": 0,
+      "light_hint": "算算真报警 1 艘，误报警大约几艘？",
+      "full_solution": "1 真 + ~10 误 ≈ 11 次报警，真漏水约占 1/11。"
+    },
+    {
+      "item_id": "RES_PB_12",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "M13",
+        "EP07"
+      ],
+      "family_id": "FAM_PROB_SMALL_N",
+      "variant_root": "V_PB_SAMPLE_SIZE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "想知道一枚异形贝壳掷出正面朝上的真实概率，掷 5 次还是掷 100 次的结果更稳妥可靠？",
+      "choices": [
+        "掷 100 次更稳妥（样本量越大频率越接近概率）",
+        "掷 5 次更准",
+        "掷 1 次就够了"
+      ],
+      "answer_index": 0,
+      "light_hint": "次数太少容易受偶然波动影响。",
+      "full_solution": "大数定律：重复观测次数越多，统计频率越稳定。"
+    },
+    {
+      "item_id": "RES_LP_01",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "M14",
+        "OM01"
+      ],
+      "family_id": "FAM_LP_BUDGET",
+      "variant_root": "V_LP_8X5Y_36",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "总预算 36 筹，长程浮标 8 筹（覆域 3）、近岸标尺 5 筹（覆域 2），至少各造 1 座。下面哪组方案不超预算且覆域最大？",
+      "choices": [
+        "x=2, y=4（36 筹，覆域 14）",
+        "x=4, y=1（37 筹，超预算）",
+        "x=3, y=2（34 筹，覆域 13）"
+      ],
+      "answer_index": 0,
+      "light_hint": "先淘汰超过 36 筹的方案，再比较合法方案的 3x+2y。",
+      "full_solution": "x=2,y=4 恰好 36 筹且覆域 14，优于 (3,2) 的 13。"
+    },
+    {
+      "item_id": "RES_LP_02",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "M14",
+        "OM02"
+      ],
+      "family_id": "FAM_LP_UNIT_RATE",
+      "variant_root": "V_LP_RATIO_CMP",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "甲方案每 5 筹得 2 覆域，乙方案每 8 筹得 3 覆域。从单筹性价比看哪一个更高？",
+      "choices": [
+        "甲方案更高（2/5 = 0.40 > 3/8 = 0.375）",
+        "乙方案更高",
+        "两者完全一样"
+      ],
+      "answer_index": 0,
+      "light_hint": "通分比较 2/5 和 3/8：16/40 vs 15/40！",
+      "full_solution": "2/5 = 16/40 > 15/40 = 3/8，甲方案性价比更高。"
+    },
+    {
+      "item_id": "RES_LP_03",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "M14",
+        "OM03"
+      ],
+      "family_id": "FAM_LP_PARETO",
+      "variant_root": "V_LP_DOMINATED",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "方案一：耗 20 筹、效益 12；方案二：耗 18 筹、效益 14；方案三：耗 22 筹、效益 16。哪一个方案被严格支配（绝不该选）？",
+      "choices": [
+        "方案一（比方案二花得更多、效益反而更低）",
+        "方案二",
+        "方案三"
+      ],
+      "answer_index": 0,
+      "light_hint": "看看哪一个方案在“省筹码”和“高效益”两个目标上都输给别人。",
+      "full_solution": "方案二 18<20 且 14>12，全面支配方案一。"
+    },
+    {
+      "item_id": "RES_LP_04",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "M14",
+        "OM04"
+      ],
+      "family_id": "FAM_LP_INTEGER",
+      "variant_root": "V_LP_INT_GAP",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "预算 20 筹，只能整箱购买 6 筹/箱的灯油，最多买几箱？剩几筹？",
+      "choices": [
+        "最多买 3 箱，剩 2 筹",
+        "买 3.33 箱",
+        "最多买 4 箱"
+      ],
+      "answer_index": 0,
+      "light_hint": "整数规划中物品不可拆零。",
+      "full_solution": "20 ÷ 6 = 3 余 2，整数最优解为 3 箱剩 2 筹。"
+    },
+    {
+      "item_id": "RES_LP_05",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "M14",
+        "OM05"
+      ],
+      "family_id": "FAM_LP_BOUND",
+      "variant_root": "V_LP_UPPER_PROOF",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "预算 ≤ 36 筹，任何方案单位筹码效益都不超过 0.4。据此能直接证明总效益上限不会超过多少？",
+      "choices": [
+        "不会超过 14（因为 36 × 0.4 = 14.4，效益为整数故 ≤ 14）",
+        "可以达到 18",
+        "不会超过 10"
+      ],
+      "answer_index": 0,
+      "light_hint": "用最大单筹效益 0.4 乘以总预算 36 筹！",
+      "full_solution": "对偶上界：36 × 0.4 = 14.4，故整数最优值 ≤ 14。"
+    },
+    {
+      "item_id": "RES_LP_06",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "M14",
+        "OM06"
+      ],
+      "family_id": "FAM_LP_DUAL_CONST",
+      "variant_root": "V_LP_TWO_RES",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "造船既受木板上限 10 块限制，又受时间上限 6 小时限制。每艘船需 2 块木板和 2 小时，最多能造几艘？",
+      "choices": [
+        "3 艘（时间是瓶颈：6÷2=3 < 10÷2=5）",
+        "5 艘",
+        "8 艘"
+      ],
+      "answer_index": 0,
+      "light_hint": "分别算出木板够造几艘、时间够造几艘，取较小值！",
+      "full_solution": "min(10/2, 6/2) = min(5, 3) = 3 艘。"
+    },
+    {
+      "item_id": "RES_LP_07",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "M14",
+        "OM07"
+      ],
+      "family_id": "FAM_LP_TRADEOFF",
+      "variant_root": "V_LP_FRONTIER",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "方案 A（安全 9 分、速度 5 分）与方案 B（安全 6 分、速度 9 分）相比，两者是什么关系？",
+      "choices": [
+        "互不支配的帕累托前沿选项，需按任务目标权衡",
+        "A 绝对优于 B",
+        "B 绝对优于 A"
+      ],
+      "answer_index": 0,
+      "light_hint": "A 更安全、B 更快，谁也没有在两项指标上同时压过对方。",
+      "full_solution": "各有一项更优，同属帕累托最优前沿。"
+    },
+    {
+      "item_id": "RES_LP_08",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "M14",
+        "OM08"
+      ],
+      "family_id": "FAM_LP_MIN_COST",
+      "variant_root": "V_LP_COVER_MIN",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "需要至少 10 格照明，大灯 7 筹照 6 格，小灯 4 筹照 3 格。最少花多少筹可以达标？",
+      "choices": [
+        "14 筹（两盏大灯照 12 格，比 1大+2小=15筹 或 4小=16筹更省）",
+        "15 筹",
+        "16 筹"
+      ],
+      "answer_index": 0,
+      "light_hint": "列举几种凑满 ≥10 格的组合比比总筹码。",
+      "full_solution": "2大=14筹(12格)，1大2小=15筹(12格)，4小=16筹(12格)，最少 14 筹。"
+    },
+    {
+      "item_id": "RES_LP_09",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "M14",
+        "OM01"
+      ],
+      "family_id": "FAM_LP_SCHEDULE",
+      "variant_root": "V_LP_PARALLEL",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "烧水需 5 分钟，洗杯子需 2 分钟，摆茶叶需 1 分钟（烧水期间可同时洗杯摆茶）。完成全部最少需几分钟？",
+      "choices": [
+        "5 分钟（并行安排）",
+        "8 分钟",
+        "6 分钟"
+      ],
+      "answer_index": 0,
+      "light_hint": "哪些任务可以在等水烧开时并行做？",
+      "full_solution": "洗杯 2 + 摆茶 1 = 3 ≤ 5 分钟，可全部并行在烧水期间完成，共 5 分钟。"
+    },
+    {
+      "item_id": "RES_LP_10",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "M14",
+        "OM02"
+      ],
+      "family_id": "FAM_LP_KNAPSACK",
+      "variant_root": "V_LP_PACK_10",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "小船载重上限 10 公斤，现有物品 A(6kg, 值 8)、B(5kg, 值 6)、C(5kg, 值 6)。选哪组价值最大？",
+      "choices": [
+        "选 B + C（总重 10kg，总值 12 > 选 A 的 8）",
+        "只选 A（总值 8）",
+        "三件全选"
+      ],
+      "answer_index": 0,
+      "light_hint": "只看单件最贵先拿 A 会剩 4kg 装不下 B 或 C，换个组合试试！",
+      "full_solution": "贪心拿 A 得 8，选 B+C 满载 10kg 得 12 更优。"
+    },
+    {
+      "item_id": "RES_LP_11",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "M14",
+        "OM03"
+      ],
+      "family_id": "FAM_LP_SLACK",
+      "variant_root": "V_LP_BOTTLENECK",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "某工单消耗木料 10/10 块、绳索 4/10 根。如果想提高产量，应该优先补充哪种物资？",
+      "choices": [
+        "优先补充木料（已耗尽的紧约束瓶颈）",
+        "优先补充绳索",
+        "两种效果完全相同"
+      ],
+      "answer_index": 0,
+      "light_hint": "绳索还富余 6 根，增加绳索能多造一件吗？",
+      "full_solution": "只有放宽紧约束（木料）才能提升最优产量。"
+    },
+    {
+      "item_id": "RES_LP_12",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "M14",
+        "OM04"
+      ],
+      "family_id": "FAM_LP_FEASIBLE",
+      "variant_root": "V_LP_EMPTY_SET",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "要求“至少造 3 座大浮标（每座 8 筹）”，但总预算只有 20 筹。这组约束的可行域是？",
+      "choices": [
+        "空集（3 × 8 = 24 > 20，无可行解）",
+        "有 1 个解",
+        "有无数个解"
+      ],
+      "answer_index": 0,
+      "light_hint": "先算最低要求至少要花多少筹。",
+      "full_solution": "最低花费 24 筹超出 20 筹预算，可行域为空。"
+    },
+    {
+      "item_id": "RES_CE_01",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "L01",
+        "L09"
+      ],
+      "family_id": "FAM_CE_DISPROVE",
+      "variant_root": "V_CE_PRIME_ODD",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "有人宣称“所有质数都是奇数”。举出哪一个反例就能立刻推翻这句话？",
+      "choices": [
+        "数字 2（2 是质数，但它是偶数）",
+        "数字 9",
+        "数字 7"
+      ],
+      "answer_index": 0,
+      "light_hint": "找一个既是质数又不是奇数的数。",
+      "full_solution": "2 仅能被 1 和 2 整除，是唯一的偶质数，单个反例即可推翻全称断言。"
+    },
+    {
+      "item_id": "RES_CE_02",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "L02",
+        "L10"
+      ],
+      "family_id": "FAM_CE_SINGLE",
+      "variant_root": "V_CE_FLY_BIRD",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "“所有鸟类都会飞。”推翻这条全称判断最少需要几个反例？",
+      "choices": [
+        "只需 1 个（例如企鹅或鸵鸟）",
+        "需要找到 100 种不会飞的鸟",
+        "无法推翻"
+      ],
+      "answer_index": 0,
+      "light_hint": "“所有”意味着绝无例外。",
+      "full_solution": "全称命题只需一个确凿反例即可证伪。"
+    },
+    {
+      "item_id": "RES_CE_03",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "L03",
+        "L11"
+      ],
+      "family_id": "FAM_CE_CONVERSE",
+      "variant_root": "V_CE_RAIN_WET",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "已知“下雨地面就会湿”。现在看见地面湿了，能断定“一定刚下过雨”吗？反例是什么？",
+      "choices": [
+        "不能；反例：可能是洒水车或浇花泼湿了地面",
+        "能，地面湿只可能是下雨",
+        "能，因为两句话等价"
+      ],
+      "answer_index": 0,
+      "light_hint": "想想还有什么其他原因也能让地面变湿？",
+      "full_solution": "原命题成立不代表逆命题成立，洒水泼水即为反例。"
+    },
+    {
+      "item_id": "RES_CE_04",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "L04",
+        "L12"
+      ],
+      "family_id": "FAM_CE_PARITY",
+      "variant_root": "V_CE_SQUARE_END",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "有人说“一个数只要个位是 3，乘自己以后个位一定也是 3”。最直接的反例是？",
+      "choices": [
+        "3 × 3 = 9（个位是 9 不是 3）",
+        "5 × 5 = 25",
+        "1 × 1 = 1"
+      ],
+      "answer_index": 0,
+      "light_hint": "拿最小的个位是 3 的数试算一下！",
+      "full_solution": "3×3=9 直接推翻命题。"
+    },
+    {
+      "item_id": "RES_CE_05",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "L05",
+        "L13"
+      ],
+      "family_id": "FAM_CE_GEOM",
+      "variant_root": "V_CE_PERIM_AREA",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "有人猜想“周长越大的长方形，面积一定越大”。下面哪组反例能推翻这个猜想？",
+      "choices": [
+        "长 5 宽 1（周长 12 面积 5）对比 长 3 宽 2（周长 10 面积 6）",
+        "长 4 宽 4 对比 长 2 宽 2",
+        "长 3 宽 3 对比 长 3 宽 3"
+      ],
+      "answer_index": 0,
+      "light_hint": "找一个细长条（周长大但面积小）和一个方正块（周长小但面积大）。",
+      "full_solution": "5×1 周长 12>10 但面积 5<6，构成精确反例。"
+    },
+    {
+      "item_id": "RES_CE_06",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "L06",
+        "L14"
+      ],
+      "family_id": "FAM_CE_NECESSARY",
+      "variant_root": "V_CE_DIV_6",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "有人说“能被 2 整除的数一定能被 6 整除”。举哪个反例最直接？",
+      "choices": [
+        "数字 4（能被 2 整除，但不能被 6 整除）",
+        "数字 12",
+        "数字 6"
+      ],
+      "answer_index": 0,
+      "light_hint": "找一个偶数但不是 6 的倍数。",
+      "full_solution": "4 是偶数却不能被 6 整除。"
+    },
+    {
+      "item_id": "RES_CE_07",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "L07",
+        "L15"
+      ],
+      "family_id": "FAM_CE_REDUCTIO",
+      "variant_root": "V_CE_MAX_NUM",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "用归谬法证明“不存在最大的自然数”：假设存在最大自然数 N，接下来怎样导出矛盾？",
+      "choices": [
+        "构造 N + 1，它仍是自然数且严格大于 N，与 N 最大矛盾",
+        "说明 N 是偶数",
+        "把 N 除以 2"
+      ],
+      "answer_index": 0,
+      "light_hint": "只要把假设的“最大数”再加 1 会发生什么？",
+      "full_solution": "N+1 > N 直接与“N 是最大自然数”矛盾。"
+    },
+    {
+      "item_id": "RES_CE_08",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "L08",
+        "L16"
+      ],
+      "family_id": "FAM_CE_PROOF_VS_EG",
+      "variant_root": "V_CE_TRY_3_NOT_PROOF",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "小狐狸试了 3 组灯塔相位都没找到暗窗，能因此直接宣称“所有相位组合都无解”吗？",
+      "choices": [
+        "不能，只试几组算部分排查；要证无解必须用不变量/穷举证明",
+        "能，试 3 次失败就是证明",
+        "能，只要猜对了就行"
+      ],
+      "answer_index": 0,
+      "light_hint": "区分“举反例推翻全称命题”和“证明所有情况都无解”。",
+      "full_solution": "局部试验不能替代全称无解证明，必须借助奇偶不变量或完备穷举。"
+    },
+    {
+      "item_id": "RES_CE_09",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "L09",
+        "L17"
+      ],
+      "family_id": "FAM_CE_GRAPH",
+      "variant_root": "V_CE_DEG_DISCON",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "“只要每个顶点度数都是偶数，图就一定能一笔画。”推翻这句话的精确反例是？",
+      "choices": [
+        "两个彼此分离不相连的三角形（全为 2 度偶点，却无法一笔画）",
+        "一个单独的正方形",
+        "一条线段"
+      ],
+      "answer_index": 0,
+      "light_hint": "想想欧拉定理被遗漏的“连通”前提！",
+      "full_solution": "两个孤立三角形满足全偶点但不连通，精确证伪。"
+    },
+    {
+      "item_id": "RES_CE_10",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "L10",
+        "L18"
+      ],
+      "family_id": "FAM_CE_MUL_BIG",
+      "variant_root": "V_CE_FRAC_MUL",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "有人说“一个正数乘以另一个正数，结果一定比原数大”。推翻它的反例是？",
+      "choices": [
+        "4 × 0.5 = 2（比 4 小）或 4 × 1 = 4",
+        "4 × 2 = 8",
+        "3 × 5 = 15"
+      ],
+      "answer_index": 0,
+      "light_hint": "试试乘以 1 或小于 1 的正小数（如 0.5）！",
+      "full_solution": "乘以小于等于 1 的正数不会变大，4×0.5=2 即为反例。"
+    },
+    {
+      "item_id": "RES_CE_11",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "L11",
+        "L19"
+      ],
+      "family_id": "FAM_CE_AVG",
+      "variant_root": "V_CE_AVG_OUTLIER",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "“平均水深 1 米的河，身高 1.2 米的小朋友走过去一定不会呛水。”反例是？",
+      "choices": [
+        "浅处 0.2 米、深坑处 1.8 米（平均仍是 1 米，但深坑超过 1.2 米）",
+        "河水处处都是 1 米",
+        "河水干涸了"
+      ],
+      "answer_index": 0,
+      "light_hint": "平均数会掩盖局部极端深坑。",
+      "full_solution": "均值 1 米不代表每处 ≤ 1 米，深坑 1.8 米即为反例。"
+    },
+    {
+      "item_id": "RES_CE_12",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "L12",
+        "L20"
+      ],
+      "family_id": "FAM_CE_DOUBLE_VAR",
+      "variant_root": "V_CE_CONFOUND_REFUTE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "面对“喝薄荷水能让人跑得更快，因为冠军赛前喝了薄荷水”的说法，最合理的逻辑质疑是？",
+      "choices": [
+        "缺少对照组与单变量隔离，冠军可能本来就训练得更快",
+        "薄荷水一定是蓝色的",
+        "冠军肯定撒谎了"
+      ],
+      "answer_index": 0,
+      "light_hint": "把相关性和单变量因果区分开。",
+      "full_solution": "仅凭个案相关不能确立因果，需对照实验排除混淆因素。"
+    },
+    {
+      "item_id": "RES_EA_01",
+      "cluster_id": "SCI_EARTH_ASTRO",
+      "behavior_ids": [
+        "S08",
+        "S09"
+      ],
+      "family_id": "FAM_EA_WATER_CYCLE",
+      "variant_root": "V_EA_EVAP_COND",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "湖面上的水晒太阳变成看不见的水蒸气升到高空，遇冷又凝成小水滴形成云。这两个过程依次叫？",
+      "choices": [
+        "蒸发 → 凝结",
+        "凝固 → 融化",
+        "降水 → 下渗"
+      ],
+      "answer_index": 0,
+      "light_hint": "液态变气态叫蒸发，气态遇冷变回小液滴叫凝结。",
+      "full_solution": "太阳加热蒸发成水蒸气，高空遇冷凝结成云滴。"
+    },
+    {
+      "item_id": "RES_EA_02",
+      "cluster_id": "SCI_EARTH_ASTRO",
+      "behavior_ids": [
+        "S08",
+        "S10"
+      ],
+      "family_id": "FAM_EA_TIDE_CAUSE",
+      "variant_root": "V_EA_MOON_TIDE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "地球海面每天规律出现的涨潮和退潮，最主要的引力来源是哪颗天体？",
+      "choices": [
+        "月球（以及太阳的协同引力）",
+        "北极星",
+        "火星"
+      ],
+      "answer_index": 0,
+      "light_hint": "离地球最近、引起潮汐最明显的天体是？",
+      "full_solution": "月球距地球最近，其引潮力是海面潮汐的主因。"
+    },
+    {
+      "item_id": "RES_EA_03",
+      "cluster_id": "SCI_EARTH_ASTRO",
+      "behavior_ids": [
+        "S09",
+        "S11"
+      ],
+      "family_id": "FAM_EA_DAY_NIGHT",
+      "variant_root": "V_EA_EARTH_SPIN",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "晨曦群岛每天经历清晨、白天、黄昏和夜晚交替，根本原因是？",
+      "choices": [
+        "地球不停地自西向东自转",
+        "太阳每天绕着海岛飞一圈",
+        "月亮挡住了太阳"
+      ],
+      "answer_index": 0,
+      "light_hint": "地球自身旋转使不同半球轮流面向太阳。",
+      "full_solution": "地球自转产生昼夜交替与太阳东升西落视觉。"
+    },
+    {
+      "item_id": "RES_EA_04",
+      "cluster_id": "SCI_EARTH_ASTRO",
+      "behavior_ids": [
+        "S09",
+        "S12"
+      ],
+      "family_id": "FAM_EA_SHADOW",
+      "variant_root": "V_EA_NOON_SHADOW",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "晴天里，灯塔在地面上的影子什么时候最短？",
+      "choices": [
+        "正午太阳升到最高处时",
+        "清晨日出时",
+        "傍晚日落时"
+      ],
+      "answer_index": 0,
+      "light_hint": "太阳高度角越大，物体影子越短。",
+      "full_solution": "正午太阳高度角最大，影子最短。"
+    },
+    {
+      "item_id": "RES_EA_05",
+      "cluster_id": "SCI_EARTH_ASTRO",
+      "behavior_ids": [
+        "S10",
+        "S13"
+      ],
+      "family_id": "FAM_EA_MOON_PHASE",
+      "variant_root": "V_EA_MOON_CYCLE",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "从一轮满月到下一次满月（一个朔望月），大约需要经过多少天？",
+      "choices": [
+        "约 29.5 天（近一个月）",
+        "正好 7 天",
+        "365 天"
+      ],
+      "answer_index": 0,
+      "light_hint": "农历每个月的月相变化周期大约是多少天？",
+      "full_solution": "朔望月周期约 29.53 天。"
+    },
+    {
+      "item_id": "RES_EA_06",
+      "cluster_id": "SCI_EARTH_ASTRO",
+      "behavior_ids": [
+        "S10",
+        "S14"
+      ],
+      "family_id": "FAM_EA_SPRING_TIDE",
+      "variant_root": "V_EA_SUN_MOON_LINE",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "农历初一（新月）和十五（满月）时，太阳、地球、月球大致排成一条直线，这时海面容易出现？",
+      "choices": [
+        "大潮（涨得更高、落得更低）",
+        "完全没有潮汐",
+        "海水倒流回天空"
+      ],
+      "answer_index": 0,
+      "light_hint": "太阳和月球的引潮力方向叠加在一起了！",
+      "full_solution": "日地月成一线时引力叠加形成大潮。"
+    },
+    {
+      "item_id": "RES_EA_07",
+      "cluster_id": "SCI_EARTH_ASTRO",
+      "behavior_ids": [
+        "S11",
+        "S15"
+      ],
+      "family_id": "FAM_EA_WATER_FLOW",
+      "variant_root": "V_EA_GRAVITY_FLOW",
+      "difficulty_level": "LV3",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "在没有水泵的情况下，连通水渠里的水总是从高水位流向低水位，推动水流的是？",
+      "choices": [
+        "重力与水位高度差",
+        "水的颜色",
+        "花瓣的香味"
+      ],
+      "answer_index": 0,
+      "light_hint": "水往低处流依靠什么力？",
+      "full_solution": "重力引起的高低水位势能差驱动自然流动。"
+    },
+    {
+      "item_id": "RES_EA_08",
+      "cluster_id": "SCI_EARTH_ASTRO",
+      "behavior_ids": [
+        "S11",
+        "S16"
+      ],
+      "family_id": "FAM_EA_SIPHON",
+      "variant_root": "V_EA_SIPHON_OUT",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "RD01 秘境的虹吸管把水箱的水翻过矮墙引出来，要想持续流淌，出口位置必须比水箱液面？",
+      "choices": [
+        "更低（且管内先充满水）",
+        "更高",
+        "位置无所谓"
+      ],
+      "answer_index": 0,
+      "light_hint": "虹吸依靠大气压与进出口液面高度差工作。",
+      "full_solution": "出口必须低于上游液面，形成净压差才能持续虹吸。"
+    },
+    {
+      "item_id": "RES_EA_09",
+      "cluster_id": "SCI_EARTH_ASTRO",
+      "behavior_ids": [
+        "S12",
+        "S17"
+      ],
+      "family_id": "FAM_EA_SHADE_EVAP",
+      "variant_root": "V_EA_EVAP_FACTORS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "森林引水关里，给薄荷加了遮阳棚后水分蒸发变慢了。下面哪项也能减慢水分蒸发？",
+      "choices": [
+        "降低温度、减少风吹或缩小水面暴露面积",
+        "把水面铺得更宽更大",
+        "放在烈日强风下"
+      ],
+      "answer_index": 0,
+      "light_hint": "想想晒衣服时怎样干得慢（和干得快相反）。",
+      "full_solution": "降温、避风、减小表面积都能降低蒸发速率。"
+    },
+    {
+      "item_id": "RES_EA_10",
+      "cluster_id": "SCI_EARTH_ASTRO",
+      "behavior_ids": [
+        "S12",
+        "S18"
+      ],
+      "family_id": "FAM_EA_COMPASS",
+      "variant_root": "V_EA_POLARIS",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "在北半球晴朗夜晚海上辨别北方，船员常寻找几乎静止不动的那颗星是？",
+      "choices": [
+        "北极星（位于小熊座尾部）",
+        "太阳",
+        "金星"
+      ],
+      "answer_index": 0,
+      "light_hint": "地轴北端几乎正对着哪颗亮星？",
+      "full_solution": "北极星接近北天极，是北半球夜航定向标志。"
+    },
+    {
+      "item_id": "RES_EA_11",
+      "cluster_id": "SCI_EARTH_ASTRO",
+      "behavior_ids": [
+        "S13",
+        "S19"
+      ],
+      "family_id": "FAM_EA_SEASONS",
+      "variant_root": "V_EA_EARTH_TILT",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "四时原野之所以有春夏秋冬四季更替，主要原因是？",
+      "choices": [
+        "地球带着倾斜的地轴绕太阳公转",
+        "地球有时离太阳特别远、有时撞到太阳",
+        "风车转得快慢不同"
+      ],
+      "answer_index": 0,
+      "light_hint": "地轴倾斜约 23.5°，导致太阳直射点在南北回归线间移动。",
+      "full_solution": "地轴倾斜加公转引起太阳高度与昼夜长短季节变化。"
+    },
+    {
+      "item_id": "RES_EA_12",
+      "cluster_id": "SCI_EARTH_ASTRO",
+      "behavior_ids": [
+        "S13",
+        "S20"
+      ],
+      "family_id": "FAM_EA_SOUND_ECHO",
+      "variant_root": "V_EA_ECHO_TIME",
+      "difficulty_level": "LV4",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研待盲审",
+      "prompt": "在暗廊发射声呐脉冲，声波打到石壁再反射回来。石壁越远，收到回声的时间会？",
+      "choices": [
+        "越长（声音往返走过的路程更远）",
+        "越短",
+        "永远是 0 秒"
+      ],
+      "answer_index": 0,
+      "light_hint": "距离 = 声速 × 往返时间 ÷ 2。",
+      "full_solution": "路程越长，声波往返耗时越长，借此可测距。"
+    }
+  ]
+}

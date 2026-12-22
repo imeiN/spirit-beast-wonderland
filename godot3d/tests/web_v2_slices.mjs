@@ -78,6 +78,29 @@ try {
   await wait(400);
   await expectJourney('探索');
 
+  // 5c. 第二部 Vol.1《潮汐初信》六章连续剧场（右侧栏顶部 x=722, y=150）
+  await openHandbook2();
+  await tap(722, 150);
+  await expectJourney('第二部Vol1剧场');
+  await t.keyboard.press('Escape');
+  await wait(400);
+  await expectJourney('探索');
+
+  // 5d. RD02 季风风钟古塔（右侧栏 x=722, y=206，经纸船淡切进入后挂签暂离）
+  await openHandbook2();
+  await tap(722, 206);
+  await expectJourney('三层秘境RD02');
+  await tap(886, 176);
+  await expectJourney('探索');
+
+  // 5e. BG02 季风鸣钟鸮 3x4 节拍棋盘（右侧栏 x=722, y=260）
+  await openHandbook2();
+  await tap(722, 260);
+  await expectJourney('节拍棋盘BG02');
+  await t.keyboard.press('Escape');
+  await wait(400);
+  await expectJourney('探索');
+
   // 6. 切到手册 2.0 第 4 页签「成长天赋星图」并启动 P1 隔离盲测
   await openHandbook2();
   await tap(769, 50);

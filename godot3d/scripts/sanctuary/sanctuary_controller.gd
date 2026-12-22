@@ -47,6 +47,7 @@ var r02_niche_meshes: Array = []
 var r04_balance_beam: MeshInstance3D = null
 var r05_mirror_disc: MeshInstance3D = null
 var r06_core_beacon: MeshInstance3D = null
+var rd02_bell_core: MeshInstance3D = null
 
 func setup(dsl_path: String = DEFAULT_DSL_PATH, outdoor_root: Node = null, saved_bookmark: Dictionary = {}, hero_id: String = "fox", hat_id: String = "none") -> bool:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(dsl_path))
@@ -254,6 +255,39 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 				"label": "共鸣启动古星锚核心枢机",
 				"local_pos": Vector3(0.0, 0.0, -0.4)
 			})
+		"RD02_R01":
+			_make_prop(r_root, Vector3(0.0, 1.0, -2.0), Vector3(2.2, 2.0, 0.8), Color("62c8d8"))
+			_register_interactable(rid, {
+				"id": "rd02_crt_dial",
+				"kind": "rd02_crt",
+				"label": "拨动风闸刻度（当前+1，寻找 t≡2(mod3), t≡1(mod4)）",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD02_R02":
+			for li in 5:
+				_make_prop(r_root, Vector3((li - 2) * 1.8, 1.1, -2.6), Vector3(0.75, 1.6, 0.75), Color("ffce68"))
+			_register_interactable(rid, {
+				"id": "rd02_parity_console",
+				"kind": "rd02_parity",
+				"label": "翻转一对风灯并检验奇偶不变量",
+				"local_pos": Vector3(0.0, 0.0, -0.6)
+			})
+		"RD02_R03":
+			_make_prop(r_root, Vector3(0.0, 0.8, -2.2), Vector3(3.6, 0.6, 2.0), Color("a4f4ce"))
+			_register_interactable(rid, {
+				"id": "rd02_euler_bridge",
+				"kind": "rd02_euler",
+				"label": "在两个奇点岛间架设风桥完成一笔画",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
+		"RD02_R04":
+			rd02_bell_core = _make_prop(r_root, Vector3(0.0, 1.8, -2.0), Vector3(1.6, 2.4, 1.6), Color("7b8c95"))
+			_register_interactable(rid, {
+				"id": "rd02_bell_hub",
+				"kind": "rd02_hub",
+				"label": "敲响季风风钟总枢纽",
+				"local_pos": Vector3(0.0, 0.0, -0.5)
+			})
 
 	return r_root
 
@@ -402,7 +436,109 @@ func trigger_nearby_interactable() -> Dictionary:
 			return align_r05_mirror()
 		"r06_core":
 			return activate_r06_core()
+		"rd02_crt":
+			var cur_t: int = int(room_states["RD02_R01"].get("dial_t", 1))
+			return solve_rd02_crt((cur_t % 12) + 1)
+		"rd02_parity":
+			return flip_rd02_lamp_pair(0, 1)
+		"rd02_euler":
+			return build_rd02_euler_bridge()
+		"rd02_hub":
+			return activate_rd02_hub()
 	return {"ok": false, "reason": "unknown_kind"}
+
+# RD02_R01 中国剩余定理同余风闸（t ≡ 2 mod 3 且 t ≡ 1 mod 4 -> 最小正解 t = 5）
+func solve_rd02_crt(t_val: int) -> Dictionary:
+	if not room_states.has("RD02_R01"):
+		return {"ok": false}
+	var st: Dictionary = room_states["RD02_R01"]
+	st.dial_t = clampi(t_val, 1, 12)
+	var ok: bool = (int(st.dial_t) % 3 == 2) and (int(st.dial_t) % 4 == 1)
+	st.crt_solved = ok
+	return {"ok": ok, "dial_t": st.dial_t, "mod3": st.dial_t % 3, "mod4": st.dial_t % 4}
+
+# RD02_R02 奇偶不变量灯厅（每次必须翻 2 盏灯 -> 亮灯数永远为偶数，5 盏全亮不可能，4 盏偶达标！）
+func flip_rd02_lamp_pair(i: int, j: int) -> Dictionary:
+	if not room_states.has("RD02_R02") or i == j or i < 0 or j < 0 or i >= 5 or j >= 5:
+		return {"ok": false}
+	var lamps: Array = room_states["RD02_R02"].lamps
+	lamps[i] = 1 - int(lamps[i])
+	lamps[j] = 1 - int(lamps[j])
+	var lit_count := 0
+	for v in lamps:
+		lit_count += int(v)
+	var solved := (lit_count == 4)
+	room_states["RD02_R02"].parity_solved = solved
+	return {"ok": true, "lamps": lamps.duplicate(), "lit_count": lit_count, "even_invariant": lit_count % 2 == 0, "solved": solved}
+
+# RD02_R03 连通图欧拉一笔画校验（严格校验连通前提 + 奇点个数 ∈ {0, 2}，落实 Round 13 MP06 修订！）
+static func evaluate_euler_graph(node_count: int, edges: Array) -> Dictionary:
+	var deg := []
+	var adj := []
+	for _i in node_count:
+		deg.append(0)
+		adj.append([])
+	for e in edges:
+		var u: int = int(e[0])
+		var v: int = int(e[1])
+		deg[u] += 1
+		deg[v] += 1
+		adj[u].append(v)
+		adj[v].append(u)
+	# BFS 检查所有有边顶点是否连通
+	var start := -1
+	for i in node_count:
+		if deg[i] > 0:
+			start = i
+			break
+	var visited := {}
+	if start >= 0:
+		var q := [start]
+		visited[start] = true
+		var h := 0
+		while h < q.size():
+			var u: int = int(q[h])
+			h += 1
+			for nb in adj[u]:
+				if not visited.has(nb):
+					visited[nb] = true
+					q.append(nb)
+	var connected := true
+	var odd_nodes := []
+	for i in node_count:
+		if deg[i] > 0 and not visited.has(i):
+			connected = false
+		if deg[i] % 2 == 1:
+			odd_nodes.append(i)
+	var has_euler_path := connected and (odd_nodes.size() == 0 or odd_nodes.size() == 2)
+	return {
+		"connected": connected,
+		"odd_nodes": odd_nodes,
+		"odd_count": odd_nodes.size(),
+		"has_euler_path": has_euler_path
+	}
+
+func build_rd02_euler_bridge() -> Dictionary:
+	if not room_states.has("RD02_R03"):
+		return {"ok": false}
+	# 原图 4 岛 7 桥（类似哥尼斯堡 4 奇点 [3,3,3,5]），在 0 和 1 两个奇点间加 1 座新桥后奇点降为 2！
+	var base_edges := [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3],[3,3]]
+	var before := evaluate_euler_graph(4, base_edges)
+	var after_edges := base_edges.duplicate(true)
+	after_edges.append([0, 1])
+	var after := evaluate_euler_graph(4, after_edges)
+	room_states["RD02_R03"].extra_bridge_added = true
+	room_states["RD02_R03"].euler_solved = bool(after.has_euler_path)
+	return {"ok": bool(after.has_euler_path), "before_odd": int(before.odd_count), "after_odd": int(after.odd_count), "connected": bool(after.connected)}
+
+func activate_rd02_hub() -> Dictionary:
+	var r1_ok: bool = bool(room_states.get("RD02_R01", {}).get("crt_solved", false))
+	var r3_ok: bool = bool(room_states.get("RD02_R03", {}).get("euler_solved", false))
+	if not r1_ok or not r3_ok:
+		return {"ok": false, "reason": "need_rd02_r01_and_r03", "r1_ok": r1_ok, "r3_ok": r3_ok}
+	room_states["RD02_R04"].bell_lit = true
+	_sync_3d_props()
+	return {"ok": true, "bell_lit": true}
 
 func move_via_edge(target_room_id: String) -> bool:
 	if not rooms_by_id.has(current_room_id):
@@ -492,6 +628,10 @@ func _sync_3d_props():
 		var lit6: bool = bool(room_states.get("RD01_R06", {}).get("harmonic_lit", false))
 		var bmat: StandardMaterial3D = r06_core_beacon.mesh.material
 		bmat.albedo_color = Color("ffce68") if lit6 else Color("7b8c95")
+	if rd02_bell_core != null and is_instance_valid(rd02_bell_core):
+		var lit_b: bool = bool(room_states.get("RD02_R04", {}).get("bell_lit", false))
+		var cmat: StandardMaterial3D = rd02_bell_core.mesh.material
+		cmat.albedo_color = Color("ffce68") if lit_b else Color("7b8c95")
 
 func set_r01_valve(valve_idx: int, value: int) -> Dictionary:
 	if not room_states.has("RD01_R01") or valve_idx < 0 or valve_idx >= 3:

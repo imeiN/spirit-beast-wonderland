@@ -293,6 +293,56 @@ func _refresh():
 					anchor_completed.emit(sanctuary.sanctuary_id)
 				_refresh()
 			, Vector2(260, 52), 17))
+		"RD02_R01":
+			var d_st: Dictionary = sanctuary.room_states["RD02_R01"]
+			var dt_v: int = int(d_st.get("dial_t", 1))
+			room_status_lbl.text = "同余风闸 t=%d（t mod 3=%d 需 2，t mod 4=%d 需 1）%s" % [dt_v, dt_v % 3, dt_v % 4, " ✓ 校准完成！" if bool(d_st.get("crt_solved", false)) else ""]
+			var r_d1 := HBoxContainer.new()
+			r_d1.add_theme_constant_override("separation", 16)
+			body_box.add_child(r_d1)
+			r_d1.add_child(_btn("刻度 -1", INK, PAPER, func():
+				sanctuary.solve_rd02_crt(maxi(1, dt_v - 1))
+				_refresh()
+			, Vector2(110, 52), 17))
+			r_d1.add_child(_btn("刻度 +1", GOLD, INK, func():
+				sanctuary.solve_rd02_crt(mini(12, dt_v + 1))
+				_refresh()
+			, Vector2(110, 52), 17))
+		"RD02_R02":
+			var p_st: Dictionary = sanctuary.room_states["RD02_R02"]
+			var lmps: Array = p_st.lamps
+			room_status_lbl.text = "奇偶风灯 %s（每次必翻 2 盏，亮灯数恒为偶数；点亮 4 盏即可过关）" % str(lmps)
+			var r_d2 := HBoxContainer.new()
+			r_d2.add_theme_constant_override("separation", 12)
+			body_box.add_child(r_d2)
+			r_d2.add_child(_btn("翻 (1,2) 灯", GOLD, INK, func():
+				sanctuary.flip_rd02_lamp_pair(0, 1)
+				_refresh()
+			, Vector2(126, 52), 16))
+			r_d2.add_child(_btn("翻 (3,4) 灯", MINT, INK, func():
+				sanctuary.flip_rd02_lamp_pair(2, 3)
+				_refresh()
+			, Vector2(126, 52), 16))
+		"RD02_R03":
+			var e_st: Dictionary = sanctuary.room_states["RD02_R03"]
+			var e_ok: bool = bool(e_st.get("euler_solved", false))
+			room_status_lbl.text = "欧拉风桥：4 岛原为 4 个奇点不可一笔画 · %s" % ("✓ 已在两奇点间架桥降至 2 奇点！" if e_ok else "需在两奇点间新修 1 座风桥")
+			body_box.add_child(_btn("在两奇点间架设风桥（4 奇点 → 2 奇点）", GOLD if not e_ok else MINT, INK, func():
+				sanctuary.build_rd02_euler_bridge()
+				_refresh()
+			, Vector2(320, 52), 17))
+		"RD02_R04":
+			var h_st: Dictionary = sanctuary.room_states["RD02_R04"]
+			var lit_h: bool = bool(h_st.get("bell_lit", false))
+			var ok1: bool = bool(sanctuary.room_states.get("RD02_R01", {}).get("crt_solved", false))
+			var ok3: bool = bool(sanctuary.room_states.get("RD02_R03", {}).get("euler_solved", false))
+			room_status_lbl.text = "季风风钟总枢纽：1F同余(%s) + 3F欧拉风桥(%s)" % ["✓" if ok1 else "待t=5", "✓" if ok3 else "待架桥"]
+			body_box.add_child(_btn("敲响季风风钟总枢纽" if not lit_h else "★ RD02 风钟已共鸣入网", GOLD if (ok1 and ok3) else Color("607679"), INK, func():
+				var res: Dictionary = sanctuary.activate_rd02_hub()
+				if bool(res.get("ok", false)):
+					anchor_completed.emit(sanctuary.sanctuary_id)
+				_refresh()
+			, Vector2(260, 52), 17))
 
 	# 跨层通道导航按钮（虹吸梯 / 旋梯 / 单向滑道 / 捷径梯 / 星桥）
 	for edge in rdef.get("edges", []):

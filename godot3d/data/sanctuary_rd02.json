@@ -1,0 +1,59 @@
+{
+  "sanctuary_id": "RD02",
+  "title": "RD02 季风风钟古塔（三层四室 · 同余与欧拉风桥）",
+  "floors": 3,
+  "floor_height_m": 5.0,
+  "rooms": [
+    {
+      "room_id": "RD02_R01",
+      "floor": 1,
+      "title": "一层 · 同余风闸室（t ≡ 2 mod 3, t ≡ 1 mod 4）",
+      "center": [0.0, 0.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "dial_t": 1, "crt_solved": false },
+      "edges": [
+        { "to": "RD02_R02", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "wind_lift_1_2", "door_pos": [5.2, 0.0, 0.0] }
+      ],
+      "signals": []
+    },
+    {
+      "room_id": "RD02_R02",
+      "floor": 2,
+      "title": "二层 · 奇偶风灯厅（MP02 每次必翻两灯）",
+      "center": [0.0, 5.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "lamps": [0, 0, 0, 0, 0], "parity_solved": false },
+      "edges": [
+        { "to": "RD02_R01", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "wind_lift_1_2", "door_pos": [5.2, 0.0, 0.0] },
+        { "to": "RD02_R03", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "wind_stair_2_3", "door_pos": [0.0, 0.0, -5.2] }
+      ],
+      "signals": []
+    },
+    {
+      "room_id": "RD02_R03",
+      "floor": 3,
+      "title": "三层 · 欧拉风桥观测台（MP06 连通与奇点）",
+      "center": [0.0, 10.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "extra_bridge_added": false, "euler_solved": false },
+      "edges": [
+        { "to": "RD02_R02", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "wind_stair_2_3", "door_pos": [0.0, 0.0, 5.2] },
+        { "to": "RD02_R04", "kind": "star_bridge", "bidirectional": true, "shortcut_id": "wind_bridge_3_4", "door_pos": [5.2, 0.0, 0.0] }
+      ],
+      "signals": []
+    },
+    {
+      "room_id": "RD02_R04",
+      "floor": 3,
+      "title": "三层东翼 · 季风风钟总枢纽",
+      "center": [18.0, 10.0, 0.0],
+      "size": [14.0, 4.2, 14.0],
+      "initial_state": { "bell_lit": false },
+      "edges": [
+        { "to": "RD02_R03", "kind": "star_bridge", "bidirectional": true, "shortcut_id": "wind_bridge_3_4", "door_pos": [-5.2, 0.0, 0.0] },
+        { "to": "RD02_R01", "kind": "one_way_chute", "bidirectional": false, "shortcut_id": "wind_chute_4_1", "door_pos": [0.0, 0.0, 5.2] }
+      ],
+      "signals": []
+    }
+  ]
+}

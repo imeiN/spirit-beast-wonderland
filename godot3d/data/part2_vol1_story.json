@@ -1,0 +1,115 @@
+{
+  "volume_id": "VOL1",
+  "title": "第二部 第一卷 · 潮汐初信（WJ01–WJ06）",
+  "chapters": [
+    {
+      "id": "WJ01",
+      "title": "WJ01 · 潮汐外寄来的星航信",
+      "prereq": {},
+      "entry_speaker": "晨曦观星官·猫头鹰",
+      "lines_after_g06": [
+        "太好了！你已经走完三海远航（G06），旧航图上的每一座晨曦标灯都亮着呢。",
+        "昨夜外海潮汐送来一枚新星图残片：雾角与星湖之间的三座航灯出现暗窗冲突，需要你出任星航见习领航员！"
+      ],
+      "lines_early_c22": [
+        "你虽然尚未走完外海远航（G06），但在三章群岛留下的护水与修桥功绩已经传遍群岛（已由晨曦见习信使代交前置星标）。",
+        "现在就能直接开启第二部新星图：三座跨岛航灯出现周期冲突，去十二拍航灯台看看吧！"
+      ],
+      "memory_echo": {
+        "A02": {
+          "upper_ladder": "【记忆回响 · A02】河狸还在夸你在森林引水高阶四轮里用跨渠守恒救活了三座花圃，这次测绘浮标正缺你的水账本领！",
+          "main_channel": "【记忆回响 · A02】你当年在西岸给小动物留出的饮水渠，如今正好成了跨岛潮汐测绘的第一号基准点。"
+        }
+      },
+      "target_slice": "WE01",
+      "completion_rule": {"quest": "WE01", "state": "stage_3_coordinating"},
+      "reward_badge": "WJ01_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ02",
+      "title": "WJ02 · 棱镜蝶与公平设邀（EP01）",
+      "prereq": {"quest": "WJ01", "state": "completed"},
+      "entry_speaker": "花匠小鹿",
+      "lines_after_g06": [
+        "暗窗排期稳住后，潮雾散开的花圃飞来一群七彩棱镜蝶。",
+        "想请它们帮忙标定湿光变化，可不能用暴力网捕，得做一次严谨的单变量对照设邀实验！"
+      ],
+      "lines_early_c22": [
+        "暗窗排期稳住后，潮雾散开的花圃飞来一群七彩棱镜蝶，快去设计公平单变量对照邀请它们吧！"
+      ],
+      "target_slice": "EP01",
+      "completion_rule": {"badge": "PACT_EC09"},
+      "reward_badge": "WJ02_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ03",
+      "title": "WJ03 · 潮汐星锚六室三层秘境（RD01）",
+      "prereq": {"quest": "WJ02", "state": "completed"},
+      "entry_speaker": "发条小狸猫",
+      "lines_after_g06": [
+        "棱镜蝶指引我们找到了潮汐星锚古塔入口！塔内上下三层垂直重叠，单靠二层是看不见一层水阀变化的。",
+        "记得去三层插下代理桩、去二层用三组二进制声呐解开七龛，再校准西翼压载放下北侧捷径梯！"
+      ],
+      "lines_early_c22": [
+        "潮汐星锚六室三层秘境已开启！进塔后可以自由跑跳漫游，用代理桩与七龛声呐校准古星锚。"
+      ],
+      "target_slice": "RD01",
+      "completion_rule": {"badge": "RD01_ANCHOR_LIT"},
+      "reward_badge": "WJ03_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ04",
+      "title": "WJ04 · 唤醒潮汐古螺兽（BG01）",
+      "prereq": {"quest": "WJ03", "state": "completed"},
+      "entry_speaker": "绕绕水獭",
+      "lines_after_g06": [
+        "古星锚点亮惊醒了沉睡的潮汐古螺兽！它在 3×4 节拍棋盘上卷起周期潮波。",
+        "开启步进无计时或用三槽连携（没有灵兽也能敲公用回声钟），在第三阶段用反证台让它平静下来！"
+      ],
+      "lines_early_c22": [
+        "潮汐古螺兽在 3×4 棋盘上苏醒了！带上小队或敲响金色公用回声钟，三阶段稳步唤醒它吧！"
+      ],
+      "target_slice": "BG01",
+      "completion_rule": {"badge": "BG01_CLEARED"},
+      "reward_badge": "WJ04_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ05",
+      "title": "WJ05 · 筹码工坊与跨岛浮标（CX01）",
+      "prereq": {"quest": "WJ04", "state": "completed"},
+      "entry_speaker": "河狸木匠",
+      "lines_after_g06": [
+        "古螺兽归于平静后，我们需要在 36 筹工程预算内布置跨岛潮汐测绘浮标阵（8x + 5y ≤ 36）。",
+        "进入双职融合筹码工坊，结合水道测绘与观星专精签收帕累托最优方案吧！"
+      ],
+      "lines_early_c22": [
+        "河狸木匠请你去双职筹码工坊，在 36 筹预算内完成 CX01 跨岛浮标阵的帕累托最优配比！"
+      ],
+      "target_slice": "CX01",
+      "completion_rule": {"badge": "CX01_DONE"},
+      "reward_badge": "WJ05_CLEARED",
+      "reward_star_rank": 1
+    },
+    {
+      "id": "WJ06",
+      "title": "WJ06 · 季风风钟古塔启程（RD02）",
+      "prereq": {"quest": "WJ05", "state": "completed"},
+      "entry_speaker": "晨曦观星官·猫头鹰",
+      "lines_after_g06": [
+        "第一卷六项潮汐航标已连成网络！外海季风区发来了新的共鸣——第二座三层立体秘境「RD02 季风风钟古塔」已开放。",
+        "前往 RD02 校准同余风闸与顶层欧拉风桥，即可正式开启第一卷终章星锚入网！"
+      ],
+      "lines_early_c22": [
+        "第一卷六项潮汐航标已就绪！前往第二座三层秘境「RD02 季风风钟古塔」校准风钟总枢纽，完成第一卷远征！"
+      ],
+      "target_slice": "RD02",
+      "completion_rule": {"badge": "RD02_ANCHOR_LIT"},
+      "reward_badge": "VOL1_COMPLETE",
+      "reward_star_rank": 1
+    }
+  ]
+}
