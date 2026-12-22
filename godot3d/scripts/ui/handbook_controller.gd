@@ -1,0 +1,365 @@
+extends Control
+class_name HandbookController
+# 万象手册 2.0（契约 06A + 25 + 24）。
+# 唯一四页签左右分栏：
+# 0 远征与海图 | 1 灵兽与岛民 | 2 职业造物行囊 | 3 成长天赋星图（含多孩分档、无障碍与防丢档导出）
+# 严禁二级以上弹窗套弹窗；全屏严格至多 1 个按需停帧渲染的 3D 预览 SubViewport。
+
+const FONT = preload("res://data/reader.ttf")
+const Creature = preload("res://scripts/creature.gd")
+const Talent = preload("res://scripts/talents.gd")
+const Learning = preload("res://scripts/core/learning_engine.gd")
+
+const INK = Color("153c45")
+const SEA = Color("155d60")
+const PAPER = Color("fff9e6")
+const GOLD = Color("ffce68")
+const MINT = Color("a4f4ce")
+const TAB_TITLES := ["远征与海图", "灵兽与岛民", "职业造物行囊", "成长天赋星图"]
+
+signal closed()
+signal chapter_selected(chapter_idx: int)
+signal replay_requested(stage_idx: int)
+signal pet_equipped(pet_id: String)
+signal squad_updated(squad_ids: Array)
+signal talent_adjusted(talent_idx: int, delta: int)
+signal backup_exported(json_text: String)
+signal vertical_slice_requested(slice_id: String)
+signal accessibility_toggled(key: String, value: bool)
+signal profile_switched(profile_id: String)
+
+var book = null
+var active_tab: int = 0
+var built: bool = false
+
+var tab_buttons: Array = []
+var left_list: VBoxContainer
+var right_detail: VBoxContainer
+var status_label: Label
+var preview_viewport: SubViewport = null
+var preview_container: SubViewportContainer = null
+
+func _ready():
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	visible = false
+	_ensure_built()
+
+func _style_box(bg: Color, radius: int = 18, border: Color = Color("ffffff55")) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.set_corner_radius_all(radius)
+	if border.a > 0.0:
+		s.border_color = border
+		s.set_border_width_all(2)
+	s.content_margin_left = 14
+	s.content_margin_right = 14
+	s.content_margin_top = 8
+	s.content_margin_bottom = 8
+	return s
+
+func _btn(caption: String, bg: Color, fg: Color, on_press: Callable, min_sz: Vector2 = Vector2(120, 54), font_sz: int = 19) -> Button:
+	var b := Button.new()
+	b.text = caption
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(maxf(min_sz.x, 52.0), maxf(min_sz.y, 52.0))
+	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_size_override("font_size", font_sz)
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+		b.add_theme_color_override(k, fg)
+	for k in ["normal", "hover", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(k, _style_box(bg.lightened(0.08) if k == "hover" else bg, 16))
+	b.pressed.connect(on_press)
+	return b
+
+func _lbl(text_val: String, color: Color = INK, sz: int = 20) -> Label:
+	var l := Label.new()
+	l.text = text_val
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_size_override("font_size", sz)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+func _ensure_built():
+	if built:
+		return
+	built = true
+
+	var backdrop := ColorRect.new()
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.color = Color("092b40cc")
+	add_child(backdrop)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 42)
+	margin.add_theme_constant_override("margin_right", 42)
+	margin.add_theme_constant_override("margin_top", 28)
+	margin.add_theme_constant_override("margin_bottom", 36)
+	add_child(margin)
+
+	var sheet := PanelContainer.new()
+	sheet.add_theme_stylebox_override("panel", _style_box(PAPER, 28, Color.WHITE))
+	margin.add_child(sheet)
+
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 16)
+	sheet.add_child(outer)
+
+	# 顶部唯一 4 页签栏 + 关闭按钮
+	var top_bar := HBoxContainer.new()
+	top_bar.add_theme_constant_override("separation", 16)
+	outer.add_child(top_bar)
+
+	for i in TAB_TITLES.size():
+		var tb := _btn(TAB_TITLES[i], SEA, PAPER, func(): switch_tab(i), Vector2(168, 54), 20)
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top_bar.add_child(tb)
+		tab_buttons.append(tb)
+
+	var close_btn := _btn("关闭手册", INK, GOLD, close_handbook, Vector2(124, 54), 20)
+	top_bar.add_child(close_btn)
+
+	# 中部左右分栏
+	var split := HBoxContainer.new()
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_theme_constant_override("separation", 20)
+	outer.add_child(split)
+
+	var left_scroll := ScrollContainer.new()
+	left_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_scroll.size_flags_stretch_ratio = 0.44
+	split.add_child(left_scroll)
+
+	left_list = VBoxContainer.new()
+	left_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_list.add_theme_constant_override("separation", 16)
+	left_scroll.add_child(left_list)
+
+	var right_panel := PanelContainer.new()
+	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_panel.size_flags_stretch_ratio = 0.56
+	right_panel.add_theme_stylebox_override("panel", _style_box(Color("eef5ec"), 20, Color("c4d8ce")))
+	split.add_child(right_panel)
+
+	var right_scroll := ScrollContainer.new()
+	right_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right_panel.add_child(right_scroll)
+
+	right_detail = VBoxContainer.new()
+	right_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_detail.add_theme_constant_override("separation", 14)
+	right_scroll.add_child(right_detail)
+
+	status_label = _lbl("万象手册 2.0 · 时间与天气已暂停", SEA, 18)
+	outer.add_child(status_label)
+
+func open_handbook(book_ref, tab_idx: int = 0):
+	_ensure_built()
+	book = book_ref
+	visible = true
+	switch_tab(clampi(tab_idx, 0, 3))
+
+func close_handbook():
+	_release_preview_viewport()
+	visible = false
+	closed.emit()
+
+func _release_preview_viewport():
+	if preview_container != null and is_instance_valid(preview_container):
+		preview_container.queue_free()
+	preview_container = null
+	preview_viewport = null
+
+func active_subviewport_count() -> int:
+	return find_children("*", "SubViewport", true, false).size()
+
+func _clear_columns():
+	_release_preview_viewport()
+	for c in left_list.get_children():
+		left_list.remove_child(c)
+		c.queue_free()
+	for c in right_detail.get_children():
+		right_detail.remove_child(c)
+		c.queue_free()
+
+func switch_tab(tab_idx: int):
+	active_tab = clampi(tab_idx, 0, 3)
+	for i in tab_buttons.size():
+		var on := i == active_tab
+		var tb: Button = tab_buttons[i]
+		tb.add_theme_stylebox_override("normal", _style_box(GOLD if on else SEA, 16))
+		tb.add_theme_color_override("font_color", INK if on else PAPER)
+	_clear_columns()
+	if book == null:
+		return
+	match active_tab:
+		0: _build_tab_voyage()
+		1: _build_tab_ecology()
+		2: _build_tab_craft()
+		3: _build_tab_growth()
+
+func _build_tab_voyage():
+	left_list.add_child(_lbl("第一部 · 三大群岛星图", INK, 22))
+	for i in book.data.chapters.size():
+		var c = book.data.chapters[i]
+		var done: int = book.completed_mainline_count(i)
+		left_list.add_child(_btn(
+			"第 %d 章 %s · %d / 22" % [i + 1, c.name, done],
+			GOLD if i == int(book.state.chapter) else INK,
+			INK if i == int(book.state.chapter) else PAPER,
+			func(): chapter_selected.emit(i),
+			Vector2(240, 56)
+		))
+
+	left_list.add_child(_lbl("第二部 · 潮汐外的新星图（P1 样板）", SEA, 21))
+	left_list.add_child(_btn("WE01 · 十二拍星潮航灯台", MINT, INK, func(): vertical_slice_requested.emit("WE01"), Vector2(240, 56)))
+	left_list.add_child(_btn("RD01 · 潮汐星锚三层秘境", GOLD, INK, func(): vertical_slice_requested.emit("RD01"), Vector2(240, 56)))
+	left_list.add_child(_btn("BG01 · 3×4 节拍棋盘首领演练", SEA, PAPER, func(): vertical_slice_requested.emit("BG01"), Vector2(240, 56)))
+
+	right_detail.add_child(_lbl("当前可推进的并行线索（DAG 开放节点）", INK, 22))
+	var avail: Array = book.available_stages()
+	if avail.is_empty():
+		right_detail.add_child(_lbl("本章全部 22 项主线已完成！可前往星图或开启第二部远征。", SEA, 19))
+	else:
+		for idx in avail.slice(0, 6):
+			var st = book.stage(idx)
+			right_detail.add_child(_lbl("• 第 %d 关 %s — %s" % [idx + 1, st.name, st.get("hint", "")], INK, 18))
+
+	var bmk: Dictionary = book.get_sanctuary_bookmark("RD01")
+	if not bmk.is_empty():
+		right_detail.add_child(_lbl("秘境挂签已保存：RD01 房间 %s（代理桩 %s）" % [str(bmk.get("room_id", "R01")), str(bmk.get("proxy_stake_room", "无"))], SEA, 18))
+
+func _build_tab_ecology():
+	var catalog = book.data.catalogs.SPIRIT_CATALOG
+	left_list.add_child(_lbl("同行伙伴与三槽生态小队", INK, 22))
+	for key in catalog:
+		var unlocked: bool = key in book.state.pets
+		var label_str := "%s · %s" % [catalog[key].name, "同行中" if key == book.state.pet else ("已结识" if unlocked else "待相遇")]
+		left_list.add_child(_btn(
+			label_str,
+			GOLD if key == book.state.pet else (MINT if unlocked else Color("d8e3dc")),
+			INK,
+			func(): _show_pet_detail(key),
+			Vector2(240, 54)
+		))
+	var start_pet := str(book.state.pet) if str(book.state.pet) != "" else str(catalog.keys()[0])
+	_show_pet_detail(start_pet)
+
+func _show_pet_detail(pet_id: String):
+	_release_preview_viewport()
+	for c in right_detail.get_children():
+		right_detail.remove_child(c)
+		c.queue_free()
+	var item = book.data.catalogs.SPIRIT_CATALOG[pet_id]
+	right_detail.add_child(_lbl("%s · %s" % [item.name, item.element], INK, 24))
+
+	# 契约 24：全屏至多 1 个按需停帧渲染的 3D 预览视口（UPDATE_ONCE / 无多视口）
+	preview_container = SubViewportContainer.new()
+	preview_container.custom_minimum_size = Vector2(220, 190)
+	preview_container.stretch = true
+	preview_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right_detail.add_child(preview_container)
+
+	preview_viewport = SubViewport.new()
+	preview_viewport.own_world_3d = true
+	preview_viewport.transparent_bg = true
+	preview_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	preview_container.add_child(preview_viewport)
+
+	var actor = Creature.make(pet_id, true)
+	preview_viewport.add_child(actor)
+	var lens := Camera3D.new()
+	preview_viewport.add_child(lens)
+	lens.projection = Camera3D.PROJECTION_ORTHOGONAL
+	var extent: AABB = actor.bounds
+	lens.size = maxf(extent.size.x, extent.size.y) * 1.3
+	var center := extent.get_center()
+	lens.position = center + Vector3(0, 0.45, 5.5)
+	lens.look_at(center)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-45, -45, 0)
+	preview_viewport.add_child(sun)
+
+	right_detail.add_child(_lbl(str(item.lore), SEA, 18))
+	if pet_id in book.state.pets:
+		right_detail.add_child(_btn("设为当前同行伙伴", GOLD, INK, func(): pet_equipped.emit(pet_id), Vector2(220, 54)))
+	var squad: Array = book.profile().ecology.get("active_squad", [])
+	right_detail.add_child(_lbl("第二部三槽小队：%s（缺灵兽时自动启用公用器械等价触发）" % [str(squad)], INK, 17))
+
+func _build_tab_craft():
+	var adv: Dictionary = book.profile().adventure
+	left_list.add_child(_lbl("造型与行囊（橡果 %d · 星尘 %d）" % [int(book.state.nuts), int(book.state.dust)], INK, 22))
+	left_list.add_child(_lbl("当前帽子：%s（共享主角骨架挂件，非整模复制）" % str(book.state.hat), SEA, 18))
+	left_list.add_child(_lbl("星航职阶：第 %d 阶 · 徽章 %d 枚" % [int(adv.get("star_rank", 1)), adv.get("badges", []).size()], INK, 19))
+
+	right_detail.add_child(_lbl("八大职业专精与随身器械（零金币 · 工程筹码制）", INK, 22))
+	var prof_names := ["PR01 水道测绘师", "PR02 潮汐观星手", "PR03 机关修缮匠", "PR04 生态巡察员"]
+	for pn in prof_names:
+		right_detail.add_child(_lbl("• %s — 器械可用，支持零灵兽独立解谜" % pn, SEA, 18))
+
+func _build_tab_growth():
+	var lv: int = book.level()
+	var pts: int = book.points()
+	left_list.add_child(_lbl("主角成长 · Lv.%d（可分配 %d 点）" % [lv, pts], INK, 22))
+	for i in 4:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		var n: int = int(book.state.talents[i])
+		var name_lbl := _lbl("%s %d/6" % [Talent.NAMES[i], n], INK, 19)
+		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_lbl)
+		row.add_child(_btn("−", PAPER, INK, func():
+			talent_adjusted.emit(i, -1)
+			switch_tab(3)
+		, Vector2(56, 52), 24))
+		row.add_child(_btn("+", GOLD, INK, func():
+			talent_adjusted.emit(i, 1)
+			switch_tab(3)
+		, Vector2(56, 52), 24))
+		left_list.add_child(row)
+
+	left_list.add_child(_lbl("多孩子分档隔离（同档换装共享）", SEA, 20))
+	for prof in book.list_profiles():
+		var pid := str(prof.id)
+		var is_cur := pid == str(book.doc.active_profile_id)
+		left_list.add_child(_btn(
+			"%s · Lv.%d %s" % [prof.display_name, int(prof.level), "(当前)" if is_cur else ""],
+			MINT if is_cur else PAPER,
+			INK,
+			func():
+				profile_switched.emit(pid)
+				switch_tab(3)
+		, Vector2(220, 52), 18))
+
+	right_detail.add_child(_lbl("30 核心能力簇 · 零时间衰减学习证据", INK, 22))
+	var clusters: Dictionary = book.profile().learning_ledger.get("clusters", {})
+	var flagged := Learning.refresh_review_bookmarks(book.profile().learning_ledger)
+	right_detail.add_child(_lbl("已追踪主干簇：%d / %d · 待复核柔和书签：%d" % [clusters.size(), Learning.CORE_CLUSTERS.size(), flagged.size()], SEA, 18))
+	right_detail.add_child(_lbl("说明：长期未玩绝不扣减已获能力星级，仅温和挂签提示复测。", SEA, 17))
+
+	var acc: Dictionary = book.accessibility()
+	right_detail.add_child(_lbl("无障碍与家长备份（防 Safari 七天清档）", INK, 21))
+	right_detail.add_child(_btn(
+		"左手镜像模式：%s" % ["开" if bool(acc.get("left_handed", false)) else "关"],
+		SEA, PAPER,
+		func():
+			accessibility_toggled.emit("left_handed", not bool(acc.get("left_handed", false)))
+			switch_tab(3)
+	, Vector2(260, 52), 18))
+	right_detail.add_child(_btn(
+		"首领步进无计时：%s" % ["开" if bool(acc.get("step_by_step_boss", true)) else "关"],
+		SEA, PAPER,
+		func():
+			accessibility_toggled.emit("step_by_step_boss", not bool(acc.get("step_by_step_boss", true)))
+			switch_tab(3)
+	, Vector2(260, 52), 18))
+	right_detail.add_child(_btn(
+		"导出本地备份 (.sbwsave.json)",
+		GOLD, INK,
+		func():
+			var json_str: String = book.export_backup_json()
+			book.trigger_web_backup_download()
+			status_label.text = "已生成 .sbwsave.json 备份快照（%d 字节，含 SHA-256 校验）" % json_str.length()
+			backup_exported.emit(json_str)
+	, Vector2(280, 54), 19))

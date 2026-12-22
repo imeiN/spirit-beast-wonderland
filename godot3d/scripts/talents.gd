@@ -33,14 +33,17 @@ static func panel(g):
 	var y=g.h*.5
 	g.modal("talents","主角成长    ·    "+book.data.catalogs.HERO_CATALOG[g.selected].name,g.explore)
 	g.rect(x-490,y-230,304,452,g.INK,30)
+	g._release_active_preview()
 	var frame=SubViewportContainer.new()
 	frame.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	g.put(frame,x-476,y-229,276,258)
 	frame.stretch=true
+	g.active_preview_frame=frame
 	var stage=SubViewport.new()
 	stage.own_world_3d=true
 	stage.transparent_bg=true
-	stage.msaa_3d=Viewport.MSAA_2X
+	stage.msaa_3d=Viewport.MSAA_DISABLED
+	stage.render_target_update_mode=SubViewport.UPDATE_ONCE
 	frame.add_child(stage)
 	var avatar=g.hero.duplicate()
 	stage.add_child(avatar)

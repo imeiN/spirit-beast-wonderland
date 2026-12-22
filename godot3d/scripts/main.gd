@@ -3,6 +3,11 @@ const Book=preload("res://scripts/book.gd")
 const Land=preload("res://scripts/land.gd")
 const Task=preload("res://scripts/challenge.gd")
 const Pad=preload("res://scripts/pad.gd")
+const GameRootScript=preload("res://scripts/core/game_root.gd")
+const InputArbiterScript=preload("res://scripts/core/input_arbiter.gd")
+const HudScene=preload("res://ui/hud_layer.tscn")
+const HandbookScene=preload("res://ui/handbook_2.tscn")
+const WorkbenchScene=preload("res://ui/workbench_layer.tscn")
 const INK=Color("153c45")
 const SEA=Color("155d60")
 const PAPER=Color("fff9e6")
@@ -67,6 +72,14 @@ var camera_ratio=1.
 
 var save_error=false
 var orbit=-1
+var game_root=null
+var input_arbiter=null
+var ui_v2_layer:CanvasLayer=null
+var hud_layer=null
+var handbook_2=null
+var workbench_layer=null
+var active_preview_frame:Control=null
+var use_hud_v2:bool=false
 var w:float:
 	get: return ui.size.x
 var h:float:
@@ -114,12 +127,141 @@ func _ready():
 	var theme=Theme.new()
 	theme.default_font=FONT
 	ui.theme=theme
+	_setup_modular_v2()
 	build_land()
 	if book.state.hero!="": selected=book.state.hero
 	models()
 	if book.state.hero=="": show_select()
 	else: explore()
 	ui.resized.connect(redraw)
+
+func _setup_modular_v2():
+	game_root=GameRootScript.new()
+	game_root.name="GameRoot"
+	add_child(game_root)
+	game_root.bind_book(book)
+	input_arbiter=InputArbiterScript.new()
+
+	ui_v2_layer=CanvasLayer.new()
+	ui_v2_layer.name="UiV2Layer"
+	ui_v2_layer.layer=2
+	add_child(ui_v2_layer)
+
+	hud_layer=HudScene.instantiate()
+	ui_v2_layer.add_child(hud_layer)
+	hud_layer.bind_game_root(game_root)
+	hud_layer.visible=false
+	hud_layer.handbook_requested.connect(open_handbook_v2)
+	hud_layer.workbench_requested.connect(func(_wid): open_workbench())
+	hud_layer.guide_requested.connect(guide)
+	hud_layer.jump_requested.connect(jump)
+	hud_layer.talk_requested.connect(talk)
+	hud_layer.house_requested.connect(house)
+	hud_layer.flight_requested.connect(flight_menu)
+	hud_layer.clock_requested.connect(clock_menu)
+
+	handbook_2=HandbookScene.instantiate()
+	ui_v2_layer.add_child(handbook_2)
+	handbook_2.closed.connect(_on_handbook_2_closed)
+	handbook_2.chapter_selected.connect(func(ci):
+		handbook_2.close_handbook()
+		travel(ci)
+	)
+	handbook_2.pet_equipped.connect(func(pid):
+		handbook_2.close_handbook()
+		equip(pid)
+	)
+	handbook_2.talent_adjusted.connect(func(i,d):
+		if book.adjust(i,d): persist()
+	)
+	handbook_2.accessibility_toggled.connect(func(k,v):
+		game_root.update_accessibility({k:v})
+		persist()
+		_sync_input_arbiter_zones()
+	)
+	handbook_2.profile_switched.connect(func(pid):
+		if book.switch_profile(pid):
+			selected=book.state.hero if book.state.hero!="" else "fox"
+			models()
+			build_land()
+			persist()
+	)
+	handbook_2.vertical_slice_requested.connect(_on_vertical_slice_requested)
+
+	workbench_layer=WorkbenchScene.instantiate()
+	ui_v2_layer.add_child(workbench_layer)
+	workbench_layer.submitted.connect(_on_workbench_submitted)
+	workbench_layer.dismissed.connect(_on_workbench_dismissed)
+
+func _sync_input_arbiter_zones():
+	if input_arbiter==null: return
+	var acc:Dictionary=book.accessibility()
+	var card_rect:Rect2=hud_layer.get_profile_card_rect() if hud_layer and hud_layer.visible else Rect2()
+	input_arbiter.configure_zones(Vector2(maxf(w,1024.0),maxf(h,768.0)),bool(acc.get("left_handed",false)),card_rect)
+	input_arbiter.modal_active=(handbook_2 and handbook_2.visible) or (workbench_layer and workbench_layer.visible)
+
+func enable_hud_v2(enabled:bool):
+	use_hud_v2=enabled
+	if hud_layer:
+		hud_layer.visible=enabled and screen=="explore"
+		if enabled:
+			hud_layer.set_left_handed(bool(book.accessibility().get("left_handed",false)))
+	_sync_input_arbiter_zones()
+
+func open_handbook_v2(tab_idx:int=0):
+	if handbook_2==null or game_root==null: return
+	_release_active_preview()
+	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"tab":tab_idx},true)
+	handbook_2.open_handbook(book,tab_idx)
+	_sync_input_arbiter_zones()
+
+func _on_handbook_2_closed():
+	if game_root: game_root.close_overlay()
+	_sync_input_arbiter_zones()
+
+func open_workbench(dsl:Dictionary={}):
+	if workbench_layer==null or game_root==null: return
+	_release_active_preview()
+	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"workbench_id":dsl.get("workbench_id","WB_WE01_PARITY")},true)
+	workbench_layer.open_workbench(dsl)
+	_sync_input_arbiter_zones()
+
+func _on_workbench_submitted(wid:String,res:Dictionary):
+	if game_root:
+		game_root.submit_workbench_result(wid,res)
+	if bool(res.get("passed",false)):
+		book.set_quest_state("WE01","stage_3_coordinating")
+		book.record_evidence({
+			"cluster_id":"MATH_MOD_CYCLE",
+			"item_id":wid+"_"+str(res.get("mode","")),
+			"family_id":"FAM_WE01_12BEAT",
+			"variant_root":"V_WE01_BEACON",
+			"exposure":"public_story",
+			"independent":true
+		})
+		persist()
+	_sync_input_arbiter_zones()
+
+func _on_workbench_dismissed(_wid:String,_draft:Dictionary):
+	if game_root: game_root.close_overlay()
+	_sync_input_arbiter_zones()
+
+func _on_vertical_slice_requested(slice_id:String):
+	handbook_2.close_handbook()
+	match slice_id:
+		"WE01":
+			open_workbench()
+		_:
+			open_workbench()
+
+func _release_active_preview():
+	if active_preview_frame!=null and is_instance_valid(active_preview_frame):
+		active_preview_frame.queue_free()
+	active_preview_frame=null
+	portrait=null
+
+func count_active_subviewports() -> int:
+	return find_children("*","SubViewport",true,false).size()
 
 func build_land():
 	rewards.clear()
@@ -243,7 +385,7 @@ func clear(mode):
 		field=null
 		land.ground_shadow.show()
 		cam.fov=49
-	portrait=null
+	_release_active_preview()
 	if room:
 		room.queue_free()
 		room=null
@@ -252,6 +394,14 @@ func clear(mode):
 	pet.visible=land.visible
 	if mode!="house": furnishing=""
 	screen=mode
+	if game_root!=null:
+		if mode=="explore":
+			game_root.transition_to(GameRootScript.UiState.EXPLORE_CALM,{},true)
+		elif mode in ["journal","pets","talents","study","chapters","outfit","clock","side","flight"]:
+			game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"legacy_screen":mode},true)
+	if hud_layer!=null:
+		hud_layer.visible=use_hud_v2 and mode=="explore"
+	_sync_input_arbiter_zones()
 	if mode!="talk": speaker=null
 	if OS.has_feature("web"):
 		var names={"talents":"主角成长","clock":"岛上时间","talk":"交谈","soar":"飞越群岛","flight":"金乌飞行","select":"选择探险家","explore":"探索","journal":"主线","pets":"伙伴","side":"副本","intro":"关卡","play":"挑战","result":"结算","chapters":"星图","house":"树屋","study":"学习册","outfit":"试衣间"}
@@ -411,6 +561,15 @@ func refresh_hud():
 		info.text="移动收集金色星火    %d / 3"%encounters.count if encounters.kind=="f" else "走远可取消，随时回来重试"
 	elif book.progress<22 and path.is_empty() and pos.distance_to(land.sites[book.progress])<3.4:
 		goal.text=encounters.ACTION[encounters.kind]+"   ·   "+current_title
+	if game_root!=null and hud_layer!=null and hud_layer.visible:
+		game_root.publish_hud_snapshot({
+			"goal_text":goal.text,
+			"clock_text":day_cycle.caption() if land.dawn else "09:00",
+			"info_text":info.text,
+			"talk_visible":chat_button.visible,
+			"talk_text":chat_button.text,
+			"house_visible":enter_house.visible
+		})
 
 func clock_menu():
 	modal("clock","岛上时间    ·    "+day_cycle.caption(),explore)
@@ -621,14 +780,18 @@ func try_rail():
 	begin(task)
 
 func show_creature(id,companion,x,y,side):
+	# 契约 24：全屏严格至多 1 个按需渲染 3D 预览 SubViewport，关闭额外 MSAA
+	_release_active_preview()
 	var frame=SubViewportContainer.new()
 	frame.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	put(frame,x,y,side,side)
 	frame.stretch=true
+	active_preview_frame=frame
 	var stage=SubViewport.new()
 	stage.own_world_3d=true
 	stage.transparent_bg=true
-	stage.msaa_3d=Viewport.MSAA_2X
+	stage.msaa_3d=Viewport.MSAA_DISABLED
+	stage.render_target_update_mode=SubViewport.UPDATE_ALWAYS if screen=="play" else SubViewport.UPDATE_WHEN_VISIBLE
 	frame.add_child(stage)
 	portrait=Creature.make(id,companion)
 	stage.add_child(portrait)
@@ -826,20 +989,43 @@ func _unhandled_input(e):
 	if screen=="house" and furnishing!="" and e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 		var point=Plane(Vector3.UP,0).intersects_ray(cam.project_ray_origin(e.position),cam.project_ray_normal(e.position))
 		if point!=null: place_item(point)
+	if input_arbiter!=null:
+		_sync_input_arbiter_zones()
+		var cmd:Dictionary=input_arbiter.process_event(e)
+		match str(cmd.get("action","none")):
+			"escape":
+				if workbench_layer and workbench_layer.visible:
+					workbench_layer.dismiss_keep_draft()
+				elif handbook_2 and handbook_2.visible:
+					handbook_2.close_handbook()
+				return
+			"blocked":
+				return
+			"key":
+				if screen=="explore":
+					match str(cmd.get("key","")):
+						"jump": jump()
+						"guide": guide()
+						"interact":
+							if encounters.active: encounters.act()
+							else: talk()
+						"handbook": open_handbook_v2(0)
+				return
+			"orbit":
+				if screen=="explore":
+					yaw+=float(cmd.get("delta_yaw",0.0))
+				return
+			"ground_tap":
+				if screen=="explore" and not (handbook_2 and handbook_2.visible):
+					var tap_pos:Vector2=cmd.get("position",Vector2.ZERO)
+					var hit=Plane(Vector3.UP,land.floor_height(pos)).intersects_ray(cam.project_ray_origin(tap_pos),cam.project_ray_normal(tap_pos))
+					if hit!=null:
+						var flat=Vector3(hit.x,0,hit.z)
+						if land.inside(flat)!="":
+							var route_pts=land.route(pos,flat)
+							if not route_pts.is_empty(): path=route_pts
+				return
 	if screen!="explore": return
-	if e is InputEventKey and e.pressed and not e.echo:
-		if e.keycode==KEY_SPACE: jump()
-		if e.keycode==KEY_E: guide()
-		if e.keycode==KEY_F:
-			if encounters.active: encounters.act()
-			else: talk()
-	if e is InputEventScreenTouch:
-		if e.pressed and orbit<0: orbit=e.index
-		elif not e.pressed and orbit==e.index: orbit=-1
-	if e is InputEventScreenDrag and e.index==orbit:
-		yaw-=e.relative.x*.005
-	if e is InputEventMouseMotion and e.device!=-1 and e.button_mask&1:
-		yaw-=e.relative.x*.005
 
 func walk(dt):
 	var was_airborne=altitude>0.
@@ -966,6 +1152,8 @@ func _process(dt):
 	if portrait:
 		portrait.animate(step)
 		portrait.rotation.y=.22*sin(elapsed*1.35)
+	if game_root!=null and game_root.world_time_frozen:
+		return
 	if screen=="explore" and land.dawn:
 		day_cycle.advance(step,pos)
 		time_button.text=day_cycle.caption()
@@ -1168,7 +1356,7 @@ func study(p=0):
 	var pages=ceili(topics.size()/6.0)
 	var pending=book.ch.questions.filter(func(q):return q.id in book.state.mistakes)
 	modal("study",book.ch.name+"   /   学习册",explore)
-	label("点选知识点练习   ·   星级根据首次作答和复习时间计算",w/2-480,h/2-244,960,54,22,SEA)
+	label("点选知识点练习   ·   星级根据首次作答统计，长期未练绝不扣减已获星级",w/2-480,h/2-244,960,54,22,SEA)
 	for j in range(p*6,mini(p*6+6,topics.size())):
 		var key=topics[j]
 		var e=book.state.mastery.get(key,{"correct":0,"attempts":0})
