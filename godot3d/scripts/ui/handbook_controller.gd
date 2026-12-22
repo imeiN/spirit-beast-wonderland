@@ -343,6 +343,8 @@ func _build_tab_craft():
 	left_list.add_child(_lbl("造型与行囊（橡果 %d · 星尘 %d）" % [int(book.state.nuts), int(book.state.dust)], INK, 22))
 	left_list.add_child(_lbl("当前帽子：%s（共享主角骨架挂件，非整模复制）" % str(book.state.hat), SEA, 18))
 	left_list.add_child(_lbl("星航职阶：第 %d 阶 · 徽章 %d 枚" % [int(adv.get("star_rank", 1)), adv.get("badges", []).size()], INK, 19))
+	left_list.add_child(_btn("05E 自创图样与盲试工坊（4×4木框）", GOLD, INK, func(): vertical_slice_requested.emit("PATTERN_STUDIO"), Vector2(240, 54), 17))
+	left_list.add_child(_btn("01E 小学六年个人愿望册（18项交接）", MINT, INK, func(): vertical_slice_requested.emit("WISHBOOK"), Vector2(240, 54), 17))
 
 	right_detail.add_child(_lbl("八大职业五阶专精与随身器械（零金币 · 工程筹码制）", INK, 21))
 	var profs_saved: Dictionary = adv.get("professions", {})
@@ -387,6 +389,9 @@ func _build_tab_growth():
 				profile_switched.emit(pid)
 				switch_tab(3)
 		, Vector2(220, 52), 18))
+
+	left_list.add_child(_lbl("第三阶段 · 个人档案与共创工坊", SEA, 20))
+	left_list.add_child(_btn("★ 个人学习档案 · 星图 · 盲试与愿望册", GOLD, INK, func(): vertical_slice_requested.emit("PORTFOLIO_STUDIO"), Vector2(240, 56), 17))
 
 	right_detail.add_child(_lbl("全 30 核心能力簇 · 360 份隔离盲测满覆盖（零时间衰减）", INK, 20))
 	var clusters: Dictionary = book.profile().learning_ledger.get("clusters", {})

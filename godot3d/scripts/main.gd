@@ -21,6 +21,7 @@ const EcologyObserveScene=preload("res://ui/ecology_observe_layer.tscn")
 const ProfessionWorkshopScene=preload("res://ui/profession_workshop_layer.tscn")
 const CampaignScene=preload("res://ui/campaign_layer.tscn")
 const LivingWorldScene=preload("res://ui/living_world_layer.tscn")
+const PortfolioStudioScene=preload("res://ui/portfolio_studio_layer.tscn")
 const INK=Color("153c45")
 const SEA=Color("155d60")
 const PAPER=Color("fff9e6")
@@ -98,6 +99,7 @@ var ecology_observe_layer=null
 var profession_workshop_layer=null
 var campaign_layer=null
 var living_world_layer=null
+var portfolio_studio_layer=null
 var pack_loader=null
 var boat_transition=null
 var sanctuary_ctrl=null
@@ -320,6 +322,18 @@ func _setup_modular_v2():
 		_sync_input_arbiter_zones()
 	)
 
+	portfolio_studio_layer=PortfolioStudioScene.instantiate()
+	ui_v2_layer.add_child(portfolio_studio_layer)
+	portfolio_studio_layer.closed.connect(func():
+		persist()
+		if game_root: game_root.close_overlay()
+		if screen=="explore": _set_web_journey_tag("探索")
+		_sync_input_arbiter_zones()
+	)
+	portfolio_studio_layer.blind_assessment_requested.connect(func(cid):
+		open_blind_assessment(cid)
+	)
+
 	boat_transition=TransitionScript.new()
 	ui_v2_layer.add_child(boat_transition)
 	_apply_accessibility_prefs()
@@ -357,6 +371,7 @@ func _sync_input_arbiter_zones():
 		or (profession_workshop_layer and profession_workshop_layer.visible)
 		or (campaign_layer and campaign_layer.visible)
 		or (living_world_layer and living_world_layer.visible)
+		or (portfolio_studio_layer and portfolio_studio_layer.visible)
 	)
 
 func enable_hud_v2(enabled:bool):
@@ -492,12 +507,26 @@ func open_living_world(tab_idx:int=0):
 	_set_web_journey_tag("活态群岛日常")
 	_sync_input_arbiter_zones()
 
+func open_portfolio_studio(tab_idx:int=0):
+	if portfolio_studio_layer==null or game_root==null: return
+	_release_active_preview()
+	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"portfolio_studio":tab_idx},true)
+	portfolio_studio_layer.open_studio(book,tab_idx)
+	_set_web_journey_tag("学习档案与盲试工坊")
+	_sync_input_arbiter_zones()
+
 func _on_vertical_slice_requested(slice_id:String):
 	if handbook_2 and handbook_2.visible:
 		handbook_2.close_handbook()
 	match slice_id:
 		"LIVING_WORLD":
 			open_living_world(0)
+		"PORTFOLIO_STUDIO":
+			open_portfolio_studio(0)
+		"PATTERN_STUDIO":
+			open_portfolio_studio(2)
+		"WISHBOOK":
+			open_portfolio_studio(3)
 		"VOL1":
 			open_campaign_vol1("VOL1")
 		"VOL2":
@@ -1427,6 +1456,8 @@ func _unhandled_input(e):
 					campaign_layer.close_campaign()
 				elif living_world_layer and living_world_layer.visible:
 					living_world_layer.close_panel()
+				elif portfolio_studio_layer and portfolio_studio_layer.visible:
+					portfolio_studio_layer.close_panel()
 				elif boss_board_layer and boss_board_layer.visible:
 					boss_board_layer._on_exit_pressed()
 				elif handbook_2 and handbook_2.visible:

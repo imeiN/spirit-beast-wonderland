@@ -119,12 +119,33 @@ static func _default_profile(display_name: String = "小探险家", avatar: Stri
 				"seen_fingerprints": []
 			}
 		},
+		"portfolio_studio": {
+			"pattern_studio": {
+				"saved_patterns": [],
+				"blind_attempts": [],
+				"bag_completed": {},
+				"active_draft": {}
+			},
+			"wishbook": {
+				"active_book": "map",
+				"personal_wish": "我想做一张连别人也一眼看懂的岛屿图",
+				"action_level": "standard",
+				"language_level": "standard",
+				"entries": {}
+			}
+		},
 		"learning_ledger": {
 			"clusters": {},
 			"evidence_log": [],
 			"legacy_mastery": {},
 			"mistakes": {},
-			"legacy_placement_hint": {}
+			"legacy_placement_hint": {},
+			"disputes": [],
+			"cluster_meta": {},
+			"family_focus": "balanced",
+			"works_visibility": {},
+			"last_review_cluster": "",
+			"history_unknown_since_utc": 0
 		}
 	}
 
@@ -362,6 +383,10 @@ func _validate_and_normalize_v2(raw: Dictionary) -> Dictionary:
 			for lk in p.living_world:
 				if src.living_world.has(lk) and src.living_world[lk] is Dictionary:
 					p.living_world[lk].merge(src.living_world[lk].duplicate(true), true)
+		if src.has("portfolio_studio") and src.portfolio_studio is Dictionary:
+			for pk in p.portfolio_studio:
+				if src.portfolio_studio.has(pk) and src.portfolio_studio[pk] is Dictionary:
+					p.portfolio_studio[pk].merge(src.portfolio_studio[pk].duplicate(true), true)
 		if src.has("learning_ledger") and src.learning_ledger is Dictionary:
 			p.learning_ledger.merge(src.learning_ledger, true)
 

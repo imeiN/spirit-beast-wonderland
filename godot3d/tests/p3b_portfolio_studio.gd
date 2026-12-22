@@ -1,0 +1,200 @@
+extends SceneTree
+# 第三阶段方向 B 全量回归测试：
+# 12B 个人学习档案 + 12D 间隔复习四条线 + 05E 四封纸袋/4×4精确求解与盲试 + 01E 六年愿望册 + save-v2 往返 + UI 零泄漏。
+
+const Book = preload("res://scripts/book.gd")
+const Portfolio = preload("res://scripts/core/portfolio_review_engine.gd")
+const Pattern = preload("res://scripts/core/pattern_blind_test_engine.gd")
+const Wishbook = preload("res://scripts/core/wishbook_engine.gd")
+const StudioScene = preload("res://ui/portfolio_studio_layer.tscn")
+
+const BASE_UTC: int = 1700000000
+const DAY: int = 86400
+
+func _check(cond: bool, msg: String):
+	if not cond:
+		push_error("FAIL p3b_portfolio_studio: " + msg)
+		quit(1)
+
+func _init():
+	call_deferred("_run")
+
+func _run():
+	var orphans_before: int = Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	var b = Book.new()
+	b.save_path = "user://test-p3b-portfolio.json"
+	b.select("fox")
+	b.grant_badge("RD01_ANCHOR_LIT")
+
+	# ========== 1. 12D 四条演化线与时钟异常 ==========
+	var ledger: Dictionary = Portfolio.ensure_portfolio_fields(b.profile().learning_ledger)
+	var cid_norm := "MATH_COMBINATORICS"
+	var d9 := BASE_UTC + 9 * DAY
+	var d12 := BASE_UTC + 12 * DAY
+	Portfolio.record_spaced_event(ledger, cid_norm, "transfer", true, d9, {"item_id": "T1", "family_id": "F1"})
+	var r12 := Portfolio.record_spaced_event(ledger, cid_norm, "transfer", true, d12, {"item_id": "T2", "family_id": "F2"})
+	_check(str(r12.state) == "can_transfer", "2nd transfer must reach can_transfer")
+	_check(int(r12.earliest_retest_utc) == d12 + 7 * DAY, "earliest retest must be Day 19 exact")
+
+	# 第 15 日自发复玩旧题（不看解法）不重启计时，也不计新证据
+	var r15 := Portfolio.record_spaced_event(ledger, cid_norm, "self_practice", true, BASE_UTC + 15 * DAY)
+	_check(not bool(r15.timer_restarted) and not bool(r15.counted_as_new_evidence), "Day 15 self_practice must not restart timer")
+	_check(int(r15.earliest_retest_utc) == d12 + 7 * DAY, "Day 15 must preserve Day 19 retest time")
+
+	# 第 19 日差 1 小时（6 天 23 小时）必须拒测
+	var r_early := Portfolio.record_spaced_event(ledger, cid_norm, "delayed_retest", true, d12 + 7 * DAY - 3600)
+	_check(not bool(r_early.ok) and str(r_early.reason) == "cooldown_not_elapsed", "6d23h must NOT satisfy 7 full days")
+
+	# 正常线：第 19 日整点通过 -> retained_7d，抽检排在第 40、79 日
+	var d19 := BASE_UTC + 19 * DAY
+	var r19 := Portfolio.record_spaced_event(ledger, cid_norm, "delayed_retest", true, d19)
+	_check(bool(r19.ok) and str(r19.state) == "retained_7d", "Normal line Day 19 pass -> retained_7d")
+	_check(int(r19.followup_21d_utc) == BASE_UTC + 40 * DAY, "Normal line 21d followup = Day 40")
+	_check(int(r19.followup_60d_utc) == BASE_UTC + 79 * DAY, "Normal line 60d followup = Day 79")
+
+	# 教学线：第 16 日针对性教学重置 7 日至第 23 日 -> 第 23 日通过排第 44、83 日
+	var cid_teach := "MATH_PARITY_INVARIANT"
+	Portfolio.record_spaced_event(ledger, cid_teach, "transfer", true, d9, {"item_id": "P1", "family_id": "PF1"})
+	Portfolio.record_spaced_event(ledger, cid_teach, "transfer", true, d12, {"item_id": "P2", "family_id": "PF2"})
+	var r16 := Portfolio.record_spaced_event(ledger, cid_teach, "targeted_teaching", false, BASE_UTC + 16 * DAY)
+	_check(bool(r16.timer_restarted) and int(r16.earliest_retest_utc) == BASE_UTC + 23 * DAY, "Day 16 teaching -> earliest Day 23")
+	var r23 := Portfolio.record_spaced_event(ledger, cid_teach, "delayed_retest", true, BASE_UTC + 23 * DAY)
+	_check(bool(r23.ok) and int(r23.followup_21d_utc) == BASE_UTC + 44 * DAY and int(r23.followup_60d_utc) == BASE_UTC + 83 * DAY, "Teaching line followups = Day 44 & 83")
+
+	# 失手线：第 19 日失手保留原状态并挂附注 -> 第 20 日教学 + 第 22 日重新迁移 -> 第 29 日复测通过排第 50、89 日
+	var cid_slip := "SCI_CONTROL_VAR"
+	Portfolio.record_spaced_event(ledger, cid_slip, "transfer", true, d9, {"item_id": "S1", "family_id": "SF1"})
+	Portfolio.record_spaced_event(ledger, cid_slip, "transfer", true, d12, {"item_id": "S2", "family_id": "SF2"})
+	var r19_fail := Portfolio.record_spaced_event(ledger, cid_slip, "delayed_retest", false, d19)
+	_check(bool(r19_fail.ok) and not bool(r19_fail.passed) and "needs_recheck" in r19_fail.notes, "Slip line Day 19 fail attaches needs_recheck")
+	Portfolio.record_spaced_event(ledger, cid_slip, "targeted_teaching", false, BASE_UTC + 20 * DAY)
+	var r22 := Portfolio.record_spaced_event(ledger, cid_slip, "transfer", true, BASE_UTC + 22 * DAY, {"item_id": "S3", "family_id": "SF3"})
+	_check(int(r22.earliest_retest_utc) == BASE_UTC + 29 * DAY, "Slip line Day 22 transfer -> earliest Day 29")
+	var r29 := Portfolio.record_spaced_event(ledger, cid_slip, "delayed_retest", true, BASE_UTC + 29 * DAY)
+	_check(bool(r29.ok) and int(r29.followup_21d_utc) == BASE_UTC + 50 * DAY and int(r29.followup_60d_utc) == BASE_UTC + 89 * DAY, "Slip line followups = Day 50 & 89")
+
+	# 离线线 + 双抽检错过合并：第 85 日回归时，cid_norm 的第 40 & 79 日抽检应合并为 1 次复核邀请且只计 1 次成功
+	var q85 := Portfolio.build_review_queue(ledger, BASE_UTC + 85 * DAY)
+	_check(not q85.primary_invite.is_empty(), "Queue should surface 1 primary invite on Day 85")
+	_check(int(q85.total_due) >= 2 and q85.optional_queue.size() == int(q85.total_due) - 1, "Same-day multiple due items must emit 1 primary + optional_queue")
+	var r_merge := Portfolio.record_spaced_event(ledger, cid_norm, "followup_check", true, BASE_UTC + 85 * DAY)
+	_check(bool(r_merge.get("merged_two_expired", false)) and int(r_merge.get("counted_successes", 0)) == 1, "Missed 21d+60d must merge into 1 check and count as 1 success")
+
+	# 时钟倒退护栏：绝不误判作弊，标「time_unverified」并拒绝以此发证
+	var r_clk := Portfolio.record_spaced_event(ledger, cid_teach, "followup_check", true, BASE_UTC + 10 * DAY)
+	_check(not bool(r_clk.ok) and str(r_clk.reason) == "time_unverified", "Clock rollback must block cert with time_unverified")
+	_check(Portfolio.explain_why_not_tested(ledger, cid_teach, BASE_UTC + 50 * DAY).contains("时间待确认"), "Explainer must mention time_unverified")
+
+	# ========== 2. 12B 家长争议复核、Markdown 报告与独立清空 ==========
+	var cid_disp := "LOG_COUNTEREXAMPLE"
+	var dt1 := Portfolio.record_spaced_event(ledger, cid_disp, "transfer", true, d9, {"item_id": "L1", "family_id": "LF1"})
+	var dt2 := Portfolio.record_spaced_event(ledger, cid_disp, "transfer", true, d12, {"item_id": "L2", "family_id": "LF2"})
+	_check(str(dt2.state) == "can_transfer", "Dispute cluster starts at can_transfer")
+	var disp_res := Portfolio.file_parent_dispute(ledger, int(dt2.seq), "adult_hinted", "大人提醒了反例构造")
+	_check(bool(disp_res.ok), "Parent dispute must succeed")
+	_check(str(disp_res.recalculated.historical_peak_state) == "can_transfer", "Historical peak state preserved")
+	_check(str(disp_res.recalculated.current_effective_state) == "independent", "Effective state recalculated down to independent after adult_hinted")
+	_check("disputed_pending" in disp_res.recalculated.notes, "disputed_pending note attached")
+	# 设备错触不计失败
+	var disp_touch := Portfolio.file_parent_dispute(ledger, int(dt1.seq), "accidental_touch", "手滑误触")
+	_check(bool(disp_touch.ok), "Accidental touch dispute works")
+
+	# ========== 3. 05E 四封现成纸袋精确验证与盲试对比 ==========
+	var bag1: Dictionary = Pattern.solve_all_tilings(Pattern.PAPER_BAGS[0].windows, [], 64)
+	_check(int(bag1.count) == 36, "BAG_01 花边 4x4 empty grid must have exactly 36 tilings, got %d" % int(bag1.count))
+
+	var bag2: Dictionary = Pattern.solve_all_tilings(Pattern.PAPER_BAGS[1].windows, [], 64)
+	_check(int(bag2.count) == 6, "BAG_02 引线 (甲1,丁3) must have exactly 6 tilings, got %d" % int(bag2.count))
+	# 先铺 甲2(1)-乙2(5) 仍有 2 种完成方式
+	var bag2_pre: Dictionary = Pattern.solve_all_tilings(Pattern.PAPER_BAGS[1].windows, [[1, 5]], 64)
+	_check(int(bag2_pre.count) == 2, "BAG_02 after 甲2-乙2 must have exactly 2 completions, got %d" % int(bag2_pre.count))
+
+	var bag3: Dictionary = Pattern.solve_all_tilings(Pattern.PAPER_BAGS[2].windows, [], 64)
+	_check(int(bag3.count) == 1, "BAG_03 只能这样吗 must have exactly 1 unique tiling, got %d" % int(bag3.count))
+
+	var bag4: Dictionary = Pattern.solve_all_tilings(Pattern.PAPER_BAGS[3].windows, [], 64)
+	_check(int(bag4.count) == 0, "BAG_04 两个来借同一格的人 must have 0 tilings, got %d" % int(bag4.count))
+	var diag4: Dictionary = Pattern.diagnose_impossibility(Pattern.PAPER_BAGS[3].windows)
+	_check(not bool(diag4.solvable) and str(diag4.cause) == "shared_bottleneck", "BAG_04 must diagnose shared_bottleneck")
+	_check(int(diag4.even_count) == 5 and int(diag4.odd_count) == 5, "BAG_04 parity must be balanced 5:5")
+	_check(str(diag4.shared_cell) == "乙3", "BAG_04 shared bottleneck must be 乙3, got %s" % str(diag4.shared_cell))
+
+	# 对角两窗经典奇偶不变量
+	var diag_corner: Dictionary = Pattern.diagnose_impossibility([0, 15])
+	_check(not bool(diag_corner.solvable) and str(diag_corner.cause) == "parity_mismatch", "Opposite corners [0,15] must diagnose parity_mismatch")
+
+	# 区分「原框有解但眼下堵住」vs「整框无解」：BAG_02 先铺 丙3(10)-丙4(11) 且 乙3(6)-乙4(7) 或 丁1(12)-丁2(13) -> 测试一个真堵死前缀
+	# 在 BAG_02 (窗0,14) 上先铺 丙4(11)-丁4(15) 没问题，铺 乙1(4)-丙1(8) 会让 甲2(1)-甲3(2) 或 丙2(9)-丁2(13)? 试 丙2(9)-丙3(10) 让 丁1(12),丁2(13),丁4(15) -> 丁4 孤立!
+	var stuck_chk: Dictionary = Pattern.inspect_attempt([0, 14], [[11, 7], [10, 11]]) # 试 丙3(10)-丙4(11) 使 丁4(15) 孤立!
+	var stuck_chk2: Dictionary = Pattern.inspect_attempt([0, 14], [[10, 11]])
+	_check(bool(stuck_chk2.valid) and not bool(stuck_chk2.can_complete_from_here) and bool(stuck_chk2.whole_board_solvable), "Must distinguish blocked partial attempt from unsolvable board")
+
+	# 盲试交接对比：同一解不同顺序 -> same_layout；不同解 -> new_valid_layout；均绝不计入作者学力
+	var sol_a: Array = bag2.solutions[0]
+	var sol_a_rev: Array = sol_a.duplicate(true)
+	sol_a_rev.reverse()
+	var sol_b: Array = bag2.solutions[1]
+	var saved_pat := Pattern.save_custom_pattern(b, "我的引线框", "find_one", [0, 14], sol_a)
+	var pid := str(saved_pat.pattern.id)
+	var cmp_same := Pattern.record_blind_attempt(b, pid, sol_a_rev, "河狸")
+	_check(str(cmp_same.kind) == "same_layout" and not bool(cmp_same.credits_author_mastery), "Reversed order is same_layout and never credits author mastery")
+	var cmp_new := Pattern.record_blind_attempt(b, pid, sol_b, "小狐狸")
+	_check(str(cmp_new.kind) == "new_valid_layout" and not bool(cmp_new.credits_author_mastery), "Distinct tiling is new_valid_layout and never credits author mastery")
+
+	# ========== 4. 01E 小学六年个人愿望册（18 次交接 + 跳级直入 + 退回需复试） ==========
+	_check(Wishbook.HANDOFF_CATALOG.size() == 18, "Wishbook must have exactly 3x6=18 handoff items")
+	# 三年级孩子直接开启五年级学坊，不强补 1-4 年级
+	var wb_pub := Wishbook.publish_draft(b, "WB_G5_STU", "空输入跳过、重复件留原件查重")
+	_check(bool(wb_pub.ok) and not bool(wb_pub.credits_discipline_mastery), "Grade 5 Studio direct entry works without discipline cert")
+	_check(b.profile().portfolio_studio.wishbook.entries.size() == 1, "Earlier grades remain cleanly blank")
+	var wb_rev := Wishbook.record_peer_visit(b, "WB_G5_STU", "accept_revision")
+	_check(int(wb_rev.entry.version) == 2 and int(wb_rev.entry.earliest_version.version) == 1, "Revision keeps earliest v1 alongside v2")
+	var wb_rst := Wishbook.record_peer_visit(b, "WB_G5_STU", "restore_earliest")
+	_check(bool(wb_rst.entry.retest_required_after_restore), "Restoring earliest version requires retest before street use")
+	var wb_def := Wishbook.record_peer_visit(b, "WB_G2_MAP", "defer")
+	_check(str(wb_def.entry.status) == "deferred_calmly", "Deferral must stay calm with zero penalty")
+
+	# ========== 5. 12B 报告去焦虑检验 + save-v2 备份往返 + 独立清空 ==========
+	var md: String = Portfolio.generate_parent_report_markdown(b, BASE_UTC + 85 * DAY)
+	_check(md.contains("| 项目 | 到哪一步 | 有什么依据 | 此时还不能推断什么 | 适合一起问的一句话 |"), "Report must include 5-column table")
+	_check(md.contains("不汇总跨科总分或百分比"), "Report must explicitly pledge zero cross-subject scoring")
+	_check(not md.contains("%") and not md.contains("金币") and not md.contains("/100") and not md.contains("得分："), "Report must have ZERO numeric percentage/score/gold")
+	_check(md.contains("我的引线框"), "Visible custom pattern appears in portfolio section")
+
+	# save-v2 磁盘保存与 .sbwsave.json SHA-256 备份往返
+	_check(b.save(), "save-v2 with portfolio_studio must save cleanly")
+	var bak_json: String = b.export_backup_json(BASE_UTC + 85 * DAY)
+	var b2 = Book.new()
+	var imp: Dictionary = b2.import_backup_json(bak_json)
+	_check(bool(imp.ok), "Backup import round-trip must pass SHA-256")
+	_check(b2.profile().portfolio_studio.pattern_studio.saved_patterns.size() == 1, "Saved pattern survives backup round-trip")
+	_check(b2.profile().portfolio_studio.wishbook.entries.has("WB_G5_STU"), "Wishbook entries survive backup round-trip")
+	_check(b2.profile().learning_ledger.disputes.size() == 2, "Disputes survive backup round-trip")
+
+	# 独立清空学习档案：保留徽章与伙伴，仅清学习证据
+	var clr: Dictionary = Portfolio.clear_learning_records_only(b2, BASE_UTC + 86 * DAY)
+	_check(bool(clr.ok) and int(clr.preserved_badges) >= 1 and int(clr.preserved_pets) >= 1, "Clearing learning archive must preserve badges and pets")
+	_check(b2.profile().learning_ledger.evidence_log.is_empty() and b2.profile().learning_ledger.clusters.is_empty(), "Learning ledger evidence cleared")
+
+	# ========== 6. UI 4 页签实装、交互与零节点泄漏检验 ==========
+	var ui = StudioScene.instantiate()
+	root.add_child(ui)
+	for tab_i in 4:
+		ui.open_studio(b, tab_i)
+		await process_frame
+	# 试测 Tab 2 4×4 触控拼接两格布条（甲2 + 甲3）
+	ui.open_studio(b, 2)
+	await process_frame
+	ui._on_pattern_cell_pressed(1)
+	ui._on_pattern_cell_pressed(2)
+	_check(ui.pat_author_dominoes.size() == 1, "Clicking two adjacent cells stitches 1 domino")
+	ui.close_panel()
+	ui.queue_free()
+	await process_frame
+	await process_frame
+
+	var orphans_after: int = Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	_check(orphans_after == orphans_before, "Orphan node leak detected: %d -> %d" % [orphans_before, orphans_after])
+
+	print("PASS p3b_portfolio_studio: 12D(4 lines+merge+clock), 12B(disputes+md-report+clear), 05E(36/6/1/0+bottleneck+blind), 01E(18+skip-grade), orphans=%d->%d" % [orphans_before, orphans_after])
+	quit(0)

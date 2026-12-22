@@ -1,0 +1,796 @@
+extends RefCounted
+class_name PortfolioReviewEngine
+# 12B 个人学习档案 + 12D 间隔复习与重新核验核心引擎。
+# 红线守则：
+# 1. 零时间衰减：离线永不降级或扣星；历史最高态与当前有效态分列；附注不增加第八种掌握态。
+# 2. 真实时间差：7 天按 7 * 86400 整秒计算；21 天 / 60 天抽检从首次稳定通过时刻起算。
+# 3. 遗漏合并：错过多项抽检合并为单次当前复核邀请，不堆叠催促、不展示逾期天数。
+# 4. 争议重算：家长可标「当时有人提醒 / 设备错触 / 这个解法也成立」，只追加日志并重算有效态，绝不删除原日期或倒填首答。
+# 5. 报告去焦虑：不汇总总分或百分比，不将缺测当退步，不泄露未投盲测原题，不收集真实生日/学校/姓名。
+
+const Learning = preload("res://scripts/core/learning_engine.gd")
+
+const DAY_SEC: int = 86400
+const RETEST_DELAY_DAYS: int = 7
+const FOLLOWUP_1_DAYS: int = 21
+const FOLLOWUP_2_DAYS: int = 60
+
+const STATE_LABELS := {
+	"unseen": "未接触",
+	"exposed": "初遇",
+	"practiced": "学习中",
+	"independent": "能独立",
+	"can_transfer": "能迁移",
+	"mastered": "专题精通",
+	"retained_7d": "稳固（过7日复测）",
+	"retained_21d": "长效（过21日抽检）",
+	"retained_60d": "扎根（过60日抽检）"
+}
+
+const DOMAIN_LABELS := {
+	"math": "数学推理",
+	"chinese": "语文核证",
+	"english": "英语应用",
+	"science": "科学对照",
+	"logic": "逻辑证伪"
+}
+
+const NOTE_LABELS := {
+	"needs_recheck": "需要再看这一步",
+	"awaiting_new_material": "等新材料",
+	"time_unverified": "时间待确认",
+	"disputed_pending": "有争议待复核"
+}
+
+const FAMILY_FOCUS_LABELS := {
+	"balanced": "均衡探索（默认顺序）",
+	"math": "本季优先数学论证",
+	"chinese": "本季优先语文核证",
+	"english": "本季优先英语应用",
+	"science": "本季优先科学对照",
+	"logic": "本季优先逻辑反例"
+}
+
+const DISPUTE_LABELS := {
+	"adult_hinted": "当时有人提醒",
+	"accidental_touch": "设备错触",
+	"equivalent_valid": "这个解法也成立"
+}
+
+const PARENT_PROMPT_BY_DOMAIN := {
+	"math": "如果不准从头重试，你怎样说服别人没有漏掉别的办法？",
+	"chinese": "哪一句是当事人自己说的，哪一句是旁人转述的？",
+	"english": "换一个出发点或对话对象，这一句还能直接用吗？",
+	"science": "哪一张记录能证明有人真的去量过，而不是空着没测？",
+	"logic": "如果只能改掉一个条件，怎样让原来的说法立刻不成立？"
+}
+
+static func ensure_portfolio_fields(ledger: Dictionary) -> Dictionary:
+	if not ledger.has("clusters") or not (ledger.clusters is Dictionary):
+		ledger["clusters"] = {}
+	if not ledger.has("evidence_log") or not (ledger.evidence_log is Array):
+		ledger["evidence_log"] = []
+	if not ledger.has("disputes") or not (ledger.disputes is Array):
+		ledger["disputes"] = []
+	if not ledger.has("cluster_meta") or not (ledger.cluster_meta is Dictionary):
+		ledger["cluster_meta"] = {}
+	if not ledger.has("family_focus"):
+		ledger["family_focus"] = "balanced"
+	if not ledger.has("works_visibility") or not (ledger.works_visibility is Dictionary):
+		ledger["works_visibility"] = {}
+	if not ledger.has("last_review_cluster"):
+		ledger["last_review_cluster"] = ""
+	if not ledger.has("history_unknown_since_utc"):
+		ledger["history_unknown_since_utc"] = 0
+	return ledger
+
+static func ensure_cluster_meta(ledger: Dictionary, cluster_id: String) -> Dictionary:
+	ensure_portfolio_fields(ledger)
+	var meta_map: Dictionary = ledger.cluster_meta
+	if not meta_map.has(cluster_id) or not (meta_map[cluster_id] is Dictionary):
+		meta_map[cluster_id] = {
+			"historical_peak_state": "unseen",
+			"current_effective_state": "unseen",
+			"last_valid_transfer_utc": 0,
+			"last_targeted_teaching_utc": 0,
+			"stable_utc": 0,
+			"earliest_retest_utc": 0,
+			"followup_21d_utc": 0,
+			"followup_60d_utc": 0,
+			"followup_stage": 0,
+			"last_recorded_utc": 0,
+			"notes": [],
+			"merged_expired_checks": 0,
+			"clock_anomalies": []
+		}
+	return meta_map[cluster_id]
+
+static func _state_rank(st: String) -> int:
+	var idx: int = Learning.STATE_ORDER.find(st)
+	return idx if idx >= 0 else 0
+
+static func _add_note(meta: Dictionary, note_key: String):
+	var notes: Array = meta.get("notes", [])
+	if not (note_key in notes):
+		notes.append(note_key)
+	meta["notes"] = notes
+
+static func _remove_note(meta: Dictionary, note_key: String):
+	var notes: Array = meta.get("notes", [])
+	notes.erase(note_key)
+	meta["notes"] = notes
+
+static func _check_clock_anomaly(meta: Dictionary, now_utc: int) -> bool:
+	var prev_utc: int = int(meta.get("last_recorded_utc", 0))
+	if prev_utc > 0 and now_utc < prev_utc:
+		_add_note(meta, "time_unverified")
+		var anomalies: Array = meta.get("clock_anomalies", [])
+		anomalies.append({
+			"prev_utc": prev_utc,
+			"observed_utc": now_utc,
+			"reason": "clock_rollback_detected"
+		})
+		meta["clock_anomalies"] = anomalies
+		return true
+	if now_utc > prev_utc:
+		meta["last_recorded_utc"] = now_utc
+	return false
+
+# 12D 四条演化线完整入口：
+# action: "transfer" | "self_practice" | "targeted_teaching" | "delayed_retest" | "followup_check"
+static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: String, passed: bool, now_utc: int, extra: Dictionary = {}) -> Dictionary:
+	ensure_portfolio_fields(ledger)
+	if not Learning.CORE_CLUSTERS.has(cluster_id):
+		return {"ok": false, "reason": "unknown_cluster"}
+	var c: Dictionary = Learning.ensure_cluster(ledger, cluster_id)
+	var m: Dictionary = ensure_cluster_meta(ledger, cluster_id)
+	var clock_bad: bool = _check_clock_anomaly(m, now_utc)
+	var seq: int = ledger.evidence_log.size() + 1
+	var item_id: String = str(extra.get("item_id", "%s_%s_%d" % [cluster_id, action, seq]))
+	var family_id: String = str(extra.get("family_id", "FAM_" + action.to_upper()))
+	var variant_root: String = str(extra.get("variant_root", item_id))
+	var summary_text: String = str(extra.get("summary", ""))
+
+	var entry := {
+		"seq": seq,
+		"utc": now_utc,
+		"cluster_id": cluster_id,
+		"behavior_id": action,
+		"item_id": item_id,
+		"family_id": family_id,
+		"variant_root": variant_root,
+		"exposure": "blind_reserved" if action in ["transfer", "delayed_retest", "followup_check"] else "public_practice",
+		"independent": passed and action != "targeted_teaching",
+		"hint_level": "full_solution" if action == "targeted_teaching" else str(extra.get("hint_level", "none")),
+		"disputed": false,
+		"summary": summary_text
+	}
+	ledger.evidence_log.append(entry)
+
+	# 12D: 自发复玩旧题（不看解法）绝不重启 7 天计时，也不计作新认证证据
+	if action == "self_practice":
+		return {
+			"ok": true,
+			"seq": seq,
+			"timer_restarted": false,
+			"counted_as_new_evidence": false,
+			"earliest_retest_utc": int(m.earliest_retest_utc),
+			"state": str(c.state)
+		}
+
+	# 12D: 针对性教学（示范关键分类 / 查看完整解法）从较晚时刻重新计 7 天
+	if action == "targeted_teaching":
+		m["last_targeted_teaching_utc"] = maxi(int(m.last_targeted_teaching_utc), now_utc)
+		var anchor: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
+		if anchor > 0 and (_state_rank(str(c.state)) >= _state_rank("can_transfer") or "needs_recheck" in m.notes):
+			m["earliest_retest_utc"] = anchor + RETEST_DELAY_DAYS * DAY_SEC
+			c["earliest_retest_utc"] = int(m.earliest_retest_utc)
+		if _state_rank(str(c.state)) < _state_rank("practiced"):
+			c["state"] = "practiced"
+		m["current_effective_state"] = str(c.state)
+		return {
+			"ok": true,
+			"seq": seq,
+			"timer_restarted": true,
+			"earliest_retest_utc": int(m.earliest_retest_utc),
+			"state": str(c.state)
+		}
+
+	# 12D: 合格迁移（第 2 次陌生情境独立通过后进入 can_transfer 并开启 7 整日计时）
+	if action == "transfer":
+		if passed:
+			if not (item_id in c.transfers_passed):
+				c.transfers_passed.append(item_id)
+			if not (variant_root in c.variant_roots_seen):
+				c.variant_roots_seen.append(variant_root)
+			if not (family_id in c.families_seen):
+				c.families_seen.append(family_id)
+			m["last_valid_transfer_utc"] = maxi(int(m.last_valid_transfer_utc), now_utc)
+			c["last_activity_utc"] = now_utc
+			if c.transfers_passed.size() >= 2 or "needs_recheck" in m.notes:
+				if _state_rank(str(c.state)) < _state_rank("can_transfer"):
+					c["state"] = "can_transfer"
+				var anchor_t: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
+				m["earliest_retest_utc"] = anchor_t + RETEST_DELAY_DAYS * DAY_SEC
+				c["earliest_retest_utc"] = int(m.earliest_retest_utc)
+			elif _state_rank(str(c.state)) < _state_rank("independent"):
+				c["state"] = "independent"
+			_update_peaks(c, m)
+		return {
+			"ok": true,
+			"seq": seq,
+			"earliest_retest_utc": int(m.earliest_retest_utc),
+			"state": str(c.state)
+		}
+
+	# 12D: 首次延迟复测（必须满足真实满 7 整日且无时钟异常）
+	if action == "delayed_retest":
+		if clock_bad or "time_unverified" in m.notes:
+			return {
+				"ok": false,
+				"seq": seq,
+				"reason": "time_unverified",
+				"state": str(c.state),
+				"notes": m.notes.duplicate()
+			}
+		var earliest: int = int(m.earliest_retest_utc)
+		if earliest <= 0 or now_utc < earliest:
+			return {
+				"ok": false,
+				"seq": seq,
+				"reason": "cooldown_not_elapsed",
+				"remaining_sec": maxi(0, earliest - now_utc),
+				"state": str(c.state)
+			}
+		if not passed:
+			# 失手线：保留历史作品与最高态，挂附注「需要再看这一步」，永不清空旧记录
+			_add_note(m, "needs_recheck")
+			m["current_effective_state"] = "can_transfer"
+			return {
+				"ok": true,
+				"seq": seq,
+				"passed": false,
+				"state": str(c.state),
+				"notes": m.notes.duplicate()
+			}
+		# 通过延迟复测 -> 稳定（retained_7d），按实际通过时刻起算 21 天 / 60 天抽检
+		_remove_note(m, "needs_recheck")
+		c["state"] = "retained_7d"
+		c["last_activity_utc"] = now_utc
+		c["needs_review_bookmark"] = false
+		m["stable_utc"] = now_utc
+		m["followup_21d_utc"] = now_utc + FOLLOWUP_1_DAYS * DAY_SEC
+		m["followup_60d_utc"] = now_utc + FOLLOWUP_2_DAYS * DAY_SEC
+		m["followup_stage"] = 0
+		m["earliest_retest_utc"] = int(m.followup_21d_utc)
+		c["earliest_retest_utc"] = int(m.followup_21d_utc)
+		_update_peaks(c, m)
+		return {
+			"ok": true,
+			"seq": seq,
+			"passed": true,
+			"state": str(c.state),
+			"followup_21d_utc": int(m.followup_21d_utc),
+			"followup_60d_utc": int(m.followup_60d_utc)
+		}
+
+	# 12D: 21 / 60 天抽检（若两项均错过，合并为一次复核邀请，不得一次计成两次成功）
+	if action == "followup_check":
+		if clock_bad or "time_unverified" in m.notes:
+			return {"ok": false, "seq": seq, "reason": "time_unverified", "state": str(c.state)}
+		var due_21: int = int(m.followup_21d_utc)
+		var due_60: int = int(m.followup_60d_utc)
+		var both_overdue: bool = due_21 > 0 and due_60 > 0 and now_utc >= due_60 and int(m.followup_stage) == 0
+		if not passed:
+			_add_note(m, "needs_recheck")
+			return {"ok": true, "seq": seq, "passed": false, "state": str(c.state), "notes": m.notes.duplicate()}
+		_remove_note(m, "needs_recheck")
+		if both_overdue:
+			# 合并两次过期抽检：历史两项记为已过期并合并，本次仅记一次有效复核（升级至 retained_21d，开启新一轮 60d 或结项提示）
+			m["merged_expired_checks"] = int(m.merged_expired_checks) + 2
+			c["state"] = "retained_21d"
+			m["followup_stage"] = 1
+			m["earliest_retest_utc"] = now_utc + FOLLOWUP_2_DAYS * DAY_SEC
+			c["earliest_retest_utc"] = int(m.earliest_retest_utc)
+			_update_peaks(c, m)
+			return {
+				"ok": true,
+				"seq": seq,
+				"passed": true,
+				"merged_two_expired": true,
+				"counted_successes": 1,
+				"state": str(c.state)
+			}
+		if int(m.followup_stage) == 0 and due_21 > 0 and now_utc >= due_21:
+			c["state"] = "retained_21d"
+			m["followup_stage"] = 1
+			m["earliest_retest_utc"] = due_60
+			c["earliest_retest_utc"] = due_60
+		elif int(m.followup_stage) == 1 and due_60 > 0 and now_utc >= due_60:
+			c["state"] = "retained_60d"
+			m["followup_stage"] = 2
+			m["earliest_retest_utc"] = 0
+			c["earliest_retest_utc"] = 0
+		c["last_activity_utc"] = now_utc
+		c["needs_review_bookmark"] = false
+		_update_peaks(c, m)
+		return {"ok": true, "seq": seq, "passed": true, "state": str(c.state)}
+
+	return {"ok": false, "reason": "unknown_action"}
+
+static func _update_peaks(c: Dictionary, m: Dictionary):
+	var cur: String = str(c.get("state", "unseen"))
+	var peak: String = str(m.get("historical_peak_state", "unseen"))
+	if _state_rank(cur) > _state_rank(peak):
+		m["historical_peak_state"] = cur
+	m["current_effective_state"] = cur
+
+# 12B: 家长争议标注与按时间顺序重算有效掌握态（不删除原日期、不倒填首答、不收回已获纪念物）
+static func file_parent_dispute(ledger: Dictionary, seq: int, kind: String, reason: String = "", now_utc: int = -1) -> Dictionary:
+	ensure_portfolio_fields(ledger)
+	if not DISPUTE_LABELS.has(kind):
+		return {"ok": false, "reason": "invalid_dispute_kind"}
+	if now_utc < 0:
+		now_utc = int(Time.get_unix_time_from_system())
+	var target: Dictionary = {}
+	for e in ledger.evidence_log:
+		if e is Dictionary and int(e.get("seq", -1)) == seq:
+			target = e
+			break
+	if target.is_empty():
+		return {"ok": false, "reason": "seq_not_found"}
+
+	var cid: String = str(target.get("cluster_id", ""))
+	var dispute_rec := {
+		"seq": seq,
+		"cluster_id": cid,
+		"kind": kind,
+		"reason": reason,
+		"filed_utc": now_utc,
+		"original_utc": int(target.get("utc", 0)),
+		"original_independent": bool(target.get("independent", false))
+	}
+	ledger.disputes.append(dispute_rec)
+	target["disputed"] = true
+	target["dispute_kind"] = kind
+	target["dispute_reason"] = reason
+
+	var recalc: Dictionary = recalculate_cluster(ledger, cid)
+	return {"ok": true, "dispute": dispute_rec, "recalculated": recalc}
+
+static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dictionary:
+	ensure_portfolio_fields(ledger)
+	if not Learning.CORE_CLUSTERS.has(cluster_id):
+		return {"ok": false}
+	var c: Dictionary = Learning.ensure_cluster(ledger, cluster_id)
+	var m: Dictionary = ensure_cluster_meta(ledger, cluster_id)
+	# 保留历史最高态（12B/12D：历史成就与当前可证明范围分列）
+	var old_peak: String = str(m.get("historical_peak_state", str(c.get("state", "unseen"))))
+	if _state_rank(str(c.get("state", "unseen"))) > _state_rank(old_peak):
+		old_peak = str(c.get("state", "unseen"))
+
+	var independent_blind_families := {}
+	var valid_indep_count: int = 0
+	var has_disputed_hint: bool = false
+	var last_valid_utc: int = 0
+	var last_teach_utc: int = 0
+
+	for e in ledger.evidence_log:
+		if not (e is Dictionary) or str(e.get("cluster_id", "")) != cluster_id:
+			continue
+		var dkind: String = str(e.get("dispute_kind", ""))
+		var ts: int = int(e.get("utc", 0))
+		if dkind == "accidental_touch":
+			# 设备错触：不计作学科失败，也不计作认证成功
+			continue
+		var eff_indep: bool = bool(e.get("independent", false))
+		var eff_hint: String = str(e.get("hint_level", "none"))
+		if dkind == "adult_hinted":
+			eff_indep = false
+			eff_hint = "full_solution"
+			has_disputed_hint = true
+		elif dkind == "equivalent_valid":
+			eff_indep = true
+			if eff_hint == "full_solution":
+				eff_hint = "none"
+
+		if eff_hint == "full_solution":
+			last_teach_utc = maxi(last_teach_utc, ts)
+			continue
+		if eff_indep:
+			valid_indep_count += 1
+			last_valid_utc = maxi(last_valid_utc, ts)
+			if str(e.get("exposure", "")) == "blind_reserved":
+				var fam: String = str(e.get("family_id", str(e.get("item_id", ""))))
+				independent_blind_families[fam] = true
+
+	var eff_state: String = "unseen"
+	if valid_indep_count == 0 and last_teach_utc > 0:
+		eff_state = "practiced"
+	elif valid_indep_count > 0:
+		eff_state = "independent"
+	if independent_blind_families.size() >= 2:
+		eff_state = "can_transfer"
+		if _state_rank(str(c.get("state", "unseen"))) >= _state_rank("retained_7d") and not has_disputed_hint:
+			eff_state = str(c.get("state", "can_transfer"))
+
+	m["historical_peak_state"] = old_peak
+	m["current_effective_state"] = eff_state
+	c["state"] = eff_state
+	if has_disputed_hint:
+		_add_note(m, "disputed_pending")
+		if last_teach_utc > 0:
+			var anchor: int = maxi(last_valid_utc, last_teach_utc)
+			m["earliest_retest_utc"] = anchor + RETEST_DELAY_DAYS * DAY_SEC
+			c["earliest_retest_utc"] = int(m.earliest_retest_utc)
+	else:
+		_remove_note(m, "disputed_pending")
+
+	return {
+		"ok": true,
+		"cluster_id": cluster_id,
+		"historical_peak_state": old_peak,
+		"current_effective_state": eff_state,
+		"valid_independent_count": valid_indep_count,
+		"blind_family_count": independent_blind_families.size(),
+		"notes": m.notes.duplicate()
+	}
+
+# 12D: 同一天十件事到期 -> 默认主动只给 1 件邀请，其余收在可选队列，不显示催促逾期天数
+static func build_review_queue(ledger: Dictionary, now_utc: int = -1) -> Dictionary:
+	ensure_portfolio_fields(ledger)
+	if now_utc < 0:
+		now_utc = int(Time.get_unix_time_from_system())
+	var focus: String = str(ledger.get("family_focus", "balanced"))
+	var last_cid: String = str(ledger.get("last_review_cluster", ""))
+	var eligible: Array = []
+
+	for cid in Learning.CORE_CLUSTERS.keys():
+		var c: Dictionary = ledger.clusters.get(cid, {})
+		if c.is_empty():
+			continue
+		var m: Dictionary = ensure_cluster_meta(ledger, cid)
+		var notes: Array = m.get("notes", [])
+		if "time_unverified" in notes or "disputed_pending" in notes:
+			continue
+		var due: int = int(m.get("earliest_retest_utc", int(c.get("earliest_retest_utc", 0))))
+		var st: String = str(c.get("state", "unseen"))
+		if due > 0 and now_utc >= due and _state_rank(st) >= _state_rank("can_transfer"):
+			var domain: String = str(Learning.CORE_CLUSTERS[cid].domain)
+			var due_21: int = int(m.get("followup_21d_utc", 0))
+			var due_60: int = int(m.get("followup_60d_utc", 0))
+			var merged: bool = due_21 > 0 and due_60 > 0 and now_utc >= due_60 and int(m.get("followup_stage", 0)) == 0
+			eligible.append({
+				"cluster_id": cid,
+				"label": str(Learning.CORE_CLUSTERS[cid].label),
+				"domain": domain,
+				"state": st,
+				"due_utc": due,
+				"merged_overdue": merged,
+				"focus_match": (focus != "balanced" and domain == focus),
+				"was_last_shown": cid == last_cid
+			})
+
+	eligible.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		# 家庭关注方向仅微调合适候选之间的顺序；同时间到期优先上次未出现的动作
+		if int(a.due_utc) != int(b.due_utc):
+			return int(a.due_utc) < int(b.due_utc)
+		if bool(a.focus_match) != bool(b.focus_match):
+			return bool(a.focus_match)
+		if bool(a.was_last_shown) != bool(b.was_last_shown):
+			return not bool(a.was_last_shown)
+		return str(a.cluster_id) < str(b.cluster_id)
+	)
+
+	var primary: Dictionary = eligible[0] if not eligible.is_empty() else {}
+	var optional: Array = eligible.slice(1) if eligible.size() > 1 else []
+	return {
+		"primary_invite": primary,
+		"optional_queue": optional,
+		"total_due": eligible.size()
+	}
+
+# 12D: 「为什么今天没给我测」自然语言解释
+static func explain_why_not_tested(ledger: Dictionary, cluster_id: String, now_utc: int = -1) -> String:
+	ensure_portfolio_fields(ledger)
+	if now_utc < 0:
+		now_utc = int(Time.get_unix_time_from_system())
+	var info: Dictionary = Learning.CORE_CLUSTERS.get(cluster_id, {"label": cluster_id})
+	var label: String = str(info.get("label", cluster_id))
+	var c: Dictionary = ledger.clusters.get(cluster_id, {})
+	if c.is_empty() or str(c.get("state", "unseen")) == "unseen":
+		return "「%s」还没有遇到过，不用着急测评；等冒险或工坊里自然遇到时再一起看。" % label
+	var m: Dictionary = ensure_cluster_meta(ledger, cluster_id)
+	var notes: Array = m.get("notes", [])
+	if "time_unverified" in notes:
+		return "「%s」的本地时钟出现过倒退，当前标为「时间待确认」。你仍可以照常练习与冒险，只是暂不以这段间隔发证。" % label
+	if "disputed_pending" in notes:
+		return "「%s」有一条记录正在复核（例如当时有大人提醒），复核完成前先暂缓新的复测邀请，其他学科照常。" % label
+	var due: int = int(m.get("earliest_retest_utc", int(c.get("earliest_retest_utc", 0))))
+	if due > now_utc:
+		var remain_h: int = int(ceil(float(due - now_utc) / 3600.0))
+		var remain_d: int = remain_h / 24
+		var rem_h_part: int = remain_h % 24
+		if int(m.get("last_targeted_teaching_utc", 0)) >= int(m.get("last_valid_transfer_utc", 0)) and int(m.get("last_targeted_teaching_utc", 0)) > 0:
+			return "这个方法你刚一起看过完整演示，我们留足间隔再试（还差约 %d 天 %d 小时），下次不看图也能自己想出来吗？" % [remain_d, rem_h_part]
+		return "「%s」已经在两个新情境里用过啦！再隔约 %d 天 %d 小时满整日后，我会带一张没见过的新委托来请你试。" % [label, remain_d, rem_h_part]
+	if due > 0 and now_utc >= due:
+		return "「%s」已经满足间隔，今天随时可以从手册里接一次新的未见复测，也可以今天先跳过，不影响任何冒险或称号。" % label
+	var st: String = str(c.get("state", "unseen"))
+	if st == "retained_60d":
+		return "「%s」已完成两轮长效抽检，无需反复刷题，等以后复杂作品自然带出这个方法即可。" % label
+	return "「%s」目前处在「%s」阶段，还可以先在不同情境里多试两次独立迁移。" % [label, str(STATE_LABELS.get(st, st))]
+
+# 12B: 30 核心能力簇星图总览（五大学科分组）
+static func get_star_map_summary(ledger: Dictionary, now_utc: int = -1) -> Dictionary:
+	ensure_portfolio_fields(ledger)
+	if now_utc < 0:
+		now_utc = int(Time.get_unix_time_from_system())
+	var by_domain := {"math": [], "chinese": [], "english": [], "science": [], "logic": []}
+	var state_counts := {}
+	for st in Learning.STATE_ORDER:
+		state_counts[st] = 0
+	for cid in Learning.CORE_CLUSTERS.keys():
+		var info: Dictionary = Learning.CORE_CLUSTERS[cid]
+		var dom: String = str(info.domain)
+		var c: Dictionary = ledger.clusters.get(cid, {})
+		var m: Dictionary = ensure_cluster_meta(ledger, cid)
+		var st: String = str(c.get("state", "unseen"))
+		var peak: String = str(m.get("historical_peak_state", st))
+		if _state_rank(st) > _state_rank(peak):
+			peak = st
+		state_counts[st] = int(state_counts.get(st, 0)) + 1
+		var due: int = int(m.get("earliest_retest_utc", int(c.get("earliest_retest_utc", 0))))
+		by_domain[dom].append({
+			"cluster_id": cid,
+			"label": str(info.label),
+			"domain": dom,
+			"state": st,
+			"state_label": str(STATE_LABELS.get(st, st)),
+			"historical_peak": peak,
+			"notes": m.get("notes", []).duplicate(),
+			"due_ready": due > 0 and now_utc >= due and _state_rank(st) >= _state_rank("can_transfer"),
+			"needs_bookmark": bool(c.get("needs_review_bookmark", false)),
+			"transfers": c.get("transfers_passed", []).size()
+		})
+	return {
+		"total_clusters": Learning.CORE_CLUSTERS.size(),
+		"by_domain": by_domain,
+		"state_counts": state_counts
+	}
+
+# 12B: 收集孩子作品夹（零盲测题泄露，严格遵守自选展示范围）
+static func collect_child_works(book) -> Array:
+	var works: Array = []
+	if book == null:
+		return works
+	var p: Dictionary = book.profile()
+	var ledger: Dictionary = ensure_portfolio_fields(p.learning_ledger)
+	var vis_map: Dictionary = ledger.works_visibility
+	var lw: Dictionary = p.get("living_world", {})
+
+	var po: Dictionary = lw.get("post_office", {})
+	for oid in po.get("completed_orders", {}).keys():
+		var wid := "WORK_PO_" + str(oid)
+		works.append({
+			"work_id": wid,
+			"source": "纸船邮局",
+			"title": "邮局委托 %s 航线记录" % str(oid),
+			"detail": "已完成试航与实寄，按原方案可再次回放。",
+			"visibility": str(vis_map.get(wid, "portfolio"))
+		})
+	var custom_po: Array = po.get("custom_puzzles", [])
+	for idx in custom_po.size():
+		var cp: Dictionary = custom_po[idx]
+		var wid := "WORK_POC_" + str(idx + 1)
+		works.append({
+			"work_id": wid,
+			"source": "邮局自创题",
+			"title": "自创装箱单 #%d" % (idx + 1),
+			"detail": "船舱 %s / 货物 %s（%s）" % [str(cp.get("boats", [])), str(cp.get("boxes", [])), "可行" if bool(cp.get("feasible", false)) else "已证明无解"],
+			"visibility": str(vis_map.get(wid, "portfolio"))
+		})
+
+	var ps: Dictionary = p.get("portfolio_studio", {})
+	var saved_pats: Array = ps.get("pattern_studio", {}).get("saved_patterns", [])
+	for pat in saved_pats:
+		if not (pat is Dictionary):
+			continue
+		var wid := "WORK_PAT_" + str(pat.get("id", ""))
+		works.append({
+			"work_id": wid,
+			"source": "05E自创图样",
+			"title": str(pat.get("title", "未命名木框图样")),
+			"detail": "窗位 %d 扇 · 合法铺法 %d 种 · 盲试记录 %d 次" % [pat.get("windows", []).size(), int(pat.get("solution_count", 0)), int(pat.get("blind_attempt_count", 0))],
+			"visibility": str(vis_map.get(wid, str(pat.get("visibility", "portfolio"))))
+		})
+
+	var wb_entries: Dictionary = ps.get("wishbook", {}).get("entries", {})
+	for eid in wb_entries.keys():
+		var rec: Dictionary = wb_entries[eid]
+		if str(rec.get("status", "blank")) == "blank":
+			continue
+		var wid := "WORK_WB_" + str(eid)
+		works.append({
+			"work_id": wid,
+			"source": "六年愿望册",
+			"title": str(rec.get("title", eid)),
+			"detail": "版本 v%d · 试用反馈：%s" % [int(rec.get("version", 1)), str(rec.get("last_peer_note", "等待试用"))],
+			"visibility": str(vis_map.get(wid, "portfolio"))
+		})
+
+	var nm: Dictionary = lw.get("night_market", {})
+	if not nm.get("installed_facilities", []).is_empty():
+		var wid := "WORK_X06_STREET"
+		works.append({
+			"work_id": wid,
+			"source": "借风夜市 X06",
+			"title": "十筹公共街道设施方案",
+			"detail": "已装设施 %d 项，可随时复盘覆盖站点。" % nm.get("installed_facilities", []).size(),
+			"visibility": str(vis_map.get(wid, "portfolio"))
+		})
+	return works
+
+static func set_work_visibility(book, work_id: String, visibility: String) -> bool:
+	if not (visibility in ["self_only", "portfolio", "archived"]):
+		return false
+	var ledger: Dictionary = ensure_portfolio_fields(book.profile().learning_ledger)
+	ledger.works_visibility[work_id] = visibility
+	return true
+
+# 12B: 只删除学习证据档案，保留冒险进度、纪念物、伙伴与作品（二次确认后调用）
+static func clear_learning_records_only(book, now_utc: int = -1) -> Dictionary:
+	if now_utc < 0:
+		now_utc = int(Time.get_unix_time_from_system())
+	var p: Dictionary = book.profile()
+	var preserved_badges: int = p.adventure.get("badges", []).size()
+	var preserved_pets: int = p.ecology.get("pets", []).size()
+	var old_vis: Dictionary = p.learning_ledger.get("works_visibility", {}).duplicate(true)
+	p["learning_ledger"] = {
+		"clusters": {},
+		"evidence_log": [],
+		"legacy_mastery": {},
+		"mistakes": {},
+		"legacy_placement_hint": {},
+		"disputes": [],
+		"cluster_meta": {},
+		"family_focus": "balanced",
+		"works_visibility": old_vis,
+		"last_review_cluster": "",
+		"history_unknown_since_utc": now_utc
+	}
+	book.sync_v2_to_legacy()
+	return {
+		"ok": true,
+		"cleared_evidence": true,
+		"history_unknown_since_utc": now_utc,
+		"preserved_badges": preserved_badges,
+		"preserved_pets": preserved_pets
+	}
+
+# 12B + 01E: 家长可读成长简报与 Markdown 导出（零总分/零百分比/零盲测原题泄露）
+static func build_parent_report_rows(book, now_utc: int = -1) -> Array:
+	if now_utc < 0:
+		now_utc = int(Time.get_unix_time_from_system())
+	var ledger: Dictionary = ensure_portfolio_fields(book.profile().learning_ledger)
+	var rows: Array = []
+	var representative_ids: Array = []
+	for cid in ledger.clusters.keys():
+		if Learning.CORE_CLUSTERS.has(cid):
+			representative_ids.append(cid)
+	# 若尚无记录，给出五大领域代表行以明说「未接触」而非「能力低」
+	if representative_ids.is_empty():
+		representative_ids = ["MATH_COMBINATORICS", "CN_MULTI_SOURCE", "SCI_CONTROL_VAR", "EN_DAILY_DIALOG", "LOG_COUNTEREXAMPLE"]
+	representative_ids.sort()
+
+	for cid in representative_ids:
+		var info: Dictionary = Learning.CORE_CLUSTERS[cid]
+		var dom: String = str(info.domain)
+		var c: Dictionary = ledger.clusters.get(cid, {})
+		var m: Dictionary = ensure_cluster_meta(ledger, cid)
+		var st: String = str(c.get("state", "unseen"))
+		var transfers: int = c.get("transfers_passed", []).size()
+		var indep_n: int = c.get("recent_independent", []).size()
+		var notes: Array = m.get("notes", [])
+
+		var basis := ""
+		var cannot_infer := ""
+		if st == "unseen":
+			basis = "尚未在任务或盲测中记录该项行为。"
+			cannot_infer = "缺乏证据，不能据此判断该项能力薄弱或退步。"
+		elif st in ["exposed", "practiced"]:
+			basis = "已有初步练习或带提示操作，独立证据 %d 条。" % indep_n
+			cannot_infer = "尚不能推断已稳定掌握，也不能跨场景迁移。"
+		elif st == "independent":
+			basis = "已在当前情境独立完成 %d 次不同变式。" % maxi(1, indep_n)
+			cannot_infer = "尚未在两个陌生情境独立迁移，更未过 7 日延迟复测。"
+		elif st == "can_transfer":
+			basis = "已在 %d 类不同陌生情境独立迁移通过。" % maxi(2, transfers)
+			cannot_infer = "尚未通过满 7 整日后的独立延迟复测，更未通过整个学科专题。"
+		else:
+			basis = "已通过延迟验证（状态：%s），历史最高：%s。" % [str(STATE_LABELS.get(st, st)), str(STATE_LABELS.get(str(m.historical_peak_state), st))]
+			cannot_infer = "仅代表本核心簇达标，不代表整门学科全免修。"
+		if not notes.is_empty():
+			var note_txts: PackedStringArray = []
+			for nk in notes:
+				note_txts.append(str(NOTE_LABELS.get(nk, nk)))
+			basis += "（附注：" + "、".join(note_txts) + "）"
+
+		rows.append({
+			"cluster_id": cid,
+			"project": "%s · %s" % [str(DOMAIN_LABELS.get(dom, dom)), str(info.label)],
+			"step": str(STATE_LABELS.get(st, st)),
+			"basis": basis,
+			"cannot_infer": cannot_infer,
+			"prompt_question": str(PARENT_PROMPT_BY_DOMAIN.get(dom, "下次换个条件，你还想怎么试？")),
+			"why_not_tested": explain_why_not_tested(ledger, cid, now_utc)
+		})
+	return rows
+
+static func generate_parent_report_markdown(book, now_utc: int = -1) -> String:
+	if now_utc < 0:
+		now_utc = int(Time.get_unix_time_from_system())
+	var p: Dictionary = book.profile()
+	var child_name: String = str(p.get("display_name", "小探险家"))
+	var ledger: Dictionary = ensure_portfolio_fields(p.learning_ledger)
+	var rows: Array = build_parent_report_rows(book, now_utc)
+	var works: Array = collect_child_works(book)
+	var visible_works: Array = []
+	for w in works:
+		if str(w.get("visibility", "portfolio")) == "portfolio":
+			visible_works.append(w)
+
+	var lines: PackedStringArray = []
+	lines.append("# %s 的个人学习档案简报（仅本机生成）" % child_name)
+	lines.append("")
+	lines.append("> 本简报依据真实操作与只追加学习证据生成，不汇总跨科总分或百分比，不将缺测写成能力下降，也不含未投放的隔离盲测原题。")
+	lines.append("")
+	lines.append("## 一、本周事实摘要（不打分 · 只讲依据）")
+	if ledger.evidence_log.is_empty() and visible_works.is_empty():
+		lines.append("本周期暂无新的学科证据或公开作品记录，等孩子下次按自己的节奏探索后再自然累积。")
+	else:
+		var tracked: int = ledger.clusters.size()
+		var work_titles: PackedStringArray = []
+		for w in visible_works.slice(0, 3):
+			work_titles.append("《%s》" % str(w.title))
+		var work_part: String = ("已留存作品：" + "、".join(work_titles) + "。") if not work_titles.is_empty() else "作品夹目前设为仅孩子自己可见或尚未上架。"
+		lines.append("%s 目前已在 %d 个核心能力簇留下真实探索记录（共 %d 条只追加证据）。%s下一次可以请孩子自己挑一个会让方案失效的反例条件来考考大人。" % [child_name, tracked, ledger.evidence_log.size(), work_part])
+	lines.append("")
+	lines.append("## 二、分项事实对照表")
+	lines.append("| 项目 | 到哪一步 | 有什么依据 | 此时还不能推断什么 | 适合一起问的一句话 |")
+	lines.append("|---|---|---|---|---|")
+	for r in rows:
+		lines.append("| %s | %s | %s | %s | %s |" % [str(r.project), str(r.step), str(r.basis), str(r.cannot_infer), str(r.prompt_question)])
+	lines.append("")
+	lines.append("## 三、孩子愿意展示的作品夹（%d 件）" % visible_works.size())
+	if visible_works.is_empty():
+		lines.append("- 暂无设为「在本档案展示」的作品。")
+	else:
+		for w in visible_works:
+			lines.append("- **%s**（%s）：%s" % [str(w.title), str(w.source), str(w.detail)])
+	if not ledger.disputes.is_empty():
+		lines.append("")
+		lines.append("## 四、家长复核与争议记录（%d 条）" % ledger.disputes.size())
+		for d in ledger.disputes:
+			lines.append("- 证据 #%d（%s）：标记「%s」%s" % [int(d.seq), str(d.cluster_id), str(DISPUTE_LABELS.get(str(d.kind), str(d.kind))), ("—" + str(d.reason)) if str(d.reason) != "" else ""])
+	return "\n".join(lines)
+
+static func trigger_web_report_download(markdown_text: String, filename: String = "spirit-beast-learning-report.md") -> bool:
+	if not OS.has_feature("web"):
+		return false
+	var b64: String = Marshalls.utf8_to_base64(markdown_text)
+	var js := """
+	(function(){
+		var bytes = Uint8Array.from(atob('%s'), function(c){ return c.charCodeAt(0); });
+		var blob = new Blob([bytes], {type: 'text/markdown;charset=utf-8'});
+		var a = document.createElement('a');
+		a.href = URL.createObjectURL(blob);
+		a.download = '%s';
+		document.body.appendChild(a);
+		a.click();
+		document.body.removeChild(a);
+		setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+	})();
+	""" % [b64, filename]
+	JavaScriptBridge.eval(js, true)
+	return true
