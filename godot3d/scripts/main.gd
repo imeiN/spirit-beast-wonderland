@@ -24,6 +24,7 @@ const LivingWorldScene=preload("res://ui/living_world_layer.tscn")
 const PortfolioStudioScene=preload("res://ui/portfolio_studio_layer.tscn")
 const WorldAdventureScene=preload("res://ui/world_adventure_layer.tscn")
 const PwaComfortScene=preload("res://ui/pwa_comfort_layer.tscn")
+const HomesteadWellScene=preload("res://ui/homestead_well_layer.tscn")
 const GrowthEngineScript=preload("res://scripts/core/world_encounter_growth_engine.gd")
 const ReadAloudScript=preload("res://scripts/core/read_aloud_bridge.gd")
 const INK=Color("153c45")
@@ -106,6 +107,7 @@ var living_world_layer=null
 var portfolio_studio_layer=null
 var world_adventure_layer=null
 var pwa_comfort_layer=null
+var homestead_well_layer=null
 var world_interact_btn:Button=null
 var active_world_prompt:Dictionary={}
 var pack_loader=null
@@ -390,6 +392,15 @@ func _setup_modular_v2():
 		persist()
 	)
 
+	homestead_well_layer=HomesteadWellScene.instantiate()
+	ui_v2_layer.add_child(homestead_well_layer)
+	homestead_well_layer.closed.connect(func():
+		persist()
+		if game_root: game_root.close_overlay()
+		if screen=="explore": _set_web_journey_tag("探索")
+		_sync_input_arbiter_zones()
+	)
+
 	world_interact_btn=Button.new()
 	world_interact_btn.visible=false
 	world_interact_btn.focus_mode=Control.FOCUS_NONE
@@ -458,6 +469,7 @@ func _sync_input_arbiter_zones():
 		or (portfolio_studio_layer and portfolio_studio_layer.visible)
 		or (world_adventure_layer and world_adventure_layer.visible)
 		or (pwa_comfort_layer and pwa_comfort_layer.visible)
+		or (homestead_well_layer and homestead_well_layer.visible)
 	)
 
 func enable_hud_v2(enabled:bool):
@@ -619,6 +631,15 @@ func open_pwa_comfort():
 	_set_web_journey_tag("语音天气与离线助手")
 	_sync_input_arbiter_zones()
 
+func open_homestead_well(tab_idx:int=0):
+	if homestead_well_layer==null or game_root==null: return
+	_release_active_preview()
+	if world_interact_btn: world_interact_btn.visible=false
+	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"homestead_well":tab_idx},true)
+	homestead_well_layer.open_panel(book,tab_idx)
+	_set_web_journey_tag("旧风井家园与伙伴深度")
+	_sync_input_arbiter_zones()
+
 func _apply_hero_body_scale():
 	if hero!=null and is_instance_valid(hero):
 		hero.scale=Vector3.ONE*.92*GrowthEngineScript.get_hero_body_scale(book)
@@ -653,6 +674,12 @@ func _on_vertical_slice_requested(slice_id:String):
 			open_world_adventure(1)
 		"PWA_COMFORT":
 			open_pwa_comfort()
+		"WIND_WELL":
+			open_homestead_well(0)
+		"HOMESTEAD_LEDGER":
+			open_homestead_well(1)
+		"COMPANION_GROWTH":
+			open_homestead_well(2)
 		"VOL1":
 			open_campaign_vol1("VOL1")
 		"VOL2":
@@ -1588,6 +1615,8 @@ func _unhandled_input(e):
 					world_adventure_layer.close_panel()
 				elif pwa_comfort_layer and pwa_comfort_layer.visible:
 					pwa_comfort_layer.close_panel()
+				elif homestead_well_layer and homestead_well_layer.visible:
+					homestead_well_layer.close_panel()
 				elif boss_board_layer and boss_board_layer.visible:
 					boss_board_layer._on_exit_pressed()
 				elif handbook_2 and handbook_2.visible:

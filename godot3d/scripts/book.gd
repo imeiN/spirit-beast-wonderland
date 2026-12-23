@@ -164,6 +164,41 @@ static func _default_profile(display_name: String = "小探险家", avatar: Stri
 				"route_mementos": []
 			}
 		},
+		"phase4_depth": {
+			"wind_well": {
+				"current_room": "Z01",
+				"steps": 0,
+				"slides_open": true,
+				"south_ladder_down": false,
+				"tools": [],
+				"visited": ["Z01"],
+				"boss_stage": 1,
+				"resident_consented_s3": false,
+				"chosen_device": "",
+				"best_steps_open": 0,
+				"best_steps_closed": 0
+			},
+			"homestead": {
+				"active_layout_slot": "normal",
+				"layouts": {
+					"normal": {"crates": [[3, 1], [1, 0]]},
+					"guest": {"crates": [[3, 1], [3, 0], [1, 0]]}
+				},
+				"saved_model_only": [],
+				"engineering_loans": [
+					{"id": "LOAN_BOARD", "name": "家园练习木板", "owner": "公用木棚", "status": "in_use"},
+					{"id": "LOAN_SCALE", "name": "双盘水尺秤", "owner": "测量台", "status": "returned"},
+					{"id": "LOAN_LAMP", "name": "可调低窗灯架", "owner": "照明工坊", "status": "temp_substitute"}
+				],
+				"market_verified": false,
+				"public_works_proposal": ""
+			},
+			"companions_03de": {
+				"routes": {},
+				"wishes": {},
+				"handoffs": {}
+			}
+		},
 		"learning_ledger": {
 			"clusters": {},
 			"evidence_log": [],
@@ -421,6 +456,10 @@ func _validate_and_normalize_v2(raw: Dictionary) -> Dictionary:
 			for wk in p.world_integration:
 				if src.world_integration.has(wk) and src.world_integration[wk] is Dictionary:
 					p.world_integration[wk].merge(src.world_integration[wk].duplicate(true), true)
+		if src.has("phase4_depth") and src.phase4_depth is Dictionary:
+			for p4k in p.phase4_depth:
+				if src.phase4_depth.has(p4k) and src.phase4_depth[p4k] is Dictionary:
+					p.phase4_depth[p4k].merge(src.phase4_depth[p4k].duplicate(true), true)
 		if src.has("learning_ledger") and src.learning_ledger is Dictionary:
 			p.learning_ledger.merge(src.learning_ledger, true)
 

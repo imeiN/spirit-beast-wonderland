@@ -279,6 +279,7 @@ func _build_tab_ecology():
 			Vector2(240, 54)
 		))
 	left_list.add_child(_btn("★ 03C 野外灵兽寻踪与大世界冒险", GOLD, INK, func(): vertical_slice_requested.emit("WILD_TRACKING"), Vector2(240, 54), 17))
+	left_list.add_child(_btn("★ 03D/E 五伙伴双线成长与分歧短戏", MINT, INK, func(): vertical_slice_requested.emit("COMPANION_GROWTH"), Vector2(240, 54), 17))
 	var start_pet := str(book.state.pet) if str(book.state.pet) != "" else str(catalog.keys()[0])
 	_show_pet_detail(start_pet)
 
@@ -346,6 +347,7 @@ func _build_tab_craft():
 	left_list.add_child(_lbl("星航职阶：第 %d 阶 · 徽章 %d 枚" % [int(adv.get("star_rank", 1)), adv.get("badges", []).size()], INK, 19))
 	left_list.add_child(_btn("05E 自创图样与盲试工坊（4×4木框）", GOLD, INK, func(): vertical_slice_requested.emit("PATTERN_STUDIO"), Vector2(240, 54), 17))
 	left_list.add_child(_btn("01E 小学六年个人愿望册（18项交接）", MINT, INK, func(): vertical_slice_requested.emit("WISHBOOK"), Vector2(240, 54), 17))
+	left_list.add_child(_btn("★ 05C 旧风井吞风匣与 04A 家园四本账", SEA, GOLD, func(): vertical_slice_requested.emit("WIND_WELL"), Vector2(240, 54), 17))
 
 	right_detail.add_child(_lbl("八大职业五阶专精与随身器械（零金币 · 工程筹码制）", INK, 21))
 	var profs_saved: Dictionary = adv.get("professions", {})
