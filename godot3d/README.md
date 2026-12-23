@@ -83,6 +83,7 @@ godot --headless --path . --script tests/polish_sensory_a11y.gd --quit-after 120
 godot --headless --path . --script tests/p3_living_archipelago.gd --quit-after 120
 godot --headless --path . --script tests/p3b_portfolio_studio.gd --quit-after 120
 godot --headless --path . --script tests/p3c_world_integration.gd --quit-after 120
+godot --headless --path . --script tests/p3d_tts_weather_pwa.gd --quit-after 120
 mkdir -p build
 touch build/.gdignore
 godot --headless --path . --export-release Web build/index.html
@@ -98,6 +99,7 @@ GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_vol4_e2e.mjs
 GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_p3_living_world.mjs
 GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_p3b_portfolio_studio.mjs
 GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_p3c_world_adventure.mjs
+GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_p3d_pwa_comfort.mjs
 ```
 
 ## 更新源素材

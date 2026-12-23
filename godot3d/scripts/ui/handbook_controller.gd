@@ -394,6 +394,7 @@ func _build_tab_growth():
 	left_list.add_child(_lbl("第三阶段 · 个人档案与共创工坊", SEA, 20))
 	left_list.add_child(_btn("★ 个人学习档案 · 星图 · 盲试与愿望册", GOLD, INK, func(): vertical_slice_requested.emit("PORTFOLIO_STUDIO"), Vector2(240, 56), 17))
 	left_list.add_child(_btn("★ 3D 大世界 · 花车滑道/寻踪/偶遇/长大", MINT, INK, func(): vertical_slice_requested.emit("WORLD_ADVENTURE"), Vector2(240, 56), 17))
+	left_list.add_child(_btn("★ 语音点读 · 天气氛围与 iPad 导入", PAPER, INK, func(): vertical_slice_requested.emit("PWA_COMFORT"), Vector2(240, 56), 17))
 
 	right_detail.add_child(_lbl("全 30 核心能力簇 · 360 份隔离盲测满覆盖（零时间衰减）", INK, 20))
 	var clusters: Dictionary = book.profile().learning_ledger.get("clusters", {})

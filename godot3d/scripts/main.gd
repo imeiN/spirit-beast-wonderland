@@ -23,7 +23,9 @@ const CampaignScene=preload("res://ui/campaign_layer.tscn")
 const LivingWorldScene=preload("res://ui/living_world_layer.tscn")
 const PortfolioStudioScene=preload("res://ui/portfolio_studio_layer.tscn")
 const WorldAdventureScene=preload("res://ui/world_adventure_layer.tscn")
+const PwaComfortScene=preload("res://ui/pwa_comfort_layer.tscn")
 const GrowthEngineScript=preload("res://scripts/core/world_encounter_growth_engine.gd")
+const ReadAloudScript=preload("res://scripts/core/read_aloud_bridge.gd")
 const INK=Color("153c45")
 const SEA=Color("155d60")
 const PAPER=Color("fff9e6")
@@ -103,6 +105,7 @@ var campaign_layer=null
 var living_world_layer=null
 var portfolio_studio_layer=null
 var world_adventure_layer=null
+var pwa_comfort_layer=null
 var world_interact_btn:Button=null
 var active_world_prompt:Dictionary={}
 var pack_loader=null
@@ -322,6 +325,8 @@ func _setup_modular_v2():
 	ui_v2_layer.add_child(living_world_layer)
 	living_world_layer.closed.connect(func():
 		persist()
+		if land and land.weather_atmosphere_3d:
+			land.weather_atmosphere_3d.sync_from_book(book)
 		if game_root: game_root.close_overlay()
 		if screen=="explore": _set_web_journey_tag("探索")
 		_sync_input_arbiter_zones()
@@ -359,6 +364,32 @@ func _setup_modular_v2():
 		enter_sanctuary_slice(sid)
 	)
 
+	pwa_comfort_layer=PwaComfortScene.instantiate()
+	ui_v2_layer.add_child(pwa_comfort_layer)
+	pwa_comfort_layer.closed.connect(func():
+		persist()
+		if game_root: game_root.close_overlay()
+		if screen=="explore": _set_web_journey_tag("探索")
+		_sync_input_arbiter_zones()
+	)
+	pwa_comfort_layer.accessibility_changed.connect(func(k,v):
+		game_root.update_accessibility({k:v})
+		_apply_accessibility_prefs()
+		persist()
+	)
+	pwa_comfort_layer.weather_changed.connect(func(_w):
+		if land and land.weather_atmosphere_3d:
+			land.weather_atmosphere_3d.sync_from_book(book)
+		persist()
+	)
+	pwa_comfort_layer.backup_imported.connect(func(_res):
+		selected=book.state.hero if book.state.hero!="" else "fox"
+		_apply_accessibility_prefs()
+		models()
+		build_land()
+		persist()
+	)
+
 	world_interact_btn=Button.new()
 	world_interact_btn.visible=false
 	world_interact_btn.focus_mode=Control.FOCUS_NONE
@@ -391,12 +422,15 @@ func _setup_modular_v2():
 func _apply_accessibility_prefs():
 	var acc:Dictionary=book.accessibility()
 	SfxScript.set_enabled(bool(acc.get("sfx_enabled",true)))
+	ReadAloudScript.sync_from_book(book)
 	var cb:bool=bool(acc.get("colorblind_patterns",false))
 	var rm:bool=bool(acc.get("reduced_motion",false))
 	if boss_board_layer!=null: boss_board_layer.set_colorblind_patterns(cb)
 	if workbench_layer!=null: workbench_layer.set_colorblind_patterns(cb)
 	if sanctuary_ctrl!=null and is_instance_valid(sanctuary_ctrl):
 		sanctuary_ctrl.set_reduced_motion(rm)
+	if land!=null and land.weather_atmosphere_3d!=null:
+		land.weather_atmosphere_3d.sync_from_book(book)
 	if hud_layer!=null:
 		hud_layer.set_left_handed(bool(acc.get("left_handed",false)))
 
@@ -423,6 +457,7 @@ func _sync_input_arbiter_zones():
 		or (living_world_layer and living_world_layer.visible)
 		or (portfolio_studio_layer and portfolio_studio_layer.visible)
 		or (world_adventure_layer and world_adventure_layer.visible)
+		or (pwa_comfort_layer and pwa_comfort_layer.visible)
 	)
 
 func enable_hud_v2(enabled:bool):
@@ -575,6 +610,15 @@ func open_world_adventure(tab_idx:int=0,focus_id:String=""):
 	_set_web_journey_tag("大世界实体冒险")
 	_sync_input_arbiter_zones()
 
+func open_pwa_comfort():
+	if pwa_comfort_layer==null or game_root==null: return
+	_release_active_preview()
+	if world_interact_btn: world_interact_btn.visible=false
+	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"pwa_comfort":true},true)
+	pwa_comfort_layer.open_panel(book)
+	_set_web_journey_tag("语音天气与离线助手")
+	_sync_input_arbiter_zones()
+
 func _apply_hero_body_scale():
 	if hero!=null and is_instance_valid(hero):
 		hero.scale=Vector3.ONE*.92*GrowthEngineScript.get_hero_body_scale(book)
@@ -607,6 +651,8 @@ func _on_vertical_slice_requested(slice_id:String):
 			open_world_adventure(0)
 		"WILD_TRACKING":
 			open_world_adventure(1)
+		"PWA_COMFORT":
+			open_pwa_comfort()
 		"VOL1":
 			open_campaign_vol1("VOL1")
 		"VOL2":
@@ -1540,6 +1586,8 @@ func _unhandled_input(e):
 					portfolio_studio_layer.close_panel()
 				elif world_adventure_layer and world_adventure_layer.visible:
 					world_adventure_layer.close_panel()
+				elif pwa_comfort_layer and pwa_comfort_layer.visible:
+					pwa_comfort_layer.close_panel()
 				elif boss_board_layer and boss_board_layer.visible:
 					boss_board_layer._on_exit_pressed()
 				elif handbook_2 and handbook_2.visible:
@@ -1725,6 +1773,8 @@ func _process(dt):
 				world_interact_btn.visible=can_show
 				if can_show:
 					world_interact_btn.text="★ "+str(active_world_prompt.get("label",""))
+		if land.weather_atmosphere_3d!=null:
+			land.weather_atmosphere_3d.tick(pos,step,bool(book.accessibility().get("reduced_motion",false)))
 	elif world_interact_btn!=null:
 		world_interact_btn.visible=false
 	distance=0.

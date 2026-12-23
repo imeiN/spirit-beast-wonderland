@@ -10,6 +10,7 @@ const UiFontScript = preload("res://scripts/core/ui_font.gd")
 const AssessmentBankScript = preload("res://scripts/core/assessment_bank.gd")
 const Learning = preload("res://scripts/core/learning_engine.gd")
 const SfxScript = preload("res://scripts/core/sfx_synth.gd")
+const ReadAloudScript = preload("res://scripts/core/read_aloud_bridge.gd")
 
 const INK = Color("153c45")
 const SEA = Color("155d60")
@@ -113,6 +114,10 @@ func _ensure_built():
 	header_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(header_lbl)
 
+	top.add_child(_btn("朗读题目", MINT, INK, func():
+		if not current_item.is_empty():
+			ReadAloudScript.speak(str(current_item.get("prompt", "")))
+	, Vector2(116, 52), 18))
 	top.add_child(_btn("关闭盲测", INK, PAPER, close_panel, Vector2(124, 52), 18))
 
 	cluster_state_lbl = _lbl("", SEA, 18)
@@ -157,6 +162,7 @@ func open_cluster(book_ref, cluster_id: String):
 	load_next_item()
 
 func close_panel():
+	ReadAloudScript.stop()
 	visible = false
 	closed.emit()
 
@@ -188,6 +194,8 @@ func load_next_item():
 	full_sol_btn.disabled = false
 	prompt_lbl.text = "[%s · %s] %s" % [str(current_item.item_id), str(current_item.difficulty_level), str(current_item.prompt)]
 	hint_lbl.text = "请选择答案。查看方向轻提示不重置 7 天复测冷却。"
+	ReadAloudScript.sync_from_book(book)
+	ReadAloudScript.speak(str(current_item.prompt))
 
 	var choices: Array = current_item.get("choices", [])
 	for i in choices.size():

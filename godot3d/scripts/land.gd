@@ -30,6 +30,8 @@ var lit_model
 var trail=[]
 var world_landmarks_3d=null
 const WorldLandmarksScript=preload("res://scripts/world_landmarks_3d.gd")
+var weather_atmosphere_3d=null
+const WeatherAtmosphereScript=preload("res://scripts/weather_atmosphere_3d.gd")
 
 var clock=0.0
 var spawn:Vector3
@@ -487,6 +489,10 @@ func build(book):
 	world_landmarks_3d.name="WorldLandmarks3D"
 	add_child(world_landmarks_3d)
 	world_landmarks_3d.build_for_chapter(self,book,int(book.state.chapter))
+	weather_atmosphere_3d=WeatherAtmosphereScript.new()
+	weather_atmosphere_3d.name="WeatherAtmosphere3D"
+	add_child(weather_atmosphere_3d)
+	weather_atmosphere_3d.sync_from_book(book)
 
 func mark_complete(flag):
 	if milestones.has(flag) and not badges.has(flag):
