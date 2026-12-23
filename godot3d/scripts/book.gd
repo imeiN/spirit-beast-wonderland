@@ -197,6 +197,35 @@ static func _default_profile(display_name: String = "小探险家", avatar: Stri
 				"routes": {},
 				"wishes": {},
 				"handoffs": {}
+			},
+			"sidelines_07": {
+				"07A": {"recipient": "", "perspective_fix": "", "handoff_rules": [], "hat_display": "hang_both", "completed_acts": []},
+				"07B": {"h01_checked": [], "h02_clear": false, "h03_done": false, "h04_done": false, "h04_wind_done": false, "h05_choice": "", "h06_done": false, "project_xp_awarded": 0},
+				"07C": {"j04_done": false, "j05_mode": "", "erasure_verified": false, "keep_wrong_map": true},
+				"07D": {"shift1_choice": "", "shift1_pos": -1, "shift2_pos": -1, "fault_verified": false, "ending_sign": ""},
+				"07E": {"scenes_done": [], "borrowed_wind_checked": false},
+				"07F": {"fl02_verified": false, "fl05_choice": "", "fl07_done": false, "backstage_verified": false},
+				"07G": {"bz03_choice": "", "bz04_mirror_done": false, "bz05_trap_done": false, "bz09_share": ""},
+				"07H": {"hh03_stopper_done": false, "hh05_hd01_done": false, "hh07_hd05_proved": false, "hh08_ending": ""}
+			},
+			"apprentice_04b": {
+				"completed": {},
+				"demo_only": {},
+				"total_xp_awarded": 0
+			},
+			"excursions_02ef": {
+				"seasons_done": {},
+				"live_season_order": [],
+				"draft_changes": [],
+				"year2_done": [],
+				"discoveries_done": {},
+				"mat_placed_used": false,
+				"recent_actions": [],
+				"miss_streak": {},
+				"wait_order": {},
+				"next_wait_seq": 1,
+				"active_outing": {},
+				"valid_outings": 0
 			}
 		},
 		"learning_ledger": {

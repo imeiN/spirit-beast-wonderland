@@ -348,6 +348,7 @@ func _build_tab_craft():
 	left_list.add_child(_btn("05E 自创图样与盲试工坊（4×4木框）", GOLD, INK, func(): vertical_slice_requested.emit("PATTERN_STUDIO"), Vector2(240, 54), 17))
 	left_list.add_child(_btn("01E 小学六年个人愿望册（18项交接）", MINT, INK, func(): vertical_slice_requested.emit("WISHBOOK"), Vector2(240, 54), 17))
 	left_list.add_child(_btn("★ 05C 旧风井吞风匣与 04A 家园四本账", SEA, GOLD, func(): vertical_slice_requested.emit("WIND_WELL"), Vector2(240, 54), 17))
+	left_list.add_child(_btn("★ 07A-H 支线 · 04B 带徒 · 02E/F 远足", GOLD, INK, func(): vertical_slice_requested.emit("CHRONICLE_GUILD"), Vector2(240, 54), 17))
 
 	right_detail.add_child(_lbl("八大职业五阶专精与随身器械（零金币 · 工程筹码制）", INK, 21))
 	var profs_saved: Dictionary = adv.get("professions", {})
@@ -358,6 +359,7 @@ func _build_tab_craft():
 		right_detail.add_child(_lbl("• %s %s（%d阶 · 器械：%s）" % [pr_id, str(meta.name), tier_n, str(meta.tool)], SEA, 17))
 	right_detail.add_child(_btn("打开双职融合筹码工坊（CX01–CX12 全十二项）", GOLD, INK, func(): vertical_slice_requested.emit("CX01"), Vector2(300, 54), 18))
 	right_detail.add_child(_btn("进入活态群岛长期日常（邮局/四季/夜市/花圃/代班）", MINT, INK, func(): vertical_slice_requested.emit("LIVING_WORLD"), Vector2(300, 54), 18))
+	right_detail.add_child(_btn("进入 04B 八职廿四项带徒委托（O01–O24）", SEA, GOLD, func(): vertical_slice_requested.emit("APPRENTICE_GUILD"), Vector2(300, 54), 18))
 
 func _build_tab_growth():
 	var lv: int = book.level()

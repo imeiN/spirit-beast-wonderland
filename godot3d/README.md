@@ -85,6 +85,7 @@ godot --headless --path . --script tests/p3b_portfolio_studio.gd --quit-after 12
 godot --headless --path . --script tests/p3c_world_integration.gd --quit-after 120
 godot --headless --path . --script tests/p3d_tts_weather_pwa.gd --quit-after 120
 godot --headless --path . --script tests/p4a_well_homestead_companions.gd --quit-after 120
+godot --headless --path . --script tests/p4b_chronicle_guild.gd --quit-after 120
 mkdir -p build
 touch build/.gdignore
 godot --headless --path . --export-release Web build/index.html
@@ -102,6 +103,7 @@ GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_p3b_portfolio_s
 GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_p3c_world_adventure.mjs
 GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_p3d_pwa_comfort.mjs
 GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_p4a_homestead_well.mjs
+GAME_URL="http://$(ipconfig getifaddr en0):5210/" node tests/web_p4b_chronicle_guild.mjs
 ```
 
 ## 更新源素材
