@@ -183,7 +183,8 @@ func _on_read_aloud():
 	if book == null:
 		return
 	var txt := status_lbl.text if status_lbl != null else ""
-	ReadAloudScript.speak(txt, book)
+	ReadAloudScript.sync_from_book(book)
+	ReadAloudScript.speak(txt)
 
 func _clear_boxes():
 	for c in left_box.get_children():

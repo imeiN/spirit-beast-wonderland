@@ -29,6 +29,7 @@ const ChronicleGuildScene=preload("res://ui/chronicle_guild_layer.tscn")
 const AllAgeAcademyScene=preload("res://ui/all_age_academy_layer.tscn")
 const GrowthEngineScript=preload("res://scripts/core/world_encounter_growth_engine.gd")
 const ReadAloudScript=preload("res://scripts/core/read_aloud_bridge.gd")
+const TieredVoyageScript=preload("res://scripts/core/tiered_voyage_engine.gd")
 const INK=Color("153c45")
 const SEA=Color("155d60")
 const PAPER=Color("fff9e6")
@@ -680,7 +681,8 @@ func open_all_age_academy(tab_idx:int=0):
 	if all_age_academy_layer==null or game_root==null: return
 	_release_active_preview()
 	if world_interact_btn: world_interact_btn.visible=false
-	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"all_age_academy":tab_idx},true)
+	# 契约 25：可写业务面板使用 WORKBENCH_OPEN（非只读 HANDBOOK_OPEN），切后台不丢写入
+	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"all_age_academy":tab_idx},true)
 	all_age_academy_layer.open_panel(book,tab_idx)
 	_set_web_journey_tag("全龄学坊与分层回访")
 	_sync_input_arbiter_zones()
@@ -735,12 +737,6 @@ func _on_vertical_slice_requested(slice_id:String):
 			open_chronicle_guild(3)
 		"ALL_AGE_ACADEMY":
 			open_all_age_academy(0)
-		"STUDIO_ARTIFACTS":
-			open_all_age_academy(1)
-		"JUNIOR_BRIDGE":
-			open_all_age_academy(2)
-		"TIERED_VOYAGE":
-			open_all_age_academy(3)
 		"VOL1":
 			open_campaign_vol1("VOL1")
 		"VOL2":
@@ -1213,6 +1209,10 @@ func refresh_hud():
 		var dist=pos.distance_to(land.sites[book.progress])
 		goal.text=("进入  " if dist<3.4 else "寻路  ")+current_title+("    ›" if dist<3.4 else "    %d 米"%ceili(dist))
 	info.text="存档未写入，请检查存储空间" if save_error else ("移动摇杆可以随时接管" if path.size() else "拖动画面转向   ·   点击金色任务开始寻路")
+	if not save_error and path.is_empty():
+		var p1_tier:=TieredVoyageScript.get_part1_tier(book)
+		if p1_tier!="standard":
+			info.text="当前第一部分层：%s   ·   拖动画面转向"%str(TieredVoyageScript.TIER_LABELS.get(p1_tier,p1_tier))
 
 	if land.dawn and not save_error:
 		var notice=land.dawn.message(pos)

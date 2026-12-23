@@ -52,14 +52,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "小鹿摘了 6 朵蓝花，平均插进 2 只小花瓶，每只花瓶有几朵？",
       "choices": [
-        "2 朵",
         "3 朵",
+        "2 朵",
         "4 朵"
       ],
-      "answer_index": 1,
+      "answer_index": 0,
       "light_hint": "把 6 分成一样多的两份。",
       "full_solution": "6 ÷ 2 = 3 朵。"
     },
@@ -79,7 +79,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "甲篮有 9 颗橡果，乙篮比甲篮多 4 颗，两只篮子一共有几颗？",
       "choices": [
         "13 颗",
@@ -106,14 +106,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "串珠按「红、蓝、红、蓝」依次排下去，第 5 颗是什么颜色？",
       "choices": [
-        "红色",
         "蓝色",
-        "黄色"
+        "黄色",
+        "红色"
       ],
-      "answer_index": 0,
+      "answer_index": 2,
       "light_hint": "每 2 颗一循环，单数位都是红色。",
       "full_solution": "1红2蓝3红4蓝，第 5 颗是红色。"
     },
@@ -133,7 +133,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "灯串按「黄、绿、蓝」3 盏一组循环点亮，第 10 盏是什么颜色？",
       "choices": [
         "黄色",
@@ -160,7 +160,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "把 3 只小贝壳放进 2 只布袋里，无论怎么放，一定有某只布袋里至少有几只？",
       "choices": [
         "至少 1 只",
@@ -187,14 +187,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "纸盒里有红、蓝两种颜色的纽扣各很多枚，闭眼摸出几枚就能保证一定有 2 枚同色？",
       "choices": [
         "2 枚",
-        "3 枚",
-        "4 枚"
+        "4 枚",
+        "3 枚"
       ],
-      "answer_index": 1,
+      "answer_index": 2,
       "light_hint": "最巧的前 2 枚一红一蓝，第 3 枚必配对。",
       "full_solution": "颜色只有 2 种，摸 3 枚必有 2 枚同色。"
     },
@@ -214,7 +214,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "1 个十和 7 个一合起来是多少？",
       "choices": [
         "17",
@@ -241,14 +241,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "用算筹摆出 42 减去 15，个位 2 不够减 5，借 1 个十变成几减 5？",
       "choices": [
-        "12 减 5 得 7，结果 27",
         "5 减 2 得 3，结果 33",
+        "12 减 5 得 7，结果 27",
         "10 减 5 得 5，结果 35"
       ],
-      "answer_index": 0,
+      "answer_index": 1,
       "light_hint": "退一当十：十位剩 3，个位成 12。",
       "full_solution": "42 - 15 = (30 - 10) + (12 - 5) = 27。"
     },
@@ -268,14 +268,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "每条小船坐 3 只小鸭，4 条小船一共坐几只小鸭？",
       "choices": [
         "7 只",
-        "12 只",
-        "15 只"
+        "15 只",
+        "12 只"
       ],
-      "answer_index": 1,
+      "answer_index": 2,
       "light_hint": "4 个 3 相加就是 3 × 4。",
       "full_solution": "3 × 4 = 12 只。"
     },
@@ -295,14 +295,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "17 块饼干按每袋 5 块装袋，最多装满几袋，还剩几块？",
       "choices": [
-        "装满 2 袋剩 7 块",
         "装满 3 袋剩 2 块",
+        "装满 2 袋剩 7 块",
         "装满 4 袋剩 3 块"
       ],
-      "answer_index": 1,
+      "answer_index": 0,
       "light_hint": "余数必须比每袋 5 块小。",
       "full_solution": "17 = 5×3 + 2，最多装满 3 袋剩 2 块。"
     },
@@ -322,14 +322,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "把一块圆形葱油饼平均切成 4 份，拿走其中 1 份，拿走了整张饼的几分之几？",
       "choices": [
         "1/2",
-        "1/3",
-        "1/4"
+        "1/4",
+        "1/3"
       ],
-      "answer_index": 2,
+      "answer_index": 1,
       "light_hint": "平均分成 4 份取 1 份就是四分之一。",
       "full_solution": "4 份里的 1 份写作 1/4。"
     },
@@ -349,14 +349,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "一盒彩笔有 12 支，小羊用了其中的 1/3，她用了几支彩笔？",
       "choices": [
         "3 支",
-        "4 支",
-        "6 支"
+        "6 支",
+        "4 支"
       ],
-      "answer_index": 1,
+      "answer_index": 2,
       "light_hint": "把 12 支平均分成 3 份，取 1 份。",
       "full_solution": "12 ÷ 3 = 4 支。"
     },
@@ -376,14 +376,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "铅笔左端对齐直尺的 0 刻度，右端指在 9 厘米处，铅笔长多少？",
       "choices": [
-        "8 厘米",
         "9 厘米",
+        "8 厘米",
         "10 厘米"
       ],
-      "answer_index": 1,
+      "answer_index": 0,
       "light_hint": "从 0 开始直接读右端刻度。",
       "full_solution": "9 - 0 = 9 厘米。"
     },
@@ -403,7 +403,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "断尺从 3 厘米开始量一条木条，右端指在 11 厘米，这条木条实际多长？",
       "choices": [
         "11 厘米",
@@ -430,14 +430,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "用 2 个完全一样的小正方形并排拼在一起，拼成的新图形是什么？",
       "choices": [
-        "长方形",
         "三角形",
-        "圆形"
+        "圆形",
+        "长方形"
       ],
-      "answer_index": 0,
+      "answer_index": 2,
       "light_hint": "两块并排后长变 2 倍、宽不变。",
       "full_solution": "2 个相同正方形拼成长方形。"
     },
@@ -457,14 +457,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "把一张正方形折纸沿对角线对折一次再展开，折痕把正方形分成两个什么图形？",
       "choices": [
-        "两个长方形",
         "两个一样大的直角三角形",
+        "两个长方形",
         "两个梯形"
       ],
-      "answer_index": 1,
+      "answer_index": 0,
       "light_hint": "正方形四个角都是直角，对角线一分为二。",
       "full_solution": "沿对角线分成两个全等的等腰直角三角形。"
     },
@@ -484,7 +484,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "桌上有 7 颗豆子，每次只能两颗两颗配对拿走，最后会剩下几颗？",
       "choices": [
         "0 颗",
@@ -511,14 +511,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "一盏台灯原本关着，小猫按了 5 下开关，现在台灯是开着还是关着？",
       "choices": [
-        "开着",
         "关着",
-        "不确定"
+        "不确定",
+        "开着"
       ],
-      "answer_index": 0,
+      "answer_index": 2,
       "light_hint": "按 1 下开、2 下关，单数下都与初始相反。",
       "full_solution": "按奇数 5 次后状态翻转，现在开着。"
     },
@@ -538,14 +538,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "树屋到花谷有 2 条小路，花谷到星湖有 2 条小路，从树屋经花谷去星湖有几种走法？",
       "choices": [
-        "2 种",
         "4 种",
+        "2 种",
         "6 种"
       ],
-      "answer_index": 1,
+      "answer_index": 0,
       "light_hint": "前半段每种选法都能配后半段 2 种。",
       "full_solution": "2 × 2 = 4 种走法。"
     },
@@ -565,14 +565,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "三座岛连成一个三角形，每座岛连出 2 座桥，从任意岛出发能不重复走遍三座桥回到起点吗？",
       "choices": [
-        "能，沿三角形绕一圈刚好回到起点",
         "不能，一定会剩一座桥",
+        "能，沿三角形绕一圈刚好回到起点",
         "必须跳过一座岛"
       ],
-      "answer_index": 0,
+      "answer_index": 1,
       "light_hint": "每座岛连出的桥数都是偶数 2。",
       "full_solution": "三点度均为 2（偶点），存在闭合一笔画。"
     },
@@ -592,14 +592,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "用卡片「1」和「2」摆两位数（每张用一次），一共能摆出几个不同的两位数？",
       "choices": [
         "1 个",
-        "2 个",
-        "4 个"
+        "4 个",
+        "2 个"
       ],
-      "answer_index": 1,
+      "answer_index": 2,
       "light_hint": "把 1 放十位或把 2 放十位。",
       "full_solution": "可摆出 12 和 21，共 2 个。"
     },
@@ -619,14 +619,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "早餐有 2 种面包和 3 种果汁，各选 1 样搭配，共有几种不同搭配？",
       "choices": [
-        "5 种",
         "6 种",
+        "5 种",
         "8 种"
       ],
-      "answer_index": 1,
+      "answer_index": 0,
       "light_hint": "每种面包都能配 3 种果汁。",
       "full_solution": "2 × 3 = 6 种搭配。"
     },
@@ -646,7 +646,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "布袋里装了 5 颗白弹珠，1 颗黑弹珠也没有，闭眼摸出 1 颗，可能是黑弹珠吗？",
       "choices": [
         "可能",
@@ -673,14 +673,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "袋里有 4 颗红球和 1 颗蓝球，闭眼随手摸 1 颗，哪种颜色更有可能摸到？",
       "choices": [
-        "红球可能性更大",
         "蓝球可能性更大",
-        "一定摸不到蓝球"
+        "一定摸不到蓝球",
+        "红球可能性更大"
       ],
-      "answer_index": 0,
+      "answer_index": 2,
       "light_hint": "比较两种颜色球的数量多少。",
       "full_solution": "红球 4 颗多于蓝球 1 颗，摸到红球可能性更大，但蓝球仍有可能摸到。"
     },
@@ -700,14 +700,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "一只小推车最多装 5 格货，已有 3 格木头，最多还能再放几格草捆？",
       "choices": [
-        "1 格",
         "2 格",
+        "1 格",
         "3 格"
       ],
-      "answer_index": 1,
+      "answer_index": 0,
       "light_hint": "5 格容量减掉已占的 3 格。",
       "full_solution": "5 - 3 = 2 格。"
     },
@@ -727,7 +727,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "手推车每趟最多运 4 箱果子，现有 10 箱果子要全部运完，最少需要运几趟？",
       "choices": [
         "2 趟",
@@ -754,14 +754,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "按规律填数：2、4、6、8、（  ）。",
       "choices": [
         "9",
-        "10",
-        "12"
+        "12",
+        "10"
       ],
-      "answer_index": 1,
+      "answer_index": 2,
       "light_hint": "每次都比前一个数多 2。",
       "full_solution": "8 + 2 = 10。"
     },
@@ -781,14 +781,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "按规律找下一个数：1、2、4、7、11、（  ）。",
       "choices": [
+        "16",
         "14",
-        "15",
-        "16"
+        "15"
       ],
-      "answer_index": 2,
+      "answer_index": 0,
       "light_hint": "看相邻两数的差：+1、+2、+3、+4……",
       "full_solution": "差依次增加 1，下一步 +5，11 + 5 = 16。"
     },
@@ -808,14 +808,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "汉字「休」左边是单人旁「亻」，右边是「木」，古人造这个字想表达什么画面？",
       "choices": [
-        "人靠在树旁休息",
         "用木头造桥",
+        "人靠在树旁休息",
         "砍倒一棵树"
       ],
-      "answer_index": 0,
+      "answer_index": 1,
       "light_hint": "把「人」和「树木」两个部件合起来想画面。",
       "full_solution": "人倚木而息，「休」本义为靠树休息。"
     },
@@ -835,14 +835,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "「晴、清、请、情」都带「青」字旁，决定它们字义类别的是哪一部分？",
       "choices": [
         "右边的「青」",
-        "左边的偏旁（日/氵/讠/忄）",
-        "笔画总数"
+        "笔画总数",
+        "左边的偏旁（日/氵/讠/忄）"
       ],
-      "answer_index": 1,
+      "answer_index": 2,
       "light_hint": "形声字里形旁表义、声旁多表音。",
       "full_solution": "日表天气、氵表水、讠表说话、忄表心情，左偏旁表义。"
     },
@@ -862,14 +862,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "下面哪一个量词搭配最恰当：「一（  ）纸船」？",
       "choices": [
-        "一棵纸船",
         "一艘纸船",
+        "一棵纸船",
         "一匹纸船"
       ],
-      "answer_index": 1,
+      "answer_index": 0,
       "light_hint": "船只常用「只」「条」「艘」。",
       "full_solution": "「一艘纸船」搭配最恰当。"
     },
@@ -889,14 +889,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "「风轻轻地吹过」和「风呼呼地刮过」，哪一句更适合形容温和的春日微风？",
       "choices": [
-        "风轻轻地吹过",
         "风呼呼地刮过",
+        "风轻轻地吹过",
         "两句完全一样"
       ],
-      "answer_index": 0,
+      "answer_index": 1,
       "light_hint": "体会「轻轻地吹」和「呼呼地刮」的力度差别。",
       "full_solution": "「轻轻地吹过」表现轻柔温和。"
     },
@@ -916,14 +916,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "把词语排成通顺的一句话：① 河狸 ② 在桥头 ③ 量木板。",
       "choices": [
         "②①③",
-        "①②③",
-        "③①②"
+        "③①②",
+        "①②③"
       ],
-      "answer_index": 1,
+      "answer_index": 2,
       "light_hint": "先说谁，再说在哪儿，最后说做什么。",
       "full_solution": "河狸在桥头量木板（①②③）。"
     },
@@ -943,7 +943,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "「（  ）外面下起大雨，（  ）我们把长桌搬进屋檐下。」填哪组关联词最合适？",
       "choices": [
         "因为……所以……",
@@ -970,14 +970,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "便条上写着：「下午三点，在树屋门口等小羊。」下面哪件事便条里没有写？",
       "choices": [
         "见面时间",
-        "见面地点",
-        "带什么工具"
+        "带什么工具",
+        "见面地点"
       ],
-      "answer_index": 2,
+      "answer_index": 1,
       "light_hint": "逐字对照便条里的三要素。",
       "full_solution": "便条写了时间(三点)和地点(树屋门口)，没写带什么工具。"
     },
@@ -997,14 +997,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "小鹿说「门外有泥脚印」，河狸说「刚才我推车路过门外」。把两句话合起来看，哪句表述最稳妥？",
       "choices": [
-        "泥脚印可能是河狸推车时留下的，还需核对鞋印",
         "一定是三个人一起来过",
-        "河狸故意踩脏了地板"
+        "河狸故意踩脏了地板",
+        "泥脚印可能是河狸推车时留下的，还需核对鞋印"
       ],
-      "answer_index": 0,
+      "answer_index": 2,
       "light_hint": "区分直接观察到的事实与未证实的猜测。",
       "full_solution": "结合两源信息只能提出可能线索，不能直接断言人数或动机。"
     },
@@ -1024,14 +1024,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "想请陌生小伙伴帮你把蓝布袋挂到门边，下面哪句话最清楚？",
       "choices": [
-        "把它挂那儿",
         "请把蓝布袋挂在树屋门边的钩子上",
+        "把它挂那儿",
         "挂起来就行"
       ],
-      "answer_index": 1,
+      "answer_index": 0,
       "light_hint": "把物件名称和具体位置都说清楚。",
       "full_solution": "明确说出「蓝布袋」和「树屋门边的钩子」才无歧义。"
     },
@@ -1051,14 +1051,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "向没去过现场的伙伴转述实验步骤，下面哪种讲法更容易听懂？",
       "choices": [
-        "按「先放木块、再吹风、最后量落点」的顺序说",
         "想到哪步说哪步，不用管先后",
+        "按「先放木块、再吹风、最后量落点」的顺序说",
         "只报最后结果，不说怎么做的"
       ],
-      "answer_index": 0,
+      "answer_index": 1,
       "light_hint": "使用先后顺序词可以让听者复现步骤。",
       "full_solution": "按时间先后清楚交代每一步动作最便于复现。"
     },
@@ -1078,14 +1078,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "下面哪个英文单词表示「树叶」？",
       "choices": [
-        "leaf",
         "boat",
-        "lamp"
+        "lamp",
+        "leaf"
       ],
-      "answer_index": 0,
+      "answer_index": 2,
       "light_hint": "想想树叶对应的词：l-e-a-f。",
       "full_solution": "leaf 是树叶，boat 是小船，lamp 是灯。"
     },
@@ -1105,7 +1105,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "单词 cat、hat、mat 末尾都发相同的 /æt/ 音，下面哪个词也属于这一组韵脚？",
       "choices": [
         "bat",
@@ -1132,14 +1132,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "早上在桥头遇见小鹿，下面哪句英文问候最合适？",
       "choices": [
-        "Good morning!",
         "Good night!",
+        "Good morning!",
         "See you tomorrow!"
       ],
-      "answer_index": 0,
+      "answer_index": 1,
       "light_hint": "早上打招呼用 morning。",
       "full_solution": "Good morning! 用于早上问候。"
     },
@@ -1159,14 +1159,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "朋友问你 “May I borrow your ruler?”，如果你同意借给他，怎么回答最礼貌？",
       "choices": [
-        "Sure, here you are.",
         "Goodbye!",
-        "It is blue."
+        "It is blue.",
+        "Sure, here you are."
       ],
-      "answer_index": 0,
+      "answer_index": 2,
       "light_hint": "同意借出并递给对方常用 Sure, here you are。",
       "full_solution": "Sure, here you are. 表示「当然可以，给你」。"
     },
@@ -1186,14 +1186,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "补全句子：There are three ____ on the desk.（三支铅笔）",
       "choices": [
-        "pencil",
         "pencils",
+        "pencil",
         "a pencil"
       ],
-      "answer_index": 1,
+      "answer_index": 0,
       "light_hint": "数量大于 1 时可数名词要加 -s。",
       "full_solution": "three 后接复数 pencils。"
     },
@@ -1213,7 +1213,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "补全句子：Yesterday I ____ a paper boat by the river.（昨天我折了一艘纸船）",
       "choices": [
         "make",
@@ -1240,14 +1240,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "读便笺：“Put the red cup on the box.” 应该把红杯子放在哪里？",
       "choices": [
         "盒子里 (in)",
-        "盒子上 (on)",
-        "盒子下 (under)"
+        "盒子下 (under)",
+        "盒子上 (on)"
       ],
-      "answer_index": 1,
+      "answer_index": 2,
       "light_hint": "注意介词 on 的意思。",
       "full_solution": "on the box 表示放在盒子上面。"
     },
@@ -1267,7 +1267,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "读两句：“The bell is loud. The wind is soft.” 哪一个声音更大？",
       "choices": [
         "铃铛 (The bell)",
@@ -1294,14 +1294,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "观察一只空碗时，下面哪句话是「亲眼看到的观察」，而不是猜测？",
       "choices": [
-        "碗里现在没有水",
         "昨天一定忘了浇水",
+        "碗里现在没有水",
         "小鹿把水倒掉了"
       ],
-      "answer_index": 0,
+      "answer_index": 1,
       "light_hint": "只说眼睛直接看到的现象，不猜原因。",
       "full_solution": "「碗里现在没有水」是直接观察事实。"
     },
@@ -1321,14 +1321,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "想比较大纸船和小纸船哪个载重更多，下面哪项条件必须保持一样？",
       "choices": [
-        "放进船里的弹珠规格和同一盆静水",
         "把大船放进大风里、小船放进屋里",
-        "大船用木头、小船用纸"
+        "大船用木头、小船用纸",
+        "放进船里的弹珠规格和同一盆静水"
       ],
-      "answer_index": 0,
+      "answer_index": 2,
       "light_hint": "单变量对比时，除船的大小外其余条件应尽量一致。",
       "full_solution": "保持弹珠规格与水面相同才能公平比较船大小的影响。"
     },
@@ -1348,7 +1348,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "绿叶植物自己制造养分最需要下面哪组自然条件？",
       "choices": [
         "阳光和水",
@@ -1375,14 +1375,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "在「水草 → 小鱼 → 水鸟」这条食物链里，箭头方向表示什么？",
       "choices": [
-        "能量和食物从被吃者流向吃它的生物",
         "水鸟把水草种进土里",
+        "能量和食物从被吃者流向吃它的生物",
         "小鱼比水鸟体型更大"
       ],
-      "answer_index": 0,
+      "answer_index": 1,
       "light_hint": "谁被谁吃，箭头就指向吃它的一方。",
       "full_solution": "箭头指向捕食者，表示物质与能量传递方向。"
     },
@@ -1402,14 +1402,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "正午阳光从高处照下时，和清晨斜照相比，同一根木桩的影子通常会怎样？",
       "choices": [
-        "更短",
         "更长",
-        "完全一样长"
+        "完全一样长",
+        "更短"
       ],
-      "answer_index": 0,
+      "answer_index": 2,
       "light_hint": "太阳高度角越高，影子越短。",
       "full_solution": "正午太阳高，木桩影子比清晨短。"
     },
@@ -1429,7 +1429,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "晒在屋檐下的湿纸船慢慢变干了，纸上的水分主要去哪儿了？",
       "choices": [
         "蒸发变成看不见的水蒸气进入空气",
@@ -1456,14 +1456,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "把沉重木箱装上四个圆轮子后再推，比直接贴地拖更省力，主要是因为？",
       "choices": [
-        "滚动比直接贴地滑动摩擦小得多",
         "木箱变轻了一半",
+        "滚动比直接贴地滑动摩擦小得多",
         "轮子自己会发光"
       ],
-      "answer_index": 0,
+      "answer_index": 1,
       "light_hint": "滚动摩擦远小于滑动摩擦。",
       "full_solution": "轮子把滑动摩擦变成滚动摩擦，因此更省力。"
     },
@@ -1483,14 +1483,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "跷跷板两端坐着体重相同的小狐狸和小羊，想让跷跷板尽量保持水平平衡，两人应坐在？",
       "choices": [
-        "离中间支点一样远的位置",
         "一个紧贴支点，一个坐最外端",
-        "都坐到同一边"
+        "都坐到同一边",
+        "离中间支点一样远的位置"
       ],
-      "answer_index": 0,
+      "answer_index": 2,
       "light_hint": "等重物体需等力臂才能平衡。",
       "full_solution": "质量相等时，距支点距离相等力矩才平衡。"
     },
@@ -1510,7 +1510,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "有红盒、蓝盒两只盒子，贴着「钥匙不在红盒里」。如果这句话是真的，钥匙在哪？",
       "choices": [
         "蓝盒里",
@@ -1537,14 +1537,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "小鹿、小羊、河狸排一排。小鹿不在最前面，河狸在最后面，谁排在最前面？",
       "choices": [
-        "小羊",
         "小鹿",
+        "小羊",
         "河狸"
       ],
-      "answer_index": 0,
+      "answer_index": 1,
       "light_hint": "最前面既不是河狸也不是小鹿，只剩小羊。",
       "full_solution": "排除河狸与小鹿，小羊排第一。"
     },
@@ -1564,14 +1564,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "有人说「所有会飞的动物都有羽毛」。下面哪一个例子可以反驳这句话？",
       "choices": [
-        "蝴蝶（或蝙蝠）会飞但没有羽毛",
         "麻雀有羽毛也会飞",
-        "小鱼没有羽毛也不会飞"
+        "小鱼没有羽毛也不会飞",
+        "蝴蝶（或蝙蝠）会飞但没有羽毛"
       ],
-      "answer_index": 0,
+      "answer_index": 2,
       "light_hint": "反驳「所有 A 都是 B」只需找一个「是 A 但不是 B」的例子。",
       "full_solution": "蝴蝶/蝙蝠会飞却无羽毛，构成有效反例。"
     },
@@ -1591,7 +1591,7 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "有人说「两个数相加，和一定比其中较大的数更大」。用哪组数能直接举出反例？",
       "choices": [
         "5 + 0 = 5（和等于 5，没有更大）",
@@ -1618,14 +1618,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "如果用「●」代表开、「○」代表关，那么「●○●」依次表示三盏灯的状态是？",
       "choices": [
-        "开、关、开",
         "关、开、关",
+        "开、关、开",
         "全开"
       ],
-      "answer_index": 0,
+      "answer_index": 1,
       "light_hint": "按从左到右逐个对照符号。",
       "full_solution": "●=开、○=关，故为开、关、开。"
     },
@@ -1645,14 +1645,14 @@
         "visual_diagram",
         "read_aloud"
       ],
-      "review_status": "教研已核",
+      "review_status": "教研待盲审",
       "prompt": "两座灯塔分别用编码「00」和「11」表示。如果收到「0?」（第二位被雨淋糊），还能确定是哪座吗？",
       "choices": [
-        "能，只有「00」第一位是 0",
         "不能，两座都可能",
-        "必须猜"
+        "必须猜",
+        "能，只有「00」第一位是 0"
       ],
-      "answer_index": 0,
+      "answer_index": 2,
       "light_hint": "看第一位能否唯一区分 00 和 11。",
       "full_solution": "00 与 11 两位皆不同，遮去任意一位仍可唯一辨认。"
     }

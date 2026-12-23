@@ -40,6 +40,7 @@ var hint_lbl: Label
 var choices_box: VBoxContainer
 var light_hint_btn: Button
 var full_sol_btn: Button
+var motor_slip_btn: Button
 var next_btn: Button
 
 func _ready():
@@ -152,6 +153,10 @@ func _ensure_built():
 	full_sol_btn = _btn("查看完整解法（重置 7 天冷却）", CORAL, PAPER, use_full_solution, Vector2(256, 54), 18)
 	bot.add_child(full_sol_btn)
 
+	motor_slip_btn = _btn("刚才手滑（不计失误）", PAPER, INK, mark_motor_slip, Vector2(204, 54), 17)
+	motor_slip_btn.visible = false
+	bot.add_child(motor_slip_btn)
+
 	next_btn = _btn("下一道盲测题 →", GOLD, INK, load_next_item, Vector2(180, 54), 19)
 	next_btn.visible = false
 	bot.add_child(next_btn)
@@ -168,6 +173,10 @@ func open_cluster(book_ref, cluster_id: String, target_level: String = "", targe
 	load_next_item()
 
 func close_panel():
+	# 12C 规则：已看到未作答盲测题面时退出，按曝光记入 variant_roots_seen（不扣星级、不可重进刷同题）
+	if visible and not current_item.is_empty() and not answered and book != null and bank != null:
+		bank.record_exposed_on_exit(book, str(current_item.get("item_id", "")))
+		book.save()
 	ReadAloudScript.stop()
 	visible = false
 	closed.emit()
@@ -178,6 +187,8 @@ func load_next_item():
 	used_hint_level = "none"
 	answered = false
 	next_btn.visible = false
+	if motor_slip_btn != null:
+		motor_slip_btn.visible = false
 	for c in choices_box.get_children():
 		choices_box.remove_child(c)
 		c.queue_free()
@@ -201,7 +212,9 @@ func load_next_item():
 	prompt_lbl.text = "[%s · %s] %s" % [str(current_item.item_id), str(current_item.difficulty_level), str(current_item.prompt)]
 	hint_lbl.text = "请选择答案。查看方向轻提示不重置 7 天复测冷却。"
 	ReadAloudScript.sync_from_book(book)
-	ReadAloudScript.speak(str(current_item.prompt))
+	var r_chan := str(AdaptiveScript.get_state(book).get("reading_channel", "read_aloud"))
+	if r_chan == "read_aloud":
+		ReadAloudScript.speak(str(current_item.prompt))
 
 	var choices: Array = current_item.get("choices", [])
 	for i in choices.size():
@@ -223,30 +236,42 @@ func use_full_solution(now_utc: int = -1):
 	used_hint_level = "full_solution"
 	hint_lbl.text = "完整解法（已重置 7 天复测冷却）：" + str(current_item.get("full_solution", ""))
 	if book != null and bank != null:
-		# 立即记录查看完整解法，按契约 26 重置 7 天冷却
+		# 立即记录查看完整解法，按契约 26 重置 7 天冷却，并按 12C 中断连续独立成功计数
 		var res := bank.submit_response(book, str(current_item.item_id), -1, "full_solution", false, now_utc)
+		AdaptiveScript.record_attempt_signal(book, active_cluster, "hinted_pass", "", false, false)
 		book.save()
 		answered = true
 		next_btn.visible = true
 		item_submitted.emit(active_cluster, res)
+
+func mark_motor_slip():
+	if book == null or current_item.is_empty():
+		return
+	var r := AdaptiveScript.revert_last_motor_slip(book, active_cluster)
+	book.save()
+	if motor_slip_btn != null:
+		motor_slip_btn.visible = false
+	hint_lbl.text = str(r.message)
 
 func choose_option(idx: int, now_utc: int = -1) -> Dictionary:
 	if current_item.is_empty() or answered or book == null or bank == null:
 		return {"ok": false}
 	answered = true
 	var res := bank.submit_response(book, str(current_item.item_id), idx, used_hint_level, false, now_utc)
-	var sig_outcome := "fail"
-	if bool(res.get("correct", false)):
-		sig_outcome = "independent_pass" if used_hint_level != "full_solution" else "hinted_pass"
-	AdaptiveScript.record_attempt_signal(book, active_cluster, sig_outcome, str(current_item.get("family_id", "")))
+	var beh_ids: Array = current_item.get("behavior_ids", [])
+	var err_cause := str(beh_ids[0]) if not beh_ids.is_empty() else active_cluster
+	var is_ok: bool = bool(res.get("correct", false))
+	AdaptiveScript.record_attempt_signal(book, active_cluster, "independent_pass" if is_ok else "fail", err_cause, false, false)
 	book.save()
 	var full_sol := str(current_item.get("full_solution", ""))
-	if bool(res.get("correct", false)):
+	if is_ok:
 		SfxScript.play("chime_ok")
 		hint_lbl.text = "✓ 回答正确！能力簇状态 → %s。解析：%s" % [str(res.get("cluster_state", "")), full_sol]
 	else:
 		SfxScript.play("chime_hint")
 		hint_lbl.text = "还差一步（不扣星级）！解析：%s" % full_sol
+		if motor_slip_btn != null:
+			motor_slip_btn.visible = true
 	cluster_state_lbl.text = "当前掌握态：%s · 已记录只追加学习证据" % str(res.get("cluster_state", ""))
 	next_btn.visible = true
 	item_submitted.emit(active_cluster, res)

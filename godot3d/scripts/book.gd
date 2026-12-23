@@ -241,11 +241,14 @@ static func _default_profile(display_name: String = "小探险家", avatar: Stri
 			},
 			"studio_13e": {
 				"tried": {},
-				"use_public_copy": true
+				"use_public_copy": true,
+				"play_mode": "do_self",
+				"dedup_revisions": {}
 			},
 			"tiered_voyage": {
 				"part1_tier": "standard",
 				"tiered_verified": [],
+				"realms_trials": {},
 				"realms_done": {},
 				"g06_ruler_choice": "",
 				"g06_route_choice": ""
@@ -614,7 +617,7 @@ static func _canonical_json(val) -> String:
 	if val is int:
 		return str(val)
 	if val is float:
-		if is_equal_approx(val, roundf(val)) and absf(val) < 1e15:
+		if abs(val) < 1e15 and abs(val - round(val)) < 1e-9:
 			return str(int(round(val)))
 		return str(val)
 	if val is String:
@@ -626,7 +629,7 @@ static func _canonical_json(val) -> String:
 		return "[" + ",".join(parts) + "]"
 	if val is Dictionary:
 		var keys: Array = val.keys()
-		keys.sort()
+		keys.sort_custom(func(a, b): return str(a) < str(b))
 		var parts: PackedStringArray = []
 		for k in keys:
 			parts.append(JSON.stringify(str(k)) + ":" + _canonical_json(val[k]))

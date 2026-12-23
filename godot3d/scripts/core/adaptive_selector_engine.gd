@@ -81,37 +81,40 @@ const JUNIOR_PATHS := {
 }
 
 const JUNIOR_UNITS := {
-	"U01": {"id": "U01", "group": "G1", "title": "有理数与参照", "cluster": "MATH_PLACE_VALUE", "prereqs": ["N84", "N37"], "task": "零点下 2.5 格升 4 格到 +1.5 格"},
-	"U02": {"id": "U02", "group": "G1", "title": "数轴与距离", "cluster": "MATH_MEASUREMENT", "prereqs": ["U01", "N12"], "task": "轨道 -3 与 5 相距 8，位移反向距离不变"},
-	"U03": {"id": "U03", "group": "G1", "title": "含字母的式子", "cluster": "MATH_PART_WHOLE", "prereqs": ["N67", "U01"], "task": "每车固定 2 格加 x 货，三车占 3x+6"},
-	"U04": {"id": "U04", "group": "G1", "title": "一元一次方程", "cluster": "MATH_PART_WHOLE", "prereqs": ["U03", "N52"], "task": "3x+2=23 解出每捆 7 格并代回"},
-	"U05": {"id": "U05", "group": "G1", "title": "不等式与交集", "cluster": "MATH_OPT_LP", "prereqs": ["U02", "U04"], "task": "T04 限 5 格得 3<=x<=5 整数桩"},
-	"U06": {"id": "U06", "group": "G1", "title": "二元一次方程组", "cluster": "MATH_PART_WHOLE", "prereqs": ["U04", "N51"], "task": "9 座舱坐 30 人（2 人小舱 5、5 人大舱 4）"},
-	"U07": {"id": "U07", "group": "G1", "title": "坐标与平移", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["U01", "N57"], "task": "(-2,3) 东 5 南 4 至 (3,-1)"},
-	"U08": {"id": "U08", "group": "G1", "title": "平行与角", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["N53", "N54"], "task": "两轨平行截 65° 得同位角 65°、邻补角 115°"},
-	"U09": {"id": "U09", "group": "G1", "title": "样本与总体", "cluster": "MATH_PROB_BAYES", "prereqs": ["N56", "N85"], "task": "白班 6/8 与夜班 0/2 合并为 60%（不直接均百分比）"},
-	"U10": {"id": "U10", "group": "G1", "title": "从例子到反例", "cluster": "LOG_COUNTEREXAMPLE", "prereqs": ["N90", "N74"], "task": "1+5=6 反驳「两奇数和为 4 的倍数」"},
-	"U11": {"id": "U11", "group": "G2", "title": "整式与面积分解", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["U03", "N68"], "task": "(x+2)² 拆为 x² + 4x + 4 拼回验算"},
-	"U12": {"id": "U12", "group": "G2", "title": "因式分解", "cluster": "MATH_MUL_DIV", "prereqs": ["U11"], "task": "x²+5x+6 拼成 (x+2)(x+3)"},
-	"U13": {"id": "U13", "group": "G2", "title": "分式与取值限制", "cluster": "MATH_FRACTION_RATIO", "prereqs": ["U04", "U12"], "task": "12/x 需先限定 x > 0 且分母不为 0"},
-	"U14": {"id": "U14", "group": "G2", "title": "平方根与长度界", "cluster": "MATH_MEASUREMENT", "prereqs": ["U02", "N39"], "task": "面积 18 边长介于 4 与 5（精确 3√2）"},
-	"U15": {"id": "U15", "group": "G2", "title": "全等与对应", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["N54", "U08"], "task": "边 3、4 夹角 60° 用 SAS 判定全等"},
-	"U16": {"id": "U16", "group": "G2", "title": "直角与勾股", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["U14", "N54"], "task": "6-8-10 构成直角；6-8-11 反证非直角"},
-	"U17": {"id": "U17", "group": "G2", "title": "一次关系与变化率", "cluster": "MATH_SEQUENCE_PATTERN", "prereqs": ["U07", "U03"], "task": "y=3+2x 斜率 2、有起步截距非正比例"},
-	"U18": {"id": "U18", "group": "G2", "title": "两方案的临界点", "cluster": "MATH_OPT_LP", "prereqs": ["U17", "U05"], "task": "3+2x 与 9+x 于 x=6 同价 15，两侧反转"},
-	"U19": {"id": "U19", "group": "G2", "title": "分段模型", "cluster": "MATH_OPT_LP", "prereqs": ["U17", "U02"], "task": "T04 合计 14-3x / 3x+2 在 x=2 连续取 8"},
-	"U20": {"id": "U20", "group": "G2", "title": "离散程度", "cluster": "MATH_PROB_BAYES", "prereqs": ["U09", "N56"], "task": "[4,4,4] 与 [2,4,6] 同均值 4，方差 0 vs 8/3"},
-	"U21": {"id": "U21", "group": "G3", "title": "一元二次方程", "cluster": "MATH_MUL_DIV", "prereqs": ["U12", "U14"], "task": "x²+2x-48=0 仅接受正根宽 6 舍去 -8"},
-	"U22": {"id": "U22", "group": "G3", "title": "二次函数与最值", "cluster": "MATH_OPT_LP", "prereqs": ["U11", "U17"], "task": "周长 20 面积 25-(x-5)² 最大 25"},
-	"U23": {"id": "U23", "group": "G3", "title": "反比例与约束", "cluster": "MATH_FRACTION_RATIO", "prereqs": ["U13", "U17"], "task": "24/x 整包整趟限定 x 为 24 的 8 个正因数"},
-	"U24": {"id": "U24", "group": "G3", "title": "相似与比例", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["U15", "N79"], "task": "边比 2:3 则面积比 4:9（非 2:3）"},
-	"U25": {"id": "U25", "group": "G3", "title": "锐角关系", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["U16", "U24"], "task": "3-4-5 坡道底角 tan=3/4、sin=3/5"},
-	"U26": {"id": "U26", "group": "G3", "title": "圆与切线", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["N82", "U16"], "task": "半径 5、圆心距 13 得切线段长 12"},
-	"U27": {"id": "U27", "group": "G3", "title": "等可能与条件", "cluster": "MATH_PROB_BAYES", "prereqs": ["N72", "U10"], "task": "2 蓝 1 白不放回连蓝 1/3，放回 4/9"},
-	"U28": {"id": "U28", "group": "G3", "title": "加权目标与选择", "cluster": "MATH_OPT_LP", "prereqs": ["U19", "U09"], "task": "T05 1人在0、4人在8：总路程 32-3x"},
-	"U29": {"id": "U29", "group": "G3", "title": "递推与归纳说理", "cluster": "MATH_SEQUENCE_PATTERN", "prereqs": ["N75", "U10"], "task": "迈 1/2 格至 5 格共 8 种；禁 3 格剩 2 种"},
-	"U30": {"id": "U30", "group": "G3", "title": "综合建模与反驳", "cluster": "LOG_COUNTEREXAMPLE", "prereqs": ["U18", "U22", "U28"], "task": "0-8 增捷径长 2 后，放 0 最远 2 < 放 4 最远 4"}
+	"U01": {"id": "U01", "group": "G1", "title": "有理数与参照", "cluster": "MATH_PLACE_VALUE", "prereqs": ["N84", "N37"], "task": "零点参照系下的正负方向与升降定位"},
+	"U02": {"id": "U02", "group": "G1", "title": "数轴与距离", "cluster": "MATH_MEASUREMENT", "prereqs": ["U01", "N12"], "task": "数轴上两点间非负距离与位移方向区分"},
+	"U03": {"id": "U03", "group": "G1", "title": "含字母的式子", "cluster": "MATH_PART_WHOLE", "prereqs": ["N67", "U01"], "task": "用字母表示固定量与变化量的线性组合"},
+	"U04": {"id": "U04", "group": "G1", "title": "一元一次方程", "cluster": "MATH_PART_WHOLE", "prereqs": ["U03", "N52"], "task": "等量平衡移项求解并代回原情境验算"},
+	"U05": {"id": "U05", "group": "G1", "title": "不等式与交集", "cluster": "MATH_OPT_LP", "prereqs": ["U02", "U04"], "task": "两端约束的区间交集与整数解筛选"},
+	"U06": {"id": "U06", "group": "G1", "title": "二元一次方程组", "cluster": "MATH_PART_WHOLE", "prereqs": ["U04", "N51"], "task": "双条件联立求解并双向核验数量约束"},
+	"U07": {"id": "U07", "group": "G1", "title": "坐标与平移", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["U01", "N57"], "task": "平面坐标系方向约定与点平移向量计算"},
+	"U08": {"id": "U08", "group": "G1", "title": "平行与角", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["N53", "N54"], "task": "平行条件下的同位角/邻补角与前提边界"},
+	"U09": {"id": "U09", "group": "G1", "title": "样本与总体", "cluster": "MATH_PROB_BAYES", "prereqs": ["N56", "N85"], "task": "按原始人数合并样本，避免百分比误平均"},
+	"U10": {"id": "U10", "group": "G1", "title": "从例子到反例", "cluster": "LOG_COUNTEREXAMPLE", "prereqs": ["N90", "N74"], "task": "用单个反例推翻全称断言并界定成立范围"},
+	"U11": {"id": "U11", "group": "G2", "title": "整式与面积分解", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["U03", "N68"], "task": "几何拼板直观展开完全平方与平方差"},
+	"U12": {"id": "U12", "group": "G2", "title": "因式分解", "cluster": "MATH_MUL_DIV", "prereqs": ["U11"], "task": "由二次多项式和与积反拼整边矩形"},
+	"U13": {"id": "U13", "group": "G2", "title": "分式与取值限制", "cluster": "MATH_FRACTION_RATIO", "prereqs": ["U04", "U12"], "task": "分母不为零与实际意义域的前置声明"},
+	"U14": {"id": "U14", "group": "G2", "title": "平方根与长度界", "cluster": "MATH_MEASUREMENT", "prereqs": ["U02", "N39"], "task": "相邻平方数夹逼无理边长并仅取正长度"},
+	"U15": {"id": "U15", "group": "G2", "title": "全等与对应", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["N54", "U08"], "task": "区分夹角全等 (SAS) 与非夹角 (SSA) 反例"},
+	"U16": {"id": "U16", "group": "G2", "title": "直角与勾股", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["U14", "N54"], "task": "勾股定理求斜边与逆定理检验非直角"},
+	"U17": {"id": "U17", "group": "G2", "title": "一次关系与变化率", "cluster": "MATH_SEQUENCE_PATTERN", "prereqs": ["U07", "U03"], "task": "分辨固定截距一次函数与过原点正比例"},
+	"U18": {"id": "U18", "group": "G2", "title": "两方案的临界点", "cluster": "MATH_OPT_LP", "prereqs": ["U17", "U05"], "task": "求两线性方案平衡点并验算左右两侧优劣反转"},
+	"U19": {"id": "U19", "group": "G2", "title": "分段模型", "cluster": "MATH_OPT_LP", "prereqs": ["U17", "U02"], "task": "折点连续性与停留水平线段图像解读"},
+	"U20": {"id": "U20", "group": "G2", "title": "离散程度", "cluster": "MATH_PROB_BAYES", "prereqs": ["U09", "N56"], "task": "同均值下用极差与方差评估稳定性与迟到风险"},
+	"U21": {"id": "U21", "group": "G3", "title": "一元二次方程", "cluster": "MATH_MUL_DIV", "prereqs": ["U12", "U14"], "task": "求二次方程两根并结合几何意义舍去负根"},
+	"U22": {"id": "U22", "group": "G3", "title": "二次函数与最值", "cluster": "MATH_OPT_LP", "prereqs": ["U11", "U17"], "task": "配方求顶点最值及受限定义域下的边界最值"},
+	"U23": {"id": "U23", "group": "G3", "title": "反比例与约束", "cluster": "MATH_FRACTION_RATIO", "prereqs": ["U13", "U17"], "task": "整包整趟离散因数筛选（非整条连续曲线）"},
+	"U24": {"id": "U24", "group": "G3", "title": "相似与比例", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["U15", "N79"], "task": "相似边长比 k 与面积比 k² 区分及影长前提"},
+	"U25": {"id": "U25", "group": "G3", "title": "锐角关系", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["U16", "U24"], "task": "坡道直角三角形的正切/正弦比与参考角对应"},
+	"U26": {"id": "U26", "group": "G3", "title": "圆与切线", "cluster": "MATH_GEOM_SHAPE", "prereqs": ["N82", "U16"], "task": "半径垂直切线求切线段长与等长切线定理"},
+	"U27": {"id": "U27", "group": "G3", "title": "等可能与条件", "cluster": "MATH_PROB_BAYES", "prereqs": ["N72", "U10"], "task": "不放回与放回条件概率的精确分支计算"},
+	"U28": {"id": "U28", "group": "G3", "title": "加权目标与选择", "cluster": "MATH_OPT_LP", "prereqs": ["U19", "U09"], "task": "不同人数权重下总路程与最远目标的分化"},
+	"U29": {"id": "U29", "group": "G3", "title": "递推与归纳说理", "cluster": "MATH_SEQUENCE_PATTERN", "prereqs": ["N75", "U10"], "task": "末步分类递推覆盖不重及禁点置零推演"},
+	"U30": {"id": "U30", "group": "G3", "title": "综合建模与反驳", "cluster": "LOG_COUNTEREXAMPLE", "prereqs": ["U18", "U22", "U28"], "task": "路网新增捷径时构造反例、更新距离表并写明边界"}
 }
+
+static func get_state(book) -> Dictionary:
+	return _state(book)
 
 static func _state(book) -> Dictionary:
 	var p: Dictionary = book.profile()
@@ -139,6 +142,8 @@ static func set_preference(book, dim: String, val: String) -> Dictionary:
 		"reading_channel":
 			if not READING_CHANNELS.has(val): return {"ok": false}
 			st["reading_channel"] = val
+			if book != null and book.has_method("accessibility"):
+				book.accessibility()["read_aloud"] = (val == "read_aloud")
 		"input_mode":
 			if not INPUT_MODES.has(val): return {"ok": false}
 			st["input_mode"] = val
@@ -303,47 +308,93 @@ static func apply_level_decision(book, cluster_id: String, new_level: String, de
 		"message": "已仅将能力簇「%s」调整为 %s（绝不整科联动跳级）。" % [cl_name, new_level]
 	}
 
-# 12E L08 证据时间线规则校验器（验证 12E 文末四个经典反例！）
-static func audit_12e_l08_timeline(window_families: Array, transfer_contexts: Array, day14_saw_l08_demo: bool, day21_is_unseen_formal: bool) -> Dictionary:
-	var distinct_fams := {}
-	for f in window_families:
-		distinct_fams[str(f)] = true
-	var ind_ok: bool = window_families.size() >= 4 and distinct_fams.size() >= 2
+static func revert_last_motor_slip(book, cluster_id: String) -> Dictionary:
+	var st: Dictionary = _state(book)
+	var cur: Dictionary = st.cluster_streaks.get(cluster_id, {})
+	if not cur.is_empty():
+		cur["fail_same_streak"] = maxi(0, int(cur.get("fail_same_streak", 0)) - 1)
+		if int(cur["fail_same_streak"]) == 0:
+			cur["last_error_cause"] = ""
+		st.cluster_streaks[cluster_id] = cur
+	return {
+		"ok": true,
+		"ignored_as_motor_slip": true,
+		"message": "已将刚才一次作答标记为「手滑」：已撤销失误计数，保留原学科状态！"
+	}
+
+# 12E L08 证据时间线规则校验器（严格校验：最近 5 次 4 对且跨 >=2 族 + 2 独立情境迁移 + 第 14 日示范顺延 + 第 21 日未见正式材料）
+static func audit_12e_l08_timeline(recent_five_attempts: Array, transfer_contexts: Array, day14_event: String, day21_event: String, last_transfer_day: int = 11) -> Dictionary:
+	var window := recent_five_attempts.slice(maxi(0, recent_five_attempts.size() - 5))
+	var pass_count := 0
+	var pass_fams := {}
+	for entry in window:
+		if entry is Dictionary:
+			if bool(entry.get("ok", false)):
+				pass_count += 1
+				pass_fams[str(entry.get("fam", ""))] = true
+		else:
+			# 兼容纯族名数组输入（每项视为一次独立通过）
+			pass_count += 1
+			pass_fams[str(entry)] = true
+	var ind_ok: bool = window.size() >= 5 and pass_count >= 4 and pass_fams.size() >= 2
 
 	var distinct_ctx := {}
 	for c in transfer_contexts:
 		distinct_ctx[str(c)] = true
 	var transfer_ok: bool = ind_ok and distinct_ctx.size() >= 2
 
-	# 原最早复测第 18 日；第 14 日看过同技能完整示范则顺延至第 21 日（无关学科如 LX05 英语不顺延）
-	var earliest_retest_day: int = 21 if day14_saw_l08_demo else 18
-	var can_certify_day21: bool = transfer_ok and day21_is_unseen_formal
+	# 原最早复测 = 末次迁移 + 7 天（如 11+7=18）；仅在看到同技能完整示范(l08_full_demo)时顺延至 14+7=21（无关英语 lx05 不顺延）
+	var saw_same_skill_demo := (day14_event == "l08_full_demo")
+	var earliest_retest_day: int = 21 if saw_same_skill_demo else (last_transfer_day + 7)
+	var can_certify_day21: bool = transfer_ok and (day21_event == "unseen_formal_pass")
 	return {
+		"window_size": window.size(),
+		"pass_count": pass_count,
+		"distinct_families": pass_fams.size(),
 		"independent_met": ind_ok,
 		"transfer_met": transfer_ok,
 		"earliest_retest_day": earliest_retest_day,
-		"day18_allowed_as_retest": not day14_saw_l08_demo,
+		"day18_allowed_as_retest": earliest_retest_day <= 18,
 		"day21_certified": can_certify_day21
 	}
 
 # ==============================================================================
-# 14E · 初中数学三十个衔接单元核心交互核验器
+# 14E · 初中数学三十个衔接单元核心交互核验器（先备逐项检查 + 公开校准例题）
 # ==============================================================================
-static func verify_14e_unit(book, unit_id: String) -> Dictionary:
+static func check_14e_prereqs(book, unit_id: String) -> Array:
+	if not JUNIOR_UNITS.has(unit_id):
+		return []
+	var st: Dictionary = _state(book)
+	var missing := []
+	for pre in JUNIOR_UNITS[unit_id].prereqs:
+		var ps := str(pre)
+		if ps.begins_with("U") and not bool(st.junior_verified.get(ps, false)):
+			missing.append(ps)
+	return missing
+
+static func verify_14e_unit(book, unit_id: String, require_prereqs: bool = true) -> Dictionary:
 	if not JUNIOR_UNITS.has(unit_id):
 		return {"ok": false, "reason": "unknown_unit"}
 	var u: Dictionary = JUNIOR_UNITS[unit_id]
+	var missing_pre := check_14e_prereqs(book, unit_id) if book != null else []
+	if require_prereqs and not missing_pre.is_empty():
+		return {
+			"ok": false,
+			"reason": "missing_direct_prereqs",
+			"missing_prereqs": missing_pre,
+			"message": "%s 需先完成直接先备单元 %s（14E：按表中直接先备逐项核对，不靠看路线直接授证）。" % [unit_id, "、".join(missing_pre)]
+		}
 	var math_note := ""
 	match unit_id:
-		"U06": math_note = "x+y=9, 2x+5y=30 -> 小舱 5、大舱 4（两式均成立）"
-		"U16": math_note = "6²+8²=100=10² 成直角；6²+8²=100≠121 故 6,8,11 不能拼直角"
-		"U18": math_note = "3+2x=9+x 于 x=6 同价 15；x=5 时 13<14 甲省，x=7 时 17>16 乙省"
-		"U19": math_note = "T04 分段：x=2 左 14-6=8、右 6+2=8 连续取最小"
-		"U21": math_note = "x²+2x-48=0 根 6 与 -8，边长取正故仅接受宽 6 长 8"
-		"U22": math_note = "S=x(10-x)=25-(x-5)²，x=5 取最大面积 25"
-		"U27": math_note = "不放回连两蓝 (2/3)×(1/2)=1/3；放回才是 (2/3)²=4/9"
-		"U29": math_note = "走 1/2 格至 5 格得 f=[1,1,2,3,5,8] 共 8 种；禁第 3 格剩 2 种"
-		"U30": math_note = "0-8 新开长 2 捷径：放 0 号最远仅 2 < 放原中点 4 号最远 4，推翻旧公式！"
+		"U06": math_note = "14E 公开校准：9 座舱坐 30 人（2 人小舱 5、5 人大舱 4，两式均验）"
+		"U16": math_note = "14E 公开校准：6-8-10 成直角；6-8-11 因 100≠121 证非直角"
+		"U18": math_note = "14E 公开校准：3+2x 与 9+x 于 x=6 同价 15，5/7 两侧反转"
+		"U19": math_note = "14E 公开校准：T04 分段 14-3x 与 3x+2 在 x=2 连续取 8"
+		"U21": math_note = "14E 公开校准：x²+2x-48=0 仅接受正根宽 6 舍去 -8"
+		"U22": math_note = "14E 公开校准：周长 20 面积 25-(x-5)²，x=5 取最大 25"
+		"U27": math_note = "14E 公开校准：2 蓝 1 白不放回连蓝 1/3，放回 4/9"
+		"U29": math_note = "14E 公开校准：迈 1/2 格至 5 格共 8 种；禁第 3 格剩 2 种"
+		"U30": math_note = "14E 公开校准：0-8 新开长 2 捷径，放 0 最远 2 < 放 4 最远 4"
 		_: math_note = str(u.task)
 	if book != null:
 		_state(book)["junior_verified"][unit_id] = true
@@ -351,9 +402,10 @@ static func verify_14e_unit(book, unit_id: String) -> Dictionary:
 		"ok": true,
 		"unit_id": unit_id,
 		"cluster": str(u.cluster),
+		"missing_prereqs": missing_pre,
 		"math_note": math_note,
 		"verified_count": _state(book)["junior_verified"].size() if book != null else 1,
-		"message": "%s %s 已核验：%s" % [unit_id, str(u.title), math_note]
+		"message": "%s %s 公开校准完成（%s）；正式掌握认证请做下方独立盲测！" % [unit_id, str(u.title), math_note]
 	}
 
 static func verify_u30_shortcut_counterexample() -> Dictionary:

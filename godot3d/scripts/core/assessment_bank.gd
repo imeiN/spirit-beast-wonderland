@@ -3,6 +3,8 @@ class_name AssessmentBank
 # 契约 26 隔离评量题库接口：
 # 严格按 exposure_scope == "blind_reserved" 隔离公开题与盲测题，自动过滤已作答 variant_root。
 
+const LearningScript = preload("res://scripts/core/learning_engine.gd")
+
 const DEFAULT_PATHS := [
 	"res://data/reserved_p1_bank.json",
 	"res://data/reserved_p2_bank.json",
@@ -77,9 +79,29 @@ func validate_candidate_for_blind_test(item: Dictionary) -> Dictionary:
 	var scope := str(item.get("exposure_scope", "public_practice"))
 	if scope != "blind_reserved":
 		return {"ok": false, "reason": "exposure_violation:" + scope}
+	var rev := str(item.get("review_status", ""))
+	if rev == "rejected" or rev == "deprecated":
+		return {"ok": false, "reason": "review_rejected:" + rev}
 	if str(item.get("item_id", "")) == "" or str(item.get("variant_root", "")) == "":
 		return {"ok": false, "reason": "missing_metadata"}
 	return {"ok": true, "reason": ""}
+
+func _find_matching_item(pool: Array, seen_roots: Array, seen_fams: Array, forbid_seen_fam: bool, req_level: String, req_behavior: String) -> Dictionary:
+	for it in pool:
+		if not validate_candidate_for_blind_test(it).ok:
+			continue
+		var vr := str(it.get("variant_root", ""))
+		var fid := str(it.get("family_id", ""))
+		if vr in seen_roots:
+			continue
+		if forbid_seen_fam and (fid in seen_fams):
+			continue
+		if req_level != "" and str(it.get("difficulty_level", "")) != req_level:
+			continue
+		if req_behavior != "" and not (req_behavior in it.get("behavior_ids", [])):
+			continue
+		return it
+	return {}
 
 func pick_next_item(cluster_id: String, ledger: Dictionary, require_new_family: bool = false, preferred_level: String = "", preferred_behavior: String = "") -> Dictionary:
 	if not by_cluster.has(cluster_id):
@@ -89,45 +111,44 @@ func pick_next_item(cluster_id: String, ledger: Dictionary, require_new_family: 
 	var seen_fams: Array = cluster_rec.get("families_seen", [])
 	var pool: Array = by_cluster[cluster_id]
 
-	# 零优先级：若指定了 14E 衔接单元或目标难度档（LV1–LV6），先找未见过的精准匹配题
-	if preferred_behavior != "":
-		for it in pool:
-			var vr := str(it.get("variant_root", ""))
-			var b_ids: Array = it.get("behavior_ids", [])
-			if not (vr in seen_roots) and preferred_behavior in b_ids:
-				if preferred_level == "" or str(it.get("difficulty_level", "")) == preferred_level:
-					return it
-		for it in pool:
-			var vr := str(it.get("variant_root", ""))
-			var b_ids: Array = it.get("behavior_ids", [])
-			if not (vr in seen_roots) and preferred_behavior in b_ids:
-				return it
-
-	if preferred_level != "":
-		for it in pool:
-			var vr := str(it.get("variant_root", ""))
-			var fid := str(it.get("family_id", ""))
-			if str(it.get("difficulty_level", "")) == preferred_level and not (vr in seen_roots) and not (fid in seen_fams):
-				return it
-		for it in pool:
-			var vr := str(it.get("variant_root", ""))
-			if str(it.get("difficulty_level", "")) == preferred_level and not (vr in seen_roots):
-				return it
-
-	# 第一优先级：新 variant_root 且新 family_id
-	for it in pool:
-		var vr := str(it.get("variant_root", ""))
-		var fid := str(it.get("family_id", ""))
-		if not (vr in seen_roots) and not (fid in seen_fams):
-			return it
-	if require_new_family:
-		return {}
-	# 第二优先级：新 variant_root
-	for it in pool:
-		var vr := str(it.get("variant_root", ""))
-		if not (vr in seen_roots):
-			return it
+	# 严格遵守契约 26：当 require_new_family=true 时，所有优先级绝不旁路 seen_fams 门禁！
+	var fam_passes := [true] if require_new_family else [true, false]
+	for forbid_fam in fam_passes:
+		if preferred_behavior != "":
+			if preferred_level != "":
+				var hit_bl := _find_matching_item(pool, seen_roots, seen_fams, forbid_fam, preferred_level, preferred_behavior)
+				if not hit_bl.is_empty():
+					return hit_bl
+			var hit_b := _find_matching_item(pool, seen_roots, seen_fams, forbid_fam, "", preferred_behavior)
+			if not hit_b.is_empty():
+				return hit_b
+		if preferred_level != "":
+			var hit_l := _find_matching_item(pool, seen_roots, seen_fams, forbid_fam, preferred_level, "")
+			if not hit_l.is_empty():
+				return hit_l
+		var hit_any := _find_matching_item(pool, seen_roots, seen_fams, forbid_fam, "", "")
+		if not hit_any.is_empty():
+			return hit_any
 	return {}
+
+func record_exposed_on_exit(book, item_id: String) -> bool:
+	# 12C 规则：孩子已看见关键盲测材料时退出，按曝光处理（记入 variant_roots_seen，不扣星级、不作废历史成绩）
+	if book == null or not by_id.has(item_id):
+		return false
+	var item: Dictionary = by_id[item_id]
+	var cid := str(item.get("cluster_id", ""))
+	var vr := str(item.get("variant_root", ""))
+	if cid == "" or vr == "":
+		return false
+	var ledger: Dictionary = book.profile().learning_ledger
+	var rec: Dictionary = LearningScript.ensure_cluster(ledger, cid)
+	var roots: Array = rec.get("variant_roots_seen", [])
+	if not (vr in roots):
+		roots.append(vr)
+		rec["variant_roots_seen"] = roots
+	if str(rec.get("state", "unseen")) == "unseen":
+		rec["state"] = "exposed"
+	return true
 
 func submit_response(book, item_id: String, chosen_index: int, hint_level: String = "none", is_retest: bool = false, now_utc: int = -1) -> Dictionary:
 	if not by_id.has(item_id):

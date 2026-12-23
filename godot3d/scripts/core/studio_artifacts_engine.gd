@@ -146,18 +146,54 @@ const ARTIFACTS := {
 	}
 }
 
+const PLAY_MODES := {
+	"act_out": "演出来",
+	"do_self": "自己做",
+	"spot_bug": "给别人找漏"
+}
+
+static func get_state(book) -> Dictionary:
+	return _state(book)
+
 static func _state(book) -> Dictionary:
 	var p: Dictionary = book.profile()
 	if not p.has("phase5_academy") or not p.phase5_academy is Dictionary:
 		p["phase5_academy"] = {}
 	if not p.phase5_academy.has("studio_13e") or not p.phase5_academy.studio_13e is Dictionary:
 		p.phase5_academy["studio_13e"] = {
-			"tried": {}, # LX01..LX12 -> {passed, back_unlocked, perturb_checked}
-			"use_public_copy": true
+			"tried": {}, # LX01..LX12 -> {passed, back_unlocked, perturb_checked, mode}
+			"use_public_copy": true,
+			"play_mode": "do_self",
+			"dedup_revisions": {}
 		}
 	return p.phase5_academy["studio_13e"]
 
-static func attempt_artifact(book, lx_id: String, choice_id: String) -> Dictionary:
+static func set_play_mode(book, mode: String) -> Dictionary:
+	if not PLAY_MODES.has(mode):
+		return {"ok": false}
+	_state(book)["play_mode"] = mode
+	return {"ok": true, "mode": mode, "message": "已切换画室实物体验方式为「%s」（替代操作不改变知识要求）。" % str(PLAY_MODES[mode])}
+
+static func toggle_public_copy(book) -> Dictionary:
+	var st: Dictionary = _state(book)
+	var next_v: bool = not bool(st.get("use_public_copy", true))
+	st["use_public_copy"] = next_v
+	return {
+		"ok": true,
+		"use_public_copy": next_v,
+		"message": "已切换为「公共实物副本」（作者私藏时同样可玩，绝不冒署姓名）。" if next_v else "已切换为「经允许的作者副本」（仅使用获授权的展示版本）。"
+	}
+
+static func mark_perturb_checked(book, lx_id: String) -> Dictionary:
+	if not ARTIFACTS.has(lx_id):
+		return {"ok": false}
+	var st: Dictionary = _state(book)
+	if not st.tried.has(lx_id) or not bool(st.tried[lx_id].get("back_unlocked", false)):
+		return {"ok": false, "reason": "try_front_first", "message": "请先在正面亲手试一次并翻开背面，再试「改变一件事」追问！"}
+	st.tried[lx_id]["perturb_checked"] = true
+	return {"ok": true, "lx_id": lx_id, "message": "%s 变式追问已完成记录：%s" % [lx_id, str(ARTIFACTS[lx_id].perturb)]}
+
+static func attempt_artifact(book, lx_id: String, choice_id: String, revision_key: String = "") -> Dictionary:
 	if not ARTIFACTS.has(lx_id):
 		return {"ok": false, "reason": "unknown_artifact"}
 	var meta: Dictionary = ARTIFACTS[lx_id]
@@ -167,21 +203,32 @@ static func attempt_artifact(book, lx_id: String, choice_id: String) -> Dictiona
 			correct = bool(ch.correct)
 			break
 	var st: Dictionary = _state(book)
+	# 13E 去重规则：两件材料服务于同一修订时（如 LX01 与 LX05 翻译对）仅记一笔观察
+	var dedup_hit := false
+	if revision_key != "":
+		var rev_map: Dictionary = st.get("dedup_revisions", {})
+		if rev_map.has(revision_key) and str(rev_map[revision_key]) != lx_id:
+			dedup_hit = true
+		else:
+			rev_map[revision_key] = lx_id
+			st["dedup_revisions"] = rev_map
 	var prev: Dictionary = st.tried.get(lx_id, {"passed": false, "back_unlocked": false, "perturb_checked": false})
 	# 13E 规则：试过一次即可翻开背面核对，绝不替代正式学科盲测
 	st.tried[lx_id] = {
 		"passed": bool(prev.get("passed", false)) or correct,
 		"back_unlocked": true,
-		"perturb_checked": bool(prev.get("perturb_checked", false))
+		"perturb_checked": bool(prev.get("perturb_checked", false)),
+		"mode": str(st.get("play_mode", "do_self"))
 	}
 	return {
 		"ok": correct,
 		"lx_id": lx_id,
+		"dedup_single_record": dedup_hit,
 		"back_unlocked": true,
 		"back_verify": str(meta.back_verify),
 		"perturb": str(meta.perturb),
 		"grants_academic_cert": false,
-		"message": "正面尝试通过，已翻开背面核对：%s" % str(meta.back_verify) if correct else "已保留本次试探并翻开背面对照：%s" % str(meta.back_verify)
+		"message": "正面尝试通过（%s），已翻开背面核对：%s" % [str(PLAY_MODES.get(st.get("play_mode", "do_self"), "自己做")), str(meta.back_verify)] if correct else "已保留本次试探并翻开背面对照：%s" % str(meta.back_verify)
 	}
 
 # 精确数学/逻辑核验助手

@@ -94,6 +94,12 @@ const REALMS := {
 	}
 }
 
+static func get_state(book) -> Dictionary:
+	return _state(book)
+
+static func get_part1_tier(book) -> String:
+	return str(_state(book).get("part1_tier", "standard"))
+
 static func _state(book) -> Dictionary:
 	var p: Dictionary = book.profile()
 	if not p.has("phase5_academy") or not p.phase5_academy is Dictionary:
@@ -102,6 +108,7 @@ static func _state(book) -> Dictionary:
 		p.phase5_academy["tiered_voyage"] = {
 			"part1_tier": "standard", # starter / standard / challenge
 			"tiered_verified": [], # e.g. ["A07", "B22", "C22"]
+			"realms_trials": {}, # 试验后、交付前退出暂存（ep_id -> true）
 			"realms_done": {}, # D01..G06 -> true
 			"g06_ruler_choice": "", # give_original / copy_both
 			"g06_route_choice": "" # roam / academy
@@ -182,6 +189,24 @@ static func is_realm_unlocked(book, realm_id: String) -> bool:
 		return realm_completed_count(book, "F") >= 6
 	return false
 
+static func stage_realm_trial(book, ep_id: String) -> Dictionary:
+	# 11A 规则：四域每场可在「试验后、交付前」退出，重进先见实物与上次未答完的问题
+	var realm_id := ep_id.substr(0, 1)
+	if not REALMS.has(realm_id):
+		return {"ok": false, "reason": "unknown_episode"}
+	if not is_realm_unlocked(book, realm_id):
+		return {"ok": false, "reason": "realm_locked", "message": "须先完成前置卷（%s）再试 %s 域！" % [str(REALMS[realm_id].gate), realm_id]}
+	var st: Dictionary = _state(book)
+	if not st.has("realms_trials") or not st.realms_trials is Dictionary:
+		st["realms_trials"] = {}
+	st.realms_trials[ep_id] = true
+	return {
+		"ok": true,
+		"ep_id": ep_id,
+		"staged_only": true,
+		"message": "%s 已完成现场试验并暂存实物（交付前可随时退出，回来再正式交付）。" % ep_id
+	}
+
 static func complete_realm_episode(book, ep_id: String) -> Dictionary:
 	var realm_id := ep_id.substr(0, 1)
 	if not REALMS.has(realm_id):
@@ -193,12 +218,15 @@ static func complete_realm_episode(book, ep_id: String) -> Dictionary:
 			"message": "须先完成前置卷（%s）再开启 %s 域！" % [str(REALMS[realm_id].gate), realm_id]
 		}
 	var st: Dictionary = _state(book)
+	if not st.has("realms_trials") or not st.realms_trials is Dictionary:
+		st["realms_trials"] = {}
+	st.realms_trials[ep_id] = true
 	st.realms_done[ep_id] = true
 	return {
 		"ok": true,
 		"ep_id": ep_id,
 		"realm_done": realm_completed_count(book, realm_id),
-		"message": "%s 回访实测完成（%s 域 %d / 6）！" % [ep_id, realm_id, realm_completed_count(book, realm_id)]
+		"message": "%s 正式交付完成（%s 域 %d / 6）！" % [ep_id, realm_id, realm_completed_count(book, realm_id)]
 	}
 
 static func record_g06_finale(book, ruler_choice: String, route_choice: String) -> Dictionary:
