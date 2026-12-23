@@ -24,7 +24,7 @@ const COMPANIONS := [
 		"station": "留在苗床分开两盘编号土样，请小鹿换位浇水，核查编号是否跟着花盆走。",
 		"counterexample": "若标桩跟着水面一起漂上去，水线相对桩不动并不代表水量没变！",
 		"public_tool": "固定木尺",
-		"visitor_pair": "I04 翻页（溪畔翻起潮湿账页并保留原样本位置）"
+		"visitor_pair": "I04 翻页（溪畔翻起潮湿账页） / I06 小括（词湾成对括出范围边界）"
 	},
 	{
 		"id": "cloud", "name": "云朵绵绵", "bond_look": "雨幕披肩",
@@ -168,13 +168,20 @@ static func complete_work_route(book, cid: String, route_kind: String, trial_id:
 		learned.append(route_kind)
 		rec["learned"] = learned
 	rec["active_route"] = route_kind
-	rec["appearance"] = "bond"
+	# 03D 规则：羁绊外形需完成 03A 个人故事解锁，学一门路线不强制改掉原外形（保留 base，可随时免费切换）
 	return {
 		"ok": true,
 		"learned": learned.duplicate(),
 		"grants_extra_xp": false,
-		"message": "%s 已掌握「%s」路线！可随时免费切换外形与工作方式。" % [str(get_companion(cid).name), "跟着主角前探" if route_kind == "scout" else "留在工位驻点"]
+		"message": "%s 已掌握「%s」路线！原外形完整保留，可随时免费切换外形与工作方式。" % [str(get_companion(cid).name), "跟着主角前探" if route_kind == "scout" else "留在工位驻点"]
 	}
+
+static func unlock_bond_appearance(book, cid: String) -> Dictionary:
+	if get_companion(cid).is_empty():
+		return {"ok": false}
+	var rec: Dictionary = ensure_route_rec(book, cid)
+	rec["bond_story_done"] = true
+	return {"ok": true, "message": "%s 已完成个人故事，可在原外形与「%s」之间随时免费切换！" % [str(get_companion(cid).name), str(get_companion(cid).bond_look)]}
 
 static func set_switch_rule_and_prefs(book, cid: String, active_route: String, appearance: String, auto_prepare: bool, switch_rule: String = "") -> Dictionary:
 	var rec: Dictionary = ensure_route_rec(book, cid)

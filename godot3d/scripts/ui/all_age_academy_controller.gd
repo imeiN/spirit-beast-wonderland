@@ -317,7 +317,7 @@ func _build_tab_adaptive():
 
 	var row_act := _hbox(16)
 	var b_slip := _btn("刚才手滑（豁免失误）", PAPER, INK, func():
-		var r := AdaptiveScript.record_attempt_signal(book, sel_cluster, "fail", "", false, true)
+		var r := AdaptiveScript.revert_last_motor_slip(book, sel_cluster)
 		_save_now()
 		adapt_feedback = str(r.message)
 		switch_tab(0)

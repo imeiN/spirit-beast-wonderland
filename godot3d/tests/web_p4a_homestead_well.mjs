@@ -52,7 +52,7 @@ try {
   // 3. Tab 1：04A 6×5 屋子通路与四本账（点击甲4 挪开箱子恢复全畅通并截图）
   await tap(352, 43);
   await wait(360);
-  await tap(72, 260); // 甲4 挪开箱子
+  await tap(63, 304); // 甲4 挪开箱子（separation=16 新坐标）
   await shot('verify_p4a_homestead');
 
   // 4. Tab 2：03D 五只伙伴双线成长

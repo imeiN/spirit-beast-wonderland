@@ -22,6 +22,13 @@ func _check(cond: bool, msg: String):
 		failures.append(msg)
 		push_error("FAIL: " + msg)
 
+func _audit_separations(node: Node, tag: String):
+	if node is BoxContainer:
+		var sep: int = int(node.get_theme_constant("separation"))
+		_check(sep >= 16, "%s BoxContainer separation=%d < 16 (%s)" % [tag, sep, node.name])
+	for ch in node.get_children():
+		_audit_separations(ch, tag)
+
 func _init():
 	call_deferred("_run")
 
@@ -35,8 +42,10 @@ func _run():
 	var a1 := SidelinesScript.record_07a_act1(book, "deer")
 	var a2 := SidelinesScript.record_07a_act2(book, "both_sides")
 	var a3_partial := SidelinesScript.record_07a_act3_handoff(book, ["normal_letter"], "give_partner")
-	var a3_full := SidelinesScript.record_07a_act3_handoff(book, ["normal_letter", "double_receipt", "no_label", "temp_lost", "unconfirmed_arrival"], "hang_both")
+	var a3_full := SidelinesScript.record_07a_act3_handoff(book, ["normal_letter", "double_receipt", "no_label", "temp_lost", "unconfirmed_arrival"], "hang_both", true)
+	var a3_no_unk := SidelinesScript.record_07a_act3_handoff(book, ["normal_letter", "double_receipt", "no_label", "temp_lost", "unconfirmed_arrival"], "hang_both", false)
 	_check(a1.ok and a2.ok and not a3_partial.ok and a3_full.ok and a3_full.autonomous, "07A 3 acts & 5-rule autonomous handoff")
+	_check(str(a3_no_unk.letter).begins_with("我自己送到了一封。") and not ("不知道给谁" in str(a3_no_unk.letter)), "07A had_unknown_item=false preserves first sentence and changes only last sentence")
 	_check(SidelinesScript.get_chapter_progress(book, "07A").done, "07A marked done")
 
 	# 07B
@@ -52,13 +61,17 @@ func _run():
 	_check(not h04_bad_load.ok and h04_bad_load.reason == "capacity_exceeded", "07B H04 rejects 6>5 overload")
 	_check(not h04_wind_fail.ok and h04_wind_fail.impossible_without_change and h04_wind_fail.arr1_str == "15:51" and h04_wind_fail.arr2_str == "16:01", "07B H04 +2m wind infeasible")
 	_check(h04_wind_adv.ok and h04_wind_relax.ok, "07B H04 advance 2m or renegotiate deadlines works")
-	var xp_before_07b: int = int(book.state.xp)
-	var h06_bad := SidelinesScript.complete_07b_milestones(book, "two_sessions", 2, 2)
-	var h06_ok1 := SidelinesScript.complete_07b_milestones(book, "two_sessions", 2, 1)
-	var h06_ok2 := SidelinesScript.complete_07b_milestones(book, "wall_hang", 2, 1)
+	var xp_before_07b: int = int(book.profile().adventure.level_xp)
+	var h03_step := SidelinesScript.complete_07b_h03(book)
+	var h05_step := SidelinesScript.complete_07b_h05(book, "two_sessions")
+	var h06_bad := SidelinesScript.complete_07b_h06(book, 2, 2)
+	var h06_step := SidelinesScript.complete_07b_h06(book, 2, 1)
+	var h06_replay := SidelinesScript.complete_07b_milestones(book, "wall_hang", 2, 1)
+	_check(h03_step.ok and int(h03_step.newly_awarded) == 20, "07B H03 grants +20 XP")
+	_check(h05_step.ok and int(h05_step.newly_awarded) == 30, "07B H05 grants +30 XP")
 	_check(not h06_bad.ok, "07B H06 rejects counting Lark as 2 unique people")
-	_check(h06_ok1.ok and h06_ok1.newly_awarded == 70 and int(book.state.xp) == xp_before_07b + 70, "07B project XP = 70 once")
-	_check(h06_ok2.ok and h06_ok2.newly_awarded == 0 and int(book.state.xp) == xp_before_07b + 70, "07B replay grants 0 extra XP")
+	_check(h06_step.ok and int(h06_step.newly_awarded) == 20 and int(book.profile().adventure.level_xp) == xp_before_07b + 70 and int(book.state.xp) == xp_before_07b + 70, "07B split XP 20+30+20 = 70 synced to save-v2 & legacy")
+	_check(h06_replay.ok and int(h06_replay.newly_awarded) == 0 and int(book.profile().adventure.level_xp) == xp_before_07b + 70, "07B replay grants 0 extra XP")
 
 	# 07C
 	_check(not SidelinesScript.verify_07c_j04_board(book, 2, "0", true).ok, "07C rejects turning unmeasured Star Sand into 0")
@@ -101,6 +114,12 @@ func _run():
 	var env := SidelinesScript.solve_07f_backstage_envelopes(book)
 	_check(env.ok and env.total_partitions == 12 and env.winning_partitions == [[2, 3, 3]] and env.fixed_fish_before_open_wins == 0, "07F backstage proves unique [2,3,3] out of 12 & 0 wins if fish fixed first")
 	_check(SidelinesScript.record_07f_fl05_choice(book, "borrow_plank").ok, "07F FL05 saved")
+	_check(not bool(SidelinesScript.get_state(book)["07F"].fl07_done), "07F FL05 must NOT auto-complete FL07")
+	_check(not bool(SidelinesScript.complete_07f_fl07(book, "brief_a", "glared_t1").ok), "07F FL07 Brief A rejects glare on tide 1")
+	_check(bool(SidelinesScript.complete_07f_fl07(book, "brief_a", "no_glare_t1").ok), "07F FL07 Brief A passes when tide 1 unglared")
+	_check(not bool(SidelinesScript.complete_07f_fl07(book, "brief_b", "force_3_tides").ok), "07F FL07 Brief B rejects forcing 8 fish into 7 slots")
+	var fl07_b := SidelinesScript.complete_07f_fl07(book, "brief_b", "hold_or_4th_tide")
+	_check(fl07_b.ok and int(fl07_b.solutions) == 0 and bool(SidelinesScript.get_state(book)["07F"].fl07_done), "07F FL07 Brief B proves 7<8 infeasible and marks fl07_done")
 
 	# 07G & 07H
 	var g_res := SidelinesScript.verify_07g_puzzles(book, "lead_line", "try_only")
@@ -159,6 +178,13 @@ func _run():
 	var sp_ep := ExcursionScript.complete_season_episode(book, "SE01", "春折线", true)
 	_check(w_ep.ok and not w_ep.saved_as_draft_to_protect_live and w_ep.no_attendance_reward, "02E winter live accepted, no attendance reward")
 	_check(sp_ep.ok and sp_ep.saved_as_draft_to_protect_live, "02E out-of-order spring saved as draft to protect live winter board")
+	# 草稿必须经接手人复试才可合并；也可放弃草稿保留旧版！
+	_check(not bool(ExcursionScript.resolve_season_draft(book, "SE01", true, false).ok), "02E draft merge requires recipient retest")
+	var disc_d := ExcursionScript.resolve_season_draft(book, "SE01", false, false)
+	_check(disc_d.ok and not disc_d.merged and disc_d.old_live_preserved, "02E discarding draft preserves live winter board")
+	var sp2_ep := ExcursionScript.complete_season_episode(book, "SE02", "春复核", true)
+	var merge_d := ExcursionScript.resolve_season_draft(book, "SE02", true, true)
+	_check(sp2_ep.saved_as_draft_to_protect_live and merge_d.ok and merge_d.merged and not bool(ExcursionScript.get_state(book).seasons_done["SE02"].is_draft_only), "02E draft merges cleanly after recipient retest")
 	for y2_id in ExcursionScript.YEAR2_CHALLENGES:
 		_check(ExcursionScript.complete_year2_challenge(book, y2_id).ok, "02E Year-2 challenge " + y2_id)
 
@@ -171,7 +197,7 @@ func _run():
 	_check(not ExcursionScript.complete_discovery(book, "CY04").ok, "02F forbids faking CY04 when mat not used")
 	# 构造 02F 原文精确 6 签草甸袋：
 	# CY01 旧拓片+新条件(1签), CY02 初见(2签), CY03 刚做过动作暂避(0签), CY04 草垫首次真实后果(3签)
-	var ex_st := ExcursionScript._state(book)
+	var ex_st := ExcursionScript.get_state(book)
 	ex_st.discoveries_done["CY01"] = {"times": 1, "has_new_condition": true}
 	ex_st.recent_actions = ["stopper_slot"] # CY03 action_type
 	ExcursionScript.set_grass_mat_status(book, true)
@@ -193,6 +219,12 @@ func _run():
 		ex_st.active_outing = {} # 模拟该次结束后继续抽签（不计为已完成以保持两候选同在）
 	var d_pity := ExcursionScript.draw_excursion_invite(book, "meadow", 2, false) # 即使指槽 2 也应触发 CY01 保底！
 	_check(d_pity.ok and d_pity.via_pity and d_pity.drawn == "CY01", "02F 3-miss pity forces CY01 before CY02")
+	# 02F 规则：复看旧现场（substantive_action=false）绝不增加 valid_outings！
+	var vo_before: int = int(ExcursionScript.get_state(book).valid_outings)
+	var rep_cy := ExcursionScript.complete_discovery(book, "CY01", false)
+	_check(rep_cy.ok and int(rep_cy.valid_outings) == vo_before, "02F replay (substantive_action=false) does NOT increment valid_outings")
+	var sub_cy := ExcursionScript.complete_discovery(book, "CY02", true)
+	_check(sub_cy.ok and int(sub_cy.valid_outings) == vo_before + 1, "02F substantive discovery increments valid_outings by 1")
 
 	# ---------- 5. save-v2 备份往返 & ChronicleGuildController UI 核查 ----------
 	var backup_json: String = book.export_backup_json()
@@ -201,7 +233,7 @@ func _run():
 	_check(imp.ok, "save-v2 backup import preserves Phase 4B state")
 	_check(SidelinesScript.get_chapter_progress(book2, "07A").done, "07A persisted across SHA-256 backup")
 	_check(ApprenticeScript.get_summary(book2).completed_count == 24, "04B 24 commissions persisted across SHA-256 backup")
-	_check(ExcursionScript._state(book2).year2_done.size() == 4, "02E Year-2 persisted across SHA-256 backup")
+	_check(ExcursionScript.get_state(book2).year2_done.size() == 4, "02E Year-2 persisted across SHA-256 backup")
 
 	var orphans_before: int = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	var ui = ChronicleScene.instantiate()
@@ -209,6 +241,7 @@ func _run():
 	ui.open_panel(book2, 0)
 	for t in 4:
 		ui.switch_tab(t)
+		_audit_separations(ui, "ChronicleGuild Tab %d" % t)
 	_check(ui.find_children("*", "SubViewport", true, false).is_empty(), "ChronicleGuildController uses 0 SubViewports")
 	ui.close_panel()
 	root.remove_child(ui)

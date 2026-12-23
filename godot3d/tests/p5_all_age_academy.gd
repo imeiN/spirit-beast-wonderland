@@ -10,6 +10,7 @@ extends SceneTree
 
 const BookScript = preload("res://scripts/book.gd")
 const BankScript = preload("res://scripts/core/assessment_bank.gd")
+const LearningScript = preload("res://scripts/core/learning_engine.gd")
 const AdaptiveScript = preload("res://scripts/core/adaptive_selector_engine.gd")
 const StudioScript = preload("res://scripts/core/studio_artifacts_engine.gd")
 const TieredScript = preload("res://scripts/core/tiered_voyage_engine.gd")
@@ -84,6 +85,11 @@ func _run():
 	}
 	var guarded_pick := all_bank.pick_next_item("LOG_COUNTEREXAMPLE", fake_ledger, true, "LV5", "U30")
 	_check(not ("FAM_P9_U30_LV5" == str(guarded_pick.get("family_id", ""))) and not ("FAM_P9_U30_LV6" == str(guarded_pick.get("family_id", ""))), "require_new_family=true never bypasses seen_fams even with preferred_behavior")
+	# 12C 审核门禁开关验证：strict_reviewed_only=true 拒绝「教研待盲审」
+	all_bank.strict_reviewed_only = true
+	var strict_chk := all_bank.validate_candidate_for_blind_test(all_bank.by_id["RES_P8_LV1_01"])
+	_check(not strict_chk.ok and str(strict_chk.reason).begins_with("review_pending:"), "strict_reviewed_only rejects pending items")
+	all_bank.strict_reviewed_only = false
 
 	# ---------- 2. BlindAssessmentController 曝光、full_solution 断连胜与手滑回撤 ----------
 	var bal = BlindScene.instantiate()
@@ -91,6 +97,7 @@ func _run():
 	AdaptiveScript.set_preference(book, "reading_channel", "self_read")
 	_check(not bool(book.accessibility().get("read_aloud", true)), "reading_channel=self_read syncs accessibility.read_aloud=false")
 	bal.open_cluster(book, "MATH_PART_WHOLE", "LV1", "")
+	_audit_box_separations(bal, "BlindAssessmentController")
 	var exposed_vr := str(bal.current_item.get("variant_root", ""))
 	_check(exposed_vr != "" and str(bal.current_item.get("difficulty_level", "")) == "LV1", "blind controller picks LV1 item")
 	# 未作答退出 -> 必须按曝光记入 variant_roots_seen
@@ -111,8 +118,12 @@ func _run():
 	var pref := AdaptiveScript.set_preference(book, "input_mode", "tap_twice")
 	_check(pref.ok and not pref.penalized_mastery, "12C input_mode zero penalty")
 	AdaptiveScript.record_attempt_signal(book, "MATH_OPT_LP", "fail", "M18", false, false)
+	book.record_evidence({"cluster_id": "MATH_OPT_LP", "item_id": "SLIP_TEST", "variant_root": "VR_SLIP_TEST", "exposure": "public_practice", "independent": false})
 	var rev_slip := AdaptiveScript.revert_last_motor_slip(book, "MATH_OPT_LP")
-	_check(rev_slip.ok and int(AdaptiveScript.get_state(book).cluster_streaks["MATH_OPT_LP"].fail_same_streak) == 0, "12C revert_last_motor_slip rolls back fail streak")
+	var ev_log: Array = book.profile().learning_ledger.evidence_log
+	var last_ev: Dictionary = ev_log[ev_log.size() - 1]
+	_check(rev_slip.ok and bool(rev_slip.ledger_retracted) and int(AdaptiveScript.get_state(book).cluster_streaks["MATH_OPT_LP"].fail_same_streak) == 0, "12C revert_last_motor_slip rolls back fail streak & retracts ledger slip")
+	_check(bool(last_ev.get("retracted_motor_slip", false)) and not bool(last_ev.get("counts_as_attempt", true)), "12C evidence_log marks retracted_motor_slip=true & counts_as_attempt=false")
 
 	# 12E L08 严格 5 题窗口校验（至少 4/5 对且跨 >=2 族）
 	var w5_ok := [{"fam": "A", "ok": true}, {"fam": "A", "ok": false}, {"fam": "B", "ok": true}, {"fam": "A", "ok": true}, {"fam": "B", "ok": true}]
@@ -128,7 +139,9 @@ func _run():
 	_check(not t_1fam.independent_met and not t_short.independent_met, "12E requires 5-item window and >=2 families")
 	_check(not t_orig.day21_certified, "12E teaching on original does not certify Day 21")
 
-	# 14E 直接先备门控：未做 U01 时直接校准 U02 必须被拦！按顺序 U01..U30 逐项通过
+	# 14E 直接先备门控：未做 U01 时直接校准 U02 必须被拦！同时核查小学 N* 先备诚实提示
+	var u1_pre := AdaptiveScript.check_14e_all_prereqs(book, "U01")
+	_check(u1_pre.missing_u.is_empty() and not u1_pre.missing_n.is_empty(), "14E check_14e_all_prereqs surfaces elementary missing_n prereqs")
 	var u2_early := AdaptiveScript.verify_14e_unit(book, "U02", true)
 	_check(not u2_early.ok and "U01" in u2_early.missing_prereqs, "14E enforces direct U01 prereq before U02")
 	for i in range(1, 31):

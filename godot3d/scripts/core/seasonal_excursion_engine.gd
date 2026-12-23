@@ -121,6 +121,9 @@ const DISCOVERIES := {
 	}
 }
 
+static func get_state(book) -> Dictionary:
+	return _state(book)
+
 static func _state(book) -> Dictionary:
 	var p: Dictionary = book.profile()
 	if not p.has("phase4_depth") or not p.phase4_depth is Dictionary:
@@ -179,6 +182,40 @@ static func complete_season_episode(book, ep_id: String, note: String = "", has_
 		"saved_as_draft_to_protect_live": is_draft,
 		"no_attendance_reward": true,
 		"message": "%s 已存入草稿（因后续季节台板正在使用，需合并对照并由接手人试一遍才启用）。" % ep_id if is_draft else "%s 试用验收完成，已留下「%s」（不设全勤奖）。" % [ep_id, str(ep.keeps)]
+	}
+
+static func resolve_season_draft(book, ep_id: String, accept_merge: bool, recipient_retested: bool = false) -> Dictionary:
+	# 02E 跨季合并规则：合并前先对照变化，须接手人按合并稿试一遍才启用；放弃合并时旧版继续使用！
+	var st: Dictionary = _state(book)
+	var idx := -1
+	for i in st.draft_changes.size():
+		if str(st.draft_changes[i].get("ep_id", "")) == ep_id:
+			idx = i
+			break
+	if idx < 0:
+		return {"ok": false, "reason": "draft_not_found"}
+	if not accept_merge:
+		st.draft_changes.remove_at(idx)
+		return {
+			"ok": true,
+			"merged": false,
+			"old_live_preserved": true,
+			"message": "已放弃合并 %s 草稿，当前正在使用的后续季台板刻度保持不变。" % ep_id
+		}
+	if not recipient_retested:
+		return {
+			"ok": false,
+			"reason": "needs_recipient_retest",
+			"message": "合并跨季草稿前须先请接手人按合并稿试一遍，确认无冲突后再启用！"
+		}
+	st.draft_changes.remove_at(idx)
+	if st.seasons_done.has(ep_id):
+		st.seasons_done[ep_id]["is_draft_only"] = false
+	return {
+		"ok": true,
+		"merged": true,
+		"old_live_preserved": false,
+		"message": "%s 草稿经接手人复试无冲突，已安全合并至在用台板！" % ep_id
 	}
 
 static func verify_se07_slots(include_move_slot: bool, agreed_change: bool = false) -> Dictionary:

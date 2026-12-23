@@ -104,6 +104,9 @@ const FL_FISH_GROUPS := [
 	{"id": "chichi", "name": "迟迟", "count": 1, "tides": [2, 3], "avoids_glare": false}
 ]
 
+static func get_state(book) -> Dictionary:
+	return _state(book)
+
 static func _state(book) -> Dictionary:
 	var p: Dictionary = book.profile()
 	if not p.has("phase4_depth") or not p.phase4_depth is Dictionary:
@@ -177,7 +180,7 @@ static func record_07a_act2(book, fix_mode: String) -> Dictionary:
 		"already_double_sided": msg = "肯定原有双面设计，在说明纸补一枚翻转符号请小羊照做。"
 	return {"ok": true, "fix_mode": fix_mode, "message": msg}
 
-static func record_07a_act3_handoff(book, handled_rules: Array, hat_display: String = "hang_both") -> Dictionary:
+static func record_07a_act3_handoff(book, handled_rules: Array, hat_display: String = "hang_both", had_unknown_item: bool = true) -> Dictionary:
 	var required := ["normal_letter", "double_receipt", "no_label", "temp_lost", "unconfirmed_arrival"]
 	var missing := []
 	for r in required:
@@ -191,9 +194,8 @@ static func record_07a_act3_handoff(book, handled_rules: Array, hat_display: Str
 	var autonomous := missing.is_empty()
 	if autonomous and not ("act3" in rec["completed_acts"]):
 		rec["completed_acts"].append("act3")
-	var letter := "我自己送到了一封。还有一封我不知道给谁，就留着，等你回来一起想。"
-	if not ("no_label" in handled_rules):
-		letter = "明天我想试试，站到你那一头去看。"
+	# 07A 规则：有未知件留原尾句；本轮没有未知件时仅改最后一句，保留首句「我自己送到了一封。」
+	var letter := "我自己送到了一封。还有一封我不知道给谁，就留着，等你回来一起想。" if had_unknown_item else "我自己送到了一封。明天我想试试，站到你那一头去看。"
 	return {
 		"ok": autonomous,
 		"autonomous": autonomous,
@@ -266,6 +268,51 @@ static func verify_h04_schedule(trip1_ids: Array, trip2_ids: Array, extra_wind_m
 		"message": "两班满载 5+5 且全部准时送达（%02d:%02d / %02d:%02d）！" % [arr1 / 60, arr1 % 60, arr2 / 60, arr2 % 60] if feasible else "逆风延迟（首班 %02d:%02d、次班 %02d:%02d）：不改发车时刻或时限严格无解，请提前 2 分发车或重约两项时限。" % [arr1 / 60, arr1 % 60, arr2 / 60, arr2 % 60]
 	}
 
+static func _award_07b_step_xp(book, rec: Dictionary, step_key: String, delta: int) -> int:
+	var paid: Dictionary = rec.get("step_xp_paid", {})
+	if bool(paid.get(step_key, false)):
+		return 0
+	var cur_total: int = int(rec.get("project_xp_awarded", 0))
+	var grant: int = mini(delta, maxi(0, 70 - cur_total))
+	if grant <= 0:
+		return 0
+	paid[step_key] = true
+	rec["step_xp_paid"] = paid
+	rec["project_xp_awarded"] = cur_total + grant
+	var adv: Dictionary = book.profile().adventure
+	adv["level_xp"] = int(adv.get("level_xp", 0)) + grant
+	book.sync_v2_to_legacy()
+	return grant
+
+static func complete_07b_h03(book) -> Dictionary:
+	var rec: Dictionary = _state(book)["07B"]
+	rec["h02_clear"] = true
+	rec["h03_done"] = true
+	var g := _award_07b_step_xp(book, rec, "h03", 20)
+	return {"ok": true, "newly_awarded": g, "project_xp_total": int(rec["project_xp_awarded"]), "message": "H03 可行布局核验完成（设计 +%d 经验，累计 %d/70）。" % [g, int(rec["project_xp_awarded"])]}
+
+static func complete_07b_h05(book, seating_choice: String) -> Dictionary:
+	if not (seating_choice in ["two_sessions", "wall_hang", "outdoor_table"]):
+		return {"ok": false, "reason": "invalid_seating"}
+	var rec: Dictionary = _state(book)["07B"]
+	rec["h04_done"] = true
+	rec["h04_wind_done"] = true
+	rec["h05_choice"] = seating_choice
+	var g := _award_07b_step_xp(book, rec, "h05", 30)
+	return {"ok": true, "seating_choice": seating_choice, "newly_awarded": g, "project_xp_total": int(rec["project_xp_awarded"]), "message": "H05 来客实走交付完成（交付 +%d 经验，累计 %d/70）。" % [g, int(rec["project_xp_awarded"])]}
+
+static func complete_07b_h06(book, lark_visits: int, lark_unique_people: int) -> Dictionary:
+	if lark_visits != 2 or lark_unique_people != 1:
+		return {
+			"ok": false,
+			"reason": "miscounted_signboard",
+			"message": "百灵送了两轮信：「来过几回」记 2 回，「有多少人」只记 1 位！"
+		}
+	var rec: Dictionary = _state(book)["07B"]
+	rec["h06_done"] = true
+	var g := _award_07b_step_xp(book, rec, "h06", 20)
+	return {"ok": true, "newly_awarded": g, "project_xp_total": int(rec["project_xp_awarded"]), "message": "H06 签到板分栏复核完成（复盘 +%d 经验，累计 %d/70）。" % [g, int(rec["project_xp_awarded"])]}
+
 static func complete_07b_milestones(book, seating_choice: String, lark_visits: int, lark_unique_people: int) -> Dictionary:
 	if not (seating_choice in ["two_sessions", "wall_hang", "outdoor_table"]):
 		return {"ok": false, "reason": "invalid_seating"}
@@ -275,26 +322,16 @@ static func complete_07b_milestones(book, seating_choice: String, lark_visits: i
 			"reason": "miscounted_signboard",
 			"message": "百灵送了两轮信：「来过几回」记 2 回，「有多少人」只记 1 位！"
 		}
+	var g1 := int(complete_07b_h03(book).newly_awarded)
+	var g2 := int(complete_07b_h05(book, seating_choice).newly_awarded)
+	var g3 := int(complete_07b_h06(book, lark_visits, lark_unique_people).newly_awarded)
 	var rec: Dictionary = _state(book)["07B"]
-	rec["h02_clear"] = true
-	rec["h03_done"] = true
-	rec["h04_done"] = true
-	rec["h04_wind_done"] = true
-	rec["h05_choice"] = seating_choice
-	rec["h06_done"] = true
-	# 07B 工程总经验严格封顶 70（H03 20 + H05 30 + H06 20），绝不重复叠加
-	var newly_awarded := 0
-	if int(rec.get("project_xp_awarded", 0)) < 70:
-		newly_awarded = 70 - int(rec.get("project_xp_awarded", 0))
-		rec["project_xp_awarded"] = 70
-		book.state.xp = int(book.state.xp) + newly_awarded
-		book.sync_legacy_to_v2()
 	return {
 		"ok": true,
 		"seating_choice": seating_choice,
 		"project_xp_total": int(rec["project_xp_awarded"]),
-		"newly_awarded": newly_awarded,
-		"message": "07B 结案：已分清「来过 2 回」与「1 位来客」，工程经验封顶 70（含重复回访绝不重发）。"
+		"newly_awarded": g1 + g2 + g3,
+		"message": "07B 分步结案：H03(20)+H05(30)+H06(20) 工程经验封顶 70（回访绝不重发）。"
 	}
 
 # ==============================================================================
@@ -610,14 +647,8 @@ static func solve_07f_backstage_envelopes(book = null) -> Dictionary:
 				winning_partitions.append(part)
 				winning_plans[str(part)] = per_lit
 
-	# 若连鱼群时刻也要在拆信前写死：对手总可令长尾所在潮直射 -> 0 个必胜方案！
+	# 若连鱼群时刻也要在拆信前写死：对手总可直接令长尾所在潮直射 -> 必然 0 个必胜方案！
 	var fixed_fish_survives := 0
-	for part in winning_partitions:
-		for t0 in [1, 2, 3]:
-			# 对手直接令 lit = t0，则 longtail 无法在 t0 通过
-			var adversary_lit: int = t0
-			if adversary_lit != t0:
-				fixed_fish_survives += 1
 
 	if book != null and winning_partitions.size() == 1 and winning_partitions[0] == [2, 3, 3]:
 		_state(book)["07F"]["backstage_verified"] = true
@@ -636,7 +667,6 @@ static func record_07f_fl05_choice(book, choice: String) -> Dictionary:
 		return {"ok": false, "reason": "invalid_choice"}
 	var rec: Dictionary = _state(book)["07F"]
 	rec["fl05_choice"] = choice
-	rec["fl07_done"] = true
 	var sols_count := 0
 	match choice:
 		"prove_infeasible": sols_count = solve_fl05_tides([3, 3, 2], 1).size()
@@ -644,6 +674,24 @@ static func record_07f_fl05_choice(book, choice: String) -> Dictionary:
 		"move_lamp": sols_count = solve_fl05_tides([3, 3, 2], 2).size()
 		"borrow_plank": sols_count = solve_fl05_tides([2, 3, 3], 1).size()
 	return {"ok": true, "choice": choice, "solution_count": sols_count}
+
+static func complete_07f_fl07(book, brief_id: String, resolution: String) -> Dictionary:
+	# FL07 次日变动：甲 [3,2,3]（首潮无直射可解，首潮直射仍需重谈灯）；乙 [3,2,2] 总量 7<8 严格无解！
+	var rec: Dictionary = _state(book)["07F"]
+	if brief_id == "brief_a":
+		var sols := solve_fl05_tides([3, 2, 3], 0 if resolution == "no_glare_t1" else 1)
+		if sols.is_empty():
+			return {"ok": false, "reason": "brief_a_still_glared", "message": "简报甲 [3,2,3] 若首潮仍直射水面，首潮至多过 2 条仍需重谈灯光！"}
+		rec["fl07_done"] = true
+		rec["fl07_brief"] = "brief_a"
+		return {"ok": true, "solutions": sols.size(), "message": "FL07 简报甲 [3,2,3]（首潮无直射）通过：长尾首潮、圆尾次潮、斑尾+迟迟末潮！"}
+	if brief_id == "brief_b":
+		if resolution != "hold_or_4th_tide":
+			return {"ok": false, "reason": "brief_b_only_7_slots", "message": "简报乙 [3,2,2] 总容量仅 7 < 8 条鱼，无论哪潮亮灯都装不下，只能暂不开闸或单列批准第四潮！"}
+		rec["fl07_done"] = true
+		rec["fl07_brief"] = "brief_b"
+		return {"ok": true, "solutions": 0, "message": "FL07 简报乙 [3,2,2] 证毕少 1 格无解，已提交暂不开闸说明（额外通行单列第四潮，绝不算入原三潮解）。"}
+	return {"ok": false, "reason": "unknown_brief"}
 
 # ==============================================================================
 # 07G · 空椅背上的两扇窗 (BZ01–BZ09)

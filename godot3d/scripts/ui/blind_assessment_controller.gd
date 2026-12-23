@@ -108,7 +108,7 @@ func _ensure_built():
 	margin.add_child(sheet)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 14)
+	vbox.add_theme_constant_override("separation", 16)
 	sheet.add_child(vbox)
 
 	var top := HBoxContainer.new()
@@ -136,7 +136,7 @@ func _ensure_built():
 	q_panel.add_child(prompt_lbl)
 
 	choices_box = VBoxContainer.new()
-	choices_box.add_theme_constant_override("separation", 14)
+	choices_box.add_theme_constant_override("separation", 16)
 	choices_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vbox.add_child(choices_box)
 

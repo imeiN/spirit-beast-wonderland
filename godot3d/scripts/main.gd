@@ -663,7 +663,8 @@ func open_homestead_well(tab_idx:int=0):
 	if homestead_well_layer==null or game_root==null: return
 	_release_active_preview()
 	if world_interact_btn: world_interact_btn.visible=false
-	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"homestead_well":tab_idx},true)
+	# 契约 25：可写面板使用 WORKBENCH_OPEN，切后台不按只读跳过落盘
+	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"homestead_well":tab_idx},true)
 	homestead_well_layer.open_panel(book,tab_idx)
 	_set_web_journey_tag("旧风井家园与伙伴深度")
 	_sync_input_arbiter_zones()
@@ -672,7 +673,7 @@ func open_chronicle_guild(tab_idx:int=0):
 	if chronicle_guild_layer==null or game_root==null: return
 	_release_active_preview()
 	if world_interact_btn: world_interact_btn.visible=false
-	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"chronicle_guild":tab_idx},true)
+	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"chronicle_guild":tab_idx},true)
 	chronicle_guild_layer.open_panel(book,tab_idx)
 	_set_web_journey_tag("长篇支线与带徒远足")
 	_sync_input_arbiter_zones()

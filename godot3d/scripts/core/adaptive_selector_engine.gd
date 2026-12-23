@@ -316,10 +316,14 @@ static func revert_last_motor_slip(book, cluster_id: String) -> Dictionary:
 		if int(cur["fail_same_streak"]) == 0:
 			cur["last_error_cause"] = ""
 		st.cluster_streaks[cluster_id] = cur
+	var led_res := {"retracted": false}
+	if book != null and book.profile().has("learning_ledger"):
+		led_res = LearningScript.retract_last_slip(book.profile().learning_ledger, cluster_id)
 	return {
 		"ok": true,
 		"ignored_as_motor_slip": true,
-		"message": "已将刚才一次作答标记为「手滑」：已撤销失误计数，保留原学科状态！"
+		"ledger_retracted": bool(led_res.get("retracted", false)),
+		"message": "已将刚才一次作答标记为「手滑」：已撤销失误计数并同步标注账本，保留原学科状态！"
 	}
 
 # 12E L08 证据时间线规则校验器（严格校验：最近 5 次 4 对且跨 >=2 族 + 2 独立情境迁移 + 第 14 日示范顺延 + 第 21 日未见正式材料）
@@ -361,28 +365,46 @@ static func audit_12e_l08_timeline(recent_five_attempts: Array, transfer_context
 # ==============================================================================
 # 14E · 初中数学三十个衔接单元核心交互核验器（先备逐项检查 + 公开校准例题）
 # ==============================================================================
-static func check_14e_prereqs(book, unit_id: String) -> Array:
+static func check_14e_all_prereqs(book, unit_id: String) -> Dictionary:
 	if not JUNIOR_UNITS.has(unit_id):
-		return []
+		return {"missing_u": [], "missing_n": []}
 	var st: Dictionary = _state(book)
-	var missing := []
+	var ledger: Dictionary = book.profile().get("learning_ledger", {})
+	var seen_beh := {}
+	for ev in ledger.get("evidence_log", []):
+		if ev is Dictionary and bool(ev.get("independent", false)):
+			var bid := str(ev.get("behavior_id", ""))
+			if bid != "":
+				seen_beh[bid] = true
+	var missing_u := []
+	var missing_n := []
 	for pre in JUNIOR_UNITS[unit_id].prereqs:
 		var ps := str(pre)
-		if ps.begins_with("U") and not bool(st.junior_verified.get(ps, false)):
-			missing.append(ps)
-	return missing
+		if ps.begins_with("U"):
+			if not bool(st.junior_verified.get(ps, false)):
+				missing_u.append(ps)
+		elif ps.begins_with("N"):
+			if not seen_beh.has(ps):
+				missing_n.append(ps)
+	return {"missing_u": missing_u, "missing_n": missing_n}
+
+static func check_14e_prereqs(book, unit_id: String) -> Array:
+	return check_14e_all_prereqs(book, unit_id).missing_u
 
 static func verify_14e_unit(book, unit_id: String, require_prereqs: bool = true) -> Dictionary:
 	if not JUNIOR_UNITS.has(unit_id):
 		return {"ok": false, "reason": "unknown_unit"}
 	var u: Dictionary = JUNIOR_UNITS[unit_id]
-	var missing_pre := check_14e_prereqs(book, unit_id) if book != null else []
+	var pre_chk := check_14e_all_prereqs(book, unit_id) if book != null else {"missing_u": [], "missing_n": []}
+	var missing_pre: Array = pre_chk.missing_u
+	var missing_n: Array = pre_chk.missing_n
 	if require_prereqs and not missing_pre.is_empty():
 		return {
 			"ok": false,
 			"reason": "missing_direct_prereqs",
 			"missing_prereqs": missing_pre,
-			"message": "%s 需先完成直接先备单元 %s（14E：按表中直接先备逐项核对，不靠看路线直接授证）。" % [unit_id, "、".join(missing_pre)]
+			"missing_n_prereqs": missing_n,
+			"message": "%s 需先完成直接初中先备 %s（14E：按表中直接先备逐项核对，不靠看路线直接授证）。" % [unit_id, "、".join(missing_pre)]
 		}
 	var math_note := ""
 	match unit_id:
@@ -398,14 +420,16 @@ static func verify_14e_unit(book, unit_id: String, require_prereqs: bool = true)
 		_: math_note = str(u.task)
 	if book != null:
 		_state(book)["junior_verified"][unit_id] = true
+	var n_hint := ("（提示：小学直接先备 %s 尚无盲测证据，建议同步补齐）" % "、".join(missing_n)) if not missing_n.is_empty() else ""
 	return {
 		"ok": true,
 		"unit_id": unit_id,
 		"cluster": str(u.cluster),
 		"missing_prereqs": missing_pre,
+		"missing_n_prereqs": missing_n,
 		"math_note": math_note,
 		"verified_count": _state(book)["junior_verified"].size() if book != null else 1,
-		"message": "%s %s 公开校准完成（%s）；正式掌握认证请做下方独立盲测！" % [unit_id, str(u.title), math_note]
+		"message": "%s %s 公开校准完成（%s）%s；正式掌握请做未见盲测！" % [unit_id, str(u.title), math_note, n_hint]
 	}
 
 static func verify_u30_shortcut_counterexample() -> Dictionary:

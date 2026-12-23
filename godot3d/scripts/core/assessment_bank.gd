@@ -30,6 +30,8 @@ const ALL_AGE_PATHS := [
 var items: Array = []
 var by_id: Dictionary = {}
 var by_cluster: Dictionary = {}
+# 12C 审核门禁开关：内测默认 false 兼容契约 26「教研待盲审」种子包；正式上线可置 true 仅放行已审题
+var strict_reviewed_only: bool = false
 
 func _init(bank_paths = null):
 	if bank_paths == null:
@@ -82,6 +84,8 @@ func validate_candidate_for_blind_test(item: Dictionary) -> Dictionary:
 	var rev := str(item.get("review_status", ""))
 	if rev == "rejected" or rev == "deprecated":
 		return {"ok": false, "reason": "review_rejected:" + rev}
+	if strict_reviewed_only and rev != "教研已核" and rev != "approved":
+		return {"ok": false, "reason": "review_pending:" + rev}
 	if str(item.get("item_id", "")) == "" or str(item.get("variant_root", "")) == "":
 		return {"ok": false, "reason": "missing_metadata"}
 	return {"ok": true, "reason": ""}

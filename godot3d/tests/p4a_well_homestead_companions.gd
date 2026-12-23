@@ -15,6 +15,17 @@ func _check(cond: bool, msg: String):
 		push_error("FAIL p4a_well_homestead_companions: " + msg)
 		quit(1)
 
+func _audit_separations(node: Node, tag: String):
+	if node is BoxContainer:
+		var sep: int = int(node.get_theme_constant("separation"))
+		_check(sep >= 16, "%s BoxContainer separation=%d < 16 (%s)" % [tag, sep, node.name])
+	elif node is GridContainer:
+		var hs: int = int(node.get_theme_constant("h_separation"))
+		var vs: int = int(node.get_theme_constant("v_separation"))
+		_check(hs >= 16 and vs >= 16, "%s GridContainer sep=(%d,%d) < 16 (%s)" % [tag, hs, vs, node.name])
+	for ch in node.get_children():
+		_audit_separations(ch, tag)
+
 func _init():
 	call_deferred("_run")
 
@@ -32,15 +43,25 @@ func _run():
 
 	# 按 05C 原文 10 步路线实走并逐室完成机关：Z01->Z02->Z05->Z07->Z04->Z01->Z03->Z06->Z09->Z04->Z08
 	Well.reset_run(b, true)
-	_check(bool(Well.attempt_room_action(b, "Z01", 0).ok), "Z01 action")
-	_check(bool(Well.move_to_room(b, "Z02").ok) and bool(Well.attempt_room_action(b, "Z02", 0).ok), "Z02 shadow plate")
-	_check(bool(Well.move_to_room(b, "Z05").ok) and bool(Well.attempt_room_action(b, "Z05", 0).ok), "Z05 water line 2+2+3=7")
-	_check(bool(Well.move_to_room(b, "Z07").ok) and bool(Well.attempt_room_action(b, "Z07", 0).ok), "Z07 west seal")
-	_check(bool(Well.move_to_room(b, "Z04").ok), "Z07->Z04 west slide unlocks south ladder")
-	_check(bool(Well.move_to_room(b, "Z01").ok), "Z04->Z01 via south ladder")
-	_check(bool(Well.move_to_room(b, "Z03").ok) and bool(Well.attempt_room_action(b, "Z03", 0).ok), "Z03 east test gear (1 idler)")
-	_check(bool(Well.move_to_room(b, "Z06").ok) and bool(Well.attempt_room_action(b, "Z06", 0).ok), "Z06 empty cart trip strip")
-	_check(bool(Well.move_to_room(b, "Z09").ok) and bool(Well.attempt_room_action(b, "Z09", 0).ok), "Z09 east seal slots 2&4")
+	# 双风印未齐前绝不允许直接结算 Z08 最终改造或选装装置
+	_check(not bool(Well.check_stage3_resolution(b, "restore_blades", false).ok), "Cannot resolve Z08 stage 3 before collecting both seals")
+	_check(not bool(Well.choose_windmill_device(b, "emergency_bag").ok), "Cannot choose windmill device before Z08 clear")
+	# 确认各室正确选项分布多样（非全 0），且选错必返回失败
+	_check(int(Well.ROOMS["Z02"].correct) == 1 and int(Well.ROOMS["Z05"].correct) == 1, "05C room correct indices must vary (not all 0)")
+	_check(bool(Well.attempt_room_action(b, "Z01", int(Well.ROOMS["Z01"].correct)).ok), "Z01 action")
+	_check(bool(Well.move_to_room(b, "Z02").ok), "Z01->Z02")
+	_check(not bool(Well.attempt_room_action(b, "Z02", 0).ok), "Z02 wrong option must fail")
+	_check(bool(Well.attempt_room_action(b, "Z02", int(Well.ROOMS["Z02"].correct)).ok), "Z02 shadow plate")
+	_check(bool(Well.move_to_room(b, "Z05").ok) and not bool(Well.attempt_room_action(b, "Z05", 0).ok) and bool(Well.attempt_room_action(b, "Z05", int(Well.ROOMS["Z05"].correct)).ok), "Z05 water line 2+2+3=7")
+	_check(bool(Well.move_to_room(b, "Z07").ok) and bool(Well.attempt_room_action(b, "Z07", int(Well.ROOMS["Z07"].correct)).ok), "Z07 west seal")
+	_check(bool(Well.move_to_room(b, "Z04").ok), "Z07->Z04 west slide")
+	# 进入 Z04 后未亲手放下南梯前绝不可自动解锁通往 Z01 的南梯！
+	_check(not bool(Well.move_to_room(b, "Z01").ok), "Z04->Z01 must remain locked until player lowers south ladder")
+	_check(bool(Well.attempt_room_action(b, "Z04", int(Well.ROOMS["Z04"].correct)).ok), "Z04 player action lowers south ladder")
+	_check(bool(Well.move_to_room(b, "Z01").ok), "Z04->Z01 via south ladder after lowering")
+	_check(bool(Well.move_to_room(b, "Z03").ok) and bool(Well.attempt_room_action(b, "Z03", int(Well.ROOMS["Z03"].correct)).ok), "Z03 east test gear (1 idler)")
+	_check(bool(Well.move_to_room(b, "Z06").ok) and bool(Well.attempt_room_action(b, "Z06", int(Well.ROOMS["Z06"].correct)).ok), "Z06 empty cart trip strip")
+	_check(bool(Well.move_to_room(b, "Z09").ok) and bool(Well.attempt_room_action(b, "Z09", int(Well.ROOMS["Z09"].correct)).ok), "Z09 east seal slots 2&4")
 	_check(bool(Well.move_to_room(b, "Z04").ok), "Z09->Z04 east slide")
 	var enter_boss: Dictionary = Well.move_to_room(b, "Z08")
 	_check(bool(enter_boss.ok) and int(enter_boss.steps) == 10, "Full 10-step walk reaches Z08 in exact 10 steps")
@@ -88,12 +109,17 @@ func _run():
 
 	# ========== 3. 03D 五伙伴双线成长 + 03E 五分歧短戏与隔工位实物交接 ==========
 	_check(Comp.COMPANIONS.size() == 5 and Comp.WISH_STORIES.size() == 5 and Comp.CROSS_HANDOFFS.size() == 5, "03D/03E 5 companions + 5 stories + 5 handoffs")
+	_check("I06" in str(Comp.get_companion("sprout").visitor_pair), "03D sprout must include I06 小括 visitor pair")
 	var c1: Dictionary = Comp.complete_work_route(b, "firefly", "scout", "TRIAL_F1")
 	_check(bool(c1.ok) and not bool(c1.grants_extra_xp), "Firefly scout learned with 0 extra XP")
+	_check(str(Comp.ensure_route_rec(b, "firefly").appearance) == "base", "03D learning 1 route must preserve base appearance (never force bond look)")
 	var c_dup: Dictionary = Comp.complete_work_route(b, "firefly", "station", "TRIAL_F1")
 	_check(not bool(c_dup.ok) and str(c_dup.reason) == "duplicate_trial_not_allowed", "Same trial cannot certify both routes")
 	var c2: Dictionary = Comp.complete_work_route(b, "firefly", "station", "TRIAL_F2")
 	_check(bool(c2.ok) and c2.learned.size() == 2, "Distinct trial unlocks 2nd route")
+	_check(bool(Comp.unlock_bond_appearance(b, "firefly").ok), "03D unlock_bond_appearance works")
+	Comp.set_switch_rule_and_prefs(b, "firefly", "scout", "bond", true, "先测亮暗再决定去留")
+	_check(str(Comp.ensure_route_rec(b, "firefly").appearance) == "bond" and str(Comp.ensure_route_rec(b, "firefly").switch_rule) != "", "03D free appearance toggle + switch rule saved")
 
 	var w1: Dictionary = Comp.resolve_wish_story(b, "LY02", "public_rack")
 	_check(bool(w1.ok) and not bool(w1.grants_loyalty_score), "Public rack fallback works with zero loyalty score")
@@ -109,6 +135,7 @@ func _run():
 	for tab_i in 4:
 		ui.open_panel(b, tab_i)
 		await process_frame
+		_audit_separations(ui, "HomesteadWell Tab %d" % tab_i)
 	ui.close_panel()
 	ui.queue_free()
 	await process_frame

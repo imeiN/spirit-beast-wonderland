@@ -14,14 +14,14 @@ class_name WindWellEngine
 
 const ROOMS := {
 	"Z01": {"name": "南井口", "row": 2, "col": 1, "tool": "well_sign", "prompt": "三根带子朝井里吸，其中一根系在风车轴上。先停试验轴再看哪两根仍动？", "options": ["先停试验轴，指出仍有气流的两口", "不停试验轴直接全堵上"], "correct": 0},
-	"Z02": {"name": "织影房", "row": 2, "col": 0, "tool": "west_shadow_plate", "prompt": "固定底片，如何翻面让两半圆合成整圆且三角刻痕在左？", "options": ["翻面合圆并让三角刻痕落在左侧", "只合圆不管三角在右"], "correct": 0},
+	"Z02": {"name": "织影房", "row": 2, "col": 0, "tool": "west_shadow_plate", "prompt": "固定底片，如何翻面让两半圆合成整圆且三角刻痕在左？", "options": ["只合圆不管三角在右", "翻面合圆并让三角刻痕落在左侧"], "correct": 1},
 	"Z03": {"name": "试轮间", "row": 2, "col": 2, "tool": "east_test_gear", "prompt": "入口顺转、出口也要顺转。在两只外啮合轮之间插入几只中间轮？", "options": ["插 1 只（共三轮，奇数中间轮同向）", "插 2 只（共四轮，偶数中间轮反向）"], "correct": 0},
-	"Z04": {"name": "绞盘厅", "row": 1, "col": 1, "tool": "south_ladder", "prompt": "放下通往南井口的竖梯，并核对头顶东西两块风印槽。", "options": ["放下南梯并核对双印槽", "先跳过南梯"], "correct": 0},
-	"Z05": {"name": "涨水室", "row": 1, "col": 0, "tool": "water_line", "prompt": "水面在第 2 格，闸要到第 7 格。用 2 格杯和 3 格杯怎样精准加水？", "options": ["2 格杯与 3 格杯各装 1 次（2+2+3=7）", "只用 2 格杯重复装（永远偶数到不了 7）"], "correct": 0},
+	"Z04": {"name": "绞盘厅", "row": 1, "col": 1, "tool": "south_ladder", "prompt": "放下通往南井口的竖梯，并核对头顶东西两块风印槽。", "options": ["先跳过南梯", "放下南梯并核对双印槽"], "correct": 1},
+	"Z05": {"name": "涨水室", "row": 1, "col": 0, "tool": "water_line", "prompt": "水面在第 2 格，闸要到第 7 格。用 2 格杯和 3 格杯怎样精准加水？", "options": ["只用 2 格杯重复装（永远偶数到不了 7）", "2 格杯与 3 格杯各装 1 次（2+2+3=7）"], "correct": 1},
 	"Z06": {"name": "回钩轨", "row": 1, "col": 2, "tool": "trip_strip", "prompt": "载货车经过时两块表都响。下一趟跑什么车才能找出「只数货」的实载计？", "options": ["跑一趟空车，不响的那块就是实载计", "再跑一趟载货车"], "correct": 0},
-	"Z07": {"name": "西风眼", "row": 0, "col": 0, "tool": "west_seal", "req": ["west_shadow_plate", "water_line"], "prompt": "把影板扣在水线第 2 格起点上，向上数 5 个间隔（到第 7 格）放风！", "options": ["起点对齐第 2 格，向上数 5 格核对朝向放风", "从 0 刻度重数 5 格"], "correct": 0},
+	"Z07": {"name": "西风眼", "row": 0, "col": 0, "tool": "west_seal", "req": ["west_shadow_plate", "water_line"], "prompt": "把影板扣在水线第 2 格起点上，向上数 5 个间隔（到第 7 格）放风！", "options": ["从 0 刻度重数 5 格", "起点对齐第 2 格，向上数 5 格核对朝向放风"], "correct": 1},
 	"Z08": {"name": "吞风匣", "row": 0, "col": 1, "tool": "boss_clear", "req": ["west_seal", "east_seal"], "prompt": "旧风箱拴着十几根邻居的晾衣绳，完成三段合奏并决定改造方案。", "options": ["开始三段首领推演"], "correct": 0},
-	"Z09": {"name": "东风眼", "row": 0, "col": 2, "tool": "east_seal", "req": ["east_test_gear", "trip_strip"], "prompt": "行程条按「空、实、空、实」排一圈，应该只在哪些位置接出风口？", "options": ["只接第 2 位和第 4 位（实载位）", "全部 4 个位置都接上"], "correct": 0}
+	"Z09": {"name": "东风眼", "row": 0, "col": 2, "tool": "east_seal", "req": ["east_test_gear", "trip_strip"], "prompt": "行程条按「空、实、空、实」排一圈，应该只在哪些位置接出风口？", "options": ["全部 4 个位置都接上", "只接第 2 位和第 4 位（实载位）"], "correct": 1}
 }
 
 const BASE_BIDIR_EDGES := [
@@ -98,8 +98,6 @@ static func move_to_room(book, target_room: String) -> Dictionary:
 	if not (target_room in vis):
 		vis.append(target_room)
 		st["visited"] = vis
-	if target_room == "Z04":
-		st["south_ladder_down"] = true
 	if target_room == "Z08":
 		if bool(st.slides_open):
 			if int(st.best_steps_open) == 0 or int(st.steps) < int(st.best_steps_open):
@@ -250,6 +248,9 @@ static func verify_wind_bag_schedule(incoming: Array, demands: Array, store_plan
 
 static func check_stage3_resolution(book, mode: String, resident_consented: bool = false) -> Dictionary:
 	var st: Dictionary = ensure_well_state(book)
+	var tools: Array = st.get("tools", [])
+	if not ("west_seal" in tools and "east_seal" in tools):
+		return {"ok": false, "reason": "seals_required", "message": "需先点亮西风眼与东风眼双风印、开启 Z08 吞风匣大门后再完成最终改造！"}
 	if mode == "restore_blades":
 		var v: Dictionary = verify_wind_bag_schedule([5, 2, 4], [3, 4, 3], [2, 0, 0])
 		if bool(v.ok):
@@ -269,6 +270,8 @@ static func choose_windmill_device(book, device_key: String) -> Dictionary:
 	if not (device_key in ["balancer", "emergency_bag"]):
 		return {"ok": false}
 	var st: Dictionary = ensure_well_state(book)
+	if int(st.get("boss_stage", 1)) < 4:
+		return {"ok": false, "reason": "boss_not_cleared", "message": "请先通过 Z08 吞风匣三段推演，再选装匀风轮或应急袋接回夜市！"}
 	st["chosen_device"] = device_key
 	# 同步到 02D 世界设施状态（旧井口免费换装，两者不叠加）
 	var p: Dictionary = book.profile()

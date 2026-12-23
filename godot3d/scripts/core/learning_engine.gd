@@ -263,3 +263,17 @@ static func refresh_review_bookmarks(ledger: Dictionary, now_utc: int = -1) -> A
 			c.needs_review_bookmark = true
 			flagged.append(cid)
 	return flagged
+
+static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Dictionary:
+	# 12C 规则：纯操作失误「刚才手滑」不算一次新尝试，保留审计轨迹并标注 retracted_motor_slip，绝不扣减既有掌握态！
+	var retracted := false
+	if ledger.has("evidence_log") and ledger.evidence_log is Array:
+		var log: Array = ledger.evidence_log
+		for i in range(log.size() - 1, -1, -1):
+			var entry = log[i]
+			if entry is Dictionary and str(entry.get("cluster_id", "")) == cluster_id and not bool(entry.get("independent", true)) and not bool(entry.get("retracted_motor_slip", false)):
+				entry["retracted_motor_slip"] = true
+				entry["counts_as_attempt"] = false
+				retracted = true
+				break
+	return {"ok": true, "retracted": retracted, "cluster_id": cluster_id}

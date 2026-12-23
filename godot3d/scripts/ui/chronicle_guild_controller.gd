@@ -1,9 +1,8 @@
 extends Control
 class_name ChronicleGuildController
 # 第四阶段 B：长篇深度支线剧场 (07A–07H) + 八职廿四项带徒委托 (04B O01–O24)
-# + 四季跨年接力 (02E SE01–SE12 & 第二年) + 草野发现与随机远足 (02F CY01–CY12)。
-# 唯一四页签零嵌套：
-# 0 长篇支线剧场 | 1 廿四带徒委托 | 2 四季跨年接力 | 3 草野随机远足
+# + 四季跨年接力 (02E SE01–SE12 & 草稿合并/放弃 & 第二年) + 草野发现与随机远足 (02F CY01–CY12)。
+# 严守契约 25：全容器 separation >= 16pt、即时落盘、02F 真等可能抽签、复看不增有效外出次数。
 
 const UiFontScript = preload("res://scripts/core/ui_font.gd")
 const SfxScript = preload("res://scripts/core/sfx_synth.gd")
@@ -17,7 +16,6 @@ const SEA = Color("155d60")
 const PAPER = Color("fff9e6")
 const GOLD = Color("ffce68")
 const MINT = Color("a4f4ce")
-const CORAL = Color("e77965")
 const SLATE = Color("d8e3dc")
 
 const TAB_TITLES := ["长篇支线剧场", "廿四带徒委托", "四季跨年接力", "草野随机远足"]
@@ -33,19 +31,22 @@ var sel_chap: String = "07A"
 var bench_pos_s1: int = 2
 var bench_pos_s2: int = 4
 var hh03_block_col: int = 4
+var hat_choice_07a: String = "hang_both"
 var side_feedback: String = "八篇独立可玩的长篇支线：每篇均可真实试错、留存实物记录，绝不强迫顺序！"
 
 # Tab 1 (04B O01–O24) 状态
 var sel_prof: String = "PR01"
+var mentor_demo_mode: bool = false
+var project_ref_mode: bool = false
 var apprentice_feedback: String = "八大职业各含跟做/独立/带徒三阶，首次验收 +25 经验（封顶 600），绝不替代学科盲测！"
 
 # Tab 2 (02E SE01–SE12 + Year-2) 状态
 var sel_season: String = "spring"
-var season_feedback: String = "一块在四季岛民间流转的借用台板：可补演、可跳季，先冬后春自动入草稿防覆盖！"
+var season_feedback: String = "一块在四季岛民间流转的借用台板：可补演、可跳季，跨季草稿须接手人复试后合并或放弃！"
 
 # Tab 3 (02F CY01–CY12 + 3/2/1 签袋) 状态
 var sel_zone_filter: String = ""
-var excursion_feedback: String = "蹲下来看草野里的十二处线索：支持自己走、3/2/1 签袋邀请与三次落选保底！"
+var excursion_feedback: String = "蹲下来看草野里的十二处线索：支持自己走、等可能 3/2/1 签袋邀请与三次落选保底！"
 
 var tab_buttons: Array = []
 var left_box: VBoxContainer
@@ -70,7 +71,7 @@ func _style_box(bg: Color, radius: int = 16, border: Color = Color("ffffff55")) 
 	s.content_margin_bottom = 8
 	return s
 
-func _btn(caption: String, bg: Color, fg: Color, on_press: Callable, min_sz: Vector2 = Vector2(116, 52), font_sz: int = 16) -> Button:
+func _btn(caption: String, bg: Color, fg: Color, on_press: Callable, min_sz: Vector2 = Vector2(116, 52), font_sz: int = 15) -> Button:
 	var b := Button.new()
 	b.text = caption
 	b.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
@@ -95,6 +96,15 @@ func _lbl(txt: String, col: Color = INK, sz: int = 16) -> Label:
 	l.add_theme_color_override("font_color", col)
 	return l
 
+func _hbox() -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 16)
+	return h
+
+func _save_now():
+	if book != null and book.has_method("save"):
+		book.save()
+
 func _ensure_built():
 	if built:
 		return
@@ -118,25 +128,23 @@ func _ensure_built():
 	margin.add_child(sheet)
 
 	var outer := VBoxContainer.new()
-	outer.add_theme_constant_override("separation", 12)
+	outer.add_theme_constant_override("separation", 16)
 	sheet.add_child(outer)
 
-	var top_bar := HBoxContainer.new()
-	top_bar.add_theme_constant_override("separation", 12)
+	var top_bar := _hbox()
 	outer.add_child(top_bar)
 
 	for i in TAB_TITLES.size():
-		var tb := _btn(TAB_TITLES[i], SEA, PAPER, func(): switch_tab(i), Vector2(150, 52), 18)
+		var tb := _btn(TAB_TITLES[i], SEA, PAPER, func(): switch_tab(i), Vector2(146, 52), 18)
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top_bar.add_child(tb)
 		tab_buttons.append(tb)
 
-	top_bar.add_child(_btn("朗读摘要", MINT, INK, _on_read_aloud, Vector2(110, 52), 16))
-	top_bar.add_child(_btn("返回群岛", INK, GOLD, close_panel, Vector2(116, 52), 18))
+	top_bar.add_child(_btn("朗读摘要", MINT, INK, _on_read_aloud, Vector2(108, 52), 16))
+	top_bar.add_child(_btn("返回群岛", INK, GOLD, close_panel, Vector2(114, 52), 18))
 
-	var split := HBoxContainer.new()
+	var split := _hbox()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 16)
 	outer.add_child(split)
 
 	var l_scroll := ScrollContainer.new()
@@ -146,7 +154,7 @@ func _ensure_built():
 
 	left_box = VBoxContainer.new()
 	left_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_box.add_theme_constant_override("separation", 12)
+	left_box.add_theme_constant_override("separation", 16)
 	l_scroll.add_child(left_box)
 
 	var r_panel := PanelContainer.new()
@@ -161,7 +169,7 @@ func _ensure_built():
 
 	right_box = VBoxContainer.new()
 	right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_box.add_theme_constant_override("separation", 12)
+	right_box.add_theme_constant_override("separation", 16)
 	r_scroll.add_child(right_box)
 
 	status_lbl = _lbl("第四阶段 B · 长篇支线剧场 · 廿四带徒委托 · 四季接力与草野远足", SEA, 16)
@@ -255,68 +263,116 @@ func _build_tab_sidelines():
 			var hat_labels := {"hang_both": "挂起两顶交班帽", "give_partner": "给伙伴戴小帽", "wear_self": "自己戴小帽"}
 			var hat_key := str(rec.get("hat_display", "hang_both"))
 			right_box.add_child(_lbl("已通过幕次：%d / 3 · 当前帽子陈设：%s" % [rec.get("completed_acts", []).size(), str(hat_labels.get(hat_key, hat_key))], INK, 16))
-			right_box.add_child(_btn("第一场 · 选小鹿试船并留印章回画", MINT, INK, func():
-				var r := SidelinesScript.record_07a_act1(book, "deer")
-				side_feedback = str(r.message)
-				switch_tab(0)
-			, Vector2(260, 52), 15))
-			right_box.add_child(_btn("第二场 · 站到小羊对岸补双面印", MINT, INK, func():
-				var r := SidelinesScript.record_07a_act2(book, "both_sides")
-				side_feedback = str(r.message)
-				switch_tab(0)
-			, Vector2(260, 52), 15))
-			right_box.add_child(_btn("第三场 · 交接五类规则并挂两顶交班帽", GOLD, INK, func():
-				var r := SidelinesScript.record_07a_act3_handoff(book, ["normal_letter", "double_receipt", "no_label", "temp_lost", "unconfirmed_arrival"], "hang_both")
+			var row_a1 := _hbox()
+			for rp in [["deer", "第一场:小鹿试船"], ["beaver", "第一场:河狸试船"], ["pocket", "放进口袋先不试"]]:
+				var rk: String = rp[0]
+				var ba := _btn(rp[1], MINT if str(rec.get("recipient", "")) == rk else PAPER, INK, func():
+					var r := SidelinesScript.record_07a_act1(book, rk)
+					_save_now()
+					side_feedback = str(r.message)
+					switch_tab(0)
+				, Vector2(96, 52), 14)
+				ba.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row_a1.add_child(ba)
+			right_box.add_child(row_a1)
+			var row_a2 := _hbox()
+			for fp in [["both_sides", "第二场:双面盖印"], ["mast_top", "第二场:移至桅杆顶"], ["same_bank", "第二场:移至同岸"]]:
+				var fk: String = fp[0]
+				var bf := _btn(fp[1], MINT if str(rec.get("perspective_fix", "")) == fk else PAPER, INK, func():
+					var r := SidelinesScript.record_07a_act2(book, fk)
+					_save_now()
+					side_feedback = str(r.message)
+					switch_tab(0)
+				, Vector2(96, 52), 14)
+				bf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row_a2.add_child(bf)
+			right_box.add_child(row_a2)
+			var row_hat := _hbox()
+			for hp in [["hang_both", "挂两顶交班帽"], ["give_partner", "伙伴戴小帽"], ["wear_self", "自己戴小帽"]]:
+				var hk: String = hp[0]
+				var bh_c := _btn(hp[1], GOLD if hat_choice_07a == hk else PAPER, INK, func():
+					hat_choice_07a = hk
+					switch_tab(0)
+				, Vector2(96, 52), 14)
+				bh_c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row_hat.add_child(bh_c)
+			right_box.add_child(row_hat)
+			right_box.add_child(_btn("第三场 · 交接五类规则并按所选方式放帽子", GOLD, INK, func():
+				var r := SidelinesScript.record_07a_act3_handoff(book, ["normal_letter", "double_receipt", "no_label", "temp_lost", "unconfirmed_arrival"], hat_choice_07a, true)
+				_save_now()
 				side_feedback = "%s 回信：%s" % [str(r.message), str(r.letter)]
 				switch_tab(0)
 			, Vector2(260, 52), 15))
 
 		"07B":
-			right_box.add_child(_lbl("已核查 H01 证据：%d / 3 · 工程经验：%d / 70" % [rec.get("h01_checked", []).size(), int(rec.get("project_xp_awarded", 0))], INK, 16))
-			var row_h1 := HBoxContainer.new()
-			row_h1.add_theme_constant_override("separation", 10)
+			right_box.add_child(_lbl("已核查 H01 证据：%d / 3 · 工程经验：%d / 70（H03:20 / H05:30 / H06:20）" % [rec.get("h01_checked", []).size(), int(rec.get("project_xp_awarded", 0))], INK, 16))
+			var row_h1 := _hbox()
 			for cid_h in [["footprints", "查泥鞋印"], ["bell", "敲双响铃"], ["signboard", "摸签到板"]]:
 				var key_h: String = cid_h[0]
 				var bh := _btn(cid_h[1], PAPER, INK, func():
 					var r := SidelinesScript.check_07b_h01_evidence(book, key_h)
+					_save_now()
 					side_feedback = str(r.message)
 					switch_tab(0)
 				, Vector2(96, 52), 15)
 				bh.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				row_h1.add_child(bh)
 			right_box.add_child(row_h1)
-			right_box.add_child(_btn("H04 常规排班：首班[桌脚4+铃1] / 次班[纸2+箱3]", MINT, INK, func():
-				var r := SidelinesScript.verify_h04_schedule(["table_legs", "bell"], ["paper", "work_box"], 0, 0, false)
+			right_box.add_child(_btn("H03 可行布局交付（+20 设计经验）", MINT if bool(rec.get("h03_done", false)) else PAPER, INK, func():
+				var r := SidelinesScript.complete_07b_h03(book)
+				_save_now()
 				side_feedback = str(r.message)
 				switch_tab(0)
-			, Vector2(280, 52), 15))
-			right_box.add_child(_btn("H04 逆风+2分测试（原时刻无解 vs 提前2分发车）", PAPER, INK, func():
-				var r_fail := SidelinesScript.verify_h04_schedule(["table_legs", "bell"], ["paper", "work_box"], 2, 0, false)
-				var r_ok := SidelinesScript.verify_h04_schedule(["table_legs", "bell"], ["paper", "work_box"], 2, 2, false)
-				side_feedback = "原时刻：%s | 提前2分：%s" % [str(r_fail.arr1_str) + "/" + str(r_fail.arr2_str) + " 超时无解", str(r_ok.message)]
+			, Vector2(260, 52), 15))
+			right_box.add_child(_btn("H04 两班运货验算：常规 15:49/15:59 与逆风 +2 分协商", PAPER, INK, func():
+				var r_ok := SidelinesScript.verify_h04_schedule(["table_legs", "bell"], ["paper", "work_box"], 0, 0, false)
+				var r_w := SidelinesScript.verify_h04_schedule(["table_legs", "bell"], ["paper", "work_box"], 2, 2, false)
+				side_feedback = "常规：%s | 逆风提前2分：%s" % [str(r_ok.message), str(r_w.message)]
 				switch_tab(0)
-			, Vector2(280, 52), 15))
-			right_box.add_child(_btn("H05–H06 结案：分两场开 + 记百灵「2回 / 1位」", GOLD, INK, func():
-				var r := SidelinesScript.complete_07b_milestones(book, "two_sessions", 2, 1)
+			, Vector2(260, 52), 15))
+			var row_h5 := _hbox()
+			for sp5 in [["two_sessions", "H05:分两场开"], ["wall_hang", "H05:墙上挂展"], ["outdoor_table", "H05:搬到屋外"]]:
+				var s5k: String = sp5[0]
+				var b5 := _btn(sp5[1], MINT if str(rec.get("h05_choice", "")) == s5k else PAPER, INK, func():
+					var r := SidelinesScript.complete_07b_h05(book, s5k)
+					_save_now()
+					side_feedback = str(r.message)
+					switch_tab(0)
+				, Vector2(96, 52), 14)
+				b5.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row_h5.add_child(b5)
+			right_box.add_child(row_h5)
+			right_box.add_child(_btn("H06 签到板分栏：百灵记「来过 2 回 / 1 位来客」（+20 复盘）", GOLD, INK, func():
+				var r := SidelinesScript.complete_07b_h06(book, 2, 1)
+				_save_now()
 				side_feedback = str(r.message)
 				switch_tab(0)
-			, Vector2(280, 52), 15))
+			, Vector2(260, 52), 15))
 
 		"07C":
 			right_box.add_child(_lbl("14 张纸来自 13 站（12 站有读数） · 星湖畔=已回/2格 · 星砂灯洲=已回/未测", INK, 16))
 			right_box.add_child(_btn("J04 双窗板：区分「未测」与「0」（不填 0）", MINT, INK, func():
 				var r := SidelinesScript.verify_07c_j04_board(book, 2, "unmeasured", true)
+				_save_now()
 				side_feedback = str(r.message)
 				switch_tab(0)
 			, Vector2(280, 52), 15))
-			right_box.add_child(_btn("J05 双印图验收（正/倒序均 13 站 + 遮损入待查）", MINT, INK, func():
-				var r := SidelinesScript.verify_07c_j05_catalog(book, "dual_stamp", true)
-				side_feedback = str(r.message)
-				switch_tab(0)
-			, Vector2(280, 52), 15))
-			right_box.add_child(_btn("数学追问：验全 13 岛 5 格偶校验纠删码与 00001 反问", GOLD, INK, func():
+			var row_j5 := _hbox()
+			for jp in [["split_booklet", "J05:分册图"], ["dual_stamp", "J05:双印图"], ["custom_nameplate", "J05:自制名牌"]]:
+				var jk: String = jp[0]
+				var bj := _btn(jp[1], MINT if str(rec.get("j05_mode", "")) == jk else PAPER, INK, func():
+					var r := SidelinesScript.verify_07c_j05_catalog(book, jk, true)
+					_save_now()
+					side_feedback = str(r.message)
+					switch_tab(0)
+				, Vector2(96, 52), 14)
+				bj.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row_j5.add_child(bj)
+			right_box.add_child(row_j5)
+			right_box.add_child(_btn("口袋折痕追问：用 5 格偶校验码还原湿糊列（01?10）", GOLD, INK, func():
 				var r := SidelinesScript.verify_07c_erasure_code(book)
 				var rec_row := SidelinesScript.recover_07c_erased_row("01?10")
+				_save_now()
 				side_feedback = "%s 试补 01?10 → %s（%s）" % [str(r.message), str(rec_row.recovered_bits), str(rec_row.island)]
 				switch_tab(0)
 			, Vector2(280, 52), 15))
@@ -325,8 +381,7 @@ func _build_tab_sidelines():
 			var ev1 := SidelinesScript.evaluate_bench(bench_pos_s1, [0, 2, 2, 2, 8])
 			var ev2 := SidelinesScript.evaluate_bench(bench_pos_s2, [0, 8, 8, 8, 8])
 			right_box.add_child(_lbl("第一班 [0,2,2,2,8] 选桩 %d → 五人合计 %d 格 / 最远 %d 格" % [bench_pos_s1, int(ev1.total_steps), int(ev1.max_steps)], INK, 16))
-			var row_d1 := HBoxContainer.new()
-			row_d1.add_theme_constant_override("separation", 8)
+			var row_d1 := _hbox()
 			for p_val in [2, 3, 4]:
 				var pv: int = p_val
 				var bd1 := _btn("班1放%d号" % pv, GOLD if bench_pos_s1 == pv else PAPER, INK, func():
@@ -339,8 +394,7 @@ func _build_tab_sidelines():
 				row_d1.add_child(bd1)
 			right_box.add_child(row_d1)
 			right_box.add_child(_lbl("第二班 [0,8,8,8,8] 选桩 %d → 五人合计 %d 格 / 最远 %d 格" % [bench_pos_s2, int(ev2.total_steps), int(ev2.max_steps)], SEA, 16))
-			var row_d2 := HBoxContainer.new()
-			row_d2.add_theme_constant_override("separation", 8)
+			var row_d2 := _hbox()
 			for p2 in [4, 5, 8]:
 				var pv2: int = p2
 				var bd2 := _btn("班2放%d号" % pv2, MINT if bench_pos_s2 == pv2 else PAPER, INK, func():
@@ -352,32 +406,39 @@ func _build_tab_sidelines():
 				bd2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				row_d2.add_child(bd2)
 			right_box.add_child(row_d2)
-			right_box.add_child(_btn("保存两班决策并挂双面班牌（零新增经验）", GOLD, INK, func():
-				var r := SidelinesScript.record_07d_decision(book, "constrained_5", bench_pos_s1, bench_pos_s2, "dual_shift_sign")
-				side_feedback = str(r.message)
-				switch_tab(0)
-			, Vector2(280, 52), 15))
+			var row_dsign := _hbox()
+			for sg in [["fixed_sign", "钉定点牌"], ["dual_shift_sign", "挂双面班牌"], ["five_clip_rope", "挂五夹绳"]]:
+				var sgk: String = sg[0]
+				var bsg := _btn(sg[1], GOLD if str(rec.get("ending_sign", "")) == sgk else PAPER, INK, func():
+					var r := SidelinesScript.record_07d_decision(book, "constrained_5", bench_pos_s1, bench_pos_s2, sgk)
+					_save_now()
+					side_feedback = str(r.message)
+					switch_tab(0)
+				, Vector2(96, 52), 14)
+				bsg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row_dsign.add_child(bsg)
+			right_box.add_child(row_dsign)
 
 		"07E":
 			right_box.add_child(_lbl("已演红绳场次：%d / 6 · 借风同意核查：%s" % [rec.get("scenes_done", []).size(), "已完成" if bool(rec.get("borrowed_wind_checked", false)) else "待核查"], INK, 16))
-			var row_e := HBoxContainer.new()
-			row_e.add_theme_constant_override("separation", 8)
+			var row_e := _hbox()
 			for sc in [["A08", "A08制动"], ["A14_15", "A14叠图"], ["B11_14", "B11折单"]]:
 				var sid: String = sc[0]
 				var be1 := _btn(sc[1], MINT if sid in rec.get("scenes_done", []) else PAPER, INK, func():
 					var r := SidelinesScript.record_07e_scene(book, sid, "verify")
+					_save_now()
 					side_feedback = str(r.message)
 					switch_tab(0)
 				, Vector2(96, 52), 15)
 				be1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				row_e.add_child(be1)
 			right_box.add_child(row_e)
-			var row_e2 := HBoxContainer.new()
-			row_e2.add_theme_constant_override("separation", 8)
+			var row_e2 := _hbox()
 			for sc2 in [["B21", "B21末排"], ["C10", "C10补录"], ["C21_22", "C21低绳"]]:
 				var sid2: String = sc2[0]
 				var be2 := _btn(sc2[1], MINT if sid2 in rec.get("scenes_done", []) else PAPER, INK, func():
 					var r := SidelinesScript.record_07e_scene(book, sid2, "verify")
+					_save_now()
 					side_feedback = str(r.message)
 					switch_tab(0)
 				, Vector2(96, 52), 15)
@@ -386,6 +447,7 @@ func _build_tab_sidelines():
 			right_box.add_child(row_e2)
 			right_box.add_child(_btn("B22 借风夜市：明确旧同意条只管当时那一格并重议", GOLD, INK, func():
 				var r := SidelinesScript.verify_07e_borrowed_wind(book, true, false, "reserve_wind_slot")
+				_save_now()
 				side_feedback = str(r.message)
 				switch_tab(0)
 			, Vector2(280, 52), 15))
@@ -395,35 +457,68 @@ func _build_tab_sidelines():
 			var s_shroud := SidelinesScript.solve_fl05_tides([3, 3, 2], 0).size()
 			var s_plank := SidelinesScript.solve_fl05_tides([2, 3, 3], 1).size()
 			right_box.add_child(_lbl("三潮精确求解：原 [3,3,2] 首潮亮=%d 解 | 加罩=%d 唯一解 | 借板 [2,3,3]=%d 解" % [s_orig, s_shroud, s_plank], INK, 16))
-			right_box.add_child(_btn("FL02 单变量对照：选甲与乙隔离水面直射", MINT, INK, func():
+			right_box.add_child(_btn("FL02 单变量对照：选甲与乙隔离水面直射", MINT if bool(rec.get("fl02_verified", false)) else PAPER, INK, func():
 				var r := SidelinesScript.verify_07f_fl02_control(book, "A", "B")
+				_save_now()
 				side_feedback = str(r.message)
 				switch_tab(0)
 			, Vector2(280, 52), 15))
-			right_box.add_child(_btn("FL05 采用借板 [2,3,3] 方案完成星湖首演", MINT, INK, func():
-				var r := SidelinesScript.record_07f_fl05_choice(book, "borrow_plank")
-				side_feedback = "已采用借板 [2,3,3] 路线（共 %d 组可行排法），圆尾首潮，后两潮互换长尾与斑尾+迟迟。" % int(r.solution_count)
+			var row_f5 := _hbox()
+			for f5p in [["shroud", "FL05:灯罩挡水"], ["move_lamp", "FL05:移灯次潮"], ["borrow_plank", "FL05:借板2-3-3"]]:
+				var f5k: String = f5p[0]
+				var bf5 := _btn(f5p[1], MINT if str(rec.get("fl05_choice", "")) == f5k else PAPER, INK, func():
+					var r := SidelinesScript.record_07f_fl05_choice(book, f5k)
+					_save_now()
+					side_feedback = "已选定 FL05 方案（可行排法 %d 组），请继续处理次日 FL07 简报！" % int(r.solution_count)
+					switch_tab(0)
+				, Vector2(96, 52), 14)
+				bf5.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row_f5.add_child(bf5)
+			right_box.add_child(row_f5)
+			var row_f7 := _hbox()
+			var bf7a := _btn("FL07 简报甲 [3,2,3] 避直射", MINT if str(rec.get("fl07_brief", "")) == "brief_a" else PAPER, INK, func():
+				var r := SidelinesScript.complete_07f_fl07(book, "brief_a", "no_glare_t1")
+				_save_now()
+				side_feedback = str(r.message)
 				switch_tab(0)
-			, Vector2(280, 52), 15))
+			, Vector2(120, 52), 14)
+			bf7a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row_f7.add_child(bf7a)
+			var bf7b := _btn("FL07 简报乙 [3,2,2] 证无解暂不开闸", MINT if str(rec.get("fl07_brief", "")) == "brief_b" else PAPER, INK, func():
+				var r := SidelinesScript.complete_07f_fl07(book, "brief_b", "hold_or_4th_tide")
+				_save_now()
+				side_feedback = str(r.message)
+				switch_tab(0)
+			, Vector2(120, 52), 14)
+			bf7b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row_f7.add_child(bf7b)
+			right_box.add_child(row_f7)
 			right_box.add_child(_btn("幕后三封信挑战：穷举 12 分格证唯一 [2,3,3]", GOLD, INK, func():
 				var r := SidelinesScript.solve_07f_backstage_envelopes(book)
+				_save_now()
 				side_feedback = str(r.message)
 				switch_tab(0)
 			, Vector2(280, 52), 15))
 
 		"07G":
 			right_box.add_child(_lbl("BZ02 甲1/丁4 双圆点 0 解 · BZ04 直立框背面镜像甲1→甲4 · BZ05 6:6 四窗仍孤立甲1", INK, 16))
-			right_box.add_child(_btn("运行 07G 全组几何核验（引线版 + 镜像 + 四窗/六窗反例）", GOLD, INK, func():
-				var r := SidelinesScript.verify_07g_puzzles(book, "lead_line", "try_only")
-				side_feedback = str(r.message)
-				switch_tab(0)
-			, Vector2(280, 52), 15))
+			var row_g := _hbox()
+			for gp in [["lead_line", "BZ03:引线复本"], ["hinged_flap", "BZ03:整张翻盖"], ["keep_original", "BZ03:暂留原样"]]:
+				var gk: String = gp[0]
+				var bg := _btn(gp[1], GOLD if str(rec.get("bz03_choice", "")) == gk else PAPER, INK, func():
+					var r := SidelinesScript.verify_07g_puzzles(book, gk, "try_only")
+					_save_now()
+					side_feedback = str(r.message)
+					switch_tab(0)
+				, Vector2(96, 52), 14)
+				bg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row_g.add_child(bg)
+			right_box.add_child(row_g)
 
 		"07H":
 			var st_sim := SidelinesScript.simulate_hh03_stopper(hh03_block_col)
 			right_box.add_child(_lbl("HH03 五格直槽挡木试摆：%s" % str(st_sim.message), INK, 16))
-			var row_h3 := HBoxContainer.new()
-			row_h3.add_theme_constant_override("separation", 8)
+			var row_h3 := _hbox()
 			for bc in [[0, "拔走挡木"], [3, "插第3格"], [4, "插第4格"]]:
 				var bv: int = bc[0]
 				var bh3 := _btn(bc[1], GOLD if hh03_block_col == bv else PAPER, INK, func():
@@ -434,11 +529,18 @@ func _build_tab_sidelines():
 				bh3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				row_h3.add_child(bh3)
 			right_box.add_child(row_h3)
-			right_box.add_child(_btn("验 HD01 [2,4,5] 与 HD05 [2,5,4] 无解并铺低窗草垫", GOLD, INK, func():
-				var r := SidelinesScript.record_07h_progress(book, 4, "window_mat")
-				side_feedback = str(r.message)
-				switch_tab(0)
-			, Vector2(280, 52), 15))
+			var row_h8 := _hbox()
+			for ep8 in [["window_mat", "HH08:低窗草垫"], ["bell_soft_cover", "HH08:铃铛软套"], ["flip_stop_sign", "HH08:两面停靠牌"]]:
+				var e8k: String = ep8[0]
+				var b8 := _btn(ep8[1], GOLD if str(rec.get("hh08_ending", "")) == e8k else PAPER, INK, func():
+					var r := SidelinesScript.record_07h_progress(book, hh03_block_col, e8k)
+					_save_now()
+					side_feedback = str(r.message) if r.ok else "请先把挡木插在第 4 格稳停小铃，再交付 HH08 结尾！"
+					switch_tab(0)
+				, Vector2(96, 52), 14)
+				b8.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row_h8.add_child(b8)
+			right_box.add_child(row_h8)
 
 # ==============================================================================
 # Tab 1: 廿四带徒委托 (04B O01–O24)
@@ -447,6 +549,20 @@ func _build_tab_apprentice():
 	var sm := ApprenticeScript.get_summary(book)
 	left_box.add_child(_lbl("04B 八职廿四项带徒委托（%d / %d）" % [int(sm.completed_count), int(sm.total_count)], INK, 20))
 	left_box.add_child(_lbl("首次验收经验：%d / %d（零重复首奖 · 不抵学科盲测）" % [int(sm.total_xp_awarded), int(sm.xp_cap)], SEA, 15))
+	left_box.add_child(_btn(
+		"带徒操作权：导师直接接手（只留演示记录）" if mentor_demo_mode else "带徒操作权：交由学徒独立复现",
+		GOLD if mentor_demo_mode else MINT, INK,
+		func():
+			mentor_demo_mode = not mentor_demo_mode
+			switch_tab(1)
+	, Vector2(240, 52), 14))
+	left_box.add_child(_btn(
+		"奖励归属：已有社区工程奖励（仅参考不叠 25）" if project_ref_mode else "奖励归属：独立职业新作品（首次 +25）",
+		PAPER if project_ref_mode else MINT, INK,
+		func():
+			project_ref_mode = not project_ref_mode
+			switch_tab(1)
+	, Vector2(240, 52), 14))
 	for pid in ApprenticeScript.PROF_ORDER:
 		var sp: Dictionary = ApprenticeScript.PROF_SPECIALTIES[pid]
 		var dn: int = int(sm.by_prof.get(pid, 0))
@@ -460,7 +576,7 @@ func _build_tab_apprentice():
 		, Vector2(240, 52), 16))
 
 	var sp_cur: Dictionary = ApprenticeScript.PROF_SPECIALTIES[sel_prof]
-	var st := ApprenticeScript._state(book)
+	var st := ApprenticeScript.get_state(book)
 	right_box.add_child(_lbl("%s %s · 三阶专精与带徒验收" % [sel_prof, str(sp_cur.name)], INK, 22))
 	right_box.add_child(_lbl("独立工具：%s | 带徒回报：%s | 玩家决策：%s" % [
 		str(sp_cur.independent_tool), str(sp_cur.apprentice_report), str(sp_cur.player_decision)
@@ -491,13 +607,14 @@ func _build_tab_apprentice():
 				MINT if (done and bool(ch.correct)) else PAPER,
 				INK,
 				func():
-					var r := ApprenticeScript.submit_commission(book, w_key, ch_id, false, false)
+					var r := ApprenticeScript.submit_commission(book, w_key, ch_id, mentor_demo_mode, project_ref_mode)
+					_save_now()
 					apprentice_feedback = str(r.message)
 					switch_tab(1)
 			, Vector2(220, 52), 15))
 
 # ==============================================================================
-# Tab 2: 四季跨年接力 (02E SE01–SE12 + 第二年)
+# Tab 2: 四季跨年接力 (02E SE01–SE12 + 草稿合并/放弃 + 第二年)
 # ==============================================================================
 func _build_tab_seasons():
 	left_box.add_child(_lbl("02E 四季接力与跨年舞台", INK, 20))
@@ -514,7 +631,7 @@ func _build_tab_seasons():
 				switch_tab(2)
 		, Vector2(240, 52), 16))
 
-	var st := ExcursionScript._state(book)
+	var st := ExcursionScript.get_state(book)
 	left_box.add_child(_btn(
 		"★ 第二年 · 四项新条件挑战 (%d/4)" % st.year2_done.size(),
 		GOLD if sel_season == "year2" else SEA,
@@ -524,7 +641,27 @@ func _build_tab_seasons():
 			switch_tab(2)
 	, Vector2(240, 52), 16))
 	if not st.draft_changes.is_empty():
-		left_box.add_child(_lbl("跨季保护草稿箱：%d 项（不覆盖已启用后续季刻度）" % st.draft_changes.size(), SEA, 15))
+		var first_draft: Dictionary = st.draft_changes[0]
+		var d_ep := str(first_draft.get("ep_id", ""))
+		left_box.add_child(_lbl("跨季保护草稿箱（%d 项）：%s 待核对合并" % [st.draft_changes.size(), d_ep], SEA, 15))
+		var row_dr := _hbox()
+		var b_m := _btn("接手人复试后合并", MINT, INK, func():
+			var r := ExcursionScript.resolve_season_draft(book, d_ep, true, true)
+			_save_now()
+			season_feedback = str(r.message)
+			switch_tab(2)
+		, Vector2(110, 52), 14)
+		b_m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row_dr.add_child(b_m)
+		var b_d := _btn("放弃(保旧版)", PAPER, INK, func():
+			var r := ExcursionScript.resolve_season_draft(book, d_ep, false, false)
+			_save_now()
+			season_feedback = str(r.message)
+			switch_tab(2)
+		, Vector2(110, 52), 14)
+		b_d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row_dr.add_child(b_d)
+		left_box.add_child(row_dr)
 
 	right_box.add_child(_lbl("四季反馈：%s" % season_feedback, SEA, 15))
 	if sel_season == "year2":
@@ -540,6 +677,7 @@ func _build_tab_seasons():
 				MINT if done_y2 else GOLD, INK,
 				func():
 					var r := ExcursionScript.complete_year2_challenge(book, yk)
+					_save_now()
 					season_feedback = str(r.message)
 					switch_tab(2)
 			, Vector2(220, 52), 15))
@@ -563,6 +701,7 @@ func _build_tab_seasons():
 				MINT if done_ep else GOLD, INK,
 				func():
 					var r := ExcursionScript.complete_season_episode(book, ek, "", true)
+					_save_now()
 					season_feedback = str(r.message)
 					switch_tab(2)
 			, Vector2(220, 52), 15))
@@ -581,10 +720,10 @@ func _build_tab_seasons():
 			, Vector2(280, 52), 15))
 
 # ==============================================================================
-# Tab 3: 草野发现与随机远足 (02F CY01–CY12 + 3/2/1 签袋)
+# Tab 3: 草野发现与随机远足 (02F CY01–CY12 + 等可能 3/2/1 签袋)
 # ==============================================================================
 func _build_tab_excursions():
-	var st := ExcursionScript._state(book)
+	var st := ExcursionScript.get_state(book)
 	var bag := ExcursionScript.build_excursion_bag(book, sel_zone_filter)
 	left_box.add_child(_lbl("02F 草野发现与随机远足", INK, 20))
 	left_box.add_child(_lbl("有效外出：%d 次 · 已查线索：%d / 12 · 当前签袋：%d 签" % [
@@ -596,6 +735,7 @@ func _build_tab_excursions():
 		MINT if mat_on else PAPER, INK,
 		func():
 			ExcursionScript.set_grass_mat_status(book, not mat_on)
+			_save_now()
 			excursion_feedback = "已切换草垫真实状态为「%s」：未借出时绝不抽到 CY04！" % ("已借出并实停" if not mat_on else "未借出")
 			switch_tab(3)
 	, Vector2(240, 52), 15))
@@ -604,8 +744,11 @@ func _build_tab_excursions():
 		excursion_feedback = str(r.message)
 		switch_tab(3)
 	, Vector2(240, 52), 15))
-	left_box.add_child(_btn("给我一个没做过的事（3/2/1 签袋+读档锁签）", GOLD, INK, func():
-		var r := ExcursionScript.draw_excursion_invite(book, sel_zone_filter, 1, false)
+	left_box.add_child(_btn("给我一个没做过的事（等可能抽签+读档锁签）", GOLD, INK, func():
+		var cur_bag := ExcursionScript.build_excursion_bag(book, sel_zone_filter)
+		var rand_slot: int = randi_range(1, maxi(1, int(cur_bag.total_tickets)))
+		var r := ExcursionScript.draw_excursion_invite(book, sel_zone_filter, rand_slot, false)
+		_save_now()
 		excursion_feedback = str(r.message)
 		switch_tab(3)
 	, Vector2(240, 52), 15))
@@ -626,8 +769,7 @@ func _build_tab_excursions():
 
 	right_box.add_child(_lbl("十二处蹲下来才能看见的事（CY01–CY12）", INK, 20))
 	right_box.add_child(_lbl("反馈：%s" % excursion_feedback, SEA, 15))
-	var row_q := HBoxContainer.new()
-	row_q.add_theme_constant_override("separation", 8)
+	var row_q := _hbox()
 	var bq1 := _btn("验 CY08 粉笔路", PAPER, INK, func():
 		var r1 := ExcursionScript.verify_cy08_chalk_path(-1)
 		var r2 := ExcursionScript.verify_cy08_chalk_path(2)
@@ -657,12 +799,15 @@ func _build_tab_excursions():
 		var badge := " [已查]" if done_cy else (" [需先借出草垫]" if locked_mat else "")
 		right_box.add_child(_lbl("• %s（%s）%s — %s" % [str(meta.title), str(meta.zone_name), badge, str(meta.clue)], INK, 15))
 		var ck: String = cid
+		var is_replay: bool = done_cy
 		right_box.add_child(_btn(
-			"完成 %s 现场实测" % cid if not done_cy else "复看 %s 拓片与规则" % cid,
+			"完成 %s 现场实测" % cid if not done_cy else "复看 %s 拓片与规则（不加外出次数）" % cid,
 			MINT if done_cy else (SLATE if locked_mat else PAPER),
 			INK,
 			func():
-				var r := ExcursionScript.complete_discovery(book, ck, true)
+				# 02F 硬规则：回放/复看不计有效外出次数 (substantive_action = not is_replay)
+				var r := ExcursionScript.complete_discovery(book, ck, not is_replay)
+				_save_now()
 				excursion_feedback = str(r.message)
 				switch_tab(3)
 		, Vector2(220, 52), 14))

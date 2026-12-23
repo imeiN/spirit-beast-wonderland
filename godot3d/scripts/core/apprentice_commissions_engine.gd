@@ -337,6 +337,9 @@ const COMMISSIONS := {
 	}
 }
 
+static func get_state(book) -> Dictionary:
+	return _state(book)
+
 static func _state(book) -> Dictionary:
 	var p: Dictionary = book.profile()
 	if not p.has("phase4_depth") or not p.phase4_depth is Dictionary:
@@ -405,8 +408,9 @@ static func submit_commission(book, work_id: String, choice_id: String, mentor_t
 	if not already_done and not reuse_project_reward and int(st.get("total_xp_awarded", 0)) < 600:
 		xp_gained = mini(25, 600 - int(st.get("total_xp_awarded", 0)))
 		st["total_xp_awarded"] = int(st.get("total_xp_awarded", 0)) + xp_gained
-		book.state.xp = int(book.state.xp) + xp_gained
-		book.sync_legacy_to_v2()
+		var adv: Dictionary = book.profile().adventure
+		adv["level_xp"] = int(adv.get("level_xp", 0)) + xp_gained
+		book.sync_v2_to_legacy()
 
 	var prev_rev: int = int(st.completed.get(work_id, {}).get("revisions", 0))
 	st.completed[work_id] = {
