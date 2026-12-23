@@ -13,6 +13,18 @@ const DEFAULT_PATHS := [
 	"res://data/reserved_p7_bank.json"
 ]
 
+const ALL_AGE_PATHS := [
+	"res://data/reserved_p1_bank.json",
+	"res://data/reserved_p2_bank.json",
+	"res://data/reserved_p3_bank.json",
+	"res://data/reserved_p4_bank.json",
+	"res://data/reserved_p5_bank.json",
+	"res://data/reserved_p6_bank.json",
+	"res://data/reserved_p7_bank.json",
+	"res://data/reserved_p8_lv12_bank.json",
+	"res://data/reserved_p9_junior_14e_bank.json"
+]
+
 var items: Array = []
 var by_id: Dictionary = {}
 var by_cluster: Dictionary = {}
@@ -69,13 +81,38 @@ func validate_candidate_for_blind_test(item: Dictionary) -> Dictionary:
 		return {"ok": false, "reason": "missing_metadata"}
 	return {"ok": true, "reason": ""}
 
-func pick_next_item(cluster_id: String, ledger: Dictionary, require_new_family: bool = false) -> Dictionary:
+func pick_next_item(cluster_id: String, ledger: Dictionary, require_new_family: bool = false, preferred_level: String = "", preferred_behavior: String = "") -> Dictionary:
 	if not by_cluster.has(cluster_id):
 		return {}
 	var cluster_rec: Dictionary = ledger.get("clusters", {}).get(cluster_id, {})
 	var seen_roots: Array = cluster_rec.get("variant_roots_seen", [])
 	var seen_fams: Array = cluster_rec.get("families_seen", [])
 	var pool: Array = by_cluster[cluster_id]
+
+	# 零优先级：若指定了 14E 衔接单元或目标难度档（LV1–LV6），先找未见过的精准匹配题
+	if preferred_behavior != "":
+		for it in pool:
+			var vr := str(it.get("variant_root", ""))
+			var b_ids: Array = it.get("behavior_ids", [])
+			if not (vr in seen_roots) and preferred_behavior in b_ids:
+				if preferred_level == "" or str(it.get("difficulty_level", "")) == preferred_level:
+					return it
+		for it in pool:
+			var vr := str(it.get("variant_root", ""))
+			var b_ids: Array = it.get("behavior_ids", [])
+			if not (vr in seen_roots) and preferred_behavior in b_ids:
+				return it
+
+	if preferred_level != "":
+		for it in pool:
+			var vr := str(it.get("variant_root", ""))
+			var fid := str(it.get("family_id", ""))
+			if str(it.get("difficulty_level", "")) == preferred_level and not (vr in seen_roots) and not (fid in seen_fams):
+				return it
+		for it in pool:
+			var vr := str(it.get("variant_root", ""))
+			if str(it.get("difficulty_level", "")) == preferred_level and not (vr in seen_roots):
+				return it
 
 	# 第一优先级：新 variant_root 且新 family_id
 	for it in pool:

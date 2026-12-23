@@ -349,6 +349,7 @@ func _build_tab_craft():
 	left_list.add_child(_btn("01E 小学六年个人愿望册（18项交接）", MINT, INK, func(): vertical_slice_requested.emit("WISHBOOK"), Vector2(240, 54), 17))
 	left_list.add_child(_btn("★ 05C 旧风井吞风匣与 04A 家园四本账", SEA, GOLD, func(): vertical_slice_requested.emit("WIND_WELL"), Vector2(240, 54), 17))
 	left_list.add_child(_btn("★ 07A-H 支线 · 04B 带徒 · 02E/F 远足", GOLD, INK, func(): vertical_slice_requested.emit("CHRONICLE_GUILD"), Vector2(240, 54), 17))
+	left_list.add_child(_btn("★ 全龄学坊 · 12C/13E/14E/分层回访", MINT, INK, func(): vertical_slice_requested.emit("ALL_AGE_ACADEMY"), Vector2(240, 54), 17))
 
 	right_detail.add_child(_lbl("八大职业五阶专精与随身器械（零金币 · 工程筹码制）", INK, 21))
 	var profs_saved: Dictionary = adv.get("professions", {})
@@ -400,7 +401,7 @@ func _build_tab_growth():
 	left_list.add_child(_btn("★ 3D 大世界 · 花车滑道/寻踪/偶遇/长大", MINT, INK, func(): vertical_slice_requested.emit("WORLD_ADVENTURE"), Vector2(240, 56), 17))
 	left_list.add_child(_btn("★ 语音点读 · 天气氛围与 iPad 导入", PAPER, INK, func(): vertical_slice_requested.emit("PWA_COMFORT"), Vector2(240, 56), 17))
 
-	right_detail.add_child(_lbl("全 30 核心能力簇 · 360 份隔离盲测满覆盖（零时间衰减）", INK, 20))
+	right_detail.add_child(_lbl("全 30 核心能力簇 · 480 份全龄隔离盲测（LV1–LV6 覆盖 6–15 岁）", INK, 20))
 	var clusters: Dictionary = book.profile().learning_ledger.get("clusters", {})
 	var flagged := Learning.refresh_review_bookmarks(book.profile().learning_ledger)
 	right_detail.add_child(_lbl("已追踪主干簇：%d / %d · 待复核柔和书签：%d" % [clusters.size(), Learning.CORE_CLUSTERS.size(), flagged.size()], SEA, 18))

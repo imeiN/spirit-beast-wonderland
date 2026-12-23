@@ -1,0 +1,1660 @@
+{
+  "bank_version": 1,
+  "exposure_scope": "blind_reserved",
+  "age_band": "12-15 (14E U01-U30 Junior Bridge)",
+  "units_covered": [
+    "U01",
+    "U02",
+    "U03",
+    "U04",
+    "U05",
+    "U06",
+    "U07",
+    "U08",
+    "U09",
+    "U10",
+    "U11",
+    "U12",
+    "U13",
+    "U14",
+    "U15",
+    "U16",
+    "U17",
+    "U18",
+    "U19",
+    "U20",
+    "U21",
+    "U22",
+    "U23",
+    "U24",
+    "U25",
+    "U26",
+    "U27",
+    "U28",
+    "U29",
+    "U30"
+  ],
+  "total_items": 60,
+  "items": [
+    {
+      "item_id": "RES_P9_U01_LV5",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "U01"
+      ],
+      "family_id": "FAM_P9_U01_LV5",
+      "variant_root": "V_P9_U01_LV5_01",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "水尺零点下 2.5 格记作 -2.5，浮标向上升了 4 格后，新位置对应的有理数是？",
+      "choices": [
+        "+1.5",
+        "-6.5",
+        "+4.0"
+      ],
+      "answer_index": 0,
+      "light_hint": "从 -2.5 向正方向移动 4 格：-2.5 + 4。",
+      "full_solution": "-2.5 + 4 = +1.5 格。"
+    },
+    {
+      "item_id": "RES_P9_U01_LV6",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "U01"
+      ],
+      "family_id": "FAM_P9_U01_LV6",
+      "variant_root": "V_P9_U01_LV6_02",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "东岛报时比基准早 1.5 小时记 +1.5，西岛晚 2 小时记 -2，东岛比西岛早多少小时？",
+      "choices": [
+        "0.5 小时",
+        "3.5 小时",
+        "2.5 小时"
+      ],
+      "answer_index": 1,
+      "light_hint": "求 +1.5 与 -2 的差：1.5 - (-2)。",
+      "full_solution": "1.5 - (-2) = 3.5 小时。"
+    },
+    {
+      "item_id": "RES_P9_U02_LV5",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "U02"
+      ],
+      "family_id": "FAM_P9_U02_LV5",
+      "variant_root": "V_P9_U02_LV5_03",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "同一轨道上甲点在 -3、乙点在 5，两点之间的距离是多少格？",
+      "choices": [
+        "2 格",
+        "8 格",
+        "-8 格"
+      ],
+      "answer_index": 1,
+      "light_hint": "距离非负，等于大数减小数 |5 - (-3)|。",
+      "full_solution": "|5 - (-3)| = 8 格。"
+    },
+    {
+      "item_id": "RES_P9_U02_LV6",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "U02"
+      ],
+      "family_id": "FAM_P9_U02_LV6",
+      "variant_root": "V_P9_U02_LV6_04",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "数轴上点 A 在 -4，点 B 与点 A 距离为 6 且在 A 的右侧，点 B 表示什么数？如果左右均可，共有几个点？",
+      "choices": [
+        "点 B 为 +2；若不限方向共有 2 个点（-10 与 +2）",
+        "点 B 为 -10；共 1 个点",
+        "点 B 为 +6；共 2 个点"
+      ],
+      "answer_index": 0,
+      "light_hint": "-4 向右加 6 得 +2，向左减 6 得 -10。",
+      "full_solution": "右侧点为 -4 + 6 = +2；不限方向则 -10 与 +2 共两点。"
+    },
+    {
+      "item_id": "RES_P9_U03_LV5",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "U03"
+      ],
+      "family_id": "FAM_P9_U03_LV5",
+      "variant_root": "V_P9_U03_LV5_05",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "每辆货车车身固定占 2 格，另装 x 格货；3 辆同样的货车一共占多少格？",
+      "choices": [
+        "3x + 2",
+        "3x + 6",
+        "6x"
+      ],
+      "answer_index": 1,
+      "light_hint": "每辆占 (x + 2) 格，3 辆都要乘 3。",
+      "full_solution": "3(x + 2) = 3x + 6，代入 x=0 空车验得 6 格。"
+    },
+    {
+      "item_id": "RES_P9_U03_LV6",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "U03"
+      ],
+      "family_id": "FAM_P9_U03_LV6",
+      "variant_root": "V_P9_U03_LV6_06",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "每只画框四角封边固定用 4 筹，边长每格另需 2 筹；做 n 只边长周长各为 p 格的画框，总耗材式子是？",
+      "choices": [
+        "2np + 4n",
+        "2np + 4",
+        "6np"
+      ],
+      "answer_index": 0,
+      "light_hint": "单只用 (2p + 4)，n 只整体乘 n。",
+      "full_solution": "n(2p + 4) = 2np + 4n。"
+    },
+    {
+      "item_id": "RES_P9_U04_LV5",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "U04"
+      ],
+      "family_id": "FAM_P9_U04_LV5",
+      "variant_root": "V_P9_U04_LV5_07",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "三捆等长绳子再加上 2 格接头共长 23 格，每捆绳子长多少格？",
+      "choices": [
+        "7 格",
+        "8 格",
+        "21 格"
+      ],
+      "answer_index": 0,
+      "light_hint": "设每捆 x 格：3x + 2 = 23，先两边同减 2。",
+      "full_solution": "3x = 21，解得 x = 7 格。"
+    },
+    {
+      "item_id": "RES_P9_U04_LV6",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "U04"
+      ],
+      "family_id": "FAM_P9_U04_LV6",
+      "variant_root": "V_P9_U04_LV6_08",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "储水桶倒出一半水后再补进 5 格，此时剩 14 格，桶里最初有多少格水？",
+      "choices": [
+        "18 格",
+        "23 格",
+        "38 格"
+      ],
+      "answer_index": 0,
+      "light_hint": "列式 x/2 + 5 = 14，先减 5 再乘 2。",
+      "full_solution": "x/2 = 9，最初有 18 格水。"
+    },
+    {
+      "item_id": "RES_P9_U05_LV5",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "U05"
+      ],
+      "family_id": "FAM_P9_U05_LV5",
+      "variant_root": "V_P9_U05_LV5_09",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "长凳位于 0 到 8 的整数桩 x，要求 0 号与 8 号两人走到凳边均不超过 5 格，x 的全部整数解是？",
+      "choices": [
+        "3、4、5",
+        "0、1、2、3、4、5",
+        "3、4"
+      ],
+      "answer_index": 0,
+      "light_hint": "同时满足 x <= 5 且 8 - x <= 5（即 x >= 3）。",
+      "full_solution": "两不等式交集为 3 <= x <= 5，整数解为 3、4、5。"
+    },
+    {
+      "item_id": "RES_P9_U05_LV6",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "U05"
+      ],
+      "family_id": "FAM_P9_U05_LV6",
+      "variant_root": "V_P9_U05_LV6_10",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "若把要求收紧为「0 号与 8 号走到凳边均不超过 3 格」，不等式组 x <= 3 且 8 - x <= 3 的解集是？",
+      "choices": [
+        "空集（无解）",
+        "只有 x = 4",
+        "x = 3 和 5"
+      ],
+      "answer_index": 0,
+      "light_hint": "由 8 - x <= 3 得 x >= 5，与 x <= 3 矛盾。",
+      "full_solution": "x <= 3 与 x >= 5 交集为空，严格无解。"
+    },
+    {
+      "item_id": "RES_P9_U06_LV5",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "U06"
+      ],
+      "family_id": "FAM_P9_U06_LV5",
+      "variant_root": "V_P9_U06_LV5_11",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "大小两种座舱共 9 个，大舱坐 5 人、小舱坐 2 人，刚好坐满 30 人，小舱和大舱各有几个？",
+      "choices": [
+        "小 5 个、大 4 个",
+        "小 4 个、大 5 个",
+        "小 6 个、大 3 个"
+      ],
+      "answer_index": 0,
+      "light_hint": "设小舱 x、大舱 y：x + y = 9 且 2x + 5y = 30。",
+      "full_solution": "5 + 4 = 9 且 2×5 + 5×4 = 30，小 5 大 4。"
+    },
+    {
+      "item_id": "RES_P9_U06_LV6",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "U06"
+      ],
+      "family_id": "FAM_P9_U06_LV6",
+      "variant_root": "V_P9_U06_LV6_12",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "买 2 张甲票和 1 张乙票共 11 筹，买 1 张甲票和 2 张乙票共 13 筹，甲票和乙票单价之和是多少？",
+      "choices": [
+        "8 筹",
+        "12 筹",
+        "6 筹"
+      ],
+      "answer_index": 0,
+      "light_hint": "把两式相加得 3(甲 + 乙) = 24。",
+      "full_solution": "3(甲+乙)=24，故单价之和为 8 筹（甲 3、乙 5）。"
+    },
+    {
+      "item_id": "RES_P9_U07_LV5",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U07"
+      ],
+      "family_id": "FAM_P9_U07_LV5",
+      "variant_root": "V_P9_U07_LV5_13",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "坐标平面以东为 +x、北为 +y。点 (-2, 3) 向东平移 5 格再向南平移 4 格，新坐标是？",
+      "choices": [
+        "(3, -1)",
+        "(3, 7)",
+        "(-7, -1)"
+      ],
+      "answer_index": 0,
+      "light_hint": "向东 x 加 5，向南 y 减 4。",
+      "full_solution": "(-2+5, 3-4) = (3, -1)。"
+    },
+    {
+      "item_id": "RES_P9_U07_LV6",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U07"
+      ],
+      "family_id": "FAM_P9_U07_LV6",
+      "variant_root": "V_P9_U07_LV6_14",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "图形平移后顶点 (1, -2) 落到了 (-3, 4)，按同一平移规则，原顶点 (0, 0) 会落到哪里？",
+      "choices": [
+        "(-4, 6)",
+        "(4, -6)",
+        "(-2, 2)"
+      ],
+      "answer_index": 0,
+      "light_hint": "先算平移向量：(-3-1, 4-(-2)) = (-4, 6)。",
+      "full_solution": "平移向量 (-4, 6)，原点落至 (-4, 6)。"
+    },
+    {
+      "item_id": "RES_P9_U08_LV5",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U08"
+      ],
+      "family_id": "FAM_P9_U08_LV5",
+      "variant_root": "V_P9_U08_LV5_15",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "已知两轨严格平行，横杆截出一个 65° 的角，它的同位角和邻补角分别是多少度？",
+      "choices": [
+        "65° 和 115°",
+        "115° 和 65°",
+        "65° 和 25°"
+      ],
+      "answer_index": 0,
+      "light_hint": "两线平行同位角相等，邻补角之和为 180°。",
+      "full_solution": "同位角 65°，邻补角 180° - 65° = 115°。"
+    },
+    {
+      "item_id": "RES_P9_U08_LV6",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U08"
+      ],
+      "family_id": "FAM_P9_U08_LV6",
+      "variant_root": "V_P9_U08_LV6_16",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "若图上撤掉了「两轨平行」的标注，仅凭肉眼觉得两线很直，还能直接套用「同位角相等」得出 65° 吗？",
+      "choices": [
+        "不能，必须有平行条件或相等内错/同位角证据",
+        "能，只要画得像平行就行",
+        "只要量一次长度就行"
+      ],
+      "answer_index": 0,
+      "light_hint": "几何推理依赖已知条件而非视觉猜测。",
+      "full_solution": "缺少平行条件时不能直接套用平行线性质。"
+    },
+    {
+      "item_id": "RES_P9_U09_LV5",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "U09"
+      ],
+      "family_id": "FAM_P9_U09_LV5",
+      "variant_root": "V_P9_U09_LV5_17",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "白班 8 人中 6 人赞成（75%），夜班 2 人都反对（0%），合并全部 10 人后的真实赞成率是？",
+      "choices": [
+        "60%",
+        "37.5%",
+        "75%"
+      ],
+      "answer_index": 0,
+      "light_hint": "不可直接平均两个百分比，先还原总赞成人数与总人数。",
+      "full_solution": "6 ÷ (8 + 2) = 60%。"
+    },
+    {
+      "item_id": "RES_P9_U09_LV6",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "U09"
+      ],
+      "family_id": "FAM_P9_U09_LV6",
+      "variant_root": "V_P9_U09_LV6_18",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "某岛只调查了码头边 5 位渔民，全部喜欢早航，能否据此断言「全岛 100 位居民都喜欢早航」？",
+      "choices": [
+        "不能，样本偏置且仅代表被访这 5 人",
+        "能，因为 5/5 等于 100%",
+        "只要再问同一人两次就能"
+      ],
+      "answer_index": 0,
+      "light_hint": "区分抽样样本特征与总体结论边界。",
+      "full_solution": "码头渔民不具全岛代表性，不能直接外推至全岛总体。"
+    },
+    {
+      "item_id": "RES_P9_U10_LV5",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "U10"
+      ],
+      "family_id": "FAM_P9_U10_LV5",
+      "variant_root": "V_P9_U10_LV5_19",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "有人断言「两个奇数的和总是 4 的倍数」，下面哪个反例能直接推翻它？",
+      "choices": [
+        "1 + 5 = 6（是偶数但不是 4 的倍数）",
+        "1 + 3 = 4",
+        "3 + 5 = 8"
+      ],
+      "answer_index": 0,
+      "light_hint": "找两个奇数相加不能被 4 整除。",
+      "full_solution": "1 + 5 = 6 不是 4 的倍数，反驳原命题；两个奇数之和必为偶数。"
+    },
+    {
+      "item_id": "RES_P9_U10_LV6",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "U10"
+      ],
+      "family_id": "FAM_P9_U10_LV6",
+      "variant_root": "V_P9_U10_LV6_20",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "关于「对所有正整数 n，n² + n + 1 都是质数」，代入哪个最小正整数 n 能给出反例？",
+      "choices": [
+        "n = 4（得 21 = 3×7）",
+        "n = 2（得 7）",
+        "n = 3（得 13）"
+      ],
+      "answer_index": 0,
+      "light_hint": "依次试 n=1(3), 2(7), 3(13), 4(21)。",
+      "full_solution": "n = 4 时 16 + 4 + 1 = 21 = 3×7 为合数。"
+    },
+    {
+      "item_id": "RES_P9_U11_LV5",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U11"
+      ],
+      "family_id": "FAM_P9_U11_LV5",
+      "variant_root": "V_P9_U11_LV5_21",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "把边长为 x + 2 的正方形拼板按 x 和 2 切成四块，总面积展开式是？",
+      "choices": [
+        "x² + 4x + 4",
+        "x² + 4",
+        "x² + 2x + 4"
+      ],
+      "answer_index": 0,
+      "light_hint": "包含 x²、两块 2x 的长条和 1 块 2×2 的角块。",
+      "full_solution": "(x + 2)² = x² + 4x + 4。"
+    },
+    {
+      "item_id": "RES_P9_U11_LV6",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U11"
+      ],
+      "family_id": "FAM_P9_U11_LV6",
+      "variant_root": "V_P9_U11_LV6_22",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "从边长 a 的大正方形一角剪掉边长 b 的小正方形，剩余面积 a² - b² 拼成长方形后，长和宽分别是？",
+      "choices": [
+        "(a + b) 与 (a - b)",
+        "(a - b) 与 (a - b)",
+        "2a 与 b"
+      ],
+      "answer_index": 0,
+      "light_hint": "沿斜切或横切拼接成宽为 a-b 的长方形。",
+      "full_solution": "平方差公式几何直观：a² - b² = (a + b)(a - b)。"
+    },
+    {
+      "item_id": "RES_P9_U12_LV5",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "U12"
+      ],
+      "family_id": "FAM_P9_U12_LV5",
+      "variant_root": "V_P9_U12_LV5_23",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "要把面积为 x² + 5x + 6 的整块拼板排成整边矩形，两条边长分别是？",
+      "choices": [
+        "(x + 2) 与 (x + 3)",
+        "(x + 1) 与 (x + 6)",
+        "(x + 2) 与 (x + 4)"
+      ],
+      "answer_index": 0,
+      "light_hint": "找两个数乘积为 6 且和为 5。",
+      "full_solution": "2×3=6 且 2+3=5，因式分解为 (x+2)(x+3)。"
+    },
+    {
+      "item_id": "RES_P9_U12_LV6",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "U12"
+      ],
+      "family_id": "FAM_P9_U12_LV6",
+      "variant_root": "V_P9_U12_LV6_24",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "把 x² - 7x + 12 分解因式，下面哪一项展开后完全等价？",
+      "choices": [
+        "(x - 3)(x - 4)",
+        "(x + 3)(x + 4)",
+        "(x - 2)(x - 6)"
+      ],
+      "answer_index": 0,
+      "light_hint": "乘积为 +12 且两数之和为 -7。",
+      "full_solution": "(-3)×(-4)=12 且 -3-4=-7，即 (x-3)(x-4)。"
+    },
+    {
+      "item_id": "RES_P9_U13_LV5",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "U13"
+      ],
+      "family_id": "FAM_P9_U13_LV5",
+      "variant_root": "V_P9_U13_LV5_25",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "小船每小时航行 x 格，走完 12 格用时 12/x 小时。在本情境里 x 必须满足什么条件？",
+      "choices": [
+        "x > 0（x = 0 时分母为零且无法前进）",
+        "x 可以等于 0",
+        "x 必须小于 0"
+      ],
+      "answer_index": 0,
+      "light_hint": "速度必须为正且分母不能为 0。",
+      "full_solution": "分式分母不为零且实际航速 x > 0。"
+    },
+    {
+      "item_id": "RES_P9_U13_LV6",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "U13"
+      ],
+      "family_id": "FAM_P9_U13_LV6",
+      "variant_root": "V_P9_U13_LV6_26",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "化简分式 (x² - 4) / (x - 2) 之前，必须先声明哪个取值不可取？",
+      "choices": [
+        "x ≠ 2",
+        "x ≠ -2",
+        "x ≠ 0"
+      ],
+      "answer_index": 0,
+      "light_hint": "约分不能消去原分母为零的限制。",
+      "full_solution": "原分母 x - 2 ≠ 0，必须先声明 x ≠ 2。"
+    },
+    {
+      "item_id": "RES_P9_U14_LV5",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "U14"
+      ],
+      "family_id": "FAM_P9_U14_LV5",
+      "variant_root": "V_P9_U14_LV5_27",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "正方形展台面积为 18 平方格，它的边长位于哪两个相邻整数之间？",
+      "choices": [
+        "4 和 5 之间（精确值 3√2）",
+        "8 和 9 之间",
+        "3 和 4 之间"
+      ],
+      "answer_index": 0,
+      "light_hint": "比较 4² = 16 与 5² = 25。",
+      "full_solution": "16 < 18 < 25，故边长在 4 与 5 之间，为 3√2。"
+    },
+    {
+      "item_id": "RES_P9_U14_LV6",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "U14"
+      ],
+      "family_id": "FAM_P9_U14_LV6",
+      "variant_root": "V_P9_U14_LV6_28",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "一块正方形帆布面积为 50 平方格，选下面哪把最窄的整格宽卷尺才能刚好一次盖住边长？",
+      "choices": [
+        "宽 8 格（因 7²=49 < 50 < 64）",
+        "宽 7 格",
+        "宽 25 格"
+      ],
+      "answer_index": 0,
+      "light_hint": "√50 略大于 7，7 格不够盖全。",
+      "full_solution": "7 < √50 < 8，至少需 8 格宽卷尺。"
+    },
+    {
+      "item_id": "RES_P9_U15_LV5",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U15"
+      ],
+      "family_id": "FAM_P9_U15_LV5",
+      "variant_root": "V_P9_U15_LV5_29",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "两副三角支架都有长 3 与长 4 的两边，且这两边的夹角均为 60°，能否不量第三边就判定两支架全等？",
+      "choices": [
+        "能，满足边角边 (SAS) 全等判定",
+        "不能，还必须量出第三边",
+        "只要任意一角为 60° 就一定全等"
+      ],
+      "answer_index": 0,
+      "light_hint": "已知两边及其夹角唯一确定三角形。",
+      "full_solution": "边角边 (SAS) 可直接判定两三角形全等，对应第三边相等。"
+    },
+    {
+      "item_id": "RES_P9_U15_LV6",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U15"
+      ],
+      "family_id": "FAM_P9_U15_LV6",
+      "variant_root": "V_P9_U15_LV6_30",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "若只知两三角形有两条边分别长 4、5，且有一个非夹角为 30°（边边角 SSA），一定全等吗？",
+      "choices": [
+        "不一定，可能画出锐角与钝角两种不同三角形",
+        "一定全等",
+        "只要周长一样就行"
+      ],
+      "answer_index": 0,
+      "light_hint": "SSA 通常存在两解，不能作为一般全等判定。",
+      "full_solution": "边边角 (SSA) 不能保证三角形唯一全等。"
+    },
+    {
+      "item_id": "RES_P9_U16_LV5",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U16"
+      ],
+      "family_id": "FAM_P9_U16_LV5",
+      "variant_root": "V_P9_U16_LV5_31",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "直角木架两条直角边分别长 6 格和 8 格，斜撑木条应裁多长？",
+      "choices": [
+        "10 格",
+        "14 格",
+        "12 格"
+      ],
+      "answer_index": 0,
+      "light_hint": "勾股定理：√(6² + 8²)。",
+      "full_solution": "6² + 8² = 36 + 64 = 100 = 10²，斜撑长 10 格。"
+    },
+    {
+      "item_id": "RES_P9_U16_LV6",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U16"
+      ],
+      "family_id": "FAM_P9_U16_LV6",
+      "variant_root": "V_P9_U16_LV6_32",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "河狸拿来长 6、8、11 的三根木杆，能否用它们拼出一个直角三角形？",
+      "choices": [
+        "不能，因 6² + 8² = 100 ≠ 11² = 121",
+        "能，最长边对直角就行",
+        "把 6 放最长边就行"
+      ],
+      "answer_index": 0,
+      "light_hint": "检验最短两边的平方和是否等于最长边的平方。",
+      "full_solution": "100 ≠ 121，构不成直角（是钝角三角形）。"
+    },
+    {
+      "item_id": "RES_P9_U17_LV5",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "U17"
+      ],
+      "family_id": "FAM_P9_U17_LV5",
+      "variant_root": "V_P9_U17_LV5_33",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "渡车起步耗 3 筹，每多走 1 格加 2 筹，走 x 格总费 y = 3 + 2x。这是正比例关系吗？",
+      "choices": [
+        "不是，因过 (0, 3) 有起步截距，但每格斜率恒为 2",
+        "是正比例，因为图形是直线",
+        "每格增加 3 筹"
+      ],
+      "answer_index": 0,
+      "light_hint": "正比例必须过原点 (0, 0)。",
+      "full_solution": "y = 3 + 2x 是一次函数，截距 3 ≠ 0，故非正比例。"
+    },
+    {
+      "item_id": "RES_P9_U17_LV6",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "U17"
+      ],
+      "family_id": "FAM_P9_U17_LV6",
+      "variant_root": "V_P9_U17_LV6_34",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "匀速放水时，第 2 小时水位 9 格，第 5 小时水位 15 格，每小时上升几格、0 时刻初始水位几格？",
+      "choices": [
+        "每小时升 2 格，初始水位 5 格",
+        "每小时升 3 格，初始水位 3 格",
+        "每小时升 2 格，初始水位 7 格"
+      ],
+      "answer_index": 0,
+      "light_hint": "斜率 = (15-9)/(5-2) = 2，再倒推回 t=0。",
+      "full_solution": "斜率 2，初始 9 - 2×2 = 5 格。"
+    },
+    {
+      "item_id": "RES_P9_U18_LV5",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "U18"
+      ],
+      "family_id": "FAM_P9_U18_LV5",
+      "variant_root": "V_P9_U18_LV5_35",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "甲方案费用 3 + 2x，乙方案费用 9 + x（x 为非负整格）。走几格时两方案同价？超过该点谁更省？",
+      "choices": [
+        "6 格同价 15；超过 6 格乙方案更省",
+        "6 格同价 15；超过 6 格甲方案更省",
+        "3 格同价 9；之后乙更省"
+      ],
+      "answer_index": 0,
+      "light_hint": "令 3 + 2x = 9 + x 得 x = 6，再代入 x = 5 与 x = 7 验证。",
+      "full_solution": "x=6 同为 15；x=7 时甲 17 > 乙 16，故超过 6 格乙更省。"
+    },
+    {
+      "item_id": "RES_P9_U18_LV6",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "U18"
+      ],
+      "family_id": "FAM_P9_U18_LV6",
+      "variant_root": "V_P9_U18_LV6_36",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "甲工坊开模 10 筹每件 2 筹，乙工坊不开模每件 4 筹。若只做 4 件和要做 6 件，应分别选哪家？",
+      "choices": [
+        "4 件选乙 (16<18)，6 件选甲 (22<24)",
+        "都选乙",
+        "都选甲"
+      ],
+      "answer_index": 0,
+      "light_hint": "临界点 10 + 2x = 4x ⇒ x = 5 件。",
+      "full_solution": "x=4 时甲 18 > 乙 16；x=6 时甲 22 < 乙 24。"
+    },
+    {
+      "item_id": "RES_P9_U19_LV5",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "U19"
+      ],
+      "family_id": "FAM_P9_U19_LV5",
+      "variant_root": "V_P9_U19_LV5_37",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "T04 五人 [0,2,2,2,8] 合计步数分段函数：0<=x<=2 为 14-3x，2<=x<=8 为 3x+2。在折点 x=2 两侧取值各是多少？",
+      "choices": [
+        "两侧均为 8，连续折回",
+        "左侧 14，右侧 8",
+        "两侧均为 10"
+      ],
+      "answer_index": 0,
+      "light_hint": "分别把 x=2 代入 14-3x 与 3x+2。",
+      "full_solution": "14 - 6 = 8 且 6 + 2 = 8，折点处连续并取最小值 8。"
+    },
+    {
+      "item_id": "RES_P9_U19_LV6",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "U19"
+      ],
+      "family_id": "FAM_P9_U19_LV6",
+      "variant_root": "V_P9_U19_LV6_38",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "某次配送前 3 分钟每分走 2 格，第 3 到 5 分钟原地卸货，之后继续走，路程随时间图像在第 3–5 分钟呈现什么形状？",
+      "choices": [
+        "一段水平线段（斜率为 0）",
+        "垂直向上的竖线",
+        "回到原点的下降线"
+      ],
+      "answer_index": 0,
+      "light_hint": "原地停留期间总路程保持不变。",
+      "full_solution": "停留期间变化率为 0，呈水平线段。"
+    },
+    {
+      "item_id": "RES_P9_U20_LV5",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "U20"
+      ],
+      "family_id": "FAM_P9_U20_LV5",
+      "variant_root": "V_P9_U20_LV5_39",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "甲班用时 [4,4,4]，乙班用时 [2,4,6]。两组均值都是 4，哪组更稳定？总体方差分别是？",
+      "choices": [
+        "甲更稳定；方差分别为 0 与 8/3",
+        "一样稳定；均值相同就行",
+        "乙更稳定；方差为 4"
+      ],
+      "answer_index": 0,
+      "light_hint": "计算偏离均值平方的平均值：((2-4)²+0²+(6-4)²)/3。",
+      "full_solution": "甲方差 0，乙方差 (4+0+4)/3 = 8/3，甲更稳。"
+    },
+    {
+      "item_id": "RES_P9_U20_LV6",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "U20"
+      ],
+      "family_id": "FAM_P9_U20_LV6",
+      "variant_root": "V_P9_U20_LV6_40",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "如果两辆接驳车平均都用 10 分钟，但甲车总是 9–11 分钟、乙车常在 6–14 分钟波动，赶 12 分钟后发船的班次应优先选？",
+      "choices": [
+        "选甲车（离散度小，迟到风险低）",
+        "选乙车（有机会 6 分钟到）",
+        "随便选，均值一样"
+      ],
+      "answer_index": 0,
+      "light_hint": "赶船最怕超过 12 分钟迟到，应优先选极差与方差小的车。",
+      "full_solution": "甲车上限 11 < 12 极稳，乙车可能 14 分钟误船。"
+    },
+    {
+      "item_id": "RES_P9_U21_LV5",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "U21"
+      ],
+      "family_id": "FAM_P9_U21_LV5",
+      "variant_root": "V_P9_U21_LV5_41",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "矩形花圃面积 48 平方格，长比宽多 2 格。设宽 x 得 x² + 2x - 48 = 0，两根为 6 和 -8，应如何作答？",
+      "choices": [
+        "只接受宽 6 格（长 8 格），舍去负根 -8",
+        "宽可以是 6 格或 -8 格",
+        "宽 8 格、长 6 格"
+      ],
+      "answer_index": 0,
+      "light_hint": "几何边长必须为正数。",
+      "full_solution": "(x-6)(x+8)=0，结合实际长度舍去 -8，宽 6 长 8。"
+    },
+    {
+      "item_id": "RES_P9_U21_LV6",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "U21"
+      ],
+      "family_id": "FAM_P9_U21_LV6",
+      "variant_root": "V_P9_U21_LV6_42",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "两块正方形展板边长相差 1 格，总面积为 25 平方格，较大那块边长是多少？",
+      "choices": [
+        "4 格（3² + 4² = 25）",
+        "5 格",
+        "3 格"
+      ],
+      "answer_index": 0,
+      "light_hint": "列式 x² + (x-1)² = 25，验正整数根。",
+      "full_solution": "x=4 时 16 + 9 = 25，大板边长 4 格。"
+    },
+    {
+      "item_id": "RES_P9_U22_LV5",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "U22"
+      ],
+      "family_id": "FAM_P9_U22_LV5",
+      "variant_root": "V_P9_U22_LV5_43",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "用长 20 格的围绳围整边矩形，面积 S = x(10-x) = 25 - (x-5)²，最大面积是多少？何时取得？",
+      "choices": [
+        "最大 25 平方格，在 x = 5（正方形）时取得",
+        "最大 24 平方格，在 x = 4 时取得",
+        "最大 20 平方格"
+      ],
+      "answer_index": 0,
+      "light_hint": "平方项 (x-5)² >= 0，等于 0 时 S 最大。",
+      "full_solution": "配方得 S = 25 - (x-5)² <= 25，x=5 取最大 25。"
+    },
+    {
+      "item_id": "RES_P9_U22_LV6",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "U22"
+      ],
+      "family_id": "FAM_P9_U22_LV6",
+      "variant_root": "V_P9_U22_LV6_44",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "仍用周长 20 格围矩形，但场地限制宽 x 至多只能取 3 格，此时可取得的最大面积是？",
+      "choices": [
+        "21 平方格（3×7）",
+        "25 平方格（5×5）",
+        "16 平方格（2×8）"
+      ],
+      "answer_index": 0,
+      "light_hint": "顶点 x=5 在允许区外，在 x<=3 区间 S 随 x 增大而增大。",
+      "full_solution": "x=3 离顶点 5 最近，面积 3×7 = 21 最大。"
+    },
+    {
+      "item_id": "RES_P9_U23_LV5",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "U23"
+      ],
+      "family_id": "FAM_P9_U23_LV5",
+      "variant_root": "V_P9_U23_LV5_45",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "运 24 包种子，每次装等量 x 包且刚好装满，共需 24/x 趟。若每次包数与趟数都为正整数，x 有几种合法取值？",
+      "choices": [
+        "8 种（24 的全部正因数：1,2,3,4,6,8,12,24）",
+        "无限多种（反比例曲线上任意点）",
+        "4 种"
+      ],
+      "answer_index": 0,
+      "light_hint": "离散打包约束要求 x 必须整除 24。",
+      "full_solution": "24 有 8 个正因数，故有 8 个可行离散点。"
+    },
+    {
+      "item_id": "RES_P9_U23_LV6",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "U23"
+      ],
+      "family_id": "FAM_P9_U23_LV6",
+      "variant_root": "V_P9_U23_LV6_46",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "固定面积 36 平方格的矩形苗床，长宽均为整格，且要求短边至少 3 格，共有几种不同尺寸（不计长宽互换）？",
+      "choices": [
+        "3 种（3×12、4×9、6×6）",
+        "5 种",
+        "2 种"
+      ],
+      "answer_index": 0,
+      "light_hint": "列 36 的因数对且较小因数 >= 3。",
+      "full_solution": "满足短边 >= 3 的有 (3,12)、(4,9)、(6,6) 共 3 种。"
+    },
+    {
+      "item_id": "RES_P9_U24_LV5",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U24"
+      ],
+      "family_id": "FAM_P9_U24_LV5",
+      "variant_root": "V_P9_U24_LV5_47",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "两艘相似帆船模型的对应边长比为 2:3。小船短边 6、帆面积 8，则大船对应短边与帆面积分别是？",
+      "choices": [
+        "短边 9，帆面积 18（面积比 4:9）",
+        "短边 9，帆面积 12（面积比 2:3）",
+        "短边 8，帆面积 16"
+      ],
+      "answer_index": 0,
+      "light_hint": "相似图形长度按 k 倍缩放，面积按 k² 倍缩放。",
+      "full_solution": "短边 6×(3/2)=9，面积 8×(9/4)=18。"
+    },
+    {
+      "item_id": "RES_P9_U24_LV6",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U24"
+      ],
+      "family_id": "FAM_P9_U24_LV6",
+      "variant_root": "V_P9_U24_LV6_48",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "同一时刻平地上 2 米标杆影长 1.5 米，附近灯塔影长 9 米，估算灯塔高度时必须假定什么条件？",
+      "choices": [
+        "阳光近似平行、塔与杆均竖直立于同一水平面，估算得 12 米",
+        "只要看影长就行，不用管地面坡度",
+        "灯塔高 6 米"
+      ],
+      "answer_index": 0,
+      "light_hint": "相似三角形依赖平行光线与竖直平地条件；h/9 = 2/1.5。",
+      "full_solution": "满足竖直平地与平行光条件时，h = 9×(2/1.5) = 12 米。"
+    },
+    {
+      "item_id": "RES_P9_U25_LV5",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U25"
+      ],
+      "family_id": "FAM_P9_U25_LV5",
+      "variant_root": "V_P9_U25_LV5_49",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "直角坡道模型竖升 3 格、水平 4 格、斜长 5 格，底角 α 的正切 tan α 与正弦 sin α 分别是？",
+      "choices": [
+        "tan α = 3/4，sin α = 3/5",
+        "tan α = 4/3，sin α = 4/5",
+        "tan α = 3/5，sin α = 3/4"
+      ],
+      "answer_index": 0,
+      "light_hint": "正切 = 对边/邻边，正弦 = 对边/斜边。",
+      "full_solution": "对边 3、邻边 4、斜边 5，故 tan α = 3/4，sin α = 3/5。"
+    },
+    {
+      "item_id": "RES_P9_U25_LV6",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U25"
+      ],
+      "family_id": "FAM_P9_U25_LV6",
+      "variant_root": "V_P9_U25_LV6_50",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "保持同一坡角（tan α = 3/4）延伸坡道，若水平跨度拉长到 12 格，竖直抬升高度变为几格？",
+      "choices": [
+        "9 格",
+        "16 格",
+        "15 格"
+      ],
+      "answer_index": 0,
+      "light_hint": "竖直高度 = 水平跨度 × tan α。",
+      "full_solution": "12 × (3/4) = 9 格。"
+    },
+    {
+      "item_id": "RES_P9_U26_LV5",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U26"
+      ],
+      "family_id": "FAM_P9_U26_LV5",
+      "variant_root": "V_P9_U26_LV5_51",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "从圆外一点 P 向半径为 5 的圆作切线，已知 P 到圆心距离为 13，切点到 P 的切线段多长？",
+      "choices": [
+        "12（切线垂直于过切点的半径，5-12-13）",
+        "8（13 - 5）",
+        "18（13 + 5）"
+      ],
+      "answer_index": 0,
+      "light_hint": "切点处半径垂直于切线，构成直角三角形。",
+      "full_solution": "√(13² - 5²) = √144 = 12。"
+    },
+    {
+      "item_id": "RES_P9_U26_LV6",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "U26"
+      ],
+      "family_id": "FAM_P9_U26_LV6",
+      "variant_root": "V_P9_U26_LV6_52",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "从同一圆外点 P 向该圆作出两条切线，切点为 A、B，这两条切线段 PA 与 PB 的长度关系是？",
+      "choices": [
+        "严格相等（PA = PB）",
+        "哪条朝上哪条更长",
+        "长度之和等于半径"
+      ],
+      "answer_index": 0,
+      "light_hint": "连接圆心 O 与 P、A、B 构成两个全等直角三角形 (HL)。",
+      "full_solution": "由切线长定理（Rt△OAP ≌ Rt△OBP），PA = PB。"
+    },
+    {
+      "item_id": "RES_P9_U27_LV5",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "U27"
+      ],
+      "family_id": "FAM_P9_U27_LV5",
+      "variant_root": "V_P9_U27_LV5_53",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "盒里有 2 蓝 1 白共 3 枚等可能弹珠，不放回连抽 2 枚，两枚都是蓝珠的概率是？",
+      "choices": [
+        "1/3（2/3 × 1/2）",
+        "4/9",
+        "1/2"
+      ],
+      "answer_index": 0,
+      "light_hint": "第一枚蓝概率 2/3，抽走后剩 1 蓝 1 白，第二枚蓝概率 1/2。",
+      "full_solution": "(2/3) × (1/2) = 1/3；若放回才是 4/9。"
+    },
+    {
+      "item_id": "RES_P9_U27_LV6",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "U27"
+      ],
+      "family_id": "FAM_P9_U27_LV6",
+      "variant_root": "V_P9_U27_LV6_54",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "同一盒 2 蓝 1 白弹珠，若改为「每次抽完都放回摇匀」再连抽 2 次，两次都抽到蓝珠的概率是？",
+      "choices": [
+        "4/9（2/3 × 2/3）",
+        "1/3",
+        "2/3"
+      ],
+      "answer_index": 0,
+      "light_hint": "放回后两次抽样独立，每次均为 2/3。",
+      "full_solution": "(2/3) × (2/3) = 4/9。"
+    },
+    {
+      "item_id": "RES_P9_U28_LV5",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "U28"
+      ],
+      "family_id": "FAM_P9_U28_LV5",
+      "variant_root": "V_P9_U28_LV5_55",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "T05 换班后 1 人在 0、4 人在 8，凳子放 x (0..8) 时五人总路程是？最远路程最优位与总路程最优位相同吗？",
+      "choices": [
+        "总路程 32 - 3x；不同（总和最优 8，最远最优 4）",
+        "总路程 8；都在 4",
+        "总路程 16；都在 8"
+      ],
+      "answer_index": 0,
+      "light_hint": "0 号走 x，四位 8 号共走 4(8 - x)，合并同类项。",
+      "full_solution": "x + 4(8-x) = 32 - 3x；总和最小在 x=8，最远最小在 x=4。"
+    },
+    {
+      "item_id": "RES_P9_U28_LV6",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "U28"
+      ],
+      "family_id": "FAM_P9_U28_LV6",
+      "variant_root": "V_P9_U28_LV6_56",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "甲班 30 人均分 80，乙班 10 人均分 100，合班后的加权平均分是？",
+      "choices": [
+        "85 分",
+        "90 分",
+        "80 分"
+      ],
+      "answer_index": 0,
+      "light_hint": "先算总分 (30×80 + 10×100) 再除以总人数 40。",
+      "full_solution": "(2400 + 1000) / 40 = 85 分。"
+    },
+    {
+      "item_id": "RES_P9_U29_LV5",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "U29"
+      ],
+      "family_id": "FAM_P9_U29_LV5",
+      "variant_root": "V_P9_U29_LV5_57",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "每次可向前迈 1 格或 2 格，从 0 出发走到第 5 格（空路 1 种、1 格 1 种），共有几种走法？",
+      "choices": [
+        "8 种（递推 1, 1, 2, 3, 5, 8）",
+        "5 种",
+        "10 种"
+      ],
+      "answer_index": 0,
+      "light_hint": "按最后一步是迈 1 格还是迈 2 格分类：f(n) = f(n-1) + f(n-2)。",
+      "full_solution": "f(0)=1, f(1)=1, f(2)=2, f(3)=3, f(4)=5, f(5)=8 种。"
+    },
+    {
+      "item_id": "RES_P9_U29_LV6",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "U29"
+      ],
+      "family_id": "FAM_P9_U29_LV6",
+      "variant_root": "V_P9_U29_LV6_58",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "同上每次迈 1 或 2 格，若第 3 格有水坑禁踩（f(3) = 0），走到第 5 格还剩几种走法？",
+      "choices": [
+        "2 种（必须从 2 跨 2 格到 4 再迈 1 格到 5）",
+        "5 种",
+        "0 种"
+      ],
+      "answer_index": 0,
+      "light_hint": "f(2)=2，f(3)=0，则 f(4)=f(3)+f(2)=2，f(5)=f(4)+f(3)=2。",
+      "full_solution": "第 3 格方案置零后 f(4)=2，f(5)=2 种。"
+    },
+    {
+      "item_id": "RES_P9_U30_LV5",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "U30"
+      ],
+      "family_id": "FAM_P9_U30_LV5",
+      "variant_root": "V_P9_U30_LV5_59",
+      "difficulty_level": "LV5",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "原木道 0..8 之间，0 与 8 两端新开一条长 2 的直达捷径（仅连两端）。若只服务两端居民且凳子放木道上，放 0 号与放原中点 4 号的最远路程各是多少？",
+      "choices": [
+        "放 0 号最远仅 2 格，优于放 4 号的 4 格（反驳原中点必最优）",
+        "放 4 号依然最优",
+        "两端距离仍是 8 格"
+      ],
+      "answer_index": 0,
+      "light_hint": "放 0 号时 0 号走 0、8 号走捷径仅 2 格；放 4 号时两人都得走 4 格。",
+      "full_solution": "捷径改变路网距离，放 0 号最远 2 < 放 4 号最远 4，成功推翻旧中点结论。"
+    },
+    {
+      "item_id": "RES_P9_U30_LV6",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "U30"
+      ],
+      "family_id": "FAM_P9_U30_LV6",
+      "variant_root": "V_P9_U30_LV6_60",
+      "difficulty_level": "LV6",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "在建模复核中，当新路网让旧公式失效时，交出一份能经受别人推翻的可靠方案至少应包含？",
+      "choices": [
+        "失效的具体点对反例、新距离表与明确适用边界",
+        "只把旧答案擦掉重写新数",
+        "隐藏捷径不让别人知道"
+      ],
+      "answer_index": 0,
+      "light_hint": "14E U30 要求给出反例、新距离表与可复验决策边界。",
+      "full_solution": "提供具体反例、新距离表和边界说明，别人才能独立复算与检验。"
+    }
+  ]
+}

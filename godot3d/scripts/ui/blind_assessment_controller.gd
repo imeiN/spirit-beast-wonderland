@@ -11,6 +11,7 @@ const AssessmentBankScript = preload("res://scripts/core/assessment_bank.gd")
 const Learning = preload("res://scripts/core/learning_engine.gd")
 const SfxScript = preload("res://scripts/core/sfx_synth.gd")
 const ReadAloudScript = preload("res://scripts/core/read_aloud_bridge.gd")
+const AdaptiveScript = preload("res://scripts/core/adaptive_selector_engine.gd")
 
 const INK = Color("153c45")
 const SEA = Color("155d60")
@@ -25,6 +26,8 @@ signal item_submitted(cluster_id: String, result: Dictionary)
 var bank: AssessmentBankScript = null
 var book = null
 var active_cluster: String = "MATH_PART_WHOLE"
+var preferred_level: String = ""
+var preferred_behavior: String = ""
 var current_item: Dictionary = {}
 var used_hint_level: String = "none"
 var answered: bool = false
@@ -60,6 +63,7 @@ func _style_box(bg: Color, radius: int = 16, border: Color = Color("ffffff55")) 
 func _btn(caption: String, bg: Color, fg: Color, on_press: Callable, min_sz: Vector2 = Vector2(140, 54), font_sz: int = 18) -> Button:
 	var b := Button.new()
 	b.text = caption
+	b.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(maxf(min_sz.x, 52.0), maxf(min_sz.y, 52.0))
 	b.add_theme_font_override("font", UiFontScript.get_font())
@@ -152,12 +156,14 @@ func _ensure_built():
 	next_btn.visible = false
 	bot.add_child(next_btn)
 
-func open_cluster(book_ref, cluster_id: String):
+func open_cluster(book_ref, cluster_id: String, target_level: String = "", target_behavior: String = ""):
 	_ensure_built()
 	if bank == null:
-		bank = AssessmentBankScript.new()
+		bank = AssessmentBankScript.new(AssessmentBankScript.ALL_AGE_PATHS)
 	book = book_ref
 	active_cluster = cluster_id
+	preferred_level = target_level
+	preferred_behavior = target_behavior
 	visible = true
 	load_next_item()
 
@@ -182,9 +188,9 @@ func load_next_item():
 	header_lbl.text = "隔离盲测 · %s（%s）" % [str(info.get("label", active_cluster)), active_cluster]
 	cluster_state_lbl.text = "当前掌握态：%s · 仅使用未见过 variant_root 的盲测题，绝不扣减离线星级" % st_name
 
-	current_item = bank.pick_next_item(active_cluster, book.profile().learning_ledger, false)
+	current_item = bank.pick_next_item(active_cluster, book.profile().learning_ledger, false, preferred_level, preferred_behavior)
 	if current_item.is_empty():
-		prompt_lbl.text = "本能力簇的 P1 隔离盲测微包（12 份）已全部完成！可在家长页导出 .sbwsave.json 备份证据链。"
+		prompt_lbl.text = "本能力簇的全部隔离盲测微包已覆盖完毕！可在家长页导出 .sbwsave.json 备份证据链。"
 		hint_lbl.text = "所有新变式已覆盖完毕。"
 		light_hint_btn.disabled = true
 		full_sol_btn.disabled = true
@@ -229,6 +235,10 @@ func choose_option(idx: int, now_utc: int = -1) -> Dictionary:
 		return {"ok": false}
 	answered = true
 	var res := bank.submit_response(book, str(current_item.item_id), idx, used_hint_level, false, now_utc)
+	var sig_outcome := "fail"
+	if bool(res.get("correct", false)):
+		sig_outcome = "independent_pass" if used_hint_level != "full_solution" else "hinted_pass"
+	AdaptiveScript.record_attempt_signal(book, active_cluster, sig_outcome, str(current_item.get("family_id", "")))
 	book.save()
 	var full_sol := str(current_item.get("full_solution", ""))
 	if bool(res.get("correct", false)):

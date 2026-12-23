@@ -228,6 +228,29 @@ static func _default_profile(display_name: String = "小探险家", avatar: Stri
 				"valid_outings": 0
 			}
 		},
+		"phase5_academy": {
+			"adaptive_12ce": {
+				"representation": "footprints",
+				"reading_channel": "read_aloud",
+				"input_mode": "tap_twice",
+				"willingness": "try_self",
+				"cluster_levels": {},
+				"cluster_streaks": {},
+				"challenge_declined": [],
+				"junior_verified": {}
+			},
+			"studio_13e": {
+				"tried": {},
+				"use_public_copy": true
+			},
+			"tiered_voyage": {
+				"part1_tier": "standard",
+				"tiered_verified": [],
+				"realms_done": {},
+				"g06_ruler_choice": "",
+				"g06_route_choice": ""
+			}
+		},
 		"learning_ledger": {
 			"clusters": {},
 			"evidence_log": [],
@@ -489,6 +512,10 @@ func _validate_and_normalize_v2(raw: Dictionary) -> Dictionary:
 			for p4k in p.phase4_depth:
 				if src.phase4_depth.has(p4k) and src.phase4_depth[p4k] is Dictionary:
 					p.phase4_depth[p4k].merge(src.phase4_depth[p4k].duplicate(true), true)
+		if src.has("phase5_academy") and src.phase5_academy is Dictionary:
+			for p5k in p.phase5_academy:
+				if src.phase5_academy.has(p5k) and src.phase5_academy[p5k] is Dictionary:
+					p.phase5_academy[p5k].merge(src.phase5_academy[p5k].duplicate(true), true)
 		if src.has("learning_ledger") and src.learning_ledger is Dictionary:
 			p.learning_ledger.merge(src.learning_ledger, true)
 

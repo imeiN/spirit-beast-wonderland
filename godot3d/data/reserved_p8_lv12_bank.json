@@ -1,0 +1,1660 @@
+{
+  "bank_version": 1,
+  "exposure_scope": "blind_reserved",
+  "age_band": "6-9 (LV1-LV2)",
+  "clusters": [
+    "CN_CHAR_STRUCTURE",
+    "CN_EXPRESSION_NARRATIVE",
+    "CN_MULTI_SOURCE",
+    "CN_SENTENCE_LOGIC",
+    "CN_VOCAB_NUANCE",
+    "EN_DAILY_DIALOG",
+    "EN_GRAMMAR_FRAME",
+    "EN_PHONICS_VOCAB",
+    "EN_SHORT_READ",
+    "LOG_CODING_VERIFY",
+    "LOG_COUNTEREXAMPLE",
+    "LOG_DEDUCTION",
+    "MATH_COMBINATORICS",
+    "MATH_FRACTION_RATIO",
+    "MATH_GEOM_SHAPE",
+    "MATH_GRAPH_PATH",
+    "MATH_MEASUREMENT",
+    "MATH_MOD_CYCLE",
+    "MATH_MUL_DIV",
+    "MATH_OPT_LP",
+    "MATH_PARITY_INVARIANT",
+    "MATH_PART_WHOLE",
+    "MATH_PIGEONHOLE_INFO",
+    "MATH_PLACE_VALUE",
+    "MATH_PROB_BAYES",
+    "MATH_SEQUENCE_PATTERN",
+    "SCI_CONTROL_VAR",
+    "SCI_EARTH_ASTRO",
+    "SCI_ECOLOGY_CHAIN",
+    "SCI_MECH_ENERGY"
+  ],
+  "total_items": 60,
+  "items": [
+    {
+      "item_id": "RES_P8_LV1_01",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "N02"
+      ],
+      "family_id": "FAM_P8_MATH_PART_WHOLE_LV1",
+      "variant_root": "V_P8_MATH_PART_WHOLE_LV1_01",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "小鹿摘了 6 朵蓝花，平均插进 2 只小花瓶，每只花瓶有几朵？",
+      "choices": [
+        "2 朵",
+        "3 朵",
+        "4 朵"
+      ],
+      "answer_index": 1,
+      "light_hint": "把 6 分成一样多的两份。",
+      "full_solution": "6 ÷ 2 = 3 朵。"
+    },
+    {
+      "item_id": "RES_P8_LV2_02",
+      "cluster_id": "MATH_PART_WHOLE",
+      "behavior_ids": [
+        "N15"
+      ],
+      "family_id": "FAM_P8_MATH_PART_WHOLE_LV2",
+      "variant_root": "V_P8_MATH_PART_WHOLE_LV2_02",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "甲篮有 9 颗橡果，乙篮比甲篮多 4 颗，两只篮子一共有几颗？",
+      "choices": [
+        "13 颗",
+        "22 颗",
+        "18 颗"
+      ],
+      "answer_index": 1,
+      "light_hint": "先算乙篮有 9 + 4 = 13 颗，再合起来。",
+      "full_solution": "乙篮 13 颗，合计 9 + 13 = 22 颗。"
+    },
+    {
+      "item_id": "RES_P8_LV1_03",
+      "cluster_id": "MATH_MOD_CYCLE",
+      "behavior_ids": [
+        "N09"
+      ],
+      "family_id": "FAM_P8_MATH_MOD_CYCLE_LV1",
+      "variant_root": "V_P8_MATH_MOD_CYCLE_LV1_03",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "串珠按「红、蓝、红、蓝」依次排下去，第 5 颗是什么颜色？",
+      "choices": [
+        "红色",
+        "蓝色",
+        "黄色"
+      ],
+      "answer_index": 0,
+      "light_hint": "每 2 颗一循环，单数位都是红色。",
+      "full_solution": "1红2蓝3红4蓝，第 5 颗是红色。"
+    },
+    {
+      "item_id": "RES_P8_LV2_04",
+      "cluster_id": "MATH_MOD_CYCLE",
+      "behavior_ids": [
+        "N26"
+      ],
+      "family_id": "FAM_P8_MATH_MOD_CYCLE_LV2",
+      "variant_root": "V_P8_MATH_MOD_CYCLE_LV2_04",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "灯串按「黄、绿、蓝」3 盏一组循环点亮，第 10 盏是什么颜色？",
+      "choices": [
+        "黄色",
+        "绿色",
+        "蓝色"
+      ],
+      "answer_index": 0,
+      "light_hint": "10 除以 3 商 3 余 1，看每组第 1 盏。",
+      "full_solution": "10 = 3×3 + 1，第 10 盏与第 1 盏同为黄色。"
+    },
+    {
+      "item_id": "RES_P8_LV1_05",
+      "cluster_id": "MATH_PIGEONHOLE_INFO",
+      "behavior_ids": [
+        "M03"
+      ],
+      "family_id": "FAM_P8_MATH_PIGEONHOLE_INFO_LV1",
+      "variant_root": "V_P8_MATH_PIGEONHOLE_INFO_LV1_05",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "把 3 只小贝壳放进 2 只布袋里，无论怎么放，一定有某只布袋里至少有几只？",
+      "choices": [
+        "至少 1 只",
+        "至少 2 只",
+        "一定 3 只"
+      ],
+      "answer_index": 1,
+      "light_hint": "先每袋放 1 只，剩下的第 3 只总得进其中一袋。",
+      "full_solution": "3 只放 2 袋，必然至少一袋有 2 只。"
+    },
+    {
+      "item_id": "RES_P8_LV2_06",
+      "cluster_id": "MATH_PIGEONHOLE_INFO",
+      "behavior_ids": [
+        "M03"
+      ],
+      "family_id": "FAM_P8_MATH_PIGEONHOLE_INFO_LV2",
+      "variant_root": "V_P8_MATH_PIGEONHOLE_INFO_LV2_06",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "纸盒里有红、蓝两种颜色的纽扣各很多枚，闭眼摸出几枚就能保证一定有 2 枚同色？",
+      "choices": [
+        "2 枚",
+        "3 枚",
+        "4 枚"
+      ],
+      "answer_index": 1,
+      "light_hint": "最巧的前 2 枚一红一蓝，第 3 枚必配对。",
+      "full_solution": "颜色只有 2 种，摸 3 枚必有 2 枚同色。"
+    },
+    {
+      "item_id": "RES_P8_LV1_07",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "N04"
+      ],
+      "family_id": "FAM_P8_MATH_PLACE_VALUE_LV1",
+      "variant_root": "V_P8_MATH_PLACE_VALUE_LV1_07",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "1 个十和 7 个一合起来是多少？",
+      "choices": [
+        "17",
+        "71",
+        "8"
+      ],
+      "answer_index": 0,
+      "light_hint": "十位写 1，个位写 7。",
+      "full_solution": "10 + 7 = 17。"
+    },
+    {
+      "item_id": "RES_P8_LV2_08",
+      "cluster_id": "MATH_PLACE_VALUE",
+      "behavior_ids": [
+        "N21"
+      ],
+      "family_id": "FAM_P8_MATH_PLACE_VALUE_LV2",
+      "variant_root": "V_P8_MATH_PLACE_VALUE_LV2_08",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "用算筹摆出 42 减去 15，个位 2 不够减 5，借 1 个十变成几减 5？",
+      "choices": [
+        "12 减 5 得 7，结果 27",
+        "5 减 2 得 3，结果 33",
+        "10 减 5 得 5，结果 35"
+      ],
+      "answer_index": 0,
+      "light_hint": "退一当十：十位剩 3，个位成 12。",
+      "full_solution": "42 - 15 = (30 - 10) + (12 - 5) = 27。"
+    },
+    {
+      "item_id": "RES_P8_LV1_09",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "N11"
+      ],
+      "family_id": "FAM_P8_MATH_MUL_DIV_LV1",
+      "variant_root": "V_P8_MATH_MUL_DIV_LV1_09",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "每条小船坐 3 只小鸭，4 条小船一共坐几只小鸭？",
+      "choices": [
+        "7 只",
+        "12 只",
+        "15 只"
+      ],
+      "answer_index": 1,
+      "light_hint": "4 个 3 相加就是 3 × 4。",
+      "full_solution": "3 × 4 = 12 只。"
+    },
+    {
+      "item_id": "RES_P8_LV2_10",
+      "cluster_id": "MATH_MUL_DIV",
+      "behavior_ids": [
+        "N29"
+      ],
+      "family_id": "FAM_P8_MATH_MUL_DIV_LV2",
+      "variant_root": "V_P8_MATH_MUL_DIV_LV2_10",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "17 块饼干按每袋 5 块装袋，最多装满几袋，还剩几块？",
+      "choices": [
+        "装满 2 袋剩 7 块",
+        "装满 3 袋剩 2 块",
+        "装满 4 袋剩 3 块"
+      ],
+      "answer_index": 1,
+      "light_hint": "余数必须比每袋 5 块小。",
+      "full_solution": "17 = 5×3 + 2，最多装满 3 袋剩 2 块。"
+    },
+    {
+      "item_id": "RES_P8_LV1_11",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "N17"
+      ],
+      "family_id": "FAM_P8_MATH_FRACTION_RATIO_LV1",
+      "variant_root": "V_P8_MATH_FRACTION_RATIO_LV1_11",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "把一块圆形葱油饼平均切成 4 份，拿走其中 1 份，拿走了整张饼的几分之几？",
+      "choices": [
+        "1/2",
+        "1/3",
+        "1/4"
+      ],
+      "answer_index": 2,
+      "light_hint": "平均分成 4 份取 1 份就是四分之一。",
+      "full_solution": "4 份里的 1 份写作 1/4。"
+    },
+    {
+      "item_id": "RES_P8_LV2_12",
+      "cluster_id": "MATH_FRACTION_RATIO",
+      "behavior_ids": [
+        "N30"
+      ],
+      "family_id": "FAM_P8_MATH_FRACTION_RATIO_LV2",
+      "variant_root": "V_P8_MATH_FRACTION_RATIO_LV2_12",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "一盒彩笔有 12 支，小羊用了其中的 1/3，她用了几支彩笔？",
+      "choices": [
+        "3 支",
+        "4 支",
+        "6 支"
+      ],
+      "answer_index": 1,
+      "light_hint": "把 12 支平均分成 3 份，取 1 份。",
+      "full_solution": "12 ÷ 3 = 4 支。"
+    },
+    {
+      "item_id": "RES_P8_LV1_13",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "N06"
+      ],
+      "family_id": "FAM_P8_MATH_MEASUREMENT_LV1",
+      "variant_root": "V_P8_MATH_MEASUREMENT_LV1_13",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "铅笔左端对齐直尺的 0 刻度，右端指在 9 厘米处，铅笔长多少？",
+      "choices": [
+        "8 厘米",
+        "9 厘米",
+        "10 厘米"
+      ],
+      "answer_index": 1,
+      "light_hint": "从 0 开始直接读右端刻度。",
+      "full_solution": "9 - 0 = 9 厘米。"
+    },
+    {
+      "item_id": "RES_P8_LV2_14",
+      "cluster_id": "MATH_MEASUREMENT",
+      "behavior_ids": [
+        "N25"
+      ],
+      "family_id": "FAM_P8_MATH_MEASUREMENT_LV2",
+      "variant_root": "V_P8_MATH_MEASUREMENT_LV2_14",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "断尺从 3 厘米开始量一条木条，右端指在 11 厘米，这条木条实际多长？",
+      "choices": [
+        "11 厘米",
+        "8 厘米",
+        "14 厘米"
+      ],
+      "answer_index": 1,
+      "light_hint": "用终点刻度减去起点刻度。",
+      "full_solution": "11 - 3 = 8 厘米。"
+    },
+    {
+      "item_id": "RES_P8_LV1_15",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "N05"
+      ],
+      "family_id": "FAM_P8_MATH_GEOM_SHAPE_LV1",
+      "variant_root": "V_P8_MATH_GEOM_SHAPE_LV1_15",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "用 2 个完全一样的小正方形并排拼在一起，拼成的新图形是什么？",
+      "choices": [
+        "长方形",
+        "三角形",
+        "圆形"
+      ],
+      "answer_index": 0,
+      "light_hint": "两块并排后长变 2 倍、宽不变。",
+      "full_solution": "2 个相同正方形拼成长方形。"
+    },
+    {
+      "item_id": "RES_P8_LV2_16",
+      "cluster_id": "MATH_GEOM_SHAPE",
+      "behavior_ids": [
+        "N27"
+      ],
+      "family_id": "FAM_P8_MATH_GEOM_SHAPE_LV2",
+      "variant_root": "V_P8_MATH_GEOM_SHAPE_LV2_16",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "把一张正方形折纸沿对角线对折一次再展开，折痕把正方形分成两个什么图形？",
+      "choices": [
+        "两个长方形",
+        "两个一样大的直角三角形",
+        "两个梯形"
+      ],
+      "answer_index": 1,
+      "light_hint": "正方形四个角都是直角，对角线一分为二。",
+      "full_solution": "沿对角线分成两个全等的等腰直角三角形。"
+    },
+    {
+      "item_id": "RES_P8_LV1_17",
+      "cluster_id": "MATH_PARITY_INVARIANT",
+      "behavior_ids": [
+        "N08"
+      ],
+      "family_id": "FAM_P8_MATH_PARITY_INVARIANT_LV1",
+      "variant_root": "V_P8_MATH_PARITY_INVARIANT_LV1_17",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "桌上有 7 颗豆子，每次只能两颗两颗配对拿走，最后会剩下几颗？",
+      "choices": [
+        "0 颗",
+        "1 颗",
+        "2 颗"
+      ],
+      "answer_index": 1,
+      "light_hint": "7 是单数，两两配对总会落单 1 颗。",
+      "full_solution": "7 = 2×3 + 1，剩 1 颗。"
+    },
+    {
+      "item_id": "RES_P8_LV2_18",
+      "cluster_id": "MATH_PARITY_INVARIANT",
+      "behavior_ids": [
+        "M09"
+      ],
+      "family_id": "FAM_P8_MATH_PARITY_INVARIANT_LV2",
+      "variant_root": "V_P8_MATH_PARITY_INVARIANT_LV2_18",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "一盏台灯原本关着，小猫按了 5 下开关，现在台灯是开着还是关着？",
+      "choices": [
+        "开着",
+        "关着",
+        "不确定"
+      ],
+      "answer_index": 0,
+      "light_hint": "按 1 下开、2 下关，单数下都与初始相反。",
+      "full_solution": "按奇数 5 次后状态翻转，现在开着。"
+    },
+    {
+      "item_id": "RES_P8_LV1_19",
+      "cluster_id": "MATH_GRAPH_PATH",
+      "behavior_ids": [
+        "N07"
+      ],
+      "family_id": "FAM_P8_MATH_GRAPH_PATH_LV1",
+      "variant_root": "V_P8_MATH_GRAPH_PATH_LV1_19",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "树屋到花谷有 2 条小路，花谷到星湖有 2 条小路，从树屋经花谷去星湖有几种走法？",
+      "choices": [
+        "2 种",
+        "4 种",
+        "6 种"
+      ],
+      "answer_index": 1,
+      "light_hint": "前半段每种选法都能配后半段 2 种。",
+      "full_solution": "2 × 2 = 4 种走法。"
+    },
+    {
+      "item_id": "RES_P8_LV2_20",
+      "cluster_id": "MATH_GRAPH_PATH",
+      "behavior_ids": [
+        "M12"
+      ],
+      "family_id": "FAM_P8_MATH_GRAPH_PATH_LV2",
+      "variant_root": "V_P8_MATH_GRAPH_PATH_LV2_20",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "三座岛连成一个三角形，每座岛连出 2 座桥，从任意岛出发能不重复走遍三座桥回到起点吗？",
+      "choices": [
+        "能，沿三角形绕一圈刚好回到起点",
+        "不能，一定会剩一座桥",
+        "必须跳过一座岛"
+      ],
+      "answer_index": 0,
+      "light_hint": "每座岛连出的桥数都是偶数 2。",
+      "full_solution": "三点度均为 2（偶点），存在闭合一笔画。"
+    },
+    {
+      "item_id": "RES_P8_LV1_21",
+      "cluster_id": "MATH_COMBINATORICS",
+      "behavior_ids": [
+        "N10"
+      ],
+      "family_id": "FAM_P8_MATH_COMBINATORICS_LV1",
+      "variant_root": "V_P8_MATH_COMBINATORICS_LV1_21",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "用卡片「1」和「2」摆两位数（每张用一次），一共能摆出几个不同的两位数？",
+      "choices": [
+        "1 个",
+        "2 个",
+        "4 个"
+      ],
+      "answer_index": 1,
+      "light_hint": "把 1 放十位或把 2 放十位。",
+      "full_solution": "可摆出 12 和 21，共 2 个。"
+    },
+    {
+      "item_id": "RES_P8_LV2_22",
+      "cluster_id": "MATH_COMBINATORICS",
+      "behavior_ids": [
+        "N28"
+      ],
+      "family_id": "FAM_P8_MATH_COMBINATORICS_LV2",
+      "variant_root": "V_P8_MATH_COMBINATORICS_LV2_22",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "早餐有 2 种面包和 3 种果汁，各选 1 样搭配，共有几种不同搭配？",
+      "choices": [
+        "5 种",
+        "6 种",
+        "8 种"
+      ],
+      "answer_index": 1,
+      "light_hint": "每种面包都能配 3 种果汁。",
+      "full_solution": "2 × 3 = 6 种搭配。"
+    },
+    {
+      "item_id": "RES_P8_LV1_23",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "N13"
+      ],
+      "family_id": "FAM_P8_MATH_PROB_BAYES_LV1",
+      "variant_root": "V_P8_MATH_PROB_BAYES_LV1_23",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "布袋里装了 5 颗白弹珠，1 颗黑弹珠也没有，闭眼摸出 1 颗，可能是黑弹珠吗？",
+      "choices": [
+        "可能",
+        "不可能",
+        "一定"
+      ],
+      "answer_index": 1,
+      "light_hint": "袋子里根本没有黑弹珠。",
+      "full_solution": "袋内全为白弹珠，摸出黑弹珠是不可能事件。"
+    },
+    {
+      "item_id": "RES_P8_LV2_24",
+      "cluster_id": "MATH_PROB_BAYES",
+      "behavior_ids": [
+        "M14"
+      ],
+      "family_id": "FAM_P8_MATH_PROB_BAYES_LV2",
+      "variant_root": "V_P8_MATH_PROB_BAYES_LV2_24",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "袋里有 4 颗红球和 1 颗蓝球，闭眼随手摸 1 颗，哪种颜色更有可能摸到？",
+      "choices": [
+        "红球可能性更大",
+        "蓝球可能性更大",
+        "一定摸不到蓝球"
+      ],
+      "answer_index": 0,
+      "light_hint": "比较两种颜色球的数量多少。",
+      "full_solution": "红球 4 颗多于蓝球 1 颗，摸到红球可能性更大，但蓝球仍有可能摸到。"
+    },
+    {
+      "item_id": "RES_P8_LV1_25",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "N16"
+      ],
+      "family_id": "FAM_P8_MATH_OPT_LP_LV1",
+      "variant_root": "V_P8_MATH_OPT_LP_LV1_25",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "一只小推车最多装 5 格货，已有 3 格木头，最多还能再放几格草捆？",
+      "choices": [
+        "1 格",
+        "2 格",
+        "3 格"
+      ],
+      "answer_index": 1,
+      "light_hint": "5 格容量减掉已占的 3 格。",
+      "full_solution": "5 - 3 = 2 格。"
+    },
+    {
+      "item_id": "RES_P8_LV2_26",
+      "cluster_id": "MATH_OPT_LP",
+      "behavior_ids": [
+        "M18"
+      ],
+      "family_id": "FAM_P8_MATH_OPT_LP_LV2",
+      "variant_root": "V_P8_MATH_OPT_LP_LV2_26",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "手推车每趟最多运 4 箱果子，现有 10 箱果子要全部运完，最少需要运几趟？",
+      "choices": [
+        "2 趟",
+        "3 趟",
+        "4 趟"
+      ],
+      "answer_index": 1,
+      "light_hint": "2 趟最多运 8 箱，剩下的 2 箱还要再跑 1 趟。",
+      "full_solution": "10 = 4×2 + 2，至少需要 3 趟。"
+    },
+    {
+      "item_id": "RES_P8_LV1_27",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "N03"
+      ],
+      "family_id": "FAM_P8_MATH_SEQUENCE_PATTERN_LV1",
+      "variant_root": "V_P8_MATH_SEQUENCE_PATTERN_LV1_27",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "按规律填数：2、4、6、8、（  ）。",
+      "choices": [
+        "9",
+        "10",
+        "12"
+      ],
+      "answer_index": 1,
+      "light_hint": "每次都比前一个数多 2。",
+      "full_solution": "8 + 2 = 10。"
+    },
+    {
+      "item_id": "RES_P8_LV2_28",
+      "cluster_id": "MATH_SEQUENCE_PATTERN",
+      "behavior_ids": [
+        "N23"
+      ],
+      "family_id": "FAM_P8_MATH_SEQUENCE_PATTERN_LV2",
+      "variant_root": "V_P8_MATH_SEQUENCE_PATTERN_LV2_28",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "按规律找下一个数：1、2、4、7、11、（  ）。",
+      "choices": [
+        "14",
+        "15",
+        "16"
+      ],
+      "answer_index": 2,
+      "light_hint": "看相邻两数的差：+1、+2、+3、+4……",
+      "full_solution": "差依次增加 1，下一步 +5，11 + 5 = 16。"
+    },
+    {
+      "item_id": "RES_P8_LV1_29",
+      "cluster_id": "CN_CHAR_STRUCTURE",
+      "behavior_ids": [
+        "R01"
+      ],
+      "family_id": "FAM_P8_CN_CHAR_STRUCTURE_LV1",
+      "variant_root": "V_P8_CN_CHAR_STRUCTURE_LV1_29",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "汉字「休」左边是单人旁「亻」，右边是「木」，古人造这个字想表达什么画面？",
+      "choices": [
+        "人靠在树旁休息",
+        "用木头造桥",
+        "砍倒一棵树"
+      ],
+      "answer_index": 0,
+      "light_hint": "把「人」和「树木」两个部件合起来想画面。",
+      "full_solution": "人倚木而息，「休」本义为靠树休息。"
+    },
+    {
+      "item_id": "RES_P8_LV2_30",
+      "cluster_id": "CN_CHAR_STRUCTURE",
+      "behavior_ids": [
+        "R03"
+      ],
+      "family_id": "FAM_P8_CN_CHAR_STRUCTURE_LV2",
+      "variant_root": "V_P8_CN_CHAR_STRUCTURE_LV2_30",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "「晴、清、请、情」都带「青」字旁，决定它们字义类别的是哪一部分？",
+      "choices": [
+        "右边的「青」",
+        "左边的偏旁（日/氵/讠/忄）",
+        "笔画总数"
+      ],
+      "answer_index": 1,
+      "light_hint": "形声字里形旁表义、声旁多表音。",
+      "full_solution": "日表天气、氵表水、讠表说话、忄表心情，左偏旁表义。"
+    },
+    {
+      "item_id": "RES_P8_LV1_31",
+      "cluster_id": "CN_VOCAB_NUANCE",
+      "behavior_ids": [
+        "R02"
+      ],
+      "family_id": "FAM_P8_CN_VOCAB_NUANCE_LV1",
+      "variant_root": "V_P8_CN_VOCAB_NUANCE_LV1_31",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "下面哪一个量词搭配最恰当：「一（  ）纸船」？",
+      "choices": [
+        "一棵纸船",
+        "一艘纸船",
+        "一匹纸船"
+      ],
+      "answer_index": 1,
+      "light_hint": "船只常用「只」「条」「艘」。",
+      "full_solution": "「一艘纸船」搭配最恰当。"
+    },
+    {
+      "item_id": "RES_P8_LV2_32",
+      "cluster_id": "CN_VOCAB_NUANCE",
+      "behavior_ids": [
+        "R05"
+      ],
+      "family_id": "FAM_P8_CN_VOCAB_NUANCE_LV2",
+      "variant_root": "V_P8_CN_VOCAB_NUANCE_LV2_32",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "「风轻轻地吹过」和「风呼呼地刮过」，哪一句更适合形容温和的春日微风？",
+      "choices": [
+        "风轻轻地吹过",
+        "风呼呼地刮过",
+        "两句完全一样"
+      ],
+      "answer_index": 0,
+      "light_hint": "体会「轻轻地吹」和「呼呼地刮」的力度差别。",
+      "full_solution": "「轻轻地吹过」表现轻柔温和。"
+    },
+    {
+      "item_id": "RES_P8_LV1_33",
+      "cluster_id": "CN_SENTENCE_LOGIC",
+      "behavior_ids": [
+        "R04"
+      ],
+      "family_id": "FAM_P8_CN_SENTENCE_LOGIC_LV1",
+      "variant_root": "V_P8_CN_SENTENCE_LOGIC_LV1_33",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "把词语排成通顺的一句话：① 河狸 ② 在桥头 ③ 量木板。",
+      "choices": [
+        "②①③",
+        "①②③",
+        "③①②"
+      ],
+      "answer_index": 1,
+      "light_hint": "先说谁，再说在哪儿，最后说做什么。",
+      "full_solution": "河狸在桥头量木板（①②③）。"
+    },
+    {
+      "item_id": "RES_P8_LV2_34",
+      "cluster_id": "CN_SENTENCE_LOGIC",
+      "behavior_ids": [
+        "R06"
+      ],
+      "family_id": "FAM_P8_CN_SENTENCE_LOGIC_LV2",
+      "variant_root": "V_P8_CN_SENTENCE_LOGIC_LV2_34",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "「（  ）外面下起大雨，（  ）我们把长桌搬进屋檐下。」填哪组关联词最合适？",
+      "choices": [
+        "因为……所以……",
+        "虽然……但是……",
+        "如果……就……"
+      ],
+      "answer_index": 0,
+      "light_hint": "前面是原因，后面是因此采取的做法。",
+      "full_solution": "下雨是搬桌的原因，用「因为……所以……」。"
+    },
+    {
+      "item_id": "RES_P8_LV1_35",
+      "cluster_id": "CN_MULTI_SOURCE",
+      "behavior_ids": [
+        "R07"
+      ],
+      "family_id": "FAM_P8_CN_MULTI_SOURCE_LV1",
+      "variant_root": "V_P8_CN_MULTI_SOURCE_LV1_35",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "便条上写着：「下午三点，在树屋门口等小羊。」下面哪件事便条里没有写？",
+      "choices": [
+        "见面时间",
+        "见面地点",
+        "带什么工具"
+      ],
+      "answer_index": 2,
+      "light_hint": "逐字对照便条里的三要素。",
+      "full_solution": "便条写了时间(三点)和地点(树屋门口)，没写带什么工具。"
+    },
+    {
+      "item_id": "RES_P8_LV2_36",
+      "cluster_id": "CN_MULTI_SOURCE",
+      "behavior_ids": [
+        "R08"
+      ],
+      "family_id": "FAM_P8_CN_MULTI_SOURCE_LV2",
+      "variant_root": "V_P8_CN_MULTI_SOURCE_LV2_36",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "小鹿说「门外有泥脚印」，河狸说「刚才我推车路过门外」。把两句话合起来看，哪句表述最稳妥？",
+      "choices": [
+        "泥脚印可能是河狸推车时留下的，还需核对鞋印",
+        "一定是三个人一起来过",
+        "河狸故意踩脏了地板"
+      ],
+      "answer_index": 0,
+      "light_hint": "区分直接观察到的事实与未证实的猜测。",
+      "full_solution": "结合两源信息只能提出可能线索，不能直接断言人数或动机。"
+    },
+    {
+      "item_id": "RES_P8_LV1_37",
+      "cluster_id": "CN_EXPRESSION_NARRATIVE",
+      "behavior_ids": [
+        "R07"
+      ],
+      "family_id": "FAM_P8_CN_EXPRESSION_NARRATIVE_LV1",
+      "variant_root": "V_P8_CN_EXPRESSION_NARRATIVE_LV1_37",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "想请陌生小伙伴帮你把蓝布袋挂到门边，下面哪句话最清楚？",
+      "choices": [
+        "把它挂那儿",
+        "请把蓝布袋挂在树屋门边的钩子上",
+        "挂起来就行"
+      ],
+      "answer_index": 1,
+      "light_hint": "把物件名称和具体位置都说清楚。",
+      "full_solution": "明确说出「蓝布袋」和「树屋门边的钩子」才无歧义。"
+    },
+    {
+      "item_id": "RES_P8_LV2_38",
+      "cluster_id": "CN_EXPRESSION_NARRATIVE",
+      "behavior_ids": [
+        "R10"
+      ],
+      "family_id": "FAM_P8_CN_EXPRESSION_NARRATIVE_LV2",
+      "variant_root": "V_P8_CN_EXPRESSION_NARRATIVE_LV2_38",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "向没去过现场的伙伴转述实验步骤，下面哪种讲法更容易听懂？",
+      "choices": [
+        "按「先放木块、再吹风、最后量落点」的顺序说",
+        "想到哪步说哪步，不用管先后",
+        "只报最后结果，不说怎么做的"
+      ],
+      "answer_index": 0,
+      "light_hint": "使用先后顺序词可以让听者复现步骤。",
+      "full_solution": "按时间先后清楚交代每一步动作最便于复现。"
+    },
+    {
+      "item_id": "RES_P8_LV1_39",
+      "cluster_id": "EN_PHONICS_VOCAB",
+      "behavior_ids": [
+        "V01"
+      ],
+      "family_id": "FAM_P8_EN_PHONICS_VOCAB_LV1",
+      "variant_root": "V_P8_EN_PHONICS_VOCAB_LV1_39",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "下面哪个英文单词表示「树叶」？",
+      "choices": [
+        "leaf",
+        "boat",
+        "lamp"
+      ],
+      "answer_index": 0,
+      "light_hint": "想想树叶对应的词：l-e-a-f。",
+      "full_solution": "leaf 是树叶，boat 是小船，lamp 是灯。"
+    },
+    {
+      "item_id": "RES_P8_LV2_40",
+      "cluster_id": "EN_PHONICS_VOCAB",
+      "behavior_ids": [
+        "V03"
+      ],
+      "family_id": "FAM_P8_EN_PHONICS_VOCAB_LV2",
+      "variant_root": "V_P8_EN_PHONICS_VOCAB_LV2_40",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "单词 cat、hat、mat 末尾都发相同的 /æt/ 音，下面哪个词也属于这一组韵脚？",
+      "choices": [
+        "bat",
+        "dog",
+        "sun"
+      ],
+      "answer_index": 0,
+      "light_hint": "看结尾字母是否为 -at。",
+      "full_solution": "bat 与 cat/hat/mat 同押 -at 韵。"
+    },
+    {
+      "item_id": "RES_P8_LV1_41",
+      "cluster_id": "EN_DAILY_DIALOG",
+      "behavior_ids": [
+        "V02"
+      ],
+      "family_id": "FAM_P8_EN_DAILY_DIALOG_LV1",
+      "variant_root": "V_P8_EN_DAILY_DIALOG_LV1_41",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "早上在桥头遇见小鹿，下面哪句英文问候最合适？",
+      "choices": [
+        "Good morning!",
+        "Good night!",
+        "See you tomorrow!"
+      ],
+      "answer_index": 0,
+      "light_hint": "早上打招呼用 morning。",
+      "full_solution": "Good morning! 用于早上问候。"
+    },
+    {
+      "item_id": "RES_P8_LV2_42",
+      "cluster_id": "EN_DAILY_DIALOG",
+      "behavior_ids": [
+        "V05"
+      ],
+      "family_id": "FAM_P8_EN_DAILY_DIALOG_LV2",
+      "variant_root": "V_P8_EN_DAILY_DIALOG_LV2_42",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "朋友问你 “May I borrow your ruler?”，如果你同意借给他，怎么回答最礼貌？",
+      "choices": [
+        "Sure, here you are.",
+        "Goodbye!",
+        "It is blue."
+      ],
+      "answer_index": 0,
+      "light_hint": "同意借出并递给对方常用 Sure, here you are。",
+      "full_solution": "Sure, here you are. 表示「当然可以，给你」。"
+    },
+    {
+      "item_id": "RES_P8_LV1_43",
+      "cluster_id": "EN_GRAMMAR_FRAME",
+      "behavior_ids": [
+        "V04"
+      ],
+      "family_id": "FAM_P8_EN_GRAMMAR_FRAME_LV1",
+      "variant_root": "V_P8_EN_GRAMMAR_FRAME_LV1_43",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "补全句子：There are three ____ on the desk.（三支铅笔）",
+      "choices": [
+        "pencil",
+        "pencils",
+        "a pencil"
+      ],
+      "answer_index": 1,
+      "light_hint": "数量大于 1 时可数名词要加 -s。",
+      "full_solution": "three 后接复数 pencils。"
+    },
+    {
+      "item_id": "RES_P8_LV2_44",
+      "cluster_id": "EN_GRAMMAR_FRAME",
+      "behavior_ids": [
+        "V06"
+      ],
+      "family_id": "FAM_P8_EN_GRAMMAR_FRAME_LV2",
+      "variant_root": "V_P8_EN_GRAMMAR_FRAME_LV2_44",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "补全句子：Yesterday I ____ a paper boat by the river.（昨天我折了一艘纸船）",
+      "choices": [
+        "make",
+        "made",
+        "making"
+      ],
+      "answer_index": 1,
+      "light_hint": "Yesterday 表示昨天，动词要用过去式。",
+      "full_solution": "make 的过去式是 made。"
+    },
+    {
+      "item_id": "RES_P8_LV1_45",
+      "cluster_id": "EN_SHORT_READ",
+      "behavior_ids": [
+        "V07"
+      ],
+      "family_id": "FAM_P8_EN_SHORT_READ_LV1",
+      "variant_root": "V_P8_EN_SHORT_READ_LV1_45",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "读便笺：“Put the red cup on the box.” 应该把红杯子放在哪里？",
+      "choices": [
+        "盒子里 (in)",
+        "盒子上 (on)",
+        "盒子下 (under)"
+      ],
+      "answer_index": 1,
+      "light_hint": "注意介词 on 的意思。",
+      "full_solution": "on the box 表示放在盒子上面。"
+    },
+    {
+      "item_id": "RES_P8_LV2_46",
+      "cluster_id": "EN_SHORT_READ",
+      "behavior_ids": [
+        "V08"
+      ],
+      "family_id": "FAM_P8_EN_SHORT_READ_LV2",
+      "variant_root": "V_P8_EN_SHORT_READ_LV2_46",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "读两句：“The bell is loud. The wind is soft.” 哪一个声音更大？",
+      "choices": [
+        "铃铛 (The bell)",
+        "微风 (The wind)",
+        "一样大"
+      ],
+      "answer_index": 0,
+      "light_hint": "loud 是响亮的，soft 是轻柔的。",
+      "full_solution": "bell is loud，所以铃铛声音更大。"
+    },
+    {
+      "item_id": "RES_P8_LV1_47",
+      "cluster_id": "SCI_CONTROL_VAR",
+      "behavior_ids": [
+        "S01"
+      ],
+      "family_id": "FAM_P8_SCI_CONTROL_VAR_LV1",
+      "variant_root": "V_P8_SCI_CONTROL_VAR_LV1_47",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "观察一只空碗时，下面哪句话是「亲眼看到的观察」，而不是猜测？",
+      "choices": [
+        "碗里现在没有水",
+        "昨天一定忘了浇水",
+        "小鹿把水倒掉了"
+      ],
+      "answer_index": 0,
+      "light_hint": "只说眼睛直接看到的现象，不猜原因。",
+      "full_solution": "「碗里现在没有水」是直接观察事实。"
+    },
+    {
+      "item_id": "RES_P8_LV2_48",
+      "cluster_id": "SCI_CONTROL_VAR",
+      "behavior_ids": [
+        "S03"
+      ],
+      "family_id": "FAM_P8_SCI_CONTROL_VAR_LV2",
+      "variant_root": "V_P8_SCI_CONTROL_VAR_LV2_48",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "想比较大纸船和小纸船哪个载重更多，下面哪项条件必须保持一样？",
+      "choices": [
+        "放进船里的弹珠规格和同一盆静水",
+        "把大船放进大风里、小船放进屋里",
+        "大船用木头、小船用纸"
+      ],
+      "answer_index": 0,
+      "light_hint": "单变量对比时，除船的大小外其余条件应尽量一致。",
+      "full_solution": "保持弹珠规格与水面相同才能公平比较船大小的影响。"
+    },
+    {
+      "item_id": "RES_P8_LV1_49",
+      "cluster_id": "SCI_ECOLOGY_CHAIN",
+      "behavior_ids": [
+        "S02"
+      ],
+      "family_id": "FAM_P8_SCI_ECOLOGY_CHAIN_LV1",
+      "variant_root": "V_P8_SCI_ECOLOGY_CHAIN_LV1_49",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "绿叶植物自己制造养分最需要下面哪组自然条件？",
+      "choices": [
+        "阳光和水",
+        "石头和铁钉",
+        "完全黑暗"
+      ],
+      "answer_index": 0,
+      "light_hint": "植物靠光照和水分生长。",
+      "full_solution": "阳光、水和空气是植物生长必需条件。"
+    },
+    {
+      "item_id": "RES_P8_LV2_50",
+      "cluster_id": "SCI_ECOLOGY_CHAIN",
+      "behavior_ids": [
+        "S05"
+      ],
+      "family_id": "FAM_P8_SCI_ECOLOGY_CHAIN_LV2",
+      "variant_root": "V_P8_SCI_ECOLOGY_CHAIN_LV2_50",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "在「水草 → 小鱼 → 水鸟」这条食物链里，箭头方向表示什么？",
+      "choices": [
+        "能量和食物从被吃者流向吃它的生物",
+        "水鸟把水草种进土里",
+        "小鱼比水鸟体型更大"
+      ],
+      "answer_index": 0,
+      "light_hint": "谁被谁吃，箭头就指向吃它的一方。",
+      "full_solution": "箭头指向捕食者，表示物质与能量传递方向。"
+    },
+    {
+      "item_id": "RES_P8_LV1_51",
+      "cluster_id": "SCI_EARTH_ASTRO",
+      "behavior_ids": [
+        "S04"
+      ],
+      "family_id": "FAM_P8_SCI_EARTH_ASTRO_LV1",
+      "variant_root": "V_P8_SCI_EARTH_ASTRO_LV1_51",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "正午阳光从高处照下时，和清晨斜照相比，同一根木桩的影子通常会怎样？",
+      "choices": [
+        "更短",
+        "更长",
+        "完全一样长"
+      ],
+      "answer_index": 0,
+      "light_hint": "太阳高度角越高，影子越短。",
+      "full_solution": "正午太阳高，木桩影子比清晨短。"
+    },
+    {
+      "item_id": "RES_P8_LV2_52",
+      "cluster_id": "SCI_EARTH_ASTRO",
+      "behavior_ids": [
+        "S06"
+      ],
+      "family_id": "FAM_P8_SCI_EARTH_ASTRO_LV2",
+      "variant_root": "V_P8_SCI_EARTH_ASTRO_LV2_52",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "晒在屋檐下的湿纸船慢慢变干了，纸上的水分主要去哪儿了？",
+      "choices": [
+        "蒸发变成看不见的水蒸气进入空气",
+        "凭空消失不再存在",
+        "变成了木头"
+      ],
+      "answer_index": 0,
+      "light_hint": "液态水受热通风后会蒸发成气态。",
+      "full_solution": "水蒸发进入空气，不是凭空消失。"
+    },
+    {
+      "item_id": "RES_P8_LV1_53",
+      "cluster_id": "SCI_MECH_ENERGY",
+      "behavior_ids": [
+        "S02"
+      ],
+      "family_id": "FAM_P8_SCI_MECH_ENERGY_LV1",
+      "variant_root": "V_P8_SCI_MECH_ENERGY_LV1_53",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "把沉重木箱装上四个圆轮子后再推，比直接贴地拖更省力，主要是因为？",
+      "choices": [
+        "滚动比直接贴地滑动摩擦小得多",
+        "木箱变轻了一半",
+        "轮子自己会发光"
+      ],
+      "answer_index": 0,
+      "light_hint": "滚动摩擦远小于滑动摩擦。",
+      "full_solution": "轮子把滑动摩擦变成滚动摩擦，因此更省力。"
+    },
+    {
+      "item_id": "RES_P8_LV2_54",
+      "cluster_id": "SCI_MECH_ENERGY",
+      "behavior_ids": [
+        "S05"
+      ],
+      "family_id": "FAM_P8_SCI_MECH_ENERGY_LV2",
+      "variant_root": "V_P8_SCI_MECH_ENERGY_LV2_54",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "跷跷板两端坐着体重相同的小狐狸和小羊，想让跷跷板尽量保持水平平衡，两人应坐在？",
+      "choices": [
+        "离中间支点一样远的位置",
+        "一个紧贴支点，一个坐最外端",
+        "都坐到同一边"
+      ],
+      "answer_index": 0,
+      "light_hint": "等重物体需等力臂才能平衡。",
+      "full_solution": "质量相等时，距支点距离相等力矩才平衡。"
+    },
+    {
+      "item_id": "RES_P8_LV1_55",
+      "cluster_id": "LOG_DEDUCTION",
+      "behavior_ids": [
+        "L01"
+      ],
+      "family_id": "FAM_P8_LOG_DEDUCTION_LV1",
+      "variant_root": "V_P8_LOG_DEDUCTION_LV1_55",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "有红盒、蓝盒两只盒子，贴着「钥匙不在红盒里」。如果这句话是真的，钥匙在哪？",
+      "choices": [
+        "蓝盒里",
+        "红盒里",
+        "两个盒里都有"
+      ],
+      "answer_index": 0,
+      "light_hint": "排除红盒后只剩蓝盒。",
+      "full_solution": "不在红盒，只能在蓝盒。"
+    },
+    {
+      "item_id": "RES_P8_LV2_56",
+      "cluster_id": "LOG_DEDUCTION",
+      "behavior_ids": [
+        "L03"
+      ],
+      "family_id": "FAM_P8_LOG_DEDUCTION_LV2",
+      "variant_root": "V_P8_LOG_DEDUCTION_LV2_56",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "小鹿、小羊、河狸排一排。小鹿不在最前面，河狸在最后面，谁排在最前面？",
+      "choices": [
+        "小羊",
+        "小鹿",
+        "河狸"
+      ],
+      "answer_index": 0,
+      "light_hint": "最前面既不是河狸也不是小鹿，只剩小羊。",
+      "full_solution": "排除河狸与小鹿，小羊排第一。"
+    },
+    {
+      "item_id": "RES_P8_LV1_57",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "L02"
+      ],
+      "family_id": "FAM_P8_LOG_COUNTEREXAMPLE_LV1",
+      "variant_root": "V_P8_LOG_COUNTEREXAMPLE_LV1_57",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "有人说「所有会飞的动物都有羽毛」。下面哪一个例子可以反驳这句话？",
+      "choices": [
+        "蝴蝶（或蝙蝠）会飞但没有羽毛",
+        "麻雀有羽毛也会飞",
+        "小鱼没有羽毛也不会飞"
+      ],
+      "answer_index": 0,
+      "light_hint": "反驳「所有 A 都是 B」只需找一个「是 A 但不是 B」的例子。",
+      "full_solution": "蝴蝶/蝙蝠会飞却无羽毛，构成有效反例。"
+    },
+    {
+      "item_id": "RES_P8_LV2_58",
+      "cluster_id": "LOG_COUNTEREXAMPLE",
+      "behavior_ids": [
+        "L04"
+      ],
+      "family_id": "FAM_P8_LOG_COUNTEREXAMPLE_LV2",
+      "variant_root": "V_P8_LOG_COUNTEREXAMPLE_LV2_58",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "有人说「两个数相加，和一定比其中较大的数更大」。用哪组数能直接举出反例？",
+      "choices": [
+        "5 + 0 = 5（和等于 5，没有更大）",
+        "3 + 4 = 7",
+        "2 + 8 = 10"
+      ],
+      "answer_index": 0,
+      "light_hint": "试试加上 0 会发生什么。",
+      "full_solution": "5 + 0 = 5 不大于 5，反驳该断言。"
+    },
+    {
+      "item_id": "RES_P8_LV1_59",
+      "cluster_id": "LOG_CODING_VERIFY",
+      "behavior_ids": [
+        "L02"
+      ],
+      "family_id": "FAM_P8_LOG_CODING_VERIFY_LV1",
+      "variant_root": "V_P8_LOG_CODING_VERIFY_LV1_59",
+      "difficulty_level": "LV1",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "如果用「●」代表开、「○」代表关，那么「●○●」依次表示三盏灯的状态是？",
+      "choices": [
+        "开、关、开",
+        "关、开、关",
+        "全开"
+      ],
+      "answer_index": 0,
+      "light_hint": "按从左到右逐个对照符号。",
+      "full_solution": "●=开、○=关，故为开、关、开。"
+    },
+    {
+      "item_id": "RES_P8_LV2_60",
+      "cluster_id": "LOG_CODING_VERIFY",
+      "behavior_ids": [
+        "L05"
+      ],
+      "family_id": "FAM_P8_LOG_CODING_VERIFY_LV2",
+      "variant_root": "V_P8_LOG_CODING_VERIFY_LV2_60",
+      "difficulty_level": "LV2",
+      "exposure_scope": "blind_reserved",
+      "interaction_type": "choice_diagram",
+      "accept_multiple_methods": true,
+      "accessibility_alt": [
+        "visual_diagram",
+        "read_aloud"
+      ],
+      "review_status": "教研已核",
+      "prompt": "两座灯塔分别用编码「00」和「11」表示。如果收到「0?」（第二位被雨淋糊），还能确定是哪座吗？",
+      "choices": [
+        "能，只有「00」第一位是 0",
+        "不能，两座都可能",
+        "必须猜"
+      ],
+      "answer_index": 0,
+      "light_hint": "看第一位能否唯一区分 00 和 11。",
+      "full_solution": "00 与 11 两位皆不同，遮去任意一位仍可唯一辨认。"
+    }
+  ]
+}
