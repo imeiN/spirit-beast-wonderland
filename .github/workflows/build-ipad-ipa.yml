@@ -1,0 +1,122 @@
+name: Build iPad Native IPA (Godot 4.8 + Xcode)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: 4.8-stable
+  GODOT_TEMPLATE_DIR: 4.8.stable
+
+jobs:
+  build-ipad-ipa:
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Godot 4.8 macOS & iOS export template
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot-ci/Godot.app
+            ~/Library/Application Support/Godot/export_templates/4.8.stable/ios.zip
+          key: godot-ios-${{ env.GODOT_VERSION }}-v1
+
+      - name: Install Godot 4.8 macOS arm64 & iOS export template
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-ci "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_DIR}"
+          curl -fL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.arm64.zip" -o /tmp/godot.zip
+          unzip -q -o /tmp/godot.zip -d ~/godot-ci
+          rm -f /tmp/godot.zip
+
+          curl -fL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o /tmp/templates.tpz
+          unzip -q -o -j /tmp/templates.tpz "templates/ios.zip" -d "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_DIR}"
+          rm -f /tmp/templates.tpz
+          ls -lh "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_DIR}"
+
+      - name: Import Godot project & export iOS Xcode project
+        run: |
+          GODOT_BIN="$HOME/godot-ci/Godot.app/Contents/MacOS/Godot"
+          "$GODOT_BIN" --version
+          mkdir -p godot3d/build/ios
+          "$GODOT_BIN" --headless --path godot3d --import || true
+          "$GODOT_BIN" --headless --path godot3d --export-release "iOS" build/ios/SpiritBeastWonderland.xcodeproj
+          ls -la godot3d/build/ios
+
+      - name: Compile Release arm64 iOS .app with Xcode & package .ipa
+        run: |
+          set -euo pipefail
+          cd godot3d/build/ios
+          PROJ=$(find . -maxdepth 1 -name "*.xcodeproj" | head -n 1)
+          echo "Detected Xcode project: $PROJ"
+          SCHEME=$(xcodebuild -list -project "$PROJ" -json | python3 -c "import sys,json; s=json.load(sys.stdin)['project']['schemes']; print(s[0])")
+          echo "Detected Xcode scheme: $SCHEME"
+
+          xcodebuild \
+            -project "$PROJ" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            SYMROOT="$PWD/xcode_build" \
+            build
+
+          APP_PATH=$(find "$PWD/xcode_build/Release-iphoneos" -maxdepth 1 -name "*.app" | head -n 1)
+          echo "Built app bundle: $APP_PATH"
+          test -d "$APP_PATH"
+
+          # Package unsigned sideloadable .ipa (install via Sideloadly / AltStore / SideStore)
+          rm -rf Payload SpiritBeastWonderland-iPad.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -q -r SpiritBeastWonderland-iPad.ipa Payload
+          ls -lh SpiritBeastWonderland-iPad.ipa
+
+          # Also zip clean Xcode project for direct Xcode signing if needed
+          rm -rf Payload xcode_build
+          cd ..
+          zip -q -r SpiritBeastWonderland-XcodeProject.zip ios -x "ios/SpiritBeastWonderland-iPad.ipa"
+          ls -lh SpiritBeastWonderland-XcodeProject.zip
+
+      - name: Upload iPad .ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpiritBeastWonderland-iPad-IPA
+          path: godot3d/build/ios/SpiritBeastWonderland-iPad.ipa
+          retention-days: 90
+
+      - name: Upload Xcode Project Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpiritBeastWonderland-iOS-XcodeProject
+          path: godot3d/build/SpiritBeastWonderland-XcodeProject.zip
+          retention-days: 30
+
+      - name: Publish GitHub Release on version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            godot3d/build/ios/SpiritBeastWonderland-iPad.ipa
+            godot3d/build/SpiritBeastWonderland-XcodeProject.zip
+          body: |
+            ## 灵兽奇境 · 晨曦群岛 iPad 原生安装包
+            - **`SpiritBeastWonderland-iPad.ipa`**：arm64 原生 iPadOS 应用包（未签名，可直接用 **Sideloadly / AltStore / SideStore / 爱思助手** 签名安装到 iPad）。
+            - **`SpiritBeastWonderland-XcodeProject.zip`**：完整 Xcode 工程（用自己的 Apple ID 在 Xcode 打开即可真机直装）。
+            - 免签免过期在线/离线版：在 iPad Safari 打开本项目 GitHub Pages 链接 → 点击「分享」→「添加到主屏幕」。
