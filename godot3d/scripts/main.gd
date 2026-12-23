@@ -22,6 +22,8 @@ const ProfessionWorkshopScene=preload("res://ui/profession_workshop_layer.tscn")
 const CampaignScene=preload("res://ui/campaign_layer.tscn")
 const LivingWorldScene=preload("res://ui/living_world_layer.tscn")
 const PortfolioStudioScene=preload("res://ui/portfolio_studio_layer.tscn")
+const WorldAdventureScene=preload("res://ui/world_adventure_layer.tscn")
+const GrowthEngineScript=preload("res://scripts/core/world_encounter_growth_engine.gd")
 const INK=Color("153c45")
 const SEA=Color("155d60")
 const PAPER=Color("fff9e6")
@@ -100,6 +102,9 @@ var profession_workshop_layer=null
 var campaign_layer=null
 var living_world_layer=null
 var portfolio_studio_layer=null
+var world_adventure_layer=null
+var world_interact_btn:Button=null
+var active_world_prompt:Dictionary={}
 var pack_loader=null
 var boat_transition=null
 var sanctuary_ctrl=null
@@ -334,6 +339,51 @@ func _setup_modular_v2():
 		open_blind_assessment(cid)
 	)
 
+	world_adventure_layer=WorldAdventureScene.instantiate()
+	ui_v2_layer.add_child(world_adventure_layer)
+	world_adventure_layer.closed.connect(func():
+		persist()
+		if land and land.world_landmarks_3d:
+			land.world_landmarks_3d.refresh_dynamic_landmarks(book)
+		if game_root: game_root.close_overlay()
+		if screen=="explore": _set_web_journey_tag("探索")
+		_sync_input_arbiter_zones()
+	)
+	world_adventure_layer.hero_scale_changed.connect(func(_st):
+		_apply_hero_body_scale()
+		if land and land.world_landmarks_3d:
+			land.world_landmarks_3d.refresh_dynamic_landmarks(book)
+		persist()
+	)
+	world_adventure_layer.sanctuary_portal_requested.connect(func(sid):
+		enter_sanctuary_slice(sid)
+	)
+
+	world_interact_btn=Button.new()
+	world_interact_btn.visible=false
+	world_interact_btn.focus_mode=Control.FOCUS_NONE
+	world_interact_btn.custom_minimum_size=Vector2(300,54)
+	world_interact_btn.add_theme_font_override("font",UiFontScript.get_font())
+	world_interact_btn.add_theme_font_size_override("font_size",18)
+	var wsb:=StyleBoxFlat.new()
+	wsb.bg_color=GOLD
+	wsb.set_corner_radius_all(22)
+	wsb.border_color=INK
+	wsb.set_border_width_all(2)
+	wsb.content_margin_left=18
+	wsb.content_margin_right=18
+	for sk in ["normal","hover","pressed"]:
+		world_interact_btn.add_theme_stylebox_override(sk,wsb)
+	for ck in ["font_color","font_hover_color","font_pressed_color"]:
+		world_interact_btn.add_theme_color_override(ck,INK)
+	world_interact_btn.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	world_interact_btn.offset_left=-175
+	world_interact_btn.offset_right=175
+	world_interact_btn.offset_top=-118
+	world_interact_btn.offset_bottom=-62
+	world_interact_btn.pressed.connect(_trigger_world_landmark_prompt)
+	ui_v2_layer.add_child(world_interact_btn)
+
 	boat_transition=TransitionScript.new()
 	ui_v2_layer.add_child(boat_transition)
 	_apply_accessibility_prefs()
@@ -372,6 +422,7 @@ func _sync_input_arbiter_zones():
 		or (campaign_layer and campaign_layer.visible)
 		or (living_world_layer and living_world_layer.visible)
 		or (portfolio_studio_layer and portfolio_studio_layer.visible)
+		or (world_adventure_layer and world_adventure_layer.visible)
 	)
 
 func enable_hud_v2(enabled:bool):
@@ -515,6 +566,31 @@ func open_portfolio_studio(tab_idx:int=0):
 	_set_web_journey_tag("学习档案与盲试工坊")
 	_sync_input_arbiter_zones()
 
+func open_world_adventure(tab_idx:int=0,focus_id:String=""):
+	if world_adventure_layer==null or game_root==null: return
+	_release_active_preview()
+	if world_interact_btn: world_interact_btn.visible=false
+	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"world_adventure":tab_idx},true)
+	world_adventure_layer.open_world_adventure(book,tab_idx,focus_id)
+	_set_web_journey_tag("大世界实体冒险")
+	_sync_input_arbiter_zones()
+
+func _apply_hero_body_scale():
+	if hero!=null and is_instance_valid(hero):
+		hero.scale=Vector3.ONE*.92*GrowthEngineScript.get_hero_body_scale(book)
+
+func _trigger_world_landmark_prompt():
+	if active_world_prompt.is_empty(): return
+	var kind:String=str(active_world_prompt.get("kind",""))
+	var target_id:String=str(active_world_prompt.get("id",""))
+	if world_interact_btn: world_interact_btn.visible=false
+	if kind=="portal":
+		enter_sanctuary_slice(target_id)
+	elif kind=="wild":
+		open_world_adventure(1,target_id)
+	elif kind=="flower_cart":
+		open_world_adventure(0,target_id)
+
 func _on_vertical_slice_requested(slice_id:String):
 	if handbook_2 and handbook_2.visible:
 		handbook_2.close_handbook()
@@ -527,6 +603,10 @@ func _on_vertical_slice_requested(slice_id:String):
 			open_portfolio_studio(2)
 		"WISHBOOK":
 			open_portfolio_studio(3)
+		"WORLD_ADVENTURE":
+			open_world_adventure(0)
+		"WILD_TRACKING":
+			open_world_adventure(1)
 		"VOL1":
 			open_campaign_vol1("VOL1")
 		"VOL2":
@@ -751,7 +831,7 @@ func models(hat=book.state.hat):
 	pet.scale=Vector3.ONE*.323
 	pet.position=pos+Vector3(1,1.55,0)
 	hero.rotation.y=-.34
-	hero.scale=Vector3.ONE*.92
+	_apply_hero_body_scale()
 
 func persist():
 	save_error=not book.save()
@@ -1458,6 +1538,8 @@ func _unhandled_input(e):
 					living_world_layer.close_panel()
 				elif portfolio_studio_layer and portfolio_studio_layer.visible:
 					portfolio_studio_layer.close_panel()
+				elif world_adventure_layer and world_adventure_layer.visible:
+					world_adventure_layer.close_panel()
 				elif boss_board_layer and boss_board_layer.visible:
 					boss_board_layer._on_exit_pressed()
 				elif handbook_2 and handbook_2.visible:
@@ -1633,7 +1715,18 @@ func _process(dt):
 	if screen=="explore" and land.dawn:
 		day_cycle.advance(step,pos)
 		time_button.text=day_cycle.caption()
-	if screen=="explore": land.animate_locals(pos,step)
+	if screen=="explore":
+		land.animate_locals(pos,step)
+		if land.world_landmarks_3d!=null:
+			land.world_landmarks_3d.tick(pos,speed,step,book)
+			active_world_prompt=land.world_landmarks_3d.find_nearby_interactable(pos,4.0)
+			if world_interact_btn!=null:
+				var can_show:bool=(not active_world_prompt.is_empty()) and (input_arbiter==null or not input_arbiter.modal_active)
+				world_interact_btn.visible=can_show
+				if can_show:
+					world_interact_btn.text="★ "+str(active_world_prompt.get("label",""))
+	elif world_interact_btn!=null:
+		world_interact_btn.visible=false
 	distance=0.
 	if screen=="explore":
 		walk(step)

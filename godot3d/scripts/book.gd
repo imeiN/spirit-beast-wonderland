@@ -134,6 +134,36 @@ static func _default_profile(display_name: String = "小探险家", avatar: Stri
 				"entries": {}
 			}
 		},
+		"world_integration": {
+			"flower_cart": {
+				"verified_boards": {},
+				"hand_delivered": [],
+				"custom_boards": []
+			},
+			"wild_tracking": {
+				"visitors": {},
+				"wait_calmly_mode": false
+			},
+			"encounters": {
+				"history": {},
+				"miss_streaks": {},
+				"enqueue_order": {},
+				"next_enqueue_seq": 1,
+				"recent_actions": [],
+				"mobile_stall_last_end": "flower_cart",
+				"active_facility": "balancer"
+			},
+			"growth_01b": {
+				"unlocked_stages": ["G01"],
+				"water_blue_mark_cm": 60,
+				"height_leaf_notches": [108],
+				"xiaoman_height_notch": 0,
+				"home_bookmark": "none",
+				"plank_choice": "undecided",
+				"life_route": "roam",
+				"route_mementos": []
+			}
+		},
 		"learning_ledger": {
 			"clusters": {},
 			"evidence_log": [],
@@ -387,6 +417,10 @@ func _validate_and_normalize_v2(raw: Dictionary) -> Dictionary:
 			for pk in p.portfolio_studio:
 				if src.portfolio_studio.has(pk) and src.portfolio_studio[pk] is Dictionary:
 					p.portfolio_studio[pk].merge(src.portfolio_studio[pk].duplicate(true), true)
+		if src.has("world_integration") and src.world_integration is Dictionary:
+			for wk in p.world_integration:
+				if src.world_integration.has(wk) and src.world_integration[wk] is Dictionary:
+					p.world_integration[wk].merge(src.world_integration[wk].duplicate(true), true)
 		if src.has("learning_ledger") and src.learning_ledger is Dictionary:
 			p.learning_ledger.merge(src.learning_ledger, true)
 
