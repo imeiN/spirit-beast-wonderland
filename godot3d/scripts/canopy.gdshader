@@ -4,26 +4,41 @@ uniform vec3 day_tint=vec3(1.);
 uniform vec3 focus;
 varying vec3 pos;
 varying float top;
+varying float fg_fade;
 
 void vertex(){
 	pos=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	top=VERTEX.y+.5;
-	// 灌木沿视线降低，避免半个灌木穿过脚踝。脚边的小花向下收拢。
+	// 灌木保持实体挺立绝不塌陷擦除；仅脚边低矮小花在角色走过时向外自然弯折，且仅对严格挡在相机前方视线上的灌木做柔和前景半透。
 	vec3 center=MODEL_MATRIX[3].xyz;
 	float size=length(MODEL_MATRIX[0].xyz);
+	float sy=length(MODEL_MATRIX[1].xyz);
 	vec2 sight=CAMERA_POSITION_WORLD.xz-focus.xz;
-	float t=clamp(dot(center.xz-focus.xz,sight)/max(.01,dot(sight,sight)),0.,1.);
-	float gap=distance(center.xz,focus.xz+sight*t);
-	float hide=(1.-smoothstep(.42*size+.63,.42*size+1.13,gap))*smoothstep(.33,.69,size)*(1.-smoothstep(.6,1.7,t*(CAMERA_POSITION_WORLD.y-focus.y+1.47)));
-	if(size<3.) VERTEX.y-=.57*hide;
+	float sight_len=max(.01,length(sight));
+	vec2 dir=sight/sight_len;
+	vec2 delta=center.xz-focus.xz;
+	float along=dot(delta,dir);
+	float across=abs(dot(delta,vec2(-dir.y,dir.x)));
+	float in_front=smoothstep(.22,.55,along)*(1.-smoothstep(sight_len+.2,sight_len+1.5,along));
+	float foot_ray_y=mix(focus.y-1.35,CAMERA_POSITION_WORLD.y,clamp(along/sight_len,0.,1.));
+	float crosses_sight=1.-smoothstep(-.10,.55,foot_ray_y-(center.y+sy*.62));
+	fg_fade=in_front*(1.-smoothstep(.48*size+.50,.48*size+1.15,across))*smoothstep(.24,.45,size)*crosses_sight;
 	if(size<.26){
-		float press=1.-smoothstep(.57,.96,distance(center.xz,focus.xz));
-		VERTEX.y-=.44*press/max(.01,length(MODEL_MATRIX[1].xyz));
+		vec2 push=center.xz-focus.xz;
+		float dist=length(push);
+		float bend=1.-smoothstep(.25,.88,dist);
+		vec2 dir=dist>.001 ? push/dist : vec2(1.,0.);
+		VERTEX.xz+=dir*(top*.42*bend);
+		VERTEX.y-=.22*top*bend;
 	}
 	VERTEX.x+=.025*top*sin(TIME*1.32+pos.x*.64+pos.z);
 	VERTEX+=NORMAL*.027*sin(pos.z*5.+pos.y*4.)*cos(pos.x*6.-pos.y*3.);
 }
 void fragment(){
+	if(fg_fade>.001){
+		float dither=fract(52.982*fract(dot(floor(FRAGCOORD.xy),vec2(.06711056,.00583715))));
+		if(dither<fg_fade) discard;
+	}
 	vec3 n=normalize(NORMAL);
 	float v=dot(n,normalize(mat3(VIEW_MATRIX)*vec3(-.45,.81,.28)));
 	float spots=sin(pos.x*9.+pos.z*4.)*sin(pos.y*9.+pos.z*6.)*.12;

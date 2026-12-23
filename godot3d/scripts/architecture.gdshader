@@ -10,10 +10,7 @@ void vertex(){
 	world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 }
 void fragment(){
-	vec3 ray=focus-CAMERA_POSITION_WORLD;
-	float t=dot(world-CAMERA_POSITION_WORLD,ray)/max(.01,dot(ray,ray));
-	float gap=length(world-CAMERA_POSITION_WORLD-t*ray);
-	if(t>0. && t<.97 && gap<.3+1.49*t && world.y>focus.y-1.36) discard;
+	// 建筑、桥栏、石门与地标保持物理实体，不再在角色身旁挖洞擦除；遮挡由相机弹簧臂处理。
 	vec3 paint=COLOR.rgb;
 	float detail=1.-smoothstep(11.,28.,length(VERTEX));
 	float kind=UV2.x;

@@ -1754,13 +1754,22 @@ func walk(dt):
 		target_speed*=1.-smoothstep(.25,1.12,delta)
 	speed=move_toward(speed,target_speed,dt*(24. if speed>target_speed else 14.))
 	if altitude>0:
-		# 离地后保留水平惯性，摇杆只提供有限的空中修正。
+		# 离地后保留水平惯性，摇杆只提供有限的空中修正；撞上高大实体沿切面滑落，低矮物体可直接跳越。
 		flight_velocity=flight_velocity.move_toward(v.normalized()*target_speed,dt*3.1)
 		var dest=pos+flight_velocity*dt
-		if land.can_step(pos,dest): pos=dest
-		else: flight_velocity=Vector3.ZERO
+		var mv:Dictionary=land.resolve_move(pos,dest,altitude)
+		pos=mv.pos
+		if bool(mv.hit):
+			var n:Vector3=mv.normal
+			if n.length_squared()>0.001:
+				var vn:float=flight_velocity.dot(n)
+				if vn<0.: flight_velocity-=n*vn
+			else: flight_velocity=Vector3.ZERO
 	elif path.size():
-		if not sharp: pos=pos.move_toward(path[0],dt*speed)
+		if not sharp:
+			var step_dest=pos.move_toward(path[0],dt*speed)
+			var mv_p:Dictionary=land.resolve_move(pos,step_dest,altitude,land.HERO_RADIUS,true)
+			pos=mv_p.pos
 		if path.size()==1 and pos.distance_to(path[0])<(.12 if visiting else 2.65):
 			path.clear()
 			speed=0.
@@ -1770,11 +1779,14 @@ func walk(dt):
 				heading=PI
 				hero.rotation.y=heading
 			else: encounters.start()
+		elif path.size()>1 and pos.distance_to(path[0])<0.85: path.pop_front()
 		elif pos.is_equal_approx(path[0]): path.pop_front()
 	elif speed>0:
 		var dest=pos+Vector3.BACK.rotated(Vector3.UP,heading)*dt*speed
-		if land.can_step(pos,dest): pos=dest
-		else: speed=0.
+		var mv:Dictionary=land.resolve_move(pos,dest,altitude,land.HERO_RADIUS,true)
+		pos=mv.pos
+		if bool(mv.hit) and pos.distance_to(before)<dt*speed*0.12:
+			speed=move_toward(speed,1.6 if manual else 0.,dt*12.)
 	distance=pos.distance_to(before)
 	compression=0.
 	if launch>0:

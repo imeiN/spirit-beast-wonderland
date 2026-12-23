@@ -19,7 +19,7 @@ const PORTAL_SPECS := [
 	{"id": "RD04", "name": "冰晶棋盘地宫", "chapter": 2, "pos": Vector3(17.0, 0.0, 6.0), "color": Color("8be6f8")}
 ]
 
-const FLOWER_CART_POS := Vector3(-4.5, 0.0, -14.0)
+const FLOWER_CART_POS := Vector3(-14.5, 0.0, -14.0)
 
 var land_ref = null
 var chapter_idx: int = 0
@@ -79,6 +79,19 @@ func build_for_chapter(land, book, chap: int):
 	add_child(dynamic_root)
 	refresh_dynamic_landmarks(book)
 
+func _register_static_landmark_colliders():
+	if land_ref == null or not land_ref.has_method("clear_landmark_colliders"):
+		return
+	land_ref.clear_landmark_colliders()
+	# 秘境入口双石柱（留出中间通道便于走近星晶）
+	for p in portals:
+		var pos_p: Vector3 = p.pos
+		land_ref.add_landmark_cylinder(pos_p + Vector3(-1.05, 0.0, 0.0), 0.28, 2.8, "portal_pillar")
+		land_ref.add_landmark_cylinder(pos_p + Vector3(1.05, 0.0, 0.0), 0.28, 2.8, "portal_pillar")
+	# 05F 草甸 5×5 花车木槽（低矮外框 0.52m，可绕行亦可跳越）
+	if flower_cart_node != null:
+		land_ref.add_landmark_box(flower_cart_world_pos, 1.38, 1.38, 0.52, "flower_cart")
+
 func _clear_all():
 	for c in get_children():
 		remove_child(c)
@@ -92,13 +105,15 @@ func _pick_clear_spot(preferred: Vector3) -> Vector3:
 	if land_ref == null:
 		return preferred
 	var best: Vector3 = preferred
-	for ring in [0.0, 2.5, 5.0, 7.5]:
-		for k in 8:
-			var ang: float = float(k) * TAU / 8.0
+	for ring in [0.0, 2.5, 5.0, 7.5, 10.0]:
+		for k in 12:
+			var ang: float = float(k) * TAU / 12.0
 			var cand: Vector3 = preferred + Vector3(cos(ang) * ring, 0.0, sin(ang) * ring)
 			if land_ref.inside(cand) == "":
 				continue
-			if cand.distance_to(land_ref.spawn) < 6.0:
+			if land_ref.river_bank(cand, 2.0):
+				continue
+			if cand.distance_to(land_ref.spawn) < 5.5:
 				continue
 			var blocked: bool = false
 			for hut in land_ref.terrain.huts:
@@ -107,14 +122,17 @@ func _pick_clear_spot(preferred: Vector3) -> Vector3:
 					break
 			if blocked:
 				continue
-			for i in mini(land_ref.tree_bases.size(), 4):
-				if cand.distance_to(land_ref.tree_bases[i]) < 8.0:
+			for site in land_ref.sites:
+				if cand.distance_to(site) < 4.5:
 					blocked = true
 					break
-			if not blocked:
-				best = cand
-				best.y = land_ref.floor_height(best)
-				return best
+			if blocked:
+				continue
+			if land_ref.has_method("_hits_static_obstacle") and land_ref._hits_static_obstacle(cand, 0.0, 1.85):
+				continue
+			best = cand
+			best.y = land_ref.floor_height(best)
+			return best
 	best.y = land_ref.floor_height(best)
 	return best
 
@@ -204,6 +222,7 @@ func refresh_dynamic_landmarks(book):
 	for c in dynamic_root.get_children():
 		dynamic_root.remove_child(c)
 		c.queue_free()
+	_register_static_landmark_colliders()
 
 	var p: Dictionary = book.profile()
 	var adv: Dictionary = p.get("adventure", {})
@@ -221,6 +240,7 @@ func refresh_dynamic_landmarks(book):
 		var post := Node3D.new()
 		post.position = ruler_p
 		dynamic_root.add_child(post)
+		land_ref.add_landmark_cylinder(ruler_p, 0.22, 2.1, "height_ruler")
 		_make_mesh_part(post, box, Vector3(0, 1.05, 0), Vector3(0.24, 2.1, 0.14), Color("8d5c36"))
 		# 固定水位蓝线
 		_make_mesh_part(post, box, Vector3(0, 0.65, 0.08), Vector3(0.28, 0.07, 0.04), Color("4ea8de"), true)
@@ -236,6 +256,8 @@ func refresh_dynamic_landmarks(book):
 		var fac_node := Node3D.new()
 		fac_node.position = fac_base
 		dynamic_root.add_child(fac_node)
+		land_ref.add_landmark_box(fac_base, 0.78, 0.48, 1.8, "night_market_stall")
+		land_ref.add_landmark_cylinder(fac_base + Vector3(1.4, 0.0, 0.0), 0.18, 2.4, "night_market_lamp")
 		# 木制雨棚柜 + 暖光街灯
 		_make_mesh_part(fac_node, box, Vector3(0, 0.75, 0), Vector3(1.5, 1.4, 0.9), Color("99663c"))
 		_make_mesh_part(fac_node, box, Vector3(0, 1.62, 0), Vector3(1.9, 0.22, 1.3), Color("1e6f72"))
@@ -258,6 +280,7 @@ func refresh_dynamic_landmarks(book):
 			var mon := Node3D.new()
 			mon.position = spot
 			dynamic_root.add_child(mon)
+			land_ref.add_landmark_cylinder(spot, 0.36, 1.3, "cx_bench")
 			_make_mesh_part(mon, cyl, Vector3(0, 0.55, 0), Vector3(0.62, 1.1, 0.62), Color("d4c7a9"))
 			_make_mesh_part(mon, sph, Vector3(0, 1.32, 0), Vector3(0.38, 0.38, 0.38), Color("ffce68"), true)
 

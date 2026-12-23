@@ -92,15 +92,15 @@ func message(p):
 	return ""
 
 func allows(p):
-	if not unlocked("main") and p.x>land.terrain.stream(p.z)-.96:
+	if p.x>land.terrain.stream(p.z)-.96 and not unlocked("main"):
 		alert="先帮河狸修桥，才能到达对岸"
 		alert_time=2.
 		return false
 	for span in land.world.spans:
-		if unlocked(span.island): continue
 		var a=land.end(span.a)
+		if p.distance_squared_to(a)>=7.0225: continue
 		var v=(land.end(span.b)-a).normalized()
-		if (p-a).dot(v)>-.25 and p.distance_to(a)<2.65:
+		if (p-a).dot(v)>-.25 and not unlocked(span.island):
 			alert=CLUES[span.island]
 			alert_time=2.
 			return false

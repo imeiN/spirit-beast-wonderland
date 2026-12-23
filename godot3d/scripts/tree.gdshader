@@ -18,25 +18,28 @@ void vertex(){
 	float along=dot(delta,dir);
 	float across=abs(dot(delta,vec2(-dir.y,dir.x)));
 	float radius=height*.435;
-	// 按整棵树的位置处理镜头和角色之间的遮挡，树根与树枝同步退场。
-	float front=smoothstep(-radius-.45,-.25,along)*(1.-smoothstep(len+.2,len+radius,along));
-	float side=1.-smoothstep(radius+.55,radius+1.22,across);
-	float near_base=1.-smoothstep(.86,1.48,length(delta));
-	clearance=max(near_base,front*side);
+	// 仅对严格挡在镜头与主角之间的前景树柔和退场，角色身旁与身后(along<=0.52)的树木100%保持实体、绝不擦除。
+	float front=smoothstep(.52,.92,along)*(1.-smoothstep(len+.2,len+radius,along));
+	float side=1.-smoothstep(radius+.45,radius+1.15,across);
+	clearance=front*side;
 	VERTEX.x+=UV.x*.009*sin(TIME*1.65+root.x+VERTEX.y*6.);
 	VERTEX.z+=UV.x*.006*cos(TIME*2.2+root.z+VERTEX.x*5.);
 	world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 }
 void fragment(){
-	if(clearance>.001){
-		float dither=fract(52.982*fract(dot(floor(FRAGCOORD.xy),vec2(.06711056,.00583715))));
-		if(dither<clearance) discard;
-	}
-	// 主角在树冠边缘或跳起时，仍留出从靴底到帽尖的视线。
+	float dither=fract(52.982*fract(dot(floor(FRAGCOORD.xy),vec2(.06711056,.00583715))));
+	if(clearance>.001 && dither<clearance) discard;
+	// 仅对严格位于角色前方 1.5m 以外 (t<0.80) 且直接挡住镜头射线的高空枝叶做柔化，绝不触碰角色身旁/身后的树木与树干。
 	vec2 line=focus.xz-CAMERA_POSITION_WORLD.xz;
 	float t=dot(world.xz-CAMERA_POSITION_WORLD.xz,line)/max(.001,dot(line,line));
-	vec3 axis=mix(CAMERA_POSITION_WORLD,focus,t);
-	if(t>=0. && t<1.08 && length(world.xz-axis.xz)<.24+1.03*t && abs(world.y-axis.y)<.25+1.65*t) discard;
+	if(t>0.02 && t<0.80){
+		vec3 axis=mix(CAMERA_POSITION_WORLD,focus,t);
+		float r_xz=length(world.xz-axis.xz);
+		float r_y=abs(world.y-axis.y);
+		float block_xz=1.-smoothstep(.20+.52*t,.34+.82*t,r_xz);
+		float block_y=1.-smoothstep(.25+1.15*t,.45+1.55*t,r_y);
+		if(dither<block_xz*block_y) discard;
+	}
 	vec3 normal=normalize(NORMAL);
 	float sun=dot(normal,normalize(mat3(VIEW_MATRIX)*vec3(-.54,.81,.32)));
 	float light=smoothstep(-.58,.83,sun);
