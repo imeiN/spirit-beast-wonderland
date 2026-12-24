@@ -46,7 +46,7 @@ jobs:
           rm -f /tmp/godot_linux.zip
 
           curl -fL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o /tmp/templates.tpz
-          unzip -q -o -j /tmp/templates.tpz "templates/web_nothreads_release.zip" -d "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}"
+          unzip -q -o -j /tmp/templates.tpz "*web_nothreads_release.zip" -d "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}"
           rm -f /tmp/templates.tpz
 
       - name: Export iPad Offline PWA (Web)
