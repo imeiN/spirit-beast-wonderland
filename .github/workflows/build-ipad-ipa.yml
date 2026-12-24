@@ -15,7 +15,7 @@ env:
 
 jobs:
   build-ipad-ipa:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 45
 
     steps:
@@ -29,13 +29,15 @@ jobs:
           path: |
             ~/godot-ci/Godot.app
             ~/Library/Application Support/Godot/export_templates/4.8.stable/ios.zip
-          key: godot-ios-${{ env.GODOT_VERSION }}-v1
+          key: godot-ios-${{ runner.arch }}-${{ env.GODOT_VERSION }}-v1
 
-      - name: Install Godot 4.8 macOS arm64 & iOS export template
+      - name: Install Godot 4.8 macOS & iOS export template
         if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
           mkdir -p ~/godot-ci "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_DIR}"
-          curl -fL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.arm64.zip" -o /tmp/godot.zip
+          MAC_ARCH=$( [ "$(uname -m)" = "arm64" ] && echo "arm64" || echo "x86_64" )
+          echo "Downloading Godot ${GODOT_VERSION} for macOS ${MAC_ARCH}..."
+          curl -fL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.${MAC_ARCH}.zip" -o /tmp/godot.zip
           unzip -q -o /tmp/godot.zip -d ~/godot-ci
           rm -f /tmp/godot.zip
 
