@@ -73,6 +73,7 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
+            -derivedDataPath "$PWD/derived" \
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=NO \
             CODE_SIGN_STYLE=Manual \
@@ -85,18 +86,18 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER="" \
             DEVELOPMENT_TEAM="" \
             AD_HOC_CODE_SIGNING_ALLOWED=YES \
-            SYMROOT="$PWD/xcode_build" \
             build 2>&1 | tee /tmp/xcodebuild.log
           XC_STATUS=${PIPESTATUS[0]}
           set -e
           if [ "$XC_STATUS" -ne 0 ]; then
-            ERR_SUMMARY=$(grep -E "error:|fatal error:|BUILD FAILED|Code Signing|Provisioning" /tmp/xcodebuild.log | tail -n 12 | tr '\n' ' ')
-            echo "::error::xcodebuild failed ($XC_STATUS): $ERR_SUMMARY"
-            tail -n 60 /tmp/xcodebuild.log
+            LD_CTX=$(grep -B 10 -A 2 "linker command failed" /tmp/xcodebuild.log | tail -n 15 | tr '\n' ' ')
+            ERR_CTX=$(grep -E "ld:|Undefined symbols|not found|error:|fatal error:" /tmp/xcodebuild.log | tail -n 12 | tr '\n' ' ')
+            echo "::error::xcodebuild($XC_STATUS) LD=[$LD_CTX] ERR=[$ERR_CTX]"
+            tail -n 80 /tmp/xcodebuild.log
             exit "$XC_STATUS"
           fi
 
-          APP_PATH=$(find "$PWD/xcode_build/Release-iphoneos" -maxdepth 1 -name "*.app" | head -n 1)
+          APP_PATH=$(find "$PWD/derived/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" | head -n 1)
           echo "Built app bundle: $APP_PATH"
           test -d "$APP_PATH"
 
@@ -108,7 +109,7 @@ jobs:
           ls -lh SpiritBeastWonderland-iPad.ipa
 
           # Also zip clean Xcode project for direct Xcode signing if needed
-          rm -rf Payload xcode_build
+          rm -rf Payload derived
           cd ..
           zip -q -r SpiritBeastWonderland-XcodeProject.zip ios -x "ios/SpiritBeastWonderland-iPad.ipa"
           ls -lh SpiritBeastWonderland-XcodeProject.zip
