@@ -61,9 +61,10 @@ jobs:
           cd godot3d/build/ios
           PROJ=$(find . -maxdepth 1 -name "*.xcodeproj" | head -n 1)
           echo "Detected Xcode project: $PROJ"
-          SCHEME=$(xcodebuild -list -project "$PROJ" -json | python3 -c "import sys,json; s=json.load(sys.stdin)['project']['schemes']; print(s[0])")
+          SCHEME=$(xcodebuild -list -project "$PROJ" -json | python3 -c "import sys,json; p=json.load(sys.stdin)['project']; s=p.get('schemes') or p.get('targets'); print(s[0])")
           echo "Detected Xcode scheme: $SCHEME"
 
+          set +e
           xcodebuild \
             -project "$PROJ" \
             -scheme "$SCHEME" \
@@ -72,12 +73,26 @@ jobs:
             -destination 'generic/platform=iOS' \
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_STYLE=Manual \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            EXPANDED_CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            PROVISIONING_PROFILE="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
             DEVELOPMENT_TEAM="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
             SYMROOT="$PWD/xcode_build" \
-            build
+            build 2>&1 | tee /tmp/xcodebuild.log
+          XC_STATUS=${PIPESTATUS[0]}
+          set -e
+          if [ "$XC_STATUS" -ne 0 ]; then
+            ERR_SUMMARY=$(grep -E "error:|fatal error:|BUILD FAILED|Code Signing|Provisioning" /tmp/xcodebuild.log | tail -n 12 | tr '\n' ' ')
+            echo "::error::xcodebuild failed ($XC_STATUS): $ERR_SUMMARY"
+            tail -n 60 /tmp/xcodebuild.log
+            exit "$XC_STATUS"
+          fi
 
           APP_PATH=$(find "$PWD/xcode_build/Release-iphoneos" -maxdepth 1 -name "*.app" | head -n 1)
           echo "Built app bundle: $APP_PATH"
@@ -110,10 +125,12 @@ jobs:
           path: godot3d/build/SpiritBeastWonderland-XcodeProject.zip
           retention-days: 30
 
-      - name: Publish GitHub Release on version tags
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub Release with iPad .ipa
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v2.0-ipad' }}
+          name: 灵兽奇境 · 晨曦群岛 iPad 原生包 (${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v2.0-ipad' }})
           files: |
             godot3d/build/ios/SpiritBeastWonderland-iPad.ipa
             godot3d/build/SpiritBeastWonderland-XcodeProject.zip
@@ -121,4 +138,4 @@ jobs:
             ## 灵兽奇境 · 晨曦群岛 iPad 原生安装包
             - **`SpiritBeastWonderland-iPad.ipa`**：arm64 原生 iPadOS 应用包（未签名，可直接用 **Sideloadly / AltStore / SideStore / 爱思助手** 签名安装到 iPad）。
             - **`SpiritBeastWonderland-XcodeProject.zip`**：完整 Xcode 工程（用自己的 Apple ID 在 Xcode 打开即可真机直装）。
-            - 免签免过期在线/离线版：在 iPad Safari 打开本项目 GitHub Pages 链接 → 点击「分享」→「添加到主屏幕」。
+            - 免签免过期在线/离线版：在 iPad Safari 打开 https://imein.github.io/spirit-beast-wonderland/ → 点击「分享」→「添加到主屏幕」。
