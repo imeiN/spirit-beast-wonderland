@@ -340,7 +340,7 @@ func tick(hero_pos: Vector3, hero_speed: float, dt: float, book):
 		var next_p: Vector3 = cur_p.lerp(target_p, move_rate)
 		if land_ref != null:
 			if cur_p.distance_squared_to(next_p) > 0.0004 and land_ref.has_method("resolve_move"):
-				var wmv: Dictionary = land_ref.resolve_move(cur_p, next_p, 0.0, 0.34, true, false)
+				var wmv: Dictionary = land_ref.resolve_move(cur_p, next_p, 0.0, 0.34, true, false, false)
 				next_p = wmv.pos
 			next_p.y = land_ref.floor_height(next_p)
 		w.pos = next_p

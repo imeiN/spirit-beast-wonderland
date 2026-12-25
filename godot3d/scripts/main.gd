@@ -91,8 +91,6 @@ var rewards=[]
 var companion_side=1.
 var camera_lift=0.
 var camera_ratio=1.
-var camera_zoom=1.
-var orbit_velocity=0.
 
 var save_error=false
 var orbit=-1
@@ -944,8 +942,6 @@ func build_land():
 	pos=land.spawn
 	camera_lift=land.floor_height(pos)
 	camera_ratio=1.
-	camera_zoom=1.
-	orbit_velocity=0.
 	yaw=0.0
 	altitude=0.0
 	jump_speed=0.0
@@ -1316,9 +1312,7 @@ func guide():
 	else: path=land.route(pos,land.sites[book.progress])
 
 func jump():
-	if altitude<=0 and launch<=0 and landing<.10:
-		launch=.112
-		SfxScript.play("jump_whoosh")
+	if altitude<=0 and launch<=0 and landing<.10: launch=.112
 
 func modal(mode,name,close_action):
 	clear(mode)
@@ -1681,11 +1675,6 @@ func _unhandled_input(e):
 	if screen=="house" and furnishing!="" and e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 		var point=Plane(Vector3.UP,0).intersects_ray(cam.project_ray_origin(e.position),cam.project_ray_normal(e.position))
 		if point!=null: place_item(point)
-	if screen=="explore" and e is InputEventMouseButton and e.pressed and (input_arbiter==null or not input_arbiter.modal_active):
-		if e.button_index==MOUSE_BUTTON_WHEEL_UP:
-			camera_zoom=clampf(camera_zoom-.07,.74,1.28)
-		elif e.button_index==MOUSE_BUTTON_WHEEL_DOWN:
-			camera_zoom=clampf(camera_zoom+.07,.74,1.28)
 	if input_arbiter!=null:
 		_sync_input_arbiter_zones()
 		var cmd:Dictionary=input_arbiter.process_event(e)
@@ -1720,6 +1709,10 @@ func _unhandled_input(e):
 				elif handbook_2 and handbook_2.visible:
 					handbook_2.close_handbook()
 				return
+			"modal_dir":
+				if world_adventure_layer and world_adventure_layer.visible:
+					world_adventure_layer.handle_direction_key(str(cmd.get("dir","")))
+				return
 			"blocked":
 				return
 			"key":
@@ -1735,39 +1728,24 @@ func _unhandled_input(e):
 								sanctuary_ctrl.trigger_nearby_interactable()
 								if sanctuary_panel_layer: sanctuary_panel_layer._refresh()
 							elif encounters.active: encounters.act()
-							elif chat_button!=null and chat_button.visible: talk()
 							elif not active_world_prompt.is_empty(): _trigger_world_landmark_prompt()
-							elif land and land.interaction_juice_3d: land.interaction_juice_3d.pet_companion(self)
-						"companion":
-							if land and land.interaction_juice_3d:
-								land.interaction_juice_3d.pet_companion(self)
+							else: talk()
 						"handbook": open_handbook_v2(0)
 				return
 			"orbit":
 				if screen=="explore":
-					var dyaw:float=float(cmd.get("delta_yaw",0.0))
-					yaw+=dyaw
-					orbit_velocity=clampf(dyaw*16.,-2.4,2.4)
+					yaw+=float(cmd.get("delta_yaw",0.0))
 				return
 			"ground_tap":
-				# 自由探索空闲时：轻点 3D 灵兽伙伴即可抚摸互动并寻宝指路；轻点地面出现金色涟漪并自动避障寻路
-				if screen=="explore" and path.is_empty() and not visiting and not encounters.active and not (handbook_2 and handbook_2.visible):
+				# 仅在自由探索空闲且未处于任务/进村寻路时响应点击地面寻路，避免误触打断自动导航
+				if use_hud_v2 and screen=="explore" and path.is_empty() and not visiting and not (handbook_2 and handbook_2.visible):
 					var tap_pos:Vector2=cmd.get("position",Vector2.ZERO)
-					if pet!=null and pet.visible and not cam.is_position_behind(pet.global_position):
-						var pet_2d:Vector2=cam.unproject_position(pet.global_position+Vector3.UP*.15)
-						if tap_pos.distance_to(pet_2d)<56. and land and land.interaction_juice_3d:
-							land.interaction_juice_3d.pet_companion(self)
-							return
-					if use_hud_v2 or (not chat_button.visible and not enter_house.visible):
-						var hit=Plane(Vector3.UP,land.floor_height(pos)).intersects_ray(cam.project_ray_origin(tap_pos),cam.project_ray_normal(tap_pos))
-						if hit!=null:
-							var flat=Vector3(hit.x,0,hit.z)
-							if land.inside(flat)!="":
-								var route_pts=land.route(pos,flat)
-								if not route_pts.is_empty():
-									path=route_pts
-									if land.interaction_juice_3d:
-										land.interaction_juice_3d.show_waypoint_ripple(flat)
+					var hit=Plane(Vector3.UP,land.floor_height(pos)).intersects_ray(cam.project_ray_origin(tap_pos),cam.project_ray_normal(tap_pos))
+					if hit!=null:
+						var flat=Vector3(hit.x,0,hit.z)
+						if land.inside(flat)!="":
+							var route_pts=land.route(pos,flat)
+							if not route_pts.is_empty(): path=route_pts
 				return
 	if screen!="explore": return
 
@@ -1781,8 +1759,6 @@ func walk(dt):
 	if manual:
 		path.clear()
 		visiting=false
-		if land and land.interaction_juice_3d:
-			land.interaction_juice_3d.hide_waypoint_ripple()
 	var target_speed=0.
 	if manual: target_speed=v.length()*4.42*(1.+book.state.talents[0]*.06)
 	elif path.size():
@@ -1848,10 +1824,6 @@ func walk(dt):
 	if jump_speed>0 or altitude>0:
 		altitude=maxf(0.,altitude+jump_speed*dt-7.5*dt*dt)
 		jump_speed-=dt*15.
-		if land and land.interaction_juice_3d and altitude>0.:
-			var bounce_v:float=land.interaction_juice_3d.check_mushroom_bounce(pos,altitude,jump_speed)
-			if bounce_v>0.:
-				jump_speed=bounce_v
 		if altitude==0:
 			var land_mv:Dictionary=land.resolve_move(pos,pos,0.0)
 			pos=land_mv.pos
@@ -1868,11 +1840,6 @@ func walk(dt):
 		if nut.position.distance_to(actor_pos)<1.4+.4*book.state.talents[3]:
 			var side=hero.to_local(nut.global_position).x
 			motion.collect(side)
-			if land.interaction_juice_3d:
-				land.interaction_juice_3d.emit_sparkles(nut.position,Color("ffd966"),9)
-			SfxScript.play("acorn_pickup")
-			if pet!=null and pet.has_method("trigger_cheer"):
-				pet.trigger_cheer(.65)
 			rewards.append({"node":nut,"origin":nut.position,"age":0.,"side":motion.collect_side})
 			land.pickups.erase(k)
 			book.state.collected[k]=true
@@ -1882,8 +1849,6 @@ func walk(dt):
 			persist()
 			break
 	encounters.tick(dt,manual,was_airborne and altitude==0.)
-	if land and land.interaction_juice_3d:
-		land.interaction_juice_3d.tick(self,dt,was_airborne and altitude==0.,bool(book.accessibility().get("reduced_motion",false)))
 	if screen!="explore": return
 	land.gate.visible=book.progress<22 or visiting
 	if land.gate.visible:
@@ -1945,8 +1910,6 @@ func _process(dt):
 					world_interact_btn.text="★ "+str(active_world_prompt.get("label",""))
 		if land.weather_atmosphere_3d!=null:
 			land.weather_atmosphere_3d.tick(pos,step,bool(book.accessibility().get("reduced_motion",false)))
-		if land.ambient_wildlife_3d!=null:
-			land.ambient_wildlife_3d.tick(pos,speed,step,bool(book.accessibility().get("reduced_motion",false)))
 	elif world_interact_btn!=null:
 		world_interact_btn.visible=false
 	distance=0.
@@ -1969,12 +1932,8 @@ func _process(dt):
 		pet.position=base+Vector3(1.033,(1.27 if selected=="bunny" else 1.53)+.09*sin(elapsed*3),.16)
 		pet.rotation.y=-.38
 	else:
-		if absf(orbit_velocity)>.001 and screen=="explore":
-			if not bool(book.accessibility().get("reduced_motion",false)):
-				yaw+=orbit_velocity*step*.32
-			orbit_velocity=move_toward(orbit_velocity,0.,step*9.5)
 		camera_lift=lerpf(camera_lift,ground+altitude*.43,1.-exp(-step*8.))
-		var offset=Vector3(0,2.83,7.9).rotated(Vector3.UP,yaw)*camera_zoom
+		var offset=Vector3(0,2.83,7.9).rotated(Vector3.UP,yaw)
 		var focus=pos+Vector3.UP*(1.41+camera_lift)
 		var safe=land.camera_distance(focus,offset)
 		camera_ratio=minf(safe,lerpf(camera_ratio,safe,1.-exp(-step*5.)))

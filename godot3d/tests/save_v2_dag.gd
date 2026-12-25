@@ -152,7 +152,7 @@ func _initialize():
 	}, t0 + 7200)
 	assert(int(b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].earliest_retest_utc) > due_before, "完整解法应重置 7 天冷却")
 	assert("V_FULL_4" in b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].variant_roots_seen, "看完整解法的盲测题必须记入 variant_roots_seen 防止重抽")
-	# 7 天后复测通过 -> retained_7d，再过 30 天只挂书签不降级
+	# 7 天后复测通过 -> retained_7d，21 天抽检后 60 天抽检须锚定 stable_utc + 60 天，且时钟倒退禁止晋升；再过 30 天只挂书签不降级
 	var t_retest := t0 + 7200 + 8 * Learning.SECONDS_PER_DAY
 	var r_ret := b.record_evidence({
 		"cluster_id": "MATH_MOD_CYCLE",
@@ -164,8 +164,30 @@ func _initialize():
 		"is_retest": true
 	}, t_retest)
 	assert(r_ret.cluster_state == "retained_7d")
-	var flagged := Learning.refresh_review_bookmarks(b.profile().learning_ledger, t_retest + 30 * Learning.SECONDS_PER_DAY)
-	assert("MATH_MOD_CYCLE" in flagged and b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].state == "retained_7d")
+	var t_ret21 := t_retest + 21 * Learning.SECONDS_PER_DAY
+	var r_ret21 := b.record_evidence({
+		"cluster_id": "MATH_MOD_CYCLE",
+		"item_id": "RES_06_RETEST21",
+		"family_id": "FAM_CYCLE_E",
+		"variant_root": "V_RETEST_6",
+		"exposure": "blind_reserved",
+		"independent": true,
+		"is_retest": true
+	}, t_ret21)
+	assert(r_ret21.cluster_state == "retained_21d")
+	assert(int(b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].earliest_retest_utc) == t_retest + 60 * Learning.SECONDS_PER_DAY, "12D: 60天抽检必须自首次稳定通过 stable_utc 起算")
+	var r_clk_bad := b.record_evidence({
+		"cluster_id": "MATH_MOD_CYCLE",
+		"item_id": "RES_07_CLK_ROLLBACK",
+		"family_id": "FAM_CYCLE_F",
+		"variant_root": "V_RETEST_7",
+		"exposure": "blind_reserved",
+		"independent": true,
+		"is_retest": true
+	}, t_retest + 5 * Learning.SECONDS_PER_DAY)
+	assert(r_clk_bad.cluster_state == "retained_21d" and r_clk_bad.rejected_reason == "time_unverified", "12D: 时钟倒退禁止推进留存态")
+	var flagged := Learning.refresh_review_bookmarks(b.profile().learning_ledger, t_ret21 + 50 * Learning.SECONDS_PER_DAY)
+	assert("MATH_MOD_CYCLE" in flagged and b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].state == "retained_21d")
 	assert(Learning.CORE_CLUSTERS.size() == 30, "主干能力簇总数应精确为 30")
 
 	# 6. .sbwsave.json 导出、防篡改校验与导入恢复

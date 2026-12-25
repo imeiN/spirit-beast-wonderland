@@ -56,7 +56,9 @@ func run():
 	# 3. 验证统一 BoardBattleEngine（1x3 首部 + 3x4 第二部 BG01 + 零灵兽公用器械 + 步进无计时 + 换宠停拍）
 	var b1 := BoardBattleScript.new(BoardBattleScript.PRESET_PART1_1X3, [], true)
 	assert(b1.rows == 1 and b1.cols == 3)
-	b1.move_player(Vector2i(0, 2)) # 移动到 (0,2) 公用器械格
+	b1.move_player(Vector2i(0, 1)) # 第 1 拍安全步进 (0,1)
+	b1.move_player(Vector2i(0, 1)) # 第 2 拍安全到达 (0,2) 公用器械格
+	assert(b1.player_cell == Vector2i(0, 2))
 	var p1_c := b1.trigger_combo("CB_PART1_WIND")
 	assert(p1_c.ok and p1_c.via == "public_instrument")
 

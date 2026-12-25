@@ -128,8 +128,12 @@ func run():
 	assert(s8.move_via_edge("RD08_R02"))
 	assert(not bool(s8.solve_rd08_four_wings([6, 5, 5, 6]).ok)) # 西翼 6>5 越界且偶和 22 必无解
 	assert(not bool(SanctuaryScript.evaluate_four_wings_mp07([4, 4, 4, 2]).valid)) # 偶和 14 不满足 东西=南北+3
-	assert(bool(SanctuaryScript.evaluate_four_wings_mp07([4, 6, 3, 4]).valid)) # 多解共存 (10=7+3, 和17奇)
-	assert(bool(s8.solve_rd08_four_wings([5, 4, 3, 3]).ok)) # 9=6+3, 和15奇
+	assert(not bool(SanctuaryScript.evaluate_four_wings_mp07([5, 4, 3, 3]).valid)) # 和 15 > 14 超过 14I MP07 总输出上限
+	assert(not bool(SanctuaryScript.evaluate_four_wings_mp07([4, 6, 3, 4]).valid)) # 和 17 > 14 超过 14I MP07 总输出上限
+	assert(bool(SanctuaryScript.evaluate_four_wings_mp07([2, 4, 1, 2]).valid)) # 最小可行总输出 9 (6=3+3, 9<=14 奇)
+	assert(bool(s8.solve_rd08_four_wings([4, 4, 2, 3]).ok)) # 最大可行总输出 13 (8=5+3, 13<=14 奇)
+	assert(s8.undo_last_step() and not bool(s8.room_states["RD08_R02"].wings_solved), "05G: 撤回上一步必须还原 RD08_R02 状态")
+	assert(bool(s8.solve_rd08_four_wings([4, 4, 2, 3]).ok))
 	assert(s8.move_via_edge("RD08_R03"))
 	assert(bool(s8.activate_rd08_hub().ok))
 	scene.sanctuary_panel_layer.anchor_completed.emit("RD08")

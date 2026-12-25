@@ -153,11 +153,11 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 	var default_exp: String = "blind_reserved" if action in ["transfer", "delayed_retest", "followup_check"] else "public_practice"
 	var exposure: String = str(extra.get("exposure", default_exp))
 
-	# 契约 26：认证类迁移/延迟复测/抽检必须来自隔离盲测题（blind_reserved）且不可重复认证同一 variant_root
+	# 契约 26：认证类迁移/延迟复测/抽检必须来自隔离盲测题（blind_reserved）且不可重复认证或重抽已曝光的同一 variant_root
 	if action in ["transfer", "delayed_retest", "followup_check"]:
 		if exposure != "blind_reserved":
 			return {"ok": false, "reason": "non_blind_exposure", "counted_as_new_evidence": false, "state": str(c.state)}
-		if passed and variant_root != "" and (variant_root in c.variant_roots_seen):
+		if variant_root != "" and (variant_root in c.variant_roots_seen):
 			return {"ok": false, "reason": "duplicate_variant_root", "counted_as_new_evidence": false, "state": str(c.state)}
 
 	var entry := {
@@ -205,17 +205,27 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 			"state": str(c.state)
 		}
 
-	# 12D: 合格迁移（第 2 次陌生情境独立通过后进入 can_transfer 并开启 7 整日计时）
+	# 12D: 合格迁移（第 2 次不同题型族陌生情境独立通过后进入 can_transfer 并开启 7 整日计时）
 	if action == "transfer":
+		# 契约 26：无论通过或失手，凡实际曝光的盲测题立即记入 variant_roots_seen，严禁复抽/重交同题
+		if variant_root != "" and not (variant_root in c.variant_roots_seen):
+			c.variant_roots_seen.append(variant_root)
 		if passed:
+			var is_new_family: bool = family_id != "" and not (family_id in c.families_seen)
+			if not is_new_family:
+				return {
+					"ok": false,
+					"seq": seq,
+					"reason": "same_family_not_new_transfer",
+					"counted_as_new_evidence": false,
+					"earliest_retest_utc": int(m.earliest_retest_utc),
+					"state": str(c.state)
+				}
+			c.families_seen.append(family_id)
 			if not (item_id in c.transfers_passed):
 				c.transfers_passed.append(item_id)
-			if not (variant_root in c.variant_roots_seen):
-				c.variant_roots_seen.append(variant_root)
-			if not (family_id in c.families_seen):
-				c.families_seen.append(family_id)
 			m["last_valid_transfer_utc"] = maxi(int(m.last_valid_transfer_utc), now_utc)
-			c["last_activity_utc"] = now_utc
+			c["last_activity_utc"] = maxi(int(c.get("last_activity_utc", 0)), now_utc)
 			if c.transfers_passed.size() >= 2 or "needs_recheck" in m.notes:
 				if _state_rank(str(c.state)) < _state_rank("can_transfer"):
 					c["state"] = "can_transfer"
@@ -251,6 +261,8 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 				"remaining_sec": maxi(0, earliest - now_utc),
 				"state": str(c.state)
 			}
+		if variant_root != "" and not (variant_root in c.variant_roots_seen):
+			c.variant_roots_seen.append(variant_root)
 		if not passed:
 			# 失手线：保留历史作品与最高态，挂附注「需要再看这一步」，永不清空旧记录
 			_add_note(m, "needs_recheck")
@@ -263,19 +275,7 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 				"notes": m.notes.duplicate()
 			}
 		# 通过延迟复测 -> 稳定（retained_7d），按实际通过时刻起算 21 天 / 60 天抽检
-		if variant_root != "" and not (variant_root in c.variant_roots_seen):
-			c.variant_roots_seen.append(variant_root)
-		_remove_note(m, "needs_recheck")
-		c["state"] = "retained_7d"
-		c["last_activity_utc"] = now_utc
-		c["needs_review_bookmark"] = false
-		m["stable_utc"] = now_utc
-		m["followup_21d_utc"] = now_utc + FOLLOWUP_1_DAYS * DAY_SEC
-		m["followup_60d_utc"] = now_utc + FOLLOWUP_2_DAYS * DAY_SEC
-		m["followup_stage"] = 0
-		m["earliest_retest_utc"] = int(m.followup_21d_utc)
-		c["earliest_retest_utc"] = int(m.followup_21d_utc)
-		_update_peaks(c, m)
+		_promote_to_retained_7d(c, m, now_utc)
 		return {
 			"ok": true,
 			"seq": seq,
@@ -289,61 +289,86 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 	if action == "followup_check":
 		if clock_bad or "time_unverified" in m.notes:
 			return {"ok": false, "seq": seq, "reason": "time_unverified", "state": str(c.state)}
-		var due_21: int = int(m.followup_21d_utc)
-		var due_60: int = int(m.followup_60d_utc)
-		var both_overdue: bool = due_21 > 0 and due_60 > 0 and now_utc >= due_60 and int(m.followup_stage) == 0
 		if not passed:
+			if variant_root != "" and not (variant_root in c.variant_roots_seen):
+				c.variant_roots_seen.append(variant_root)
 			_add_note(m, "needs_recheck")
 			return {"ok": true, "seq": seq, "passed": false, "state": str(c.state), "notes": m.notes.duplicate()}
-		if both_overdue:
-			# 合并两次过期抽检：历史两项记为已过期并合并，本次仅记一次有效复核，同时将下一轮 60d 抽检起点推至 now_utc + 60d 防止同日连跳
-			if variant_root != "" and not (variant_root in c.variant_roots_seen):
-				c.variant_roots_seen.append(variant_root)
-			_remove_note(m, "needs_recheck")
-			m["merged_expired_checks"] = int(m.merged_expired_checks) + 2
-			c["state"] = "retained_21d"
-			m["followup_stage"] = 1
-			var next_60: int = now_utc + FOLLOWUP_2_DAYS * DAY_SEC
-			m["followup_60d_utc"] = next_60
-			m["earliest_retest_utc"] = next_60
-			c["earliest_retest_utc"] = next_60
-			_update_peaks(c, m)
-			return {
-				"ok": true,
-				"seq": seq,
-				"passed": true,
-				"merged_two_expired": true,
-				"counted_successes": 1,
-				"state": str(c.state)
-			}
-		if int(m.followup_stage) == 0:
-			if due_21 <= 0 or now_utc < due_21:
-				return {"ok": false, "seq": seq, "reason": "cooldown_not_elapsed", "remaining_sec": maxi(0, due_21 - now_utc), "state": str(c.state)}
-			if variant_root != "" and not (variant_root in c.variant_roots_seen):
-				c.variant_roots_seen.append(variant_root)
-			_remove_note(m, "needs_recheck")
-			c["state"] = "retained_21d"
-			m["followup_stage"] = 1
-			m["earliest_retest_utc"] = due_60
-			c["earliest_retest_utc"] = due_60
-		elif int(m.followup_stage) == 1:
-			if due_60 <= 0 or now_utc < due_60:
-				return {"ok": false, "seq": seq, "reason": "cooldown_not_elapsed", "remaining_sec": maxi(0, due_60 - now_utc), "state": str(c.state)}
-			if variant_root != "" and not (variant_root in c.variant_roots_seen):
-				c.variant_roots_seen.append(variant_root)
-			_remove_note(m, "needs_recheck")
-			c["state"] = "retained_60d"
-			m["followup_stage"] = 2
-			m["earliest_retest_utc"] = 0
-			c["earliest_retest_utc"] = 0
-		else:
-			return {"ok": false, "seq": seq, "reason": "followups_completed", "state": str(c.state)}
-		c["last_activity_utc"] = now_utc
-		c["needs_review_bookmark"] = false
-		_update_peaks(c, m)
-		return {"ok": true, "seq": seq, "passed": true, "state": str(c.state)}
+		var f_res: Dictionary = _apply_followup_pass(c, m, now_utc)
+		if not bool(f_res.get("ok", false)):
+			f_res["seq"] = seq
+			return f_res
+		if variant_root != "" and not (variant_root in c.variant_roots_seen):
+			c.variant_roots_seen.append(variant_root)
+		f_res["seq"] = seq
+		return f_res
 
 	return {"ok": false, "reason": "unknown_action"}
+
+static func _promote_to_retained_7d(c: Dictionary, m: Dictionary, now_utc: int):
+	_remove_note(m, "needs_recheck")
+	c["state"] = "retained_7d"
+	c["last_activity_utc"] = maxi(int(c.get("last_activity_utc", 0)), now_utc)
+	c["stable_utc"] = now_utc
+	c["needs_review_bookmark"] = false
+	m["stable_utc"] = now_utc
+	m["followup_21d_utc"] = now_utc + FOLLOWUP_1_DAYS * DAY_SEC
+	m["followup_60d_utc"] = now_utc + FOLLOWUP_2_DAYS * DAY_SEC
+	m["followup_stage"] = 0
+	m["earliest_retest_utc"] = int(m.followup_21d_utc)
+	c["earliest_retest_utc"] = int(m.followup_21d_utc)
+	_update_peaks(c, m)
+
+static func _apply_followup_pass(c: Dictionary, m: Dictionary, now_utc: int) -> Dictionary:
+	var due_21: int = int(m.followup_21d_utc)
+	var due_60: int = int(m.followup_60d_utc)
+	var both_overdue: bool = due_21 > 0 and due_60 > 0 and now_utc >= due_60 and int(m.followup_stage) == 0
+	if both_overdue:
+		# 合并两次过期抽检：历史两项记为已过期并合并，本次仅记一次有效复核，并将下一轮 60d 抽检起点推至 now_utc + 60d 防止同日连跳
+		_remove_note(m, "needs_recheck")
+		m["merged_expired_checks"] = int(m.merged_expired_checks) + 2
+		c["state"] = "retained_21d"
+		m["followup_stage"] = 1
+		var next_60: int = now_utc + FOLLOWUP_2_DAYS * DAY_SEC
+		m["followup_60d_utc"] = next_60
+		m["earliest_retest_utc"] = next_60
+		c["earliest_retest_utc"] = next_60
+		c["last_activity_utc"] = maxi(int(c.get("last_activity_utc", 0)), now_utc)
+		c["needs_review_bookmark"] = false
+		_update_peaks(c, m)
+		return {
+			"ok": true,
+			"passed": true,
+			"mode": "followup_merged",
+			"merged_two_expired": true,
+			"counted_successes": 1,
+			"state": str(c.state)
+		}
+	if int(m.followup_stage) == 0:
+		if due_21 <= 0 or now_utc < due_21:
+			return {"ok": false, "reason": "cooldown_not_elapsed", "remaining_sec": maxi(0, due_21 - now_utc), "state": str(c.state)}
+		_remove_note(m, "needs_recheck")
+		c["state"] = "retained_21d"
+		m["followup_stage"] = 1
+		m["earliest_retest_utc"] = due_60
+		c["earliest_retest_utc"] = due_60
+		c["last_activity_utc"] = maxi(int(c.get("last_activity_utc", 0)), now_utc)
+		c["needs_review_bookmark"] = false
+		_update_peaks(c, m)
+		return {"ok": true, "passed": true, "mode": "followup_21d_passed", "state": str(c.state)}
+	if int(m.followup_stage) == 1:
+		if due_60 <= 0 or now_utc < due_60:
+			return {"ok": false, "reason": "cooldown_not_elapsed", "remaining_sec": maxi(0, due_60 - now_utc), "state": str(c.state)}
+		_remove_note(m, "needs_recheck")
+		c["state"] = "retained_60d"
+		m["followup_stage"] = 2
+		m["earliest_retest_utc"] = 0
+		c["earliest_retest_utc"] = 0
+		c["last_activity_utc"] = maxi(int(c.get("last_activity_utc", 0)), now_utc)
+		c["needs_review_bookmark"] = false
+		_update_peaks(c, m)
+		return {"ok": true, "passed": true, "mode": "followup_60d_passed", "state": str(c.state)}
+	return {"ok": false, "reason": "followups_completed", "state": str(c.state)}
 
 static func _update_peaks(c: Dictionary, m: Dictionary):
 	var cur: String = str(c.get("state", "unseen"))
@@ -352,8 +377,8 @@ static func _update_peaks(c: Dictionary, m: Dictionary):
 		m["historical_peak_state"] = cur
 	m["current_effective_state"] = cur
 
-# 由隔离盲测控制器提交后同步 12D 间隔复测元数据（不重复写入 evidence_log，避免与 AssessmentBank.submit_response 双写）
-static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, passed: bool, hint_level: String = "none", now_utc: int = -1) -> Dictionary:
+# 由隔离盲测控制器提交后同步 12D 间隔复测元数据（复用共享状态推进，不重复写入 evidence_log）
+static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, passed: bool, hint_level: String = "none", now_utc: int = -1, prev_state: String = "", prev_earliest: int = -1) -> Dictionary:
 	ensure_portfolio_fields(ledger)
 	if not Learning.CORE_CLUSTERS.has(cluster_id):
 		return {"ok": false, "reason": "unknown_cluster"}
@@ -370,57 +395,36 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 			c["earliest_retest_utc"] = int(m.earliest_retest_utc)
 		_update_peaks(c, m)
 		return {"ok": true, "mode": "targeted_teaching", "state": str(c.state)}
+	var eff_prev: String = prev_state if prev_state != "" else str(c.get("state", "unseen"))
 	var cur_st: String = str(c.get("state", "unseen"))
-	var earliest: int = int(m.get("earliest_retest_utc", int(c.get("earliest_retest_utc", 0))))
+	var earliest: int = prev_earliest if prev_earliest >= 0 else int(m.get("earliest_retest_utc", int(c.get("earliest_retest_utc", 0))))
 	if not passed:
-		if cur_st in ["can_transfer", "retained_7d", "retained_21d", "retained_60d"]:
+		if cur_st in ["can_transfer", "retained_7d", "retained_21d", "retained_60d", "mastered"]:
 			_add_note(m, "needs_recheck")
 		_update_peaks(c, m)
 		return {"ok": true, "mode": "failed_check", "state": str(c.state)}
-	# 通过盲测：若已到 7 日延迟复测或 21/60 日抽检窗口且时钟可信，则平滑推进留存态
-	if not clock_bad and not ("time_unverified" in m.notes):
-		if cur_st == "can_transfer" and earliest > 0 and now_utc >= earliest:
-			_remove_note(m, "needs_recheck")
-			c["state"] = "retained_7d"
-			m["stable_utc"] = now_utc
-			m["followup_21d_utc"] = now_utc + FOLLOWUP_1_DAYS * DAY_SEC
-			m["followup_60d_utc"] = now_utc + FOLLOWUP_2_DAYS * DAY_SEC
-			m["followup_stage"] = 0
-			m["earliest_retest_utc"] = int(m.followup_21d_utc)
-			c["earliest_retest_utc"] = int(m.followup_21d_utc)
-			_update_peaks(c, m)
-			return {"ok": true, "mode": "delayed_retest_passed", "state": str(c.state)}
-		if cur_st in ["retained_7d", "retained_21d"]:
-			var due_21: int = int(m.followup_21d_utc)
-			var due_60: int = int(m.followup_60d_utc)
-			var both_overdue: bool = due_21 > 0 and due_60 > 0 and now_utc >= due_60 and int(m.followup_stage) == 0
-			if both_overdue:
-				_remove_note(m, "needs_recheck")
-				m["merged_expired_checks"] = int(m.merged_expired_checks) + 2
-				c["state"] = "retained_21d"
-				m["followup_stage"] = 1
-				var next_60: int = now_utc + FOLLOWUP_2_DAYS * DAY_SEC
-				m["followup_60d_utc"] = next_60
-				m["earliest_retest_utc"] = next_60
-				c["earliest_retest_utc"] = next_60
-				_update_peaks(c, m)
-				return {"ok": true, "mode": "followup_merged", "state": str(c.state)}
-			if int(m.followup_stage) == 0 and due_21 > 0 and now_utc >= due_21:
-				_remove_note(m, "needs_recheck")
-				c["state"] = "retained_21d"
-				m["followup_stage"] = 1
-				m["earliest_retest_utc"] = due_60
-				c["earliest_retest_utc"] = due_60
-				_update_peaks(c, m)
-				return {"ok": true, "mode": "followup_21d_passed", "state": str(c.state)}
-			if int(m.followup_stage) == 1 and due_60 > 0 and now_utc >= due_60:
-				_remove_note(m, "needs_recheck")
-				c["state"] = "retained_60d"
-				m["followup_stage"] = 2
-				m["earliest_retest_utc"] = 0
-				c["earliest_retest_utc"] = 0
-				_update_peaks(c, m)
-				return {"ok": true, "mode": "followup_60d_passed", "state": str(c.state)}
+	# 时钟异常时绝不推进间隔留存态，并把 c.state 回滚到提交前的 eff_prev（防止 LearningEngine 在未知 meta 下提前晋升）
+	if clock_bad or "time_unverified" in m.notes:
+		if _state_rank(eff_prev) >= _state_rank("can_transfer") and _state_rank(cur_st) > _state_rank(eff_prev):
+			c["state"] = eff_prev
+			if earliest > 0:
+				c["earliest_retest_utc"] = earliest
+		_update_peaks(c, m)
+		return {"ok": false, "reason": "time_unverified", "mode": "clock_blocked", "state": str(c.state)}
+	# 通过盲测：依据提交前状态 eff_prev 同步 7 日稳定点或 21/60 日抽检元数据（修复 bank.submit_response 先改 c.state 导致漏写 stable_utc/followup_* 的竞态）
+	if eff_prev == "can_transfer" and earliest > 0 and now_utc >= earliest:
+		_promote_to_retained_7d(c, m, now_utc)
+		return {"ok": true, "mode": "delayed_retest_passed", "state": str(c.state)}
+	if eff_prev in ["retained_7d", "retained_21d"]:
+		# 若 LearningEngine 此前未写入 m.followup_*（如早期直接调 submit_response 升至 retained_7d），用 stable_utc 兜底补齐锚点
+		if int(m.followup_21d_utc) <= 0 and int(c.get("stable_utc", 0)) > 0:
+			var sb: int = int(c.get("stable_utc", 0))
+			m["stable_utc"] = sb
+			m["followup_21d_utc"] = sb + FOLLOWUP_1_DAYS * DAY_SEC
+			m["followup_60d_utc"] = sb + FOLLOWUP_2_DAYS * DAY_SEC
+		var f_sync: Dictionary = _apply_followup_pass(c, m, now_utc)
+		if bool(f_sync.get("ok", false)):
+			return f_sync
 	# 常规独立迁移或新通过：同步最后有效迁移时间与 7 日复测锚点
 	m["last_valid_transfer_utc"] = maxi(int(m.last_valid_transfer_utc), now_utc)
 	if str(c.get("state", "")) == "can_transfer" and int(c.get("earliest_retest_utc", 0)) > 0:

@@ -255,13 +255,13 @@ func hits_static_obstacle(p:Vector3,altitude:float=0.,radius:float=HERO_RADIUS)-
 	return false
 
 # 实体 3D 物理位移解算器：边界沿岸滑行 + 盒体/圆柱/动态居民灵兽迭代推离 + 跳跃越障
-func resolve_move(from:Vector3,desired:Vector3,altitude:float=0.,radius:float=HERO_RADIUS,allow_tangent_nudge:bool=false,include_dynamic:bool=true)->Dictionary:
+func resolve_move(from:Vector3,desired:Vector3,altitude:float=0.,radius:float=HERO_RADIUS,allow_tangent_nudge:bool=false,include_dynamic:bool=true,emit_alert:bool=true)->Dictionary:
 	var target=Vector3(desired.x,0.,desired.z)
 	var start=Vector3(from.x,0.,from.z)
 	var move_dir=target-start
 	var hit=false
 	var hit_normal=Vector3.ZERO
-	if not _walkable_ground(target,{},include_dynamic):
+	if not _walkable_ground(target,{},emit_alert):
 		hit=true
 		var sx=Vector3(target.x,0.,start.z)
 		var sz=Vector3(start.x,0.,target.z)

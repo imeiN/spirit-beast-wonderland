@@ -65,19 +65,14 @@ func _ready():
 	_load_cart_board("LC01")
 	_ensure_built()
 
-func _unhandled_input(event):
-	if not visible or active_tab != 0:
-		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		var dk: String = ""
-		match event.keycode:
-			KEY_UP, KEY_W: dk = "N"
-			KEY_DOWN, KEY_S: dk = "S"
-			KEY_LEFT, KEY_A: dk = "W"
-			KEY_RIGHT, KEY_D: dk = "E"
-		if dk != "":
-			_blow_cart(dk)
-			get_viewport().set_input_as_handled()
+# 契约 25 §1：由全局 InputArbiter 统一路由方向键，严禁弹窗私自抢占 _unhandled_input
+func handle_direction_key(dir_key: String) -> bool:
+	if not visible or active_tab != 0 or fc_edit_mode:
+		return false
+	if dir_key in ["N", "S", "E", "W"]:
+		_blow_cart(dir_key)
+		return true
+	return false
 
 func _style_box(bg: Color, radius: int = 16, border: Color = Color("ffffff55")) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()

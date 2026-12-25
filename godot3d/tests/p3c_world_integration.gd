@@ -164,11 +164,20 @@ func _run():
 		ui._blow_cart(dk)
 	_check(ui.fc_pos == Cart.NURSERY_GOAL and ui.fc_mask == 3 and ui.fc_blows == 6 and ui.fc_steps == 12, "LC01 interactive 6-blow run must finish at 甲5 in 6 blows / 12 steps")
 	_check(b.profile().world_integration.flower_cart.verified_boards.has("LC01"), "LC01 verified persisted in book")
-	# 改动挡木后通关绝不代认官方 LC02，而是写入 custom_boards
+	# 改动挡木后通关绝不代认官方 LC02，而是写入 custom_boards；且编辑态屏蔽方向键，非编辑态由 InputArbiter 统一路由（契约 25 §1）
 	ui._load_cart_board("LC02")
 	ui.fc_edit_mode = true
+	_check(not ui.handle_direction_key("N"), "Direction key must be ignored during fc_edit_mode")
 	ui._toggle_block_at(Vector2i(0, 0))
 	_check(ui.fc_is_custom_edited, "Editing blocks flags custom board")
+	ui.fc_edit_mode = false
+	var arb := preload("res://scripts/core/input_arbiter.gd").new()
+	arb.modal_active = true
+	var ev_up := InputEventKey.new()
+	ev_up.keycode = KEY_UP
+	ev_up.pressed = true
+	var arb_cmd: Dictionary = arb.process_event(ev_up)
+	_check(str(arb_cmd.get("action", "")) == "modal_dir" and str(arb_cmd.get("dir", "")) == "N", "InputArbiter routes modal direction keys centrally")
 	ui.close_panel()
 	ui.queue_free()
 	await process_frame

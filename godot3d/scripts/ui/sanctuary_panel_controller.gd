@@ -582,7 +582,7 @@ func _refresh():
 			var wg_st: Dictionary = sanctuary.room_states["RD08_R02"]
 			var wgs: Array = wg_st.get("wings", [4, 4, 4, 2])
 			var wg_ok: bool = bool(wg_st.get("wings_solved", false))
-			room_status_lbl.text = "零号星锚四翼 [西,东,南,北]=%s（西[2..5] 东[3..6] 南[1..4] 北[2..4] 且 东西=南北+3，总和恒奇）· %s" % [str(wgs), "✓ 四翼奇偶协同通过！" if wg_ok else "东西与南北未差 3（偶数总和必无解）"]
+			room_status_lbl.text = "零号星锚四翼 [西,东,南,北]=%s（西[2..5] 东[3..6] 南[1..4] 北[2..4]，东西=南北+3 且总和 ≤ 14 恒奇）· %s" % [str(wgs), "✓ 四翼区间与奇偶协同通过！" if wg_ok else "未满足东西=南北+3 且总输出≤14（偶和必无解）"]
 			var r_wg := HBoxContainer.new()
 			r_wg.add_theme_constant_override("separation", 16)
 			body_box.add_child(r_wg)
@@ -590,16 +590,16 @@ func _refresh():
 				sanctuary.solve_rd08_four_wings([4, 4, 4, 2])
 				_refresh()
 			, Vector2(236, 52), 16))
-			r_wg.add_child(_btn("四翼配平 [5,4,3,3]（和15）", GOLD if not wg_ok else MINT, INK, func():
-				sanctuary.solve_rd08_four_wings([5, 4, 3, 3])
+			r_wg.add_child(_btn("四翼配平 [4,4,2,3]（和13≤14）", GOLD if not wg_ok else MINT, INK, func():
+				sanctuary.solve_rd08_four_wings([4, 4, 2, 3])
 				_refresh()
-			, Vector2(246, 52), 16))
+			, Vector2(256, 52), 16))
 		"RD08_R03":
 			var ab_st: Dictionary = sanctuary.room_states["RD08_R03"]
 			var lit8: bool = bool(ab_st.get("abyss_lit", false))
 			var a_ok1: bool = bool(sanctuary.room_states.get("RD08_R01", {}).get("buoyancy_solved", false))
 			var a_ok2: bool = bool(sanctuary.room_states.get("RD08_R02", {}).get("wings_solved", false))
-			room_status_lbl.text = "深海零号星锚：1F浮力配平(%s) + 2F四翼协同(%s)" % ["✓" if a_ok1 else "待12载重", "✓" if a_ok2 else "待[4,7]和22"]
+			room_status_lbl.text = "深海零号星锚：1F浮力配平(%s) + 2F四翼协同(%s)" % ["✓" if a_ok1 else "待12载重", "✓" if a_ok2 else "待四翼奇和≤14"]
 			body_box.add_child(_btn("点亮深海零号星锚总枢纽" if not lit8 else "★ RD08 终局零号星锚已点亮", GOLD if (a_ok1 and a_ok2) else Color("607679"), INK, func():
 				var res: Dictionary = sanctuary.activate_rd08_hub()
 				if bool(res.get("ok", false)):

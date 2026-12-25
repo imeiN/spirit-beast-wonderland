@@ -70,7 +70,7 @@ func run():
 			var sink_y: float = sc.rd08_buoyancy_dais.position.y
 			sc.solve_rd08_buoyancy(12)
 			assert(sc.rd08_buoyancy_dais.position.y > sink_y + 0.25, "RD08 浮力配平后盐晶台应上浮")
-			sc.solve_rd08_four_wings([5, 4, 3, 3])
+			sc.solve_rd08_four_wings([4, 4, 2, 3])
 			var w0_mat: StandardMaterial3D = sc.rd08_wing_fins[0].mesh.material
 			assert(w0_mat.emission_energy_multiplier > 1.0, "RD08 四翼配平后 4 枚晶翼应发金光")
 

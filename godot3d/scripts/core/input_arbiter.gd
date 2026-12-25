@@ -63,8 +63,18 @@ func reset():
 func process_event(e: InputEvent) -> Dictionary:
 	# 返回结构化仲裁指令：{"action": "none"|"blocked"|"orbit"|"ground_tap"|"key", ...}
 	if modal_active:
-		if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
-			return {"action": "escape", "priority": Priority.UI_MODAL}
+		if e is InputEventKey and e.pressed and not e.echo:
+			if e.keycode == KEY_ESCAPE:
+				return {"action": "escape", "priority": Priority.UI_MODAL}
+			match e.keycode:
+				KEY_UP, KEY_W:
+					return {"action": "modal_dir", "dir": "N", "priority": Priority.UI_MODAL}
+				KEY_DOWN, KEY_S:
+					return {"action": "modal_dir", "dir": "S", "priority": Priority.UI_MODAL}
+				KEY_LEFT, KEY_A:
+					return {"action": "modal_dir", "dir": "W", "priority": Priority.UI_MODAL}
+				KEY_RIGHT, KEY_D:
+					return {"action": "modal_dir", "dir": "E", "priority": Priority.UI_MODAL}
 		return {"action": "blocked", "priority": Priority.UI_MODAL}
 
 	if e is InputEventKey and e.pressed and not e.echo:

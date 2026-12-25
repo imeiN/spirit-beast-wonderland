@@ -82,11 +82,51 @@ func _run():
 	# 同日紧接再测不得利用旧 followup_60d_utc 直接连跳 retained_60d！
 	var r_same_day := Portfolio.record_spaced_event(ledger, cid_norm, "followup_check", true, BASE_UTC + 85 * DAY + 60, {"item_id": "SD_RETRY"})
 	_check(not bool(r_same_day.ok) and str(r_same_day.get("reason", "")) == "cooldown_not_elapsed", "Same-day followup retry after merged overdue must be blocked")
-	# 契约 26：非 blind_reserved 来源及重复 variant_root 必须拒绝认证
+	# 契约 26：非 blind_reserved 来源、重复 variant_root（含失手曝光题）及同族重复迁移必须拒绝认证
 	var r_nonblind := Portfolio.record_spaced_event(ledger, cid_norm, "transfer", true, BASE_UTC + 86 * DAY, {"exposure": "public_practice", "item_id": "NB1"})
 	_check(not bool(r_nonblind.ok) and str(r_nonblind.get("reason", "")) == "non_blind_exposure", "Non-blind exposure must be rejected for transfer cert")
 	var r_dup_vr := Portfolio.record_spaced_event(ledger, cid_norm, "transfer", true, BASE_UTC + 86 * DAY, {"item_id": "T1_DUP", "variant_root": "T1"})
 	_check(not bool(r_dup_vr.ok) and str(r_dup_vr.get("reason", "")) == "duplicate_variant_root", "Duplicate variant_root must be rejected")
+	var cid_fam := "MATH_GEOM_SHAPE"
+	var rf_fail := Portfolio.record_spaced_event(ledger, cid_fam, "transfer", false, BASE_UTC + 1 * DAY, {"item_id": "GF_FAIL", "variant_root": "V_GF_EXPOSED", "family_id": "GF1"})
+	_check(bool(rf_fail.ok), "Failed blind attempt still logs cleanly")
+	var rf_retry := Portfolio.record_spaced_event(ledger, cid_fam, "transfer", true, BASE_UTC + 2 * DAY, {"item_id": "GF_FAIL_RETRY", "variant_root": "V_GF_EXPOSED", "family_id": "GF1"})
+	_check(not bool(rf_retry.ok) and str(rf_retry.get("reason", "")) == "duplicate_variant_root", "Failed exposed blind variant_root must never be re-submitted")
+	var rf_t1 := Portfolio.record_spaced_event(ledger, cid_fam, "transfer", true, BASE_UTC + 3 * DAY, {"item_id": "GF_T1", "variant_root": "V_GF_1", "family_id": "GF_A"})
+	_check(bool(rf_t1.ok), "First blind transfer in family GF_A succeeds")
+	var rf_same := Portfolio.record_spaced_event(ledger, cid_fam, "transfer", true, BASE_UTC + 4 * DAY, {"item_id": "GF_T2_SAMEFAM", "variant_root": "V_GF_2", "family_id": "GF_A"})
+	_check(not bool(rf_same.ok) and str(rf_same.get("reason", "")) == "same_family_not_new_transfer", "Same-family blind transfer must not advance can_transfer")
+	# 12D：通过 BlindAssessmentController.choose_option() 完成 7 日复测与 21 日抽检时，cluster_meta 必须同步更新且离开过期队列
+	var BlindScene := preload("res://ui/blind_assessment_layer.tscn")
+	var blind_ui = BlindScene.instantiate()
+	root.add_child(blind_ui)
+	var b_sync = Book.new()
+	b_sync.save_path = "user://test-p3b-blind-sync.json"
+	b_sync.select("fox")
+	var sync_cid := "MATH_PART_WHOLE"
+	var sync_t0: int = BASE_UTC + 10 * DAY
+	blind_ui.open_cluster(b_sync, sync_cid)
+	blind_ui.choose_option(int(blind_ui.current_item.answer_index), sync_t0)
+	blind_ui.load_next_item()
+	blind_ui.choose_option(int(blind_ui.current_item.answer_index), sync_t0 + 60)
+	var sync_l: Dictionary = b_sync.profile().learning_ledger
+	_check(str(sync_l.clusters[sync_cid].state) == "can_transfer", "2 cross-family blind passes via controller reach can_transfer")
+	var sync_t7: int = sync_t0 + 60 + 7 * DAY
+	blind_ui.load_next_item()
+	blind_ui.choose_option(int(blind_ui.current_item.answer_index), sync_t7)
+	var sync_m: Dictionary = Portfolio.ensure_cluster_meta(sync_l, sync_cid)
+	_check(str(sync_l.clusters[sync_cid].state) == "retained_7d" and int(sync_m.stable_utc) == sync_t7, "Controller 7d blind pass must sync stable_utc in cluster_meta")
+	_check(int(sync_m.followup_21d_utc) == sync_t7 + 21 * DAY and int(sync_m.followup_60d_utc) == sync_t7 + 60 * DAY, "Controller 7d sync must schedule 21d & 60d anchored to stable_utc")
+	_check(int(sync_m.earliest_retest_utc) == sync_t7 + 21 * DAY, "Controller 7d sync must advance earliest_retest_utc out of stale 7d window")
+	var q_after_7d: Dictionary = Portfolio.build_review_queue(sync_l, sync_t7 + 3600)
+	_check(int(q_after_7d.total_due) == 0, "Cluster must leave due queue immediately after 7d blind pass")
+	var sync_t21: int = sync_t7 + 21 * DAY
+	blind_ui.load_next_item()
+	blind_ui.choose_option(int(blind_ui.current_item.answer_index), sync_t21)
+	_check(str(sync_l.clusters[sync_cid].state) == "retained_21d" and int(sync_m.earliest_retest_utc) == sync_t7 + 60 * DAY, "21d followup must anchor 60d to stable_utc + 60d")
+	blind_ui.close_panel()
+	blind_ui.queue_free()
+	await process_frame
 
 	# 时钟倒退护栏：绝不误判作弊，标「time_unverified」并拒绝以此发证
 	var r_clk := Portfolio.record_spaced_event(ledger, cid_teach, "followup_check", true, BASE_UTC + 10 * DAY)

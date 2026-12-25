@@ -511,15 +511,15 @@ func guard_beat() -> Dictionary:
 func advance_beat(is_guarding: bool = false) -> Dictionary:
 	if status != "active" or paused:
 		return {"beat": beat, "hit": false, "status": status}
-	var pre_danger := current_danger_cells()
-	if not (player_cell in pre_danger):
-		last_safe_cell = player_cell
+	# 注意：不在 beat+1 之前覆写 last_safe_cell，确保玩家在步进或实时模式下踏入下一拍危险格时仍能精确退回上一安全格（05I）
 	beat += 1
 	var danger := current_danger_cells()
 	var hit := player_cell in danger
 	if is_guarding:
 		guard_cooldown = 1
 		hit = false
+		if not (player_cell in danger):
+			last_safe_cell = player_cell
 		last_event = "wave_guarded"
 	else:
 		guard_cooldown = maxi(0, guard_cooldown - 1)

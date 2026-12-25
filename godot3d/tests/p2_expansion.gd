@@ -98,14 +98,25 @@ func run():
 	assert(bool(g1.ok) and bool(g1.guarded) and bb_t.guard_cooldown == 1, "05I 举板首拍生效并进入 1 拍冷却")
 	assert(not bool(bb_t.guard_beat().ok), "05I 冷却拍内不可连续举板")
 	assert(bb_t.next_two_danger_cells() is Array, "05I 提供两拍预警")
+	# 05I：踏入下一拍危险格被擦中时，必须精确退回上一安全格而非留在目标格
+	var bb_kb := preload("res://scripts/core/board_battle_engine.gd").new()
+	bb_kb.step_by_step = true
+	var orig_safe: Vector2i = bb_kb.player_cell
+	var next_d: Array = bb_kb.next_danger_cells()
+	for d_delta in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var cand := Vector2i(clampi(orig_safe.x + d_delta.x, 0, bb_kb.rows - 1), clampi(orig_safe.y + d_delta.y, 0, bb_kb.cols - 1))
+		if cand != orig_safe and (cand in next_d):
+			bb_kb.move_player(d_delta)
+			assert(bb_kb.last_event == "wave_hit_knockback" and bb_kb.player_cell == orig_safe, "05I 踏入下拍危险格必须退回上一安全格")
+			break
 	bb_t.status = "need_workbench"
 	bb_t.complete_core_workbench(false)
 	assert(bb_t.status == "active", "取消阶段三反制台应恢复 active 绝不软锁")
 
-	# 4. 36 灵兽目录（含 03F EC25 日曜小金乌解耦）+ 12 连携 + 缔约后 A/B 双分支进化（未缔约拒绝刷进化）+ EP02 盐晶晶背螺对照
+	# 4. 36 灵兽目录（含 03F EC25 日曜小金乌及星航谱系）+ 12 连携 + 缔约后 A/B 双分支进化（未缔约拒绝刷进化）+ EP02 盐晶晶背螺对照
 	var cat: Dictionary = EcologyScript.load_catalog()
 	assert(cat.species.size() == 36 and cat.combos.size() == 12)
-	assert(cat.species.any(func(s): return str(s.id) == "EC25" and str(s.name) == "日曜小金乌"), "03F: EC25 须为日曜小金乌，不得与寄居蟹居民混同")
+	assert(cat.species.any(func(s): return str(s.id) == "EC25" and str(s.name) == "日曜小金乌" and str(s.lineage) == "星航谱系"), "03F: EC25 须为星航谱系日曜小金乌")
 	var active_cbs: Array = EcologyScript.get_active_combos(["EC01", "EC14", "EC09"])
 	assert(active_cbs.size() == 1 and str(active_cbs[0].id) == "CB01")
 	assert(not bool(EcologyScript.set_evolution_branch(scene.book, "EC09", "B").ok), "未缔约物种不得凭空刷进化")

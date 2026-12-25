@@ -200,7 +200,10 @@ func load_next_item():
 	header_lbl.text = "隔离盲测 · %s（%s）" % [str(info.get("label", active_cluster)), active_cluster]
 	cluster_state_lbl.text = "当前掌握态：%s · 仅使用未见过 variant_root 的盲测题，绝不扣减离线星级" % st_name
 
-	current_item = bank.pick_next_item(active_cluster, book.profile().learning_ledger, false, preferred_level, preferred_behavior)
+	var need_new_fam: bool = st_name in ["unseen", "exposed", "practiced", "independent"]
+	current_item = bank.pick_next_item(active_cluster, book.profile().learning_ledger, need_new_fam, preferred_level, preferred_behavior)
+	if current_item.is_empty() and need_new_fam:
+		current_item = bank.pick_next_item(active_cluster, book.profile().learning_ledger, false, preferred_level, preferred_behavior)
 	if current_item.is_empty():
 		prompt_lbl.text = "本能力簇的全部隔离盲测微包已覆盖完毕！可在家长页导出 .sbwsave.json 备份证据链。"
 		hint_lbl.text = "所有新变式已覆盖完毕。"
@@ -259,12 +262,19 @@ func choose_option(idx: int, now_utc: int = -1) -> Dictionary:
 	if current_item.is_empty() or answered or book == null or bank == null:
 		return {"ok": false}
 	answered = true
-	var res := bank.submit_response(book, str(current_item.item_id), idx, used_hint_level, false, now_utc)
+	var ts: int = now_utc if now_utc >= 0 else int(Time.get_unix_time_from_system())
+	var ledger: Dictionary = book.profile().learning_ledger
+	PortfolioScript.ensure_portfolio_fields(ledger)
+	var prev_c: Dictionary = ledger.clusters.get(active_cluster, {}) if ledger.clusters is Dictionary else {}
+	var prev_m: Dictionary = PortfolioScript.ensure_cluster_meta(ledger, active_cluster)
+	var prev_state: String = str(prev_c.get("state", "unseen"))
+	var prev_earliest: int = int(prev_m.get("earliest_retest_utc", int(prev_c.get("earliest_retest_utc", 0))))
+	var res := bank.submit_response(book, str(current_item.item_id), idx, used_hint_level, false, ts)
 	var beh_ids: Array = current_item.get("behavior_ids", [])
 	var err_cause := str(beh_ids[0]) if not beh_ids.is_empty() else active_cluster
 	var is_ok: bool = bool(res.get("correct", false))
-	var sync_res: Dictionary = PortfolioScript.sync_from_blind_submission(book.profile().learning_ledger, active_cluster, is_ok, used_hint_level, now_utc)
-	if bool(sync_res.get("ok", false)) and str(sync_res.get("state", "")) != "":
+	var sync_res: Dictionary = PortfolioScript.sync_from_blind_submission(ledger, active_cluster, is_ok, used_hint_level, ts, prev_state, prev_earliest)
+	if str(sync_res.get("state", "")) != "":
 		res["cluster_state"] = str(sync_res.state)
 	AdaptiveScript.record_attempt_signal(book, active_cluster, "independent_pass" if is_ok else "fail", err_cause, false, false)
 	book.save()

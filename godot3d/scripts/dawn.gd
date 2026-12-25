@@ -98,33 +98,29 @@ func message(p):
 			return "找河狸修好木桥后再过河" if id=="main" else CLUES[id]
 	return ""
 
-func allows_point(p:Vector3,unlocked_cache:Dictionary={})->bool:
+func _blocking_bridge_id(p:Vector3,unlocked_cache:Dictionary={})->String:
 	var main_ok:bool=bool(unlocked_cache["main"]) if unlocked_cache.has("main") else unlocked("main")
 	if p.x>land.terrain.stream(p.z)-.96 and not main_ok:
-		return false
+		return "main"
 	for span in land.world.spans:
 		var a=land.end(span.a)
 		if p.distance_squared_to(a)>=7.0225: continue
 		var v=(land.end(span.b)-a).normalized()
 		var span_ok:bool=bool(unlocked_cache[span.island]) if unlocked_cache.has(span.island) else unlocked(span.island)
 		if (p-a).dot(v)>-.25 and not span_ok:
-			return false
-	return true
+			return str(span.island)
+	return ""
+
+func allows_point(p:Vector3,unlocked_cache:Dictionary={})->bool:
+	return _blocking_bridge_id(p,unlocked_cache)==""
 
 func allows(p):
-	if p.x>land.terrain.stream(p.z)-.96 and not unlocked("main"):
-		alert="先帮河狸修桥，才能到达对岸"
-		alert_time=2.
-		return false
-	for span in land.world.spans:
-		var a=land.end(span.a)
-		if p.distance_squared_to(a)>=7.0225: continue
-		var v=(land.end(span.b)-a).normalized()
-		if (p-a).dot(v)>-.25 and not unlocked(span.island):
-			alert=CLUES[span.island]
-			alert_time=2.
-			return false
-	return true
+	var blocked:String=_blocking_bridge_id(p)
+	if blocked=="":
+		return true
+	alert="先帮河狸修桥，才能到达对岸" if blocked=="main" else CLUES[blocked]
+	alert_time=2.
+	return false
 
 func mesh_of(art,at):
 	var model=MeshInstance3D.new()

@@ -990,7 +990,7 @@ func trigger_nearby_interactable() -> Dictionary:
 			return solve_rd08_buoyancy(12 if cur_sl != 12 else 14)
 		"rd08_wings":
 			var cur_wg: Array = room_states["RD08_R02"].get("wings", [4, 4, 4, 2])
-			return solve_rd08_four_wings([5, 4, 3, 3] if cur_wg != [5, 4, 3, 3] else [4, 4, 4, 2])
+			return solve_rd08_four_wings([4, 4, 2, 3] if cur_wg != [4, 4, 2, 3] else [4, 4, 4, 2])
 		"rd08_hub":
 			return activate_rd08_hub()
 	return {"ok": false, "reason": "unknown_kind"}
@@ -1017,6 +1017,8 @@ func undo_last_step() -> bool:
 		room_states["RD01_R03"].observed_water_level = w
 		room_states["RD01_R03"].anchor_aligned = (w == int(room_states["RD01_R03"].target_water_level))
 		_refresh_proxy_reading()
+	elif current_room_id == "RD01_R04" and not bool(room_states["RD01_R04"].get("ladder_lowered", false)):
+		opened_shortcuts.erase("ladder_north")
 	_sync_3d_props()
 	SfxScript.play("click")
 	return true
@@ -1037,6 +1039,7 @@ func solve_rd02_crt(t_val: int) -> Dictionary:
 func flip_rd02_lamp_pair(i: int, j: int) -> Dictionary:
 	if not room_states.has("RD02_R02") or i == j or i < 0 or j < 0 or i >= 5 or j >= 5:
 		return {"ok": false}
+	_push_room_undo("RD02_R02")
 	var lamps: Array = room_states["RD02_R02"].lamps
 	lamps[i] = 1 - int(lamps[i])
 	lamps[j] = 1 - int(lamps[j])
@@ -1099,6 +1102,7 @@ static func evaluate_euler_graph(node_count: int, edges: Array) -> Dictionary:
 func build_rd02_euler_bridge() -> Dictionary:
 	if not room_states.has("RD02_R03"):
 		return {"ok": false}
+	_push_room_undo("RD02_R03")
 	# 原图 4 岛 7 桥（类似哥尼斯堡 4 奇点 [3,3,3,5]），在 0 和 1 两个奇点间加 1 座新桥后奇点降为 2！
 	var base_edges := [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3],[3,3]]
 	var before := evaluate_euler_graph(4, base_edges)
@@ -1151,6 +1155,7 @@ static func evaluate_ternary_balance(total_balls: int, first_split: Array) -> Di
 func solve_rd03_ternary_scale(split: Array) -> Dictionary:
 	if not room_states.has("RD03_R01"):
 		return {"ok": false}
+	_push_room_undo("RD03_R01")
 	var ev: Dictionary = evaluate_ternary_balance(9, split)
 	var st: Dictionary = room_states["RD03_R01"]
 	st.split = split.duplicate()
@@ -1175,6 +1180,7 @@ static func evaluate_secded(min_hamming_dist: int) -> Dictionary:
 func solve_rd03_secded(min_dist: int) -> Dictionary:
 	if not room_states.has("RD03_R02"):
 		return {"ok": false}
+	_push_room_undo("RD03_R02")
 	var ev: Dictionary = evaluate_secded(min_dist)
 	var st: Dictionary = room_states["RD03_R02"]
 	st.min_distance = min_dist
@@ -1223,6 +1229,7 @@ static func evaluate_board_parity(board_size: int, removed_cells: Array) -> Dict
 func solve_rd04_parity(removed_cells: Array) -> Dictionary:
 	if not room_states.has("RD04_R01"):
 		return {"ok": false}
+	_push_room_undo("RD04_R01")
 	var ev: Dictionary = evaluate_board_parity(4, removed_cells)
 	var st: Dictionary = room_states["RD04_R01"]
 	st.removed_cells = removed_cells.duplicate(true)
@@ -1275,6 +1282,7 @@ static func verify_hamiltonian_cycle_4x4(path: Array) -> Dictionary:
 func solve_rd04_hamilton(path: Array = []) -> Dictionary:
 	if not room_states.has("RD04_R02"):
 		return {"ok": false}
+	_push_room_undo("RD04_R02")
 	var use_path: Array = default_serpentine_cycle_4x4() if path.is_empty() else path
 	var ev: Dictionary = verify_hamiltonian_cycle_4x4(use_path)
 	var st: Dictionary = room_states["RD04_R02"]
@@ -1326,6 +1334,7 @@ static func count_grid_paths_blocked(dx: int, dy: int, blocked: Array) -> int:
 func solve_rd05_paths(guess: int) -> Dictionary:
 	if not room_states.has("RD05_R01"):
 		return {"ok": false}
+	_push_room_undo("RD05_R01")
 	var exact: int = count_grid_paths_blocked(4, 3, [[2, 1]])
 	var ok: bool = (guess == exact)
 	var st: Dictionary = room_states["RD05_R01"]
@@ -1345,6 +1354,7 @@ static func evaluate_arithmetic_dew(total_spoons: int, diff: int = 2) -> Diction
 func solve_rd05_dew(total_spoons: int) -> Dictionary:
 	if not room_states.has("RD05_R02"):
 		return {"ok": false}
+	_push_room_undo("RD05_R02")
 	var ev: Dictionary = evaluate_arithmetic_dew(total_spoons, 2)
 	var st: Dictionary = room_states["RD05_R02"]
 	st.total_spoons = total_spoons
@@ -1375,6 +1385,7 @@ static func evaluate_ternary_pigeonhole(slot_count: int, probe_rounds: int) -> D
 func solve_rd06_pigeonhole(probe_rounds: int) -> Dictionary:
 	if not room_states.has("RD06_R01"):
 		return {"ok": false}
+	_push_room_undo("RD06_R01")
 	var ev: Dictionary = evaluate_ternary_pigeonhole(10, probe_rounds)
 	var st: Dictionary = room_states["RD06_R01"]
 	st.probe_rounds = probe_rounds
@@ -1399,6 +1410,7 @@ static func evaluate_elastic_tide(e: int, min_e: int = 1) -> Dictionary:
 func solve_rd06_elastic(e: int) -> Dictionary:
 	if not room_states.has("RD06_R02"):
 		return {"ok": false}
+	_push_room_undo("RD06_R02")
 	var ev: Dictionary = evaluate_elastic_tide(e, 1)
 	var st: Dictionary = room_states["RD06_R02"]
 	st.elastic_e = e
@@ -1462,6 +1474,7 @@ static func shortest_directed_path(node_count: int, directed_edges: Array, start
 func solve_rd07_shortest(chosen_path: Array) -> Dictionary:
 	if not room_states.has("RD07_R01"):
 		return {"ok": false}
+	_push_room_undo("RD07_R01")
 	var opt: Dictionary = shortest_directed_path(4, RD07_EDGES, 0, 3)
 	var total_cost: int = 0
 	var valid_edges: bool = chosen_path.size() >= 2 and int(chosen_path[0]) == 0 and int(chosen_path[chosen_path.size() - 1]) == 3
@@ -1550,10 +1563,10 @@ func solve_rd08_buoyancy(salt_load: int) -> Dictionary:
 	SfxScript.play("chime_ok" if bool(ev.balanced) else "chime_hint")
 	return ev
 
-# RD08_R02 零号星锚四翼区间约束与奇偶不变量（14I MP07 精确规约：西∈[2,5]、东∈[3,6]、南∈[1,4]、北∈[2,4]，且 东西之和 == 南北之和 + 3 -> 总输出 2B+3 恒为奇数）
+# RD08_R02 零号星锚四翼区间约束与奇偶不变量（14I MP07 精确规约：西∈[2,5]、东∈[3,6]、南∈[1,4]、北∈[2,4]，东西之和 == 南北之和 + 3，且总输出 ≤ 14 -> 最小 9 最大 13 且恒为奇数）
 static func evaluate_four_wings_mp07(wings: Array) -> Dictionary:
 	if wings.size() != 4:
-		return {"valid": false, "sum": 0, "all_in_range": false, "diff_ok": false, "is_odd": false}
+		return {"valid": false, "sum": 0, "all_in_range": false, "diff_ok": false, "is_odd": false, "total_ok": false}
 	var w: int = int(wings[0])
 	var e: int = int(wings[1])
 	var s: int = int(wings[2])
@@ -1564,14 +1577,16 @@ static func evaluate_four_wings_mp07(wings: Array) -> Dictionary:
 	var diff_ok: bool = (we_sum == sn_sum + 3)
 	var total: int = we_sum + sn_sum
 	var is_odd: bool = (total % 2 == 1)
+	var total_ok: bool = (total <= 14)
 	return {
-		"valid": in_rng and diff_ok and is_odd,
+		"valid": in_rng and diff_ok and is_odd and total_ok,
 		"sum": total,
 		"we_sum": we_sum,
 		"sn_sum": sn_sum,
 		"all_in_range": in_rng,
 		"diff_ok": diff_ok,
-		"is_odd": is_odd
+		"is_odd": is_odd,
+		"total_ok": total_ok
 	}
 
 func solve_rd08_four_wings(wings: Array) -> Dictionary:
@@ -1620,6 +1635,7 @@ func move_via_edge(target_room_id: String) -> bool:
 func solve_r04_ballast() -> Dictionary:
 	if not room_states.has("RD01_R04"):
 		return {"ok": false}
+	_push_room_undo("RD01_R04")
 	var st: Dictionary = room_states["RD01_R04"]
 	st.weights = [2, 2]
 	st.balanced = true
@@ -1632,6 +1648,7 @@ func solve_r04_ballast() -> Dictionary:
 func align_r05_mirror() -> Dictionary:
 	if not room_states.has("RD01_R05"):
 		return {"ok": false}
+	_push_room_undo("RD01_R05")
 	var st: Dictionary = room_states["RD01_R05"]
 	st.mirror_angle = 45
 	st.aligned = true
@@ -1794,6 +1811,7 @@ static func evaluate_sonar_plan(niche_count: int, probe_sets: Array, states_per_
 func solve_r02_sonar(probe_sets: Array) -> Dictionary:
 	var eval := evaluate_sonar_plan(7, probe_sets, 2)
 	if room_states.has("RD01_R02"):
+		_push_room_undo("RD01_R02")
 		room_states["RD01_R02"].probes_binary = probe_sets.duplicate(true)
 		if eval.unique_identifiable:
 			room_states["RD01_R02"].unlocked = true

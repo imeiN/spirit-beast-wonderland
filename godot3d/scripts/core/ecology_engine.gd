@@ -234,14 +234,19 @@ func verify_hypothesis(hypothesis_id: String, book = null, pact_choice: String =
 				"pact_choice": choice_norm
 			}
 			book.record_pact(bid, {"stage": "grown", "branch": "A", "nickname": sp_name, "coops": 1, "placement": choice_norm})
-			# 仅在玩家选择 "squad" 时编入三槽小队（03G：回营地/留原地同样是平等合法结局）
+			# 仅在玩家选择 "squad" 时编入三槽小队（03G：回营地/留原地同样是平等合法结局）；确保新缔约灵兽一定进入小队
 			if choice_norm == "squad":
 				if bid == "EC36":
 					book.set_active_squad(["EC36", "EC01", "EC19"])
 				else:
 					var cur_sq: Array = book.profile().ecology.get("active_squad", [])
 					var next_sq := cur_sq.duplicate()
-					for member in ["EC01", "EC14", bid]:
+					if not (bid in next_sq):
+						if next_sq.size() < 3:
+							next_sq.append(bid)
+						else:
+							next_sq[next_sq.size() - 1] = bid
+					for member in ["EC01", "EC14"]:
 						if not (member in next_sq) and next_sq.size() < 3:
 							next_sq.append(member)
 					book.set_active_squad(next_sq)

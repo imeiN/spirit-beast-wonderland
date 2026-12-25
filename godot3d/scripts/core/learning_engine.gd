@@ -18,10 +18,10 @@ const STATE_ORDER := [
 	"practiced",
 	"independent",
 	"can_transfer",
-	"mastered",
 	"retained_7d",
 	"retained_21d",
-	"retained_60d"
+	"retained_60d",
+	"mastered"
 ]
 
 # 30 个主干能力簇（数学 14、语文 5、英语 4、科学 4、逻辑 3）
@@ -170,7 +170,13 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		return result
 
 	var c: Dictionary = ensure_cluster(ledger, cluster_id)
-	c.last_activity_utc = now_utc
+	var prev_act: int = int(c.get("last_activity_utc", 0))
+	var meta_map = ledger.get("cluster_meta", null)
+	var meta_rec: Dictionary = meta_map.get(cluster_id, {}) if (meta_map is Dictionary and meta_map.get(cluster_id, null) is Dictionary) else {}
+	var meta_notes: Array = meta_rec.get("notes", []) if meta_rec.get("notes", null) is Array else []
+	var clock_bad: bool = (prev_act > 0 and now_utc < prev_act) or ("time_unverified" in meta_notes)
+	if not clock_bad:
+		c.last_activity_utc = maxi(prev_act, now_utc)
 
 	# 12B/契约 26：被标为争议的证据暂停参与任何状态晋升认证
 	if bool(ev.get("disputed", false)):
@@ -235,22 +241,36 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		c.state = "independent"
 		cur_rank = _rank("independent")
 
-	# 至少 2 个不同 variant_root 且不同 family_id 的盲测独立通过 -> can_transfer；3 个以上不同族盲测 -> mastered；满 7/21/60 日新变式复测 -> retained_*
+	# 至少 2 个不同 variant_root 且不同 family_id 的盲测独立通过 -> can_transfer；
+	# 12D：严格按真实时间满 7/21/60 日（21/60 日自首次稳定通过 stable_utc 起算，遇时钟倒退绝不发证）；专题精通 mastered 仅在稳定后凭综合评量授予
 	if cur_rank < _rank("can_transfer") and c.transfers_passed.size() >= 2:
 		c.state = "can_transfer"
 		c.earliest_retest_utc = now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY
 		cur_rank = _rank("can_transfer")
-	elif cur_rank in [_rank("can_transfer"), _rank("mastered")] and (is_retest or now_utc >= int(c.earliest_retest_utc)) and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
-		c.state = "retained_7d"
-		c.earliest_retest_utc = now_utc + RETEST_DAYS_2 * SECONDS_PER_DAY
-	elif cur_rank == _rank("can_transfer") and c.transfers_passed.size() >= 3 and is_new_variant:
-		c.state = "mastered"
+	elif cur_rank == _rank("can_transfer") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
+		if clock_bad:
+			result.rejected_reason = "time_unverified"
+		else:
+			c.state = "retained_7d"
+			c["stable_utc"] = now_utc
+			c.earliest_retest_utc = now_utc + RETEST_DAYS_2 * SECONDS_PER_DAY
 	elif cur_rank == _rank("retained_7d") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
-		c.state = "retained_21d"
-		c.earliest_retest_utc = now_utc + RETEST_DAYS_3 * SECONDS_PER_DAY
+		if clock_bad:
+			result.rejected_reason = "time_unverified"
+		else:
+			c.state = "retained_21d"
+			var st_base: int = int(c.get("stable_utc", 0))
+			c.earliest_retest_utc = (st_base + RETEST_DAYS_3 * SECONDS_PER_DAY) if st_base > 0 else (now_utc + (RETEST_DAYS_3 - RETEST_DAYS_2) * SECONDS_PER_DAY)
 	elif cur_rank == _rank("retained_21d") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
-		c.state = "retained_60d"
-		c.earliest_retest_utc = 0
+		if clock_bad:
+			result.rejected_reason = "time_unverified"
+		else:
+			c.state = "retained_60d"
+			c.earliest_retest_utc = 0
+	elif cur_rank >= _rank("retained_7d") and cur_rank < _rank("mastered") and bool(ev.get("comprehensive_verified", false)) and c.transfers_passed.size() >= 4 and is_new_variant:
+		c.state = "mastered"
+	elif clock_bad and cur_rank >= _rank("can_transfer") and is_retest:
+		result.rejected_reason = "time_unverified"
 
 	result.cluster_state = str(c.state)
 	return result
