@@ -174,9 +174,9 @@ func run():
 	eco_unp.observe_trace("W2")
 	assert(bool(eco_unp.run_controlled_experiment({"color": "elastic", "light": "bright", "humidity": "mist"}, {"color": "locked_12", "light": "bright", "humidity": "mist"}).ok))
 	assert(bool(eco_unp.verify_hypothesis("H_ELASTIC_SYMBIOSIS", b_unpacted, "squad").ok))
-	assert(b_unpacted.profile().ecology.get("active_squad", []) == ["EC36"], "03H: 未缔约 EC01/EC19 时 EC36 绝不得凭空注入未缔约队员")
-	scene.book.record_pact("EC01", {"stage": "grown", "branch": "A", "nickname": "星萤", "coops": 2})
-	scene.book.record_pact("EC19", {"stage": "grown", "branch": "A", "nickname": "阿齿", "coops": 2})
+	assert(b_unpacted.profile().ecology.get("active_squad", []) == ["EC36"], "03H: 未缔约 EC25/EC01 时 EC36 绝不得凭空注入未缔约队员")
+	scene.book.record_pact("EC25", {"stage": "grown", "branch": "A", "nickname": "日曜小金乌", "coops": 2})
+	scene.book.record_pact("EC01", {"stage": "grown", "branch": "A", "nickname": "流萤星灵", "coops": 2})
 	scene._on_vertical_slice_requested("EP04")
 	assert(scene.ecology_observe_layer.visible and scene.ecology_observe_layer.active_species_id == "EC36")
 	var eco4 = scene.ecology_observe_layer.engine

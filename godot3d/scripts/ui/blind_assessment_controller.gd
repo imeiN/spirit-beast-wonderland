@@ -253,6 +253,8 @@ func mark_motor_slip():
 	if book == null or current_item.is_empty():
 		return
 	var r := AdaptiveScript.revert_last_motor_slip(book, active_cluster)
+	# 12D：手滑撤销后立即重算该能力簇（保留已曝光 variant_root，但清除误挂的 needs_recheck，间隔已足无需多等 7 天）
+	PortfolioScript.recalculate_cluster(book.profile().learning_ledger, active_cluster)
 	book.save()
 	if motor_slip_btn != null:
 		motor_slip_btn.visible = false

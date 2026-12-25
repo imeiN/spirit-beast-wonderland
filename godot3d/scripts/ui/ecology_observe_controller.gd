@@ -17,7 +17,7 @@ signal closed(pact_formed: bool, beast_id: String)
 var engine: EcologyScript = null
 var book = null
 var built: bool = false
-var active_species_id: String = "EC09"
+var active_species_id: String = "EC02"
 
 var setup_a := {"color": "blue", "light": "bright", "humidity": "mist"}
 var setup_b := {"color": "white", "light": "dim", "humidity": "mist"} # 故意初始为双变量混淆，让孩子亲手修正！
@@ -101,11 +101,11 @@ func _ensure_built():
 	top.add_theme_constant_override("separation", 16)
 	vbox.add_child(top)
 
-	step_lbl = _lbl("灵兽生态 · 四步观察缔约（EC09 棱镜蝶 · EP01）", INK, 22)
+	step_lbl = _lbl("灵兽生态 · 四步观察缔约（EC02 棱镜蝶 · EP01）", INK, 22)
 	step_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(step_lbl)
 
-	ep01_btn = _btn("EP01 蝶", GOLD, INK, func(): switch_species("EC09"), Vector2(104, 52), 15)
+	ep01_btn = _btn("EP01 蝶", GOLD, INK, func(): switch_species("EC02"), Vector2(104, 52), 15)
 	ep02_btn = _btn("EP02 螺", SEA, PAPER, func(): switch_species("EC34"), Vector2(104, 52), 15)
 	ep03_btn = _btn("EP03 麂", SEA, PAPER, func(): switch_species("EC10"), Vector2(104, 52), 15)
 	ep04_btn = _btn("EP04 鲸", SEA, PAPER, func(): switch_species("EC36"), Vector2(104, 52), 15)
@@ -123,7 +123,7 @@ func _ensure_built():
 	feedback_lbl = _lbl("", SEA, 19)
 	vbox.add_child(feedback_lbl)
 
-func open_observation(book_ref, species_id: String = "EC09"):
+func open_observation(book_ref, species_id: String = "EC02"):
 	_ensure_built()
 	book = book_ref
 	visible = true
@@ -146,8 +146,8 @@ func switch_species(species_id: String):
 		setup_a = {"color": "elastic", "light": "bright", "humidity": "mist"}
 		setup_b = {"color": "locked", "light": "dim", "humidity": "mist"} # 初始双变量混淆（节律+光照）
 	else:
-		active_species_id = "EC09"
-		engine = EcologyScript.new(EcologyScript.SPEC_EC09)
+		active_species_id = "EC02"
+		engine = EcologyScript.new(EcologyScript.SPEC_EC02)
 		setup_a = {"color": "blue", "light": "bright", "humidity": "mist"}
 		setup_b = {"color": "white", "light": "dim", "humidity": "mist"}
 	_refresh()
@@ -155,7 +155,7 @@ func switch_species(species_id: String):
 func _on_close():
 	visible = false
 	var formed: bool = (engine != null and engine.step == EcologyScript.Step.PACT_FORMED)
-	closed.emit(formed, str(engine.spec.get("beast_id", "EC09")) if engine else "EC09")
+	closed.emit(formed, str(engine.spec.get("beast_id", "EC02")) if engine else "EC02")
 
 func _refresh():
 	for c in content_box.get_children():
@@ -169,8 +169,8 @@ func _refresh():
 	var ep_tag: String = "EP04" if is_ep04 else ("EP03" if is_ep03 else ("EP02" if is_ep02 else "EP01"))
 	var sp_name: String = str(engine.spec.get("name", "棱镜蝶"))
 	if ep01_btn != null and ep02_btn != null and ep03_btn != null and ep04_btn != null:
-		ep01_btn.add_theme_stylebox_override("normal", _style_box(GOLD if active_species_id == "EC09" else SEA, 16))
-		ep01_btn.add_theme_color_override("font_color", INK if active_species_id == "EC09" else PAPER)
+		ep01_btn.add_theme_stylebox_override("normal", _style_box(GOLD if active_species_id == "EC02" else SEA, 16))
+		ep01_btn.add_theme_color_override("font_color", INK if active_species_id == "EC02" else PAPER)
 		ep02_btn.add_theme_stylebox_override("normal", _style_box(GOLD if is_ep02 else SEA, 16))
 		ep02_btn.add_theme_color_override("font_color", INK if is_ep02 else PAPER)
 		ep03_btn.add_theme_stylebox_override("normal", _style_box(GOLD if is_ep03 else SEA, 16))

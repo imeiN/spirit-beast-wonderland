@@ -11,10 +11,10 @@ enum Step {
 }
 
 # P1 样板物种（严格遵守 Round 13 物种解耦命名）
-const SPEC_EC09 := {
-	"beast_id": "EC09",
+const SPEC_EC02 := {
+	"beast_id": "EC02",
 	"name": "棱镜蝶",
-	"lineage": "翼光谱系",
+	"lineage": "光影谱系",
 	"true_preference": {"color": "blue", "light": "bright", "humidity": "mist"},
 	"target_variable": "color", # EP01：检验是否真正偏好蓝花（固定光照与湿度，只变花色！）
 	"traces": [
@@ -33,7 +33,7 @@ const CATALOG_PATH := "res://data/ecology_catalog.json"
 const SPEC_EC34 := {
 	"beast_id": "EC34",
 	"name": "盐晶晶背螺",
-	"lineage": "潮汐外海谱系",
+	"lineage": "潮汐岩晶谱系",
 	"true_preference": {"color": "salt", "light": "bright", "humidity": "mist"},
 	"target_variable": "light", # EP02：固定盐晶与微湿，单变量检验强光是否必要！
 	"traces": [
@@ -49,7 +49,7 @@ const SPEC_EC34 := {
 const SPEC_EC10 := {
 	"beast_id": "EC10",
 	"name": "蓄露灵麂",
-	"lineage": "林草谱系",
+	"lineage": "水木谱系",
 	"true_preference": {"color": "moss", "light": "dim", "humidity": "mist"},
 	"target_variable": "humidity", # EP03：固定苔藓台与阴凉，单变量检验微湿晨露！
 	"traces": [
@@ -64,8 +64,8 @@ const SPEC_EC10 := {
 
 const SPEC_EC36 := {
 	"beast_id": "EC36",
-	"name": "星锚领航鲸",
-	"lineage": "潮汐外海谱系",
+	"name": "星潮海龙",
+	"lineage": "潮汐岩晶谱系",
 	"true_preference": {"color": "elastic", "light": "bright", "humidity": "mist"},
 	"target_variable": "color", # EP04：固定海面星光与潮雾，单变量对比「弹性 12+e 呼吸节律」与「锁死 12 拍」！
 	"traces": [
@@ -122,7 +122,7 @@ var valid_control_passed: bool = false
 var last_feedback: String = ""
 
 func _init(species_spec: Dictionary = {}):
-	reset(SPEC_EC09 if species_spec.is_empty() else species_spec)
+	reset(SPEC_EC02 if species_spec.is_empty() else species_spec)
 
 func reset(species_spec: Dictionary):
 	spec = species_spec.duplicate(true)
@@ -244,7 +244,7 @@ func verify_hypothesis(hypothesis_id: String, book = null, pact_choice: String =
 					else:
 						next_sq[next_sq.size() - 1] = bid
 				var pacts_map: Dictionary = book.profile().ecology.get("pacts", {})
-				var preferred_partners: Array = ["EC01", "EC19"] if bid == "EC36" else ["EC01", "EC14"]
+				var preferred_partners: Array = ["EC25", "EC01"] if bid == "EC36" else ["EC01", "EC33"]
 				for member in preferred_partners:
 					if pacts_map.has(member) and not (member in next_sq) and next_sq.size() < 3:
 						next_sq.append(member)

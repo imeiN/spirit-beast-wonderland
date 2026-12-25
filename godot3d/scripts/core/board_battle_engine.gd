@@ -41,7 +41,7 @@ const PRESET_BG01_3X4 := {
 				[Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2), Vector2i(2, 3)]
 			],
 			"combo_triggers": [
-				{"id": "CB01_ECHO_RING", "squad_req": ["EC01", "EC14"], "public_instrument_cell": Vector2i(1, 3)}
+				{"id": "CB01_ECHO_RING", "squad_req": ["EC01", "EC33"], "public_instrument_cell": Vector2i(1, 3)}
 			]
 		},
 		{
@@ -53,7 +53,7 @@ const PRESET_BG01_3X4 := {
 				[Vector2i(0, 3), Vector2i(1, 2), Vector2i(2, 1)]
 			],
 			"combo_triggers": [
-				{"id": "CB01_ECHO_RING", "squad_req": ["EC01", "EC14"], "public_instrument_cell": Vector2i(0, 2)}
+				{"id": "CB01_ECHO_RING", "squad_req": ["EC01", "EC33"], "public_instrument_cell": Vector2i(0, 2)}
 			]
 		},
 		{
@@ -63,7 +63,7 @@ const PRESET_BG01_3X4 := {
 			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
 			"core_workbench": "WB_WE01_PARITY",
 			"combo_triggers": [
-				{"id": "CB01_ECHO_RING", "squad_req": ["EC01", "EC14"], "public_instrument_cell": Vector2i(2, 0)}
+				{"id": "CB01_ECHO_RING", "squad_req": ["EC01", "EC33"], "public_instrument_cell": Vector2i(2, 0)}
 			]
 		}
 	]
@@ -87,7 +87,7 @@ const PRESET_BG02_3X4 := {
 				[Vector2i(0, 3), Vector2i(1, 2), Vector2i(2, 1)]
 			],
 			"combo_triggers": [
-				{"id": "CB05_GEAR_MOD", "squad_req": ["EC19", "EC21"], "public_instrument_cell": Vector2i(2, 0)}
+				{"id": "CB05_GEAR_MOD", "squad_req": ["EC22", "EC28"], "public_instrument_cell": Vector2i(2, 0)}
 			]
 		},
 		{
@@ -99,7 +99,7 @@ const PRESET_BG02_3X4 := {
 				[Vector2i(0, 1), Vector2i(0, 3), Vector2i(2, 1), Vector2i(2, 3)]
 			],
 			"combo_triggers": [
-				{"id": "CB05_GEAR_MOD", "squad_req": ["EC19", "EC21"], "public_instrument_cell": Vector2i(1, 3)}
+				{"id": "CB05_GEAR_MOD", "squad_req": ["EC22", "EC28"], "public_instrument_cell": Vector2i(1, 3)}
 			]
 		},
 		{
@@ -109,7 +109,7 @@ const PRESET_BG02_3X4 := {
 			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
 			"core_workbench": "WB_WE02_DISPATCH",
 			"combo_triggers": [
-				{"id": "CB05_GEAR_MOD", "squad_req": ["EC19", "EC21"], "public_instrument_cell": Vector2i(0, 2)}
+				{"id": "CB05_GEAR_MOD", "squad_req": ["EC22", "EC28"], "public_instrument_cell": Vector2i(0, 2)}
 			]
 		}
 	]
@@ -133,7 +133,7 @@ const PRESET_BG03_3X4 := {
 				[Vector2i(0, 1), Vector2i(0, 2), Vector2i(2, 1), Vector2i(2, 2)]
 			],
 			"combo_triggers": [
-				{"id": "CB03_TERNARY_SONAR", "squad_req": ["EC15", "EC33"], "public_instrument_cell": Vector2i(0, 2)}
+				{"id": "CB03_TERNARY_SONAR", "squad_req": ["EC15", "EC16"], "public_instrument_cell": Vector2i(0, 2)}
 			]
 		},
 		{
@@ -145,7 +145,7 @@ const PRESET_BG03_3X4 := {
 				[Vector2i(2, 0), Vector2i(1, 2), Vector2i(0, 1), Vector2i(2, 3)]
 			],
 			"combo_triggers": [
-				{"id": "CB03_TERNARY_SONAR", "squad_req": ["EC15", "EC33"], "public_instrument_cell": Vector2i(2, 1)}
+				{"id": "CB03_TERNARY_SONAR", "squad_req": ["EC15", "EC16"], "public_instrument_cell": Vector2i(2, 1)}
 			]
 		},
 		{
@@ -155,7 +155,7 @@ const PRESET_BG03_3X4 := {
 			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
 			"core_workbench": "WB_WE03_SECDED",
 			"combo_triggers": [
-				{"id": "CB03_TERNARY_SONAR", "squad_req": ["EC15", "EC33"], "public_instrument_cell": Vector2i(1, 3)}
+				{"id": "CB03_TERNARY_SONAR", "squad_req": ["EC15", "EC16"], "public_instrument_cell": Vector2i(1, 3)}
 			]
 		}
 	]
@@ -178,7 +178,7 @@ const PRESET_BG04_3X4 := {
 				[Vector2i(0, 1), Vector2i(0, 3), Vector2i(1, 0), Vector2i(1, 2), Vector2i(2, 1), Vector2i(2, 3)]
 			],
 			"combo_triggers": [
-				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC11", "EC17"], "public_instrument_cell": Vector2i(2, 3)}
+				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC02", "EC27"], "public_instrument_cell": Vector2i(2, 3)}
 			]
 		},
 		{
@@ -190,7 +190,7 @@ const PRESET_BG04_3X4 := {
 				[Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2), Vector2i(2, 3)]
 			],
 			"combo_triggers": [
-				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC11", "EC17"], "public_instrument_cell": Vector2i(1, 2)}
+				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC02", "EC27"], "public_instrument_cell": Vector2i(1, 2)}
 			]
 		},
 		{
@@ -200,7 +200,7 @@ const PRESET_BG04_3X4 := {
 			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
 			"core_workbench": "WB_WE03_SECDED",
 			"combo_triggers": [
-				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC11", "EC17"], "public_instrument_cell": Vector2i(0, 1)}
+				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC02", "EC27"], "public_instrument_cell": Vector2i(0, 1)}
 			]
 		}
 	]
@@ -224,7 +224,7 @@ const PRESET_BG05_3X4 := {
 				[Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 3)]
 			],
 			"combo_triggers": [
-				{"id": "CB10_PARETO_ABACUS", "squad_req": ["EC23", "EC12"], "public_instrument_cell": Vector2i(2, 2)}
+				{"id": "CB10_PARETO_ABACUS", "squad_req": ["EC05", "EC10"], "public_instrument_cell": Vector2i(2, 2)}
 			]
 		},
 		{
@@ -236,7 +236,7 @@ const PRESET_BG05_3X4 := {
 				[Vector2i(0, 1), Vector2i(0, 2), Vector2i(2, 1), Vector2i(2, 2)]
 			],
 			"combo_triggers": [
-				{"id": "CB10_PARETO_ABACUS", "squad_req": ["EC23", "EC12"], "public_instrument_cell": Vector2i(1, 1)}
+				{"id": "CB10_PARETO_ABACUS", "squad_req": ["EC05", "EC10"], "public_instrument_cell": Vector2i(1, 1)}
 			]
 		},
 		{
@@ -246,7 +246,7 @@ const PRESET_BG05_3X4 := {
 			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
 			"core_workbench": "WB_WE04_DUAL",
 			"combo_triggers": [
-				{"id": "CB10_PARETO_ABACUS", "squad_req": ["EC23", "EC12"], "public_instrument_cell": Vector2i(0, 0)}
+				{"id": "CB10_PARETO_ABACUS", "squad_req": ["EC05", "EC10"], "public_instrument_cell": Vector2i(0, 0)}
 			]
 		}
 	]
@@ -270,7 +270,7 @@ const PRESET_BG06_3X4 := {
 				[Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2), Vector2i(2, 3)]
 			],
 			"combo_triggers": [
-				{"id": "CB09_RAIL_RESONANCE", "squad_req": ["EC22", "EC20"], "public_instrument_cell": Vector2i(0, 3)}
+				{"id": "CB09_RAIL_RESONANCE", "squad_req": ["EC18", "EC35"], "public_instrument_cell": Vector2i(0, 3)}
 			]
 		},
 		{
@@ -282,7 +282,7 @@ const PRESET_BG06_3X4 := {
 				[Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]
 			],
 			"combo_triggers": [
-				{"id": "CB09_RAIL_RESONANCE", "squad_req": ["EC22", "EC20"], "public_instrument_cell": Vector2i(2, 1)}
+				{"id": "CB09_RAIL_RESONANCE", "squad_req": ["EC18", "EC35"], "public_instrument_cell": Vector2i(2, 1)}
 			]
 		},
 		{
@@ -292,7 +292,7 @@ const PRESET_BG06_3X4 := {
 			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
 			"core_workbench": "WB_WE04_DUAL",
 			"combo_triggers": [
-				{"id": "CB09_RAIL_RESONANCE", "squad_req": ["EC22", "EC20"], "public_instrument_cell": Vector2i(1, 0)}
+				{"id": "CB09_RAIL_RESONANCE", "squad_req": ["EC18", "EC35"], "public_instrument_cell": Vector2i(1, 0)}
 			]
 		}
 	]
@@ -316,7 +316,7 @@ const PRESET_BG07_3X4 := {
 				[Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]
 			],
 			"combo_triggers": [
-				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC25", "EC04"], "public_instrument_cell": Vector2i(1, 3)}
+				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC06", "EC24"], "public_instrument_cell": Vector2i(1, 3)}
 			]
 		},
 		{
@@ -328,7 +328,7 @@ const PRESET_BG07_3X4 := {
 				[Vector2i(0, 1), Vector2i(0, 3), Vector2i(2, 0), Vector2i(2, 2)]
 			],
 			"combo_triggers": [
-				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC25", "EC04"], "public_instrument_cell": Vector2i(1, 2)}
+				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC06", "EC24"], "public_instrument_cell": Vector2i(1, 2)}
 			]
 		},
 		{
@@ -338,7 +338,7 @@ const PRESET_BG07_3X4 := {
 			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
 			"core_workbench": "WB_WE02_DISPATCH",
 			"combo_triggers": [
-				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC25", "EC04"], "public_instrument_cell": Vector2i(0, 0)}
+				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC06", "EC24"], "public_instrument_cell": Vector2i(0, 0)}
 			]
 		}
 	]
@@ -361,7 +361,7 @@ const PRESET_BG08_3X4 := {
 				[Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2), Vector2i(2, 3)]
 			],
 			"combo_triggers": [
-				{"id": "CB12_STAR_ANCHOR_SYMPHONY", "squad_req": ["EC36", "EC01", "EC19"], "public_instrument_cell": Vector2i(1, 3)}
+				{"id": "CB12_STAR_ANCHOR_SYMPHONY", "squad_req": ["EC25", "EC36"], "public_instrument_cell": Vector2i(1, 3)}
 			]
 		},
 		{
@@ -373,7 +373,7 @@ const PRESET_BG08_3X4 := {
 				[Vector2i(0, 3), Vector2i(1, 2), Vector2i(2, 1)]
 			],
 			"combo_triggers": [
-				{"id": "CB12_STAR_ANCHOR_SYMPHONY", "squad_req": ["EC36", "EC01", "EC19"], "public_instrument_cell": Vector2i(2, 0)}
+				{"id": "CB12_STAR_ANCHOR_SYMPHONY", "squad_req": ["EC25", "EC36"], "public_instrument_cell": Vector2i(2, 0)}
 			]
 		},
 		{
@@ -385,7 +385,7 @@ const PRESET_BG08_3X4 := {
 				[Vector2i(0, 1), Vector2i(0, 3), Vector2i(1, 0), Vector2i(1, 2), Vector2i(2, 1), Vector2i(2, 3)]
 			],
 			"combo_triggers": [
-				{"id": "CB12_STAR_ANCHOR_SYMPHONY", "squad_req": ["EC36", "EC01", "EC19"], "public_instrument_cell": Vector2i(0, 2)}
+				{"id": "CB12_STAR_ANCHOR_SYMPHONY", "squad_req": ["EC25", "EC36"], "public_instrument_cell": Vector2i(0, 2)}
 			]
 		},
 		{
@@ -395,7 +395,7 @@ const PRESET_BG08_3X4 := {
 			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
 			"core_workbench": "WB_WE04_DUAL",
 			"combo_triggers": [
-				{"id": "CB12_STAR_ANCHOR_SYMPHONY", "squad_req": ["EC36", "EC01", "EC19"], "public_instrument_cell": Vector2i(1, 0)}
+				{"id": "CB12_STAR_ANCHOR_SYMPHONY", "squad_req": ["EC25", "EC36"], "public_instrument_cell": Vector2i(1, 0)}
 			]
 		}
 	]

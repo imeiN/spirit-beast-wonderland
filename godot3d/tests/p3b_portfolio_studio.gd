@@ -95,6 +95,9 @@ func _run():
 	_check(bool(r_fu_fail.ok) and not bool(r_fu_fail.passed), "Followup fail logged cleanly")
 	var r_fu_bypass := Portfolio.record_spaced_event(ledger, cid_fu, "followup_check", true, BASE_UTC + 35 * DAY + 60, {"item_id": "FU_BYPASS"})
 	_check(not bool(r_fu_bypass.ok) and str(r_fu_bypass.get("reason", "")) == "needs_fresh_transfer_first", "Followup slip-line must block same-day followup re-pass")
+	# 被拒事件绝不污染 evidence_log，重算后仍须保留 needs_recheck
+	var rec_fu := Portfolio.recalculate_cluster(ledger, cid_fu)
+	_check("needs_recheck" in rec_fu.notes, "Rejected followup bypass must NOT pollute evidence_log or clear needs_recheck on replay")
 
 	# 离线线 + 双抽检错过合并：第 85 日回归时，cid_norm 的第 40 & 79 日抽检应合并为 1 次复核邀请且只计 1 次成功
 	var q85 := Portfolio.build_review_queue(ledger, BASE_UTC + 85 * DAY)
@@ -147,13 +150,44 @@ func _run():
 	blind_ui.load_next_item()
 	blind_ui.choose_option(int(blind_ui.current_item.answer_index), sync_t21)
 	_check(str(sync_l.clusters[sync_cid].state) == "retained_21d" and int(sync_m.earliest_retest_utc) == sync_t7 + 60 * DAY, "21d followup must anchor 60d to stable_utc + 60d")
+	# 12D §抽检后怎么处理#2：到期盲测手滑撤销后保留已曝光 variant_root，但清除 needs_recheck，立即改投未见替补无需多等 7 天
+	var b_ms = Book.new()
+	b_ms.save_path = "user://test-p3b-motor-slip.json"
+	b_ms.select("fox")
+	var ms_cid := "MATH_MOD_CYCLE"
+	var ms_t0: int = BASE_UTC + 10 * DAY
+	blind_ui.open_cluster(b_ms, ms_cid)
+	blind_ui.choose_option(int(blind_ui.current_item.answer_index), ms_t0)
+	blind_ui.load_next_item()
+	blind_ui.choose_option(int(blind_ui.current_item.answer_index), ms_t0 + 60)
+	var ms_t7: int = ms_t0 + 60 + 7 * DAY
+	blind_ui.load_next_item()
+	var slip_vr: String = str(blind_ui.current_item.variant_root)
+	var wrong_idx: int = (int(blind_ui.current_item.answer_index) + 1) % blind_ui.current_item.choices.size()
+	blind_ui.choose_option(wrong_idx, ms_t7)
+	blind_ui.mark_motor_slip()
+	var ms_l: Dictionary = b_ms.profile().learning_ledger
+	_check(slip_vr in ms_l.clusters[ms_cid].variant_roots_seen, "Retracted motor-slip item must stay in variant_roots_seen")
+	_check(not ("needs_recheck" in Portfolio.ensure_cluster_meta(ms_l, ms_cid).notes), "Motor slip retraction clears needs_recheck")
+	blind_ui.load_next_item()
+	_check(str(blind_ui.current_item.variant_root) != slip_vr, "Replacement blind item after motor slip must be unseen")
+	blind_ui.choose_option(int(blind_ui.current_item.answer_index), ms_t7 + 30)
+	_check(str(ms_l.clusters[ms_cid].state) == "retained_7d", "12D: Unseen replacement right after motor slip must pass retained_7d without extra 7d wait")
+	# 12B/12D：重算不得丢弃已达成的 mastered（两套未见综合评量），也不得因后续时钟倒退回溯抹去早先合法 retained_7d
+	b_ms.record_evidence({"cluster_id": ms_cid, "item_id": "MC_1", "family_id": "FMC1", "variant_root": "V_MC1", "exposure": "blind_reserved", "independent": true, "comprehensive_verified": true}, ms_t7 + 120)
+	b_ms.record_evidence({"cluster_id": ms_cid, "item_id": "MC_2", "family_id": "FMC2", "variant_root": "V_MC2", "exposure": "blind_reserved", "independent": true, "comprehensive_verified": true}, ms_t7 + 180)
+	_check(str(ms_l.clusters[ms_cid].state) == "mastered", "2 unseen comprehensive passes after retained_7d reach mastered")
+	var rec_mastered := Portfolio.recalculate_cluster(ms_l, ms_cid)
+	_check(str(rec_mastered.current_effective_state) == "mastered", "recalculate_cluster must preserve mastered without shadowing")
 	blind_ui.close_panel()
 	blind_ui.queue_free()
 	await process_frame
 
-	# 时钟倒退护栏：绝不误判作弊，标「time_unverified」并拒绝以此发证
+	# 时钟倒退护栏：绝不误判作弊，标「time_unverified」并拒绝以此发证；且重算不得回溯抹去倒退前已合法获得的 retained_7d
 	var r_clk := Portfolio.record_spaced_event(ledger, cid_teach, "followup_check", true, BASE_UTC + 10 * DAY)
 	_check(not bool(r_clk.ok) and str(r_clk.reason) == "time_unverified", "Clock rollback must block cert with time_unverified")
+	var rec_clk := Portfolio.recalculate_cluster(ledger, cid_teach)
+	_check(str(rec_clk.current_effective_state) == "retained_7d", "Replay must preserve valid retained_7d earned BEFORE later clock rollback")
 	_check(Portfolio.explain_why_not_tested(ledger, cid_teach, BASE_UTC + 50 * DAY).contains("时间待确认"), "Explainer must mention time_unverified")
 
 	# ========== 2. 12B 家长争议复核、Markdown 报告与独立清空 ==========

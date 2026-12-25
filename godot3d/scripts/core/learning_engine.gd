@@ -312,7 +312,7 @@ static func refresh_review_bookmarks(ledger: Dictionary, now_utc: int = -1) -> A
 	return flagged
 
 static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Dictionary:
-	# 12C 规则：纯操作失误「刚才手滑」不算一次新尝试，保留审计轨迹并标注 retracted_motor_slip，绝不扣减既有掌握态！
+	# 12C/12D 规则：纯操作失误「刚才手滑」不算一次新尝试，保留审计轨迹并标注 retracted_motor_slip，绝不扣减既有掌握态；若为到期复测失手撤销，不强加额外 7 天等待！
 	var retracted := false
 	if ledger.has("evidence_log") and ledger.evidence_log is Array:
 		var log: Array = ledger.evidence_log
@@ -323,4 +323,8 @@ static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Diction
 				entry["counts_as_attempt"] = false
 				retracted = true
 				break
+	if retracted and ledger.has("clusters") and ledger.clusters is Dictionary and ledger.clusters.has(cluster_id):
+		var c: Dictionary = ledger.clusters[cluster_id]
+		if c is Dictionary:
+			c["needs_recheck_transfer"] = false
 	return {"ok": true, "retracted": retracted, "cluster_id": cluster_id}

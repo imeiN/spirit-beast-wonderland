@@ -142,9 +142,9 @@ func run():
 	var ok_h: Dictionary = eco_ui.engine.verify_hypothesis("H_BLUE_CONTROLLED", scene.book)
 	assert(ok_h.ok and eco_ui.engine.step == EcologyScript.Step.PACT_FORMED)
 	eco_ui._on_close()
-	assert(scene.book.profile().ecology.pacts.has("EC09"))
-	assert("EC09" in scene.book.profile().ecology.active_squad)
-	assert("PACT_EC09" in scene.book.profile().adventure.badges)
+	assert(scene.book.profile().ecology.pacts.has("EC02"))
+	assert("EC02" in scene.book.profile().ecology.active_squad)
+	assert("PACT_EC02" in scene.book.profile().adventure.badges)
 
 	for suffix in ["", ".bak", ".backup", ".tmp"]:
 		var full := ProjectSettings.globalize_path(save_path + suffix)

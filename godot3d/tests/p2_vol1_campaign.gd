@@ -53,7 +53,7 @@ func run():
 	scene.book.set_quest_state("WE01", "stage_3_coordinating")
 	assert(camp.claim_chapter(scene.book, "WJ01").ok)
 	# WJ02 -> EP01
-	scene.book.grant_badge("PACT_EC09")
+	scene.book.grant_badge("PACT_EC02")
 	assert(camp.claim_chapter(scene.book, "WJ02").ok)
 	# WJ03 -> RD01
 	scene.book.grant_badge("RD01_ANCHOR_LIT")

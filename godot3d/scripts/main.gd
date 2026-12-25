@@ -596,7 +596,7 @@ func open_blind_assessment(cluster_id:String="MATH_PART_WHOLE", target_level:Str
 	_set_web_journey_tag("隔离盲测")
 	_sync_input_arbiter_zones()
 
-func open_ecology_observe(species_id:String="EC09"):
+func open_ecology_observe(species_id:String="EC02"):
 	if ecology_observe_layer==null or game_root==null: return
 	_release_active_preview()
 	if world_interact_btn: world_interact_btn.visible=false
@@ -791,7 +791,7 @@ func _on_vertical_slice_requested(slice_id:String):
 		"BG08":
 			enter_boss_board_slice("BG08")
 		"EP01":
-			open_ecology_observe("EC09")
+			open_ecology_observe("EC02")
 		"EP02":
 			open_ecology_observe("EC34")
 		"EP03":

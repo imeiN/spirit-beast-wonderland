@@ -136,6 +136,9 @@ static func _check_clock_anomaly(meta: Dictionary, now_utc: int) -> bool:
 		meta["last_recorded_utc"] = now_utc
 	return false
 
+static func _effective_due(c: Dictionary, m: Dictionary) -> int:
+	return maxi(int(m.get("earliest_retest_utc", 0)), int(c.get("earliest_retest_utc", 0)))
+
 # 12D 四条演化线完整入口：
 # action: "transfer" | "self_practice" | "targeted_teaching" | "delayed_retest" | "followup_check"
 static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: String, passed: bool, now_utc: int, extra: Dictionary = {}) -> Dictionary:
@@ -172,28 +175,29 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 		"independent": passed and action != "targeted_teaching",
 		"hint_level": "full_solution" if action == "targeted_teaching" else str(extra.get("hint_level", "none")),
 		"disputed": false,
+		"comprehensive_verified": bool(extra.get("comprehensive_verified", false)),
 		"summary": summary_text
 	}
-	ledger.evidence_log.append(entry)
 
 	# 12D: 自发复玩旧题（不看解法）绝不重启 7 天计时，也不计作新认证证据
 	if action == "self_practice":
+		ledger.evidence_log.append(entry)
 		return {
 			"ok": true,
 			"seq": seq,
 			"timer_restarted": false,
 			"counted_as_new_evidence": false,
-			"earliest_retest_utc": int(m.earliest_retest_utc),
+			"earliest_retest_utc": _effective_due(c, m),
 			"state": str(c.state)
 		}
 
 	# 12D: 针对性教学（示范关键分类 / 查看完整解法）从较晚时刻顺延 7 天，绝不缩短已排定的 21/60 天抽检等待期
 	if action == "targeted_teaching":
+		ledger.evidence_log.append(entry)
 		m["last_targeted_teaching_utc"] = maxi(int(m.last_targeted_teaching_utc), now_utc)
 		var anchor: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
 		if anchor > 0 and (_state_rank(str(c.state)) >= _state_rank("can_transfer") or "needs_recheck" in m.notes):
-			var cur_due: int = maxi(int(m.earliest_retest_utc), int(c.get("earliest_retest_utc", 0)))
-			var next_due: int = maxi(cur_due, anchor + RETEST_DELAY_DAYS * DAY_SEC)
+			var next_due: int = maxi(_effective_due(c, m), anchor + RETEST_DELAY_DAYS * DAY_SEC)
 			m["earliest_retest_utc"] = next_due
 			c["earliest_retest_utc"] = next_due
 		if _state_rank(str(c.state)) < _state_rank("practiced"):
@@ -220,9 +224,10 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 					"seq": seq,
 					"reason": "same_family_not_new_transfer",
 					"counted_as_new_evidence": false,
-					"earliest_retest_utc": int(m.earliest_retest_utc),
+					"earliest_retest_utc": _effective_due(c, m),
 					"state": str(c.state)
 				}
+			ledger.evidence_log.append(entry)
 			c.families_seen.append(family_id)
 			if not (item_id in c.transfers_passed):
 				c.transfers_passed.append(item_id)
@@ -236,21 +241,22 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 					_remove_note(m, "needs_recheck")
 					c["needs_recheck_transfer"] = false
 				var anchor_t: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
-				var cur_due_t: int = maxi(int(m.earliest_retest_utc), int(c.get("earliest_retest_utc", 0)))
-				var due_t: int = maxi(cur_due_t, anchor_t + RETEST_DELAY_DAYS * DAY_SEC)
+				var due_t: int = maxi(_effective_due(c, m), anchor_t + RETEST_DELAY_DAYS * DAY_SEC)
 				m["earliest_retest_utc"] = due_t
 				c["earliest_retest_utc"] = due_t
 			elif _state_rank(str(c.state)) < _state_rank("independent"):
 				c["state"] = "independent"
 			_update_peaks(c, m)
+		else:
+			ledger.evidence_log.append(entry)
 		return {
 			"ok": true,
 			"seq": seq,
-			"earliest_retest_utc": int(m.earliest_retest_utc),
+			"earliest_retest_utc": _effective_due(c, m),
 			"state": str(c.state)
 		}
 
-	# 12D: 首次延迟复测（必须满足真实满 7 整日、无时钟异常且不处于失手待重迁态）
+	# 12D: 首次延迟复测（必须满足真实满 7 整日、无时钟异常且不处于失手待重迁态；被拒事件绝不写入 evidence_log）
 	if action == "delayed_retest":
 		if clock_bad or "time_unverified" in m.notes:
 			return {
@@ -268,7 +274,7 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 				"state": str(c.state),
 				"notes": m.notes.duplicate()
 			}
-		var earliest: int = int(m.earliest_retest_utc)
+		var earliest: int = _effective_due(c, m)
 		if earliest <= 0 or now_utc < earliest:
 			return {
 				"ok": false,
@@ -277,6 +283,7 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 				"remaining_sec": maxi(0, earliest - now_utc),
 				"state": str(c.state)
 			}
+		ledger.evidence_log.append(entry)
 		if variant_root != "" and not (variant_root in c.variant_roots_seen):
 			c.variant_roots_seen.append(variant_root)
 		if not passed:
@@ -302,13 +309,14 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 			"followup_60d_utc": int(m.followup_60d_utc)
 		}
 
-	# 12D: 21 / 60 天抽检（若两项均错过，合并为一次复核邀请，不得一次计成两次成功；失手后须先新迁移并等 7 天）
+	# 12D: 21 / 60 天抽检（若两项均错过，合并为一次复核邀请，不得一次计成两次成功；失手后须先新迁移并等 7 天；被拒事件绝不写入 evidence_log）
 	if action == "followup_check":
 		if clock_bad or "time_unverified" in m.notes:
 			return {"ok": false, "seq": seq, "reason": "time_unverified", "state": str(c.state)}
 		if "needs_recheck" in m.notes:
 			return {"ok": false, "seq": seq, "reason": "needs_fresh_transfer_first", "state": str(c.state), "notes": m.notes.duplicate()}
 		if not passed:
+			ledger.evidence_log.append(entry)
 			if variant_root != "" and not (variant_root in c.variant_roots_seen):
 				c.variant_roots_seen.append(variant_root)
 			_add_note(m, "needs_recheck")
@@ -318,6 +326,7 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 		if not bool(f_res.get("ok", false)):
 			f_res["seq"] = seq
 			return f_res
+		ledger.evidence_log.append(entry)
 		if variant_root != "" and not (variant_root in c.variant_roots_seen):
 			c.variant_roots_seen.append(variant_root)
 		f_res["seq"] = seq
@@ -535,7 +544,8 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	var last_valid_utc: int = 0
 	var last_teach_utc: int = 0
 	var prev_ts: int = 0
-	var clock_anomalous: bool = "time_unverified" in m.notes
+	# 时钟异常按时间轴推进判定：仅阻断时钟倒退发生之后的留存晋升，绝不回溯抹去倒退之前已合法取得的 retained_7d/21d
+	var clock_anomalous: bool = false
 	var eff_state: String = "unseen"
 	var rep_due: int = 0
 	var rep_stable: int = 0
@@ -548,7 +558,14 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	for e in ledger.evidence_log:
 		if not (e is Dictionary) or str(e.get("cluster_id", "")) != cluster_id:
 			continue
+		if bool(e.get("rejected", false)):
+			continue
 		if bool(e.get("retracted_motor_slip", false)):
+			# 12D §抽检后怎么处理#2：手滑撤销不计失败、不触发 7 天等待，但已曝光盲测题仍记入 variant_roots_seen 改投未见替补
+			var vr_slip: String = str(e.get("variant_root", str(e.get("item_id", ""))))
+			if str(e.get("exposure", "")) == "blind_reserved" and vr_slip != "" and not seen_roots.has(vr_slip):
+				seen_roots[vr_slip] = true
+				rebuilt_roots.append(vr_slip)
 			continue
 		var dkind: String = str(e.get("dispute_kind", ""))
 		var ts: int = int(e.get("utc", 0))
@@ -614,6 +631,7 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 				rebuilt_families.append(fam)
 				if it_id != "" and not (it_id in rebuilt_transfers):
 					rebuilt_transfers.append(it_id)
+			var promoted_retention: bool = false
 			if _state_rank(eff_state) < _state_rank("can_transfer"):
 				if independent_blind_families.size() >= 2:
 					eff_state = "can_transfer"
@@ -630,6 +648,7 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 				rep_60d = ts + FOLLOWUP_2_DAYS * DAY_SEC
 				rep_stage = 0
 				rep_due = rep_21d
+				promoted_retention = true
 			elif eff_state in ["retained_7d", "retained_21d"] and not clock_anomalous and beh != "transfer":
 				var eff_21_r: int = maxi(rep_21d, rep_due)
 				var eff_60_r: int = maxi(rep_60d, rep_due)
@@ -638,15 +657,19 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 					rep_stage = 1
 					rep_60d = ts + FOLLOWUP_2_DAYS * DAY_SEC
 					rep_due = rep_60d
+					promoted_retention = true
 				elif rep_stage == 0 and rep_21d > 0 and ts >= eff_21_r:
 					eff_state = "retained_21d"
 					rep_stage = 1
 					rep_due = maxi(rep_60d, rep_due)
+					promoted_retention = true
 				elif rep_stage == 1 and rep_60d > 0 and ts >= eff_60_r:
 					eff_state = "retained_60d"
 					rep_stage = 2
 					rep_due = 0
-			elif _state_rank(eff_state) >= _state_rank("retained_7d") and _state_rank(eff_state) < _state_rank("mastered") and bool(e.get("comprehensive_verified", false)):
+					promoted_retention = true
+			# 12D：综合评量不受 retained_7d/21d 分支遮蔽，稳定后累计两套未见综合评量即可重建 mastered
+			if not promoted_retention and _state_rank(eff_state) >= _state_rank("retained_7d") and _state_rank(eff_state) < _state_rank("mastered") and bool(e.get("comprehensive_verified", false)):
 				if not (vr_e in rebuilt_comp_passes):
 					rebuilt_comp_passes.append(vr_e)
 				if rebuilt_comp_passes.size() >= 2:
@@ -727,7 +750,7 @@ static func build_review_queue(ledger: Dictionary, now_utc: int = -1) -> Diction
 		var notes: Array = m.get("notes", [])
 		if "time_unverified" in notes or "disputed_pending" in notes:
 			continue
-		var due: int = int(m.get("earliest_retest_utc", int(c.get("earliest_retest_utc", 0))))
+		var due: int = _effective_due(c, m)
 		var st: String = str(c.get("state", "unseen"))
 		if due > 0 and now_utc >= due and _state_rank(st) >= _state_rank("can_transfer"):
 			var domain: String = str(Learning.CORE_CLUSTERS[cid].domain)
@@ -780,7 +803,7 @@ static func explain_why_not_tested(ledger: Dictionary, cluster_id: String, now_u
 		return "「%s」的本地时钟出现过倒退，当前标为「时间待确认」。你仍可以照常练习与冒险，只是暂不以这段间隔发证。" % label
 	if "disputed_pending" in notes:
 		return "「%s」有一条记录正在复核（例如当时有大人提醒），复核完成前先暂缓新的复测邀请，其他学科照常。" % label
-	var due: int = int(m.get("earliest_retest_utc", int(c.get("earliest_retest_utc", 0))))
+	var due: int = _effective_due(c, m)
 	if due > now_utc:
 		var remain_h: int = int(ceil(float(due - now_utc) / 3600.0))
 		var remain_d: int = remain_h / 24
@@ -814,7 +837,7 @@ static func get_star_map_summary(ledger: Dictionary, now_utc: int = -1) -> Dicti
 		if _state_rank(st) > _state_rank(peak):
 			peak = st
 		state_counts[st] = int(state_counts.get(st, 0)) + 1
-		var due: int = int(m.get("earliest_retest_utc", int(c.get("earliest_retest_utc", 0))))
+		var due: int = _effective_due(c, m)
 		by_domain[dom].append({
 			"cluster_id": cid,
 			"label": str(info.label),

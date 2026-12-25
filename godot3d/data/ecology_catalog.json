@@ -5,171 +5,171 @@
   "species": [
     {
       "id": "EC01",
-      "name": "星萤",
-      "lineage": "翼光谱系",
-      "branch_a": "荧光引路·广域照亮",
-      "branch_b": "荧光脉冲·暗纹显形"
+      "name": "流萤星灵",
+      "lineage": "光影谱系",
+      "branch_a": "双帧叠影·斜光显纹",
+      "branch_b": "斜光幕墙·波纹偏折"
     },
     {
       "id": "EC02",
-      "name": "日晷鹤",
-      "lineage": "翼光谱系",
-      "branch_a": "日影测高·比例标尺",
-      "branch_b": "日晷定拍·热流抬升"
+      "name": "棱镜蝶",
+      "lineage": "光影谱系",
+      "branch_a": "三色分光·单因子指示",
+      "branch_b": "红束穿雾·破隐定标"
     },
     {
       "id": "EC03",
-      "name": "风信雨燕",
-      "lineage": "翼光谱系",
-      "branch_a": "顺风报时·双岛传书",
-      "branch_b": "逆风折返·风速标定"
+      "name": "暗箱猫",
+      "lineage": "光影谱系",
+      "branch_a": "小孔成像·暗阁倒影",
+      "branch_b": "微光定焦·盲区显形"
     },
     {
       "id": "EC04",
-      "name": "云翼信鸽",
-      "lineage": "翼光谱系",
-      "branch_a": "雾中定向·低空侦察",
-      "branch_b": "高空航图·云层透视"
+      "name": "折影壁虎",
+      "lineage": "光影谱系",
+      "branch_a": "双檐折影·断影续桥",
+      "branch_b": "贴影潜行·对称避浪"
     },
     {
       "id": "EC05",
-      "name": "夜灯鸮雏",
-      "lineage": "翼光谱系",
-      "branch_a": "暗廊微光·静默停栖",
-      "branch_b": "回声测距·盲区标红"
+      "name": "留影水母",
+      "lineage": "光影谱系",
+      "branch_a": "三拍光圈·残影对齐",
+      "branch_b": "荧光节拍·空拍标示"
     },
     {
       "id": "EC06",
-      "name": "流萤彩雀",
-      "lineage": "翼光谱系",
-      "branch_a": "三色光频·花期对齐",
-      "branch_b": "节拍和鸣·节奏稳拍"
+      "name": "日晷鹤",
+      "lineage": "光影谱系",
+      "branch_a": "日影测高·比例标尺",
+      "branch_b": "整点定拍·晷影报时"
     },
     {
       "id": "EC07",
-      "name": "青芽团",
-      "lineage": "林草谱系",
-      "branch_a": "藤桥延展·单跨连接",
-      "branch_b": "根系固土·水位监测"
+      "name": "竹笋团子",
+      "lineage": "水木谱系",
+      "branch_a": "分槽定水·水位浮签",
+      "branch_b": "蓄水腾槽·缓洪护台"
     },
     {
       "id": "EC08",
-      "name": "蒲风绒兔",
-      "lineage": "林草谱系",
-      "branch_a": "草坡听风·风向标定",
-      "branch_b": "轻跃减震·高台落点"
+      "name": "叶舟蛾",
+      "lineage": "水木谱系",
+      "branch_a": "折边叶舟·避涡平稳",
+      "branch_b": "浮叶跳板·承重渡槽"
     },
     {
       "id": "EC09",
-      "name": "棱镜蝶",
-      "lineage": "林草谱系",
-      "branch_a": "分光辨色·单因子指示",
-      "branch_b": "微湿感应·花露追踪"
+      "name": "虹吸蛙",
+      "lineage": "水木谱系",
+      "branch_a": "弯管虹吸·跨层稳压",
+      "branch_b": "注水浮台·缓冲减浪"
     },
     {
       "id": "EC10",
       "name": "蓄露灵麂",
-      "lineage": "林草谱系",
-      "branch_a": "晨露储水·微渠补流",
+      "lineage": "水木谱系",
+      "branch_a": "等差晨露·微渠补流",
       "branch_b": "林径踏勘·安静避障"
     },
     {
       "id": "EC11",
-      "name": "苔灯穿山甲",
-      "lineage": "林草谱系",
-      "branch_a": "浅土探渠·暗管定位",
-      "branch_b": "苔藓缓冲·滚落护盾"
+      "name": "浮萍龟",
+      "lineage": "水木谱系",
+      "branch_a": "吃水刻度·浮力配重",
+      "branch_b": "稳甲托箱·平水载渡"
     },
     {
       "id": "EC12",
-      "name": "穗尾松鼠",
-      "lineage": "林草谱系",
-      "branch_a": "橡果计数·余数分组",
+      "name": "年轮松鼠",
+      "lineage": "水木谱系",
+      "branch_a": "奇偶藏果·规律补缺",
       "branch_b": "枝冠滑索·高处取物"
     },
     {
       "id": "EC13",
-      "name": "云朵小兽",
-      "lineage": "水泽两栖谱系",
-      "branch_a": "轻云承托·缓降跨越",
-      "branch_b": "微雨聚云·花圃补湿"
+      "name": "云朵绵绵",
+      "lineage": "声风谱系",
+      "branch_a": "休止空拍·三段折音",
+      "branch_b": "轻云缓降·空拍避浪"
     },
     {
       "id": "EC14",
-      "name": "绕绕水獭",
-      "lineage": "水泽两栖谱系",
-      "branch_a": "虹吸探管·跨层引流",
-      "branch_b": "水闸微调·稳压导流"
+      "name": "风囊鼬",
+      "lineage": "声风谱系",
+      "branch_a": "存气推进·折返测序",
+      "branch_b": "定格吹推·滑块移位"
     },
     {
       "id": "EC15",
-      "name": "星湖鸣蛙",
-      "lineage": "水泽两栖谱系",
-      "branch_a": "声波回响·七龛辨位",
-      "branch_b": "三态鸣频·编码分划"
+      "name": "叩壳螺",
+      "lineage": "声风谱系",
+      "branch_a": "两短一长·回响测距",
+      "branch_b": "三态声呐·分组编码"
     },
     {
       "id": "EC16",
-      "name": "莲叶蝾螈",
-      "lineage": "水泽两栖谱系",
-      "branch_a": "浅滩浮标·流速测算",
-      "branch_b": "暗泉温感·水源溯源"
+      "name": "定风燕",
+      "lineage": "声风谱系",
+      "branch_a": "静风窗口·周期标定",
+      "branch_b": "双风道稳·错拍停落"
     },
     {
       "id": "EC17",
-      "name": "雾溪翠龟",
-      "lineage": "水泽两栖谱系",
-      "branch_a": "稳台载物·水位基准",
-      "branch_b": "龟甲反射·水钟校准"
+      "name": "回音蝠",
+      "lineage": "声风谱系",
+      "branch_a": "七龛声呐·无火辨位",
+      "branch_b": "双响回放·波纹抵消"
     },
     {
       "id": "EC18",
-      "name": "苇塘鹭雏",
-      "lineage": "水泽两栖谱系",
-      "branch_a": "浅水步测·等距标杆",
-      "branch_b": "静立观测·零干扰记录"
+      "name": "休止蝉",
+      "lineage": "声风谱系",
+      "branch_a": "公倍对齐·全静窗口",
+      "branch_b": "空拍谐振·卸除晶锁"
     },
     {
       "id": "EC19",
       "name": "发条幼傀·阿齿",
-      "lineage": "发条机巧谱系",
-      "branch_a": "双齿传动·比值校验",
+      "lineage": "机巧谱系",
+      "branch_a": "空车对照·实载计件",
       "branch_b": "同步棘轮·节拍锁相"
     },
     {
       "id": "EC20",
-      "name": "铜铃风车雀",
-      "lineage": "发条机巧谱系",
-      "branch_a": "风轮计圈·周期换算",
-      "branch_b": "音叉共振·声调定音"
+      "name": "铁屑貂",
+      "lineage": "机巧谱系",
+      "branch_a": "等重对照·除噪辨盒",
+      "branch_b": "配重挡车·拦截冲撞"
     },
     {
       "id": "EC21",
-      "name": "星盘摆锤鼠",
-      "lineage": "发条机巧谱系",
-      "branch_a": "单摆等时·分秒校准",
-      "branch_b": "双摆同余·公倍对齐"
+      "name": "摆锤蟹",
+      "lineage": "机巧谱系",
+      "branch_a": "长短双摆·周期重合",
+      "branch_b": "支点校准·等弧定拍"
     },
     {
       "id": "EC22",
-      "name": "矿轨磁灯虫",
-      "lineage": "发条机巧谱系",
-      "branch_a": "三轨感应·前方预告",
-      "branch_b": "星晶吸附·轨距校直"
+      "name": "磁极鼠",
+      "lineage": "机巧谱系",
+      "branch_a": "同极相斥·环形磁轨",
+      "branch_b": "导引磁线·三轨预告"
     },
     {
       "id": "EC23",
-      "name": "算珠木偶鸭",
-      "lineage": "发条机巧谱系",
-      "branch_a": "十位进退·实物算板",
-      "branch_b": "筹码核算·预算预警"
+      "name": "古代计件甲虫",
+      "lineage": "机巧谱系",
+      "branch_a": "三进制进位·实盘计件",
+      "branch_b": "过槛查漏·筹码核算"
     },
     {
       "id": "EC24",
-      "name": "光学潜望蟹",
-      "lineage": "发条机巧谱系",
-      "branch_a": "潜望折光·隔墙观测",
-      "branch_b": "棱镜偏转·45度对光"
+      "name": "棘轮穿山甲",
+      "lineage": "机巧谱系",
+      "branch_a": "单向棘爪·防溜止退",
+      "branch_b": "抱轴锁齿·卡停换向"
     },
     {
       "id": "EC25",
@@ -215,168 +215,131 @@
     },
     {
       "id": "EC31",
-      "name": "潮声灯笼鱼",
-      "lineage": "潮汐外海谱系",
-      "branch_a": "深湾探光·暗流显影",
-      "branch_b": "双频闪烁·周期核对"
+      "name": "墨团鳐",
+      "lineage": "潮汐岩晶谱系",
+      "branch_a": "暗礁基准·双层对齐",
+      "branch_b": "深湾探光·暗流显影"
     },
     {
       "id": "EC32",
       "name": "潮汐白豚",
-      "lineage": "潮汐外海谱系",
-      "branch_a": "长波声呐·外海导航",
-      "branch_b": "温柔托举·跨浪护航"
+      "lineage": "潮汐岩晶谱系",
+      "branch_a": "喷柱三档·潮差预告",
+      "branch_b": "长波护航·跨浪托举"
     },
     {
       "id": "EC33",
-      "name": "珊瑚折光水母",
-      "lineage": "潮汐外海谱系",
-      "branch_a": "潮高色标·水尺读数",
-      "branch_b": "三态发光·信息编码"
+      "name": "共鸣晶兽",
+      "lineage": "潮汐岩晶谱系",
+      "branch_a": "六方背晶·等角分光",
+      "branch_b": "双路折光·无损谐振"
     },
     {
       "id": "EC34",
       "name": "盐晶晶背螺",
-      "lineage": "潮汐外海谱系",
+      "lineage": "潮汐岩晶谱系",
       "branch_a": "盐度显晶·单变量对照",
-      "branch_b": "潮壳护盾·节拍缓震"
+      "branch_b": "晶粒配重·半水悬浮"
     },
     {
       "id": "EC35",
-      "name": "月汐长尾鳐",
-      "lineage": "潮汐外海谱系",
-      "branch_a": "月相潮表·周期预测",
-      "branch_b": "平滑滑翔·越礁巡航"
+      "name": "锚石海龟",
+      "lineage": "潮汐岩晶谱系",
+      "branch_a": "合流中枢·稳固礁台",
+      "branch_b": "静音参照·抵挡推流"
     },
     {
       "id": "EC36",
-      "name": "星锚领航鲸",
-      "lineage": "潮汐外海谱系",
-      "branch_a": "古星锚共鸣·全局定轨",
-      "branch_b": "三海潮汐同步·终章引航"
+      "name": "星潮海龙",
+      "lineage": "潮汐岩晶谱系",
+      "branch_a": "弹性星潮·呼吸共鸣",
+      "branch_b": "三海同步·终章破浪"
     }
   ],
   "combos": [
     {
       "id": "CB01",
-      "name": "荧光回声共振",
-      "members": [
-        "EC01",
-        "EC14"
-      ],
-      "public_fallback": "公用回声钟",
-      "effect": "同时破除潮盾并照亮隐藏节拍预警"
+      "name": "折光显影桥",
+      "members": ["EC01", "EC33"],
+      "public_fallback": "公用落地铜镜",
+      "effect": "单束侧光等角劈成上下对称双路并同步定格残影"
     },
     {
       "id": "CB02",
-      "name": "虹吸稳压双流",
-      "members": [
-        "EC14",
-        "EC07"
-      ],
-      "public_fallback": "双闸连杆器",
-      "effect": "跨层调阀时同步锁定 3F 代理桩读数"
+      "name": "虹吸配重闸",
+      "members": ["EC09", "EC19"],
+      "public_fallback": "公用量桶",
+      "effect": "跨层虹吸定量注水并压开下层限重卸料门"
     },
     {
       "id": "CB03",
-      "name": "三态声呐矩阵",
-      "members": [
-        "EC15",
-        "EC33"
-      ],
-      "public_fallback": "三频声呐筒",
-      "effect": "七龛暗廊单次探测提升为三态分划"
+      "name": "三态回声尺",
+      "members": ["EC15", "EC16"],
+      "public_fallback": "普通单向传声筒",
+      "effect": "左响、右响、全静三态分划，两拍锁定七龛盲区"
     },
     {
       "id": "CB04",
-      "name": "分光单因子对照",
-      "members": [
-        "EC09",
-        "EC34"
-      ],
-      "public_fallback": "双联观测盘",
-      "effect": "自动标红设邀台里的双变量混淆项"
+      "name": "浮叶顺风渡",
+      "members": ["EC11", "EC14"],
+      "public_fallback": "上层检修栈道",
+      "effect": "按计算吃水稳托重箱并借存气直线吹推至对岸停点"
     },
     {
       "id": "CB05",
-      "name": "双齿同余定拍",
-      "members": [
-        "EC19",
-        "EC21"
-      ],
-      "public_fallback": "便携星盘",
-      "effect": "12 拍圆环自动标出奇偶锁定轨迹"
+      "name": "磁轨滑翔索",
+      "members": ["EC22", "EC28"],
+      "public_fallback": "普通吊桥",
+      "effect": "断崖吸合临时导引磁线，逆风保持满距滑翔"
     },
     {
       "id": "CB06",
-      "name": "晨雾航道清障",
-      "members": [
-        "EC25",
-        "EC04"
-      ],
-      "public_fallback": "高塔信号旗",
-      "effect": "驱散海雾并展开跨岛并行捷径视图"
+      "name": "晷影棘轮锁",
+      "members": ["EC06", "EC24"],
+      "public_fallback": "木制止退栓",
+      "effect": "影长达标瞬间抱轴锁死偶数组齿轮防回弹"
     },
     {
       "id": "CB07",
-      "name": "压载天平校准",
-      "members": [
-        "EC11",
-        "EC17"
-      ],
-      "public_fallback": "水准压载尺",
-      "effect": "单室压载机关一步对齐并放下捷径梯"
+      "name": "雾海真北灯",
+      "members": ["EC02", "EC27"],
+      "public_fallback": "浅滩浮标绳",
+      "effect": "红光穿雾配合高空校偏直接标出迷雾航道真北"
     },
     {
       "id": "CB08",
-      "name": "折光潜望透视",
-      "members": [
-        "EC24",
-        "EC05"
-      ],
-      "public_fallback": "45度镜筒",
-      "effect": "回声镜厅直接显示光路反射角度"
+      "name": "潮差蓄能轮",
+      "members": ["EC07", "EC32"],
+      "public_fallback": "三道泄洪旁通阀",
+      "effect": "提前两拍预腾对应蓄水槽，大潮拍击全额转存"
     },
     {
       "id": "CB09",
-      "name": "矿轨星晶共振",
-      "members": [
-        "EC22",
-        "EC20"
-      ],
-      "public_fallback": "矿洞信号铃",
-      "effect": "预告下两拍星晶轨道且不扣爱心"
+      "name": "休止谐振音",
+      "members": ["EC18", "EC35"],
+      "public_fallback": "场边卸压铃",
+      "effect": "激流立定静音礁盘并抓住空拍鸣叫卸除晶壳锁扣"
     },
     {
       "id": "CB10",
-      "name": "筹码帕累托算阵",
-      "members": [
-        "EC23",
-        "EC12"
-      ],
-      "public_fallback": "工坊算板",
-      "effect": "工程筹码配比实时提示剩余预算余量"
+      "name": "等差露华阵",
+      "members": ["EC05", "EC10"],
+      "public_fallback": "刻度公用木勺",
+      "effect": "保留三拍光圈并按等差滴露解开水纹门"
     },
     {
       "id": "CB11",
-      "name": "潮汐白豚护航",
-      "members": [
-        "EC32",
-        "EC31"
-      ],
-      "public_fallback": "救生浮标灯",
-      "effect": "3×4 棋盘首领战自动生成 1 格护盾"
+      "name": "顺流计件筏",
+      "members": ["EC23", "EC34"],
+      "public_fallback": "公用台秤与双联登记簿",
+      "effect": "盐晶调浮过浅槛并按三进制自动拦下漏签空箱"
     },
     {
       "id": "CB12",
-      "name": "星锚潮汐大合奏",
-      "members": [
-        "EC36",
-        "EC01",
-        "EC19"
-      ],
-      "public_fallback": "古星锚总控制台",
-      "effect": "终章三海潮汐同步与星锚总共振"
+      "name": "星潮共鸣曲",
+      "members": ["EC25", "EC36"],
+      "public_fallback": "公用潮音盘",
+      "effect": "终局水、风、光三拍稳住失衡盘并与星潮海龙破浪合奏"
     }
   ]
 }
