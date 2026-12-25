@@ -80,6 +80,21 @@ func _run():
 	# 12B：对唯一延迟复测通过记录标「设备错触」后，须撤销派生的 retained_7d 并保留历史最高态
 	var disp_acc_ret := Portfolio.file_parent_dispute(ledger, int(r29.seq), "accidental_touch", "复测误点")
 	_check(bool(disp_acc_ret.ok) and str(disp_acc_ret.recalculated.current_effective_state) == "can_transfer" and str(disp_acc_ret.recalculated.historical_peak_state) == "retained_7d", "12B accidental_touch on sole delayed_retest must revoke retained_7d while preserving peak")
+	# 12D：21/60 天抽检失手后同样进入失手线，且针对性教学延后超过 21 天时不得提前过关
+	var cid_fu := "MATH_PROB_BAYES"
+	Portfolio.record_spaced_event(ledger, cid_fu, "transfer", true, BASE_UTC + 1 * DAY, {"item_id": "FU1", "family_id": "FF1"})
+	Portfolio.record_spaced_event(ledger, cid_fu, "transfer", true, BASE_UTC + 2 * DAY, {"item_id": "FU2", "family_id": "FF2"})
+	var r_fu7 := Portfolio.record_spaced_event(ledger, cid_fu, "delayed_retest", true, BASE_UTC + 9 * DAY, {"item_id": "FU3", "family_id": "FF3"})
+	_check(bool(r_fu7.ok) and str(r_fu7.state) == "retained_7d", "Setup retained_7d for followup slip/cooldown test")
+	# 第 28 日看教学 -> 顺延至第 35 日（晚于原第 30 日 21 天抽检），第 31 日抽检必须拦截
+	Portfolio.record_spaced_event(ledger, cid_fu, "targeted_teaching", false, BASE_UTC + 28 * DAY)
+	var r_fu_early := Portfolio.record_spaced_event(ledger, cid_fu, "followup_check", true, BASE_UTC + 31 * DAY, {"item_id": "FU_EARLY"})
+	_check(not bool(r_fu_early.ok) and str(r_fu_early.get("reason", "")) == "cooldown_not_elapsed", "Teaching pushing due past Day 21 must block early followup_check")
+	# 第 35 日抽检失手 -> 同日再测必须被 needs_fresh_transfer_first 拦截
+	var r_fu_fail := Portfolio.record_spaced_event(ledger, cid_fu, "followup_check", false, BASE_UTC + 35 * DAY, {"item_id": "FU_FAIL"})
+	_check(bool(r_fu_fail.ok) and not bool(r_fu_fail.passed), "Followup fail logged cleanly")
+	var r_fu_bypass := Portfolio.record_spaced_event(ledger, cid_fu, "followup_check", true, BASE_UTC + 35 * DAY + 60, {"item_id": "FU_BYPASS"})
+	_check(not bool(r_fu_bypass.ok) and str(r_fu_bypass.get("reason", "")) == "needs_fresh_transfer_first", "Followup slip-line must block same-day followup re-pass")
 
 	# 离线线 + 双抽检错过合并：第 85 日回归时，cid_norm 的第 40 & 79 日抽检应合并为 1 次复核邀请且只计 1 次成功
 	var q85 := Portfolio.build_review_queue(ledger, BASE_UTC + 85 * DAY)
@@ -150,6 +165,7 @@ func _run():
 	_check(bool(disp_res.ok), "Parent dispute must succeed")
 	_check(str(disp_res.recalculated.historical_peak_state) == "can_transfer", "Historical peak state preserved")
 	_check(str(disp_res.recalculated.current_effective_state) == "independent", "Effective state recalculated down to independent after adult_hinted")
+	_check(ledger.clusters[cid_disp].transfers_passed.size() == 1 and ledger.clusters[cid_disp].families_seen.size() == 1, "12B adult_hinted must rebuild transfers_passed/families_seen down to 1")
 	_check("disputed_pending" in disp_res.recalculated.notes, "disputed_pending note attached")
 	# 设备错触不计失败
 	var disp_touch := Portfolio.file_parent_dispute(ledger, int(dt1.seq), "accidental_touch", "手滑误触")

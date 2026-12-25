@@ -19,7 +19,7 @@
     {
       "room_id": "RD07_R02",
       "floor": 2,
-      "title": "二层 · 双层顺逆风滑翔廊（EC30：爬升 2 拍借顺风 8 拍 < 低空 12 拍）",
+      "title": "二层 · 双层顺逆风滑翔廊（EC30：爬升 2 拍借顺风 4 格/拍，12 格仅 5 拍 < 低空 6 拍）",
       "center": [0.0, 5.0, 0.0],
       "size": [14.0, 4.2, 14.0],
       "initial_state": { "mode": "low", "glide_solved": false },

@@ -157,7 +157,8 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		"exposure": exposure,
 		"independent": independent,
 		"hint_level": hint_level,
-		"disputed": bool(ev.get("disputed", false))
+		"disputed": bool(ev.get("disputed", false)),
+		"comprehensive_verified": bool(ev.get("comprehensive_verified", false))
 	}
 	ledger.evidence_log.append(entry)
 

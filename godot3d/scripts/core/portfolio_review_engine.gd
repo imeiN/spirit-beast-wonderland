@@ -192,7 +192,8 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 		m["last_targeted_teaching_utc"] = maxi(int(m.last_targeted_teaching_utc), now_utc)
 		var anchor: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
 		if anchor > 0 and (_state_rank(str(c.state)) >= _state_rank("can_transfer") or "needs_recheck" in m.notes):
-			var next_due: int = maxi(int(m.earliest_retest_utc), anchor + RETEST_DELAY_DAYS * DAY_SEC)
+			var cur_due: int = maxi(int(m.earliest_retest_utc), int(c.get("earliest_retest_utc", 0)))
+			var next_due: int = maxi(cur_due, anchor + RETEST_DELAY_DAYS * DAY_SEC)
 			m["earliest_retest_utc"] = next_due
 			c["earliest_retest_utc"] = next_due
 		if _state_rank(str(c.state)) < _state_rank("practiced"):
@@ -235,7 +236,8 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 					_remove_note(m, "needs_recheck")
 					c["needs_recheck_transfer"] = false
 				var anchor_t: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
-				var due_t: int = maxi(int(m.earliest_retest_utc), anchor_t + RETEST_DELAY_DAYS * DAY_SEC)
+				var cur_due_t: int = maxi(int(m.earliest_retest_utc), int(c.get("earliest_retest_utc", 0)))
+				var due_t: int = maxi(cur_due_t, anchor_t + RETEST_DELAY_DAYS * DAY_SEC)
 				m["earliest_retest_utc"] = due_t
 				c["earliest_retest_utc"] = due_t
 			elif _state_rank(str(c.state)) < _state_rank("independent"):
@@ -300,14 +302,17 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 			"followup_60d_utc": int(m.followup_60d_utc)
 		}
 
-	# 12D: 21 / 60 天抽检（若两项均错过，合并为一次复核邀请，不得一次计成两次成功）
+	# 12D: 21 / 60 天抽检（若两项均错过，合并为一次复核邀请，不得一次计成两次成功；失手后须先新迁移并等 7 天）
 	if action == "followup_check":
 		if clock_bad or "time_unverified" in m.notes:
 			return {"ok": false, "seq": seq, "reason": "time_unverified", "state": str(c.state)}
+		if "needs_recheck" in m.notes:
+			return {"ok": false, "seq": seq, "reason": "needs_fresh_transfer_first", "state": str(c.state), "notes": m.notes.duplicate()}
 		if not passed:
 			if variant_root != "" and not (variant_root in c.variant_roots_seen):
 				c.variant_roots_seen.append(variant_root)
 			_add_note(m, "needs_recheck")
+			c["needs_recheck_transfer"] = true
 			return {"ok": true, "seq": seq, "passed": false, "state": str(c.state), "notes": m.notes.duplicate()}
 		var f_res: Dictionary = _apply_followup_pass(c, m, now_utc)
 		if not bool(f_res.get("ok", false)):
@@ -334,10 +339,13 @@ static func _promote_to_retained_7d(c: Dictionary, m: Dictionary, now_utc: int):
 	c["earliest_retest_utc"] = int(m.followup_21d_utc)
 	_update_peaks(c, m)
 
-static func _apply_followup_pass(c: Dictionary, m: Dictionary, now_utc: int) -> Dictionary:
+static func _apply_followup_pass(c: Dictionary, m: Dictionary, now_utc: int, gate_override: int = -1) -> Dictionary:
 	var due_21: int = int(m.followup_21d_utc)
 	var due_60: int = int(m.followup_60d_utc)
-	var both_overdue: bool = due_21 > 0 and due_60 > 0 and now_utc >= due_60 and int(m.followup_stage) == 0
+	var gate_due: int = gate_override if gate_override >= 0 else maxi(int(m.earliest_retest_utc), int(c.get("earliest_retest_utc", 0)))
+	var eff_21: int = maxi(due_21, gate_due)
+	var eff_60: int = maxi(due_60, gate_due)
+	var both_overdue: bool = due_21 > 0 and due_60 > 0 and now_utc >= eff_60 and int(m.followup_stage) == 0
 	if both_overdue:
 		# 合并两次过期抽检：历史两项记为已过期并合并，本次仅记一次有效复核，并将下一轮 60d 抽检起点推至 now_utc + 60d 防止同日连跳
 		_remove_note(m, "needs_recheck")
@@ -360,20 +368,21 @@ static func _apply_followup_pass(c: Dictionary, m: Dictionary, now_utc: int) -> 
 			"state": str(c.state)
 		}
 	if int(m.followup_stage) == 0:
-		if due_21 <= 0 or now_utc < due_21:
-			return {"ok": false, "reason": "cooldown_not_elapsed", "remaining_sec": maxi(0, due_21 - now_utc), "state": str(c.state)}
+		if due_21 <= 0 or now_utc < eff_21:
+			return {"ok": false, "reason": "cooldown_not_elapsed", "remaining_sec": maxi(0, eff_21 - now_utc), "state": str(c.state)}
 		_remove_note(m, "needs_recheck")
 		c["state"] = "retained_21d"
 		m["followup_stage"] = 1
-		m["earliest_retest_utc"] = due_60
-		c["earliest_retest_utc"] = due_60
+		var next_60_s0: int = maxi(due_60, gate_due)
+		m["earliest_retest_utc"] = next_60_s0
+		c["earliest_retest_utc"] = next_60_s0
 		c["last_activity_utc"] = maxi(int(c.get("last_activity_utc", 0)), now_utc)
 		c["needs_review_bookmark"] = false
 		_update_peaks(c, m)
 		return {"ok": true, "passed": true, "mode": "followup_21d_passed", "state": str(c.state)}
 	if int(m.followup_stage) == 1:
-		if due_60 <= 0 or now_utc < due_60:
-			return {"ok": false, "reason": "cooldown_not_elapsed", "remaining_sec": maxi(0, due_60 - now_utc), "state": str(c.state)}
+		if due_60 <= 0 or now_utc < eff_60:
+			return {"ok": false, "reason": "cooldown_not_elapsed", "remaining_sec": maxi(0, eff_60 - now_utc), "state": str(c.state)}
 		_remove_note(m, "needs_recheck")
 		c["state"] = "retained_60d"
 		m["followup_stage"] = 2
@@ -406,14 +415,15 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 		m["last_targeted_teaching_utc"] = maxi(int(m.last_targeted_teaching_utc), now_utc)
 		var anchor: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
 		if anchor > 0 and (_state_rank(str(c.state)) >= _state_rank("can_transfer") or "needs_recheck" in m.notes):
-			var next_due: int = maxi(int(m.earliest_retest_utc), anchor + RETEST_DELAY_DAYS * DAY_SEC)
+			var cur_due_s: int = maxi(int(m.earliest_retest_utc), int(c.get("earliest_retest_utc", 0)))
+			var next_due: int = maxi(cur_due_s, anchor + RETEST_DELAY_DAYS * DAY_SEC)
 			m["earliest_retest_utc"] = next_due
 			c["earliest_retest_utc"] = next_due
 		_update_peaks(c, m)
 		return {"ok": true, "mode": "targeted_teaching", "state": str(c.state)}
 	var eff_prev: String = prev_state if prev_state != "" else str(c.get("state", "unseen"))
 	var cur_st: String = str(c.get("state", "unseen"))
-	var earliest: int = prev_earliest if prev_earliest >= 0 else int(m.get("earliest_retest_utc", int(c.get("earliest_retest_utc", 0))))
+	var earliest: int = prev_earliest if prev_earliest >= 0 else maxi(int(m.get("earliest_retest_utc", 0)), int(c.get("earliest_retest_utc", 0)))
 	if not passed:
 		if cur_st in ["can_transfer", "retained_7d", "retained_21d", "retained_60d", "mastered"] and earliest > 0 and now_utc >= earliest:
 			_add_note(m, "needs_recheck")
@@ -436,7 +446,8 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 			c["state"] = eff_prev
 		m["last_valid_transfer_utc"] = maxi(int(m.last_valid_transfer_utc), now_utc)
 		var anc_rec: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
-		var due_rec: int = maxi(int(m.earliest_retest_utc), anc_rec + RETEST_DELAY_DAYS * DAY_SEC)
+		var cur_due_r: int = maxi(int(m.earliest_retest_utc), int(c.get("earliest_retest_utc", 0)))
+		var due_rec: int = maxi(cur_due_r, anc_rec + RETEST_DELAY_DAYS * DAY_SEC)
 		m["earliest_retest_utc"] = due_rec
 		c["earliest_retest_utc"] = due_rec
 		_update_peaks(c, m)
@@ -452,7 +463,7 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 			m["stable_utc"] = sb
 			m["followup_21d_utc"] = sb + FOLLOWUP_1_DAYS * DAY_SEC
 			m["followup_60d_utc"] = sb + FOLLOWUP_2_DAYS * DAY_SEC
-		var f_sync: Dictionary = _apply_followup_pass(c, m, now_utc)
+		var f_sync: Dictionary = _apply_followup_pass(c, m, now_utc, earliest)
 		if bool(f_sync.get("ok", false)):
 			return f_sync
 		# 若未到 21/60 日真实抽检期，绝不让 c.state 越级残留与 m.followup_stage 脱节
@@ -513,11 +524,18 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 		old_peak = str(c.get("state", "unseen"))
 
 	var independent_blind_families := {}
+	var seen_roots := {}
+	var rebuilt_roots: Array = []
+	var rebuilt_families: Array = []
+	var rebuilt_transfers: Array = []
+	var rebuilt_comp_passes: Array = []
 	var recent_public_window: Array = []
 	var valid_indep_count: int = 0
 	var has_disputed_hint: bool = false
 	var last_valid_utc: int = 0
 	var last_teach_utc: int = 0
+	var prev_ts: int = 0
+	var clock_anomalous: bool = "time_unverified" in m.notes
 	var eff_state: String = "unseen"
 	var rep_due: int = 0
 	var rep_stable: int = 0
@@ -526,15 +544,24 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	var rep_stage: int = 0
 	var rep_needs_recheck: bool = false
 
-	# 12B: 按时间顺序重放非错触日志，准确重算全部下游依赖（含 accidental_touch 作废某次复测后撤销其派生的 retained_*）
+	# 12B/12C/契约26: 按时间顺序重放非错触/非手滑日志，同步防同构刷题、防时钟倒退并重建 transfers_passed/families_seen/mastered
 	for e in ledger.evidence_log:
 		if not (e is Dictionary) or str(e.get("cluster_id", "")) != cluster_id:
+			continue
+		if bool(e.get("retracted_motor_slip", false)):
 			continue
 		var dkind: String = str(e.get("dispute_kind", ""))
 		var ts: int = int(e.get("utc", 0))
 		if dkind == "accidental_touch":
 			# 设备错触：不计作学科失败，也不计作任何认证/复测成功
 			continue
+		if bool(e.get("disputed", false)) and dkind == "":
+			# 未决争议记录暂停参与认证晋升（契约 26）
+			continue
+		if prev_ts > 0 and ts > 0 and ts < prev_ts:
+			clock_anomalous = true
+		elif ts > prev_ts:
+			prev_ts = ts
 		var beh: String = str(e.get("behavior_id", ""))
 		var eff_indep: bool = bool(e.get("independent", false))
 		var eff_hint: String = str(e.get("hint_level", "none"))
@@ -547,7 +574,11 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			if eff_hint == "full_solution":
 				eff_hint = "none"
 
+		var vr_e: String = str(e.get("variant_root", str(e.get("item_id", ""))))
 		if eff_hint == "full_solution" or beh == "targeted_teaching":
+			if str(e.get("exposure", "")) == "blind_reserved" and vr_e != "" and not seen_roots.has(vr_e):
+				seen_roots[vr_e] = true
+				rebuilt_roots.append(vr_e)
 			last_teach_utc = maxi(last_teach_utc, ts)
 			if _state_rank(eff_state) < _state_rank("practiced"):
 				eff_state = "practiced"
@@ -560,7 +591,12 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			continue
 
 		var fam: String = str(e.get("family_id", str(e.get("item_id", ""))))
+		var it_id: String = str(e.get("item_id", ""))
 		if str(e.get("exposure", "")) == "blind_reserved":
+			var is_new_vr: bool = vr_e != "" and not seen_roots.has(vr_e)
+			if is_new_vr:
+				seen_roots[vr_e] = true
+				rebuilt_roots.append(vr_e)
 			if not eff_indep:
 				if _state_rank(eff_state) < _state_rank("practiced"):
 					eff_state = "practiced"
@@ -569,38 +605,52 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 				continue
 			valid_indep_count += 1
 			last_valid_utc = maxi(last_valid_utc, ts)
-			if _state_rank(eff_state) < _state_rank("can_transfer"):
+			# 契约 26 §2：同构/重复 variant_root 绝不推进任何认证状态
+			if not is_new_vr:
+				continue
+			var is_new_fam: bool = fam != "" and not independent_blind_families.has(fam)
+			if is_new_fam:
 				independent_blind_families[fam] = true
+				rebuilt_families.append(fam)
+				if it_id != "" and not (it_id in rebuilt_transfers):
+					rebuilt_transfers.append(it_id)
+			if _state_rank(eff_state) < _state_rank("can_transfer"):
 				if independent_blind_families.size() >= 2:
 					eff_state = "can_transfer"
 					rep_due = maxi(last_valid_utc, last_teach_utc) + RETEST_DELAY_DAYS * DAY_SEC
 				else:
 					eff_state = "independent"
 			elif rep_needs_recheck:
-				independent_blind_families[fam] = true
 				rep_needs_recheck = false
 				rep_due = maxi(rep_due, maxi(last_valid_utc, last_teach_utc) + RETEST_DELAY_DAYS * DAY_SEC)
-			elif eff_state == "can_transfer" and rep_due > 0 and ts >= rep_due and beh != "transfer":
+			elif eff_state == "can_transfer" and not clock_anomalous and rep_due > 0 and ts >= rep_due and beh != "transfer":
 				eff_state = "retained_7d"
 				rep_stable = ts
 				rep_21d = ts + FOLLOWUP_1_DAYS * DAY_SEC
 				rep_60d = ts + FOLLOWUP_2_DAYS * DAY_SEC
 				rep_stage = 0
 				rep_due = rep_21d
-			elif eff_state in ["retained_7d", "retained_21d"] and beh != "transfer":
-				if rep_stage == 0 and rep_60d > 0 and ts >= rep_60d:
+			elif eff_state in ["retained_7d", "retained_21d"] and not clock_anomalous and beh != "transfer":
+				var eff_21_r: int = maxi(rep_21d, rep_due)
+				var eff_60_r: int = maxi(rep_60d, rep_due)
+				if rep_stage == 0 and rep_60d > 0 and ts >= eff_60_r:
 					eff_state = "retained_21d"
 					rep_stage = 1
 					rep_60d = ts + FOLLOWUP_2_DAYS * DAY_SEC
 					rep_due = rep_60d
-				elif rep_stage == 0 and rep_21d > 0 and ts >= rep_21d:
+				elif rep_stage == 0 and rep_21d > 0 and ts >= eff_21_r:
 					eff_state = "retained_21d"
 					rep_stage = 1
-					rep_due = rep_60d
-				elif rep_stage == 1 and rep_60d > 0 and ts >= rep_60d:
+					rep_due = maxi(rep_60d, rep_due)
+				elif rep_stage == 1 and rep_60d > 0 and ts >= eff_60_r:
 					eff_state = "retained_60d"
 					rep_stage = 2
 					rep_due = 0
+			elif _state_rank(eff_state) >= _state_rank("retained_7d") and _state_rank(eff_state) < _state_rank("mastered") and bool(e.get("comprehensive_verified", false)):
+				if not (vr_e in rebuilt_comp_passes):
+					rebuilt_comp_passes.append(vr_e)
+				if rebuilt_comp_passes.size() >= 2:
+					eff_state = "mastered"
 		else:
 			if eff_indep:
 				valid_indep_count += 1
@@ -633,6 +683,10 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	c["stable_utc"] = rep_stable
 	c["earliest_retest_utc"] = rep_due
 	c["needs_recheck_transfer"] = rep_needs_recheck
+	c["variant_roots_seen"] = rebuilt_roots
+	c["families_seen"] = rebuilt_families
+	c["transfers_passed"] = rebuilt_transfers
+	c["comprehensive_passes"] = rebuilt_comp_passes
 	if rep_needs_recheck:
 		_add_note(m, "needs_recheck")
 	else:

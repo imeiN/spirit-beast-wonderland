@@ -19,10 +19,10 @@
     {
       "room_id": "RD08_R02",
       "floor": 2,
-      "title": "二层 · 零号星锚四翼配平盘（MP07：各翼 ∈ [4, 7] 且总和 22）",
+      "title": "二层 · 零号星锚四翼配平盘（MP07：东西=南北+3 且总输出 ≤ 14 恒奇）",
       "center": [0.0, 5.0, 0.0],
       "size": [14.0, 4.2, 14.0],
-      "initial_state": { "wings": [8, 4, 4, 6], "wings_solved": false },
+      "initial_state": { "wings": [4, 4, 4, 2], "wings_solved": false },
       "edges": [
         { "to": "RD08_R01", "kind": "siphon_lift", "bidirectional": true, "shortcut_id": "abyss_lift_1_2", "door_pos": [5.2, 0.0, 0.0] },
         { "to": "RD08_R03", "kind": "spiral_stair", "bidirectional": true, "shortcut_id": "abyss_stair_2_3", "door_pos": [0.0, 0.0, -5.2] }

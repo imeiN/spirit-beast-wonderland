@@ -651,7 +651,7 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 			_register_interactable(rid, {
 				"id": "rd07_glide_console",
 				"kind": "rd07_glide",
-				"label": "切换高空顺风滑翔（2+6=8 拍 < 12 拍）",
+				"label": "切换高空顺风滑翔（2+3=5 拍 < 低空 6 拍）",
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD07_R03":
@@ -683,7 +683,7 @@ func _build_room_geometry(room_def: Dictionary) -> Node3D:
 			_register_interactable(rid, {
 				"id": "rd08_wings_panel",
 				"kind": "rd08_wings",
-				"label": "同步四翼区间配平 [6, 5, 5, 6]（和 22）",
+				"label": "同步四翼区间配平 [4, 4, 2, 3]（和 13≤14 恒奇）",
 				"local_pos": Vector3(0.0, 0.0, -0.5)
 			})
 		"RD08_R03":
