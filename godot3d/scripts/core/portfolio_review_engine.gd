@@ -86,24 +86,7 @@ static func ensure_portfolio_fields(ledger: Dictionary) -> Dictionary:
 
 static func ensure_cluster_meta(ledger: Dictionary, cluster_id: String) -> Dictionary:
 	ensure_portfolio_fields(ledger)
-	var meta_map: Dictionary = ledger.cluster_meta
-	if not meta_map.has(cluster_id) or not (meta_map[cluster_id] is Dictionary):
-		meta_map[cluster_id] = {
-			"historical_peak_state": "unseen",
-			"current_effective_state": "unseen",
-			"last_valid_transfer_utc": 0,
-			"last_targeted_teaching_utc": 0,
-			"stable_utc": 0,
-			"earliest_retest_utc": 0,
-			"followup_21d_utc": 0,
-			"followup_60d_utc": 0,
-			"followup_stage": 0,
-			"last_recorded_utc": 0,
-			"notes": [],
-			"merged_expired_checks": 0,
-			"clock_anomalies": []
-		}
-	return meta_map[cluster_id]
+	return Learning.ensure_cluster_meta_defaults(ledger, cluster_id)
 
 static func _state_rank(st: String) -> int:
 	var idx: int = Learning.STATE_ORDER.find(st)
@@ -123,16 +106,7 @@ static func _remove_note(meta: Dictionary, note_key: String):
 static func _check_clock_anomaly(meta: Dictionary, now_utc: int, after_seq: int = -1, cluster_last_act: int = 0) -> bool:
 	var prev_utc: int = maxi(int(meta.get("last_recorded_utc", 0)), cluster_last_act)
 	if prev_utc > 0 and now_utc < prev_utc:
-		_add_note(meta, "time_unverified")
-		var anomalies: Array = meta.get("clock_anomalies", [])
-		anomalies.append({
-			"prev_utc": prev_utc,
-			"observed_utc": now_utc,
-			"after_seq": after_seq,
-			"reason": "clock_rollback_detected"
-		})
-		meta["clock_anomalies"] = anomalies
-		meta["last_recorded_utc"] = prev_utc
+		Learning.record_clock_rollback(meta, prev_utc, now_utc, after_seq)
 		return true
 	if now_utc > prev_utc:
 		meta["last_recorded_utc"] = now_utc

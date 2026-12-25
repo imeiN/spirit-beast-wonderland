@@ -412,11 +412,11 @@ static func is_growth_stage_earned(book, stage_id: String) -> bool:
 		"G06":
 			var d_ok: bool = bool(tv_done.get("D06", false)) or bool(wf.get("D06_done", false)) or str(qs.get("D06", "")) == "completed"
 			var e_ok: bool = bool(tv_done.get("E06", false)) or bool(wf.get("E06_done", false)) or str(qs.get("E06", "")) == "completed"
-			return (d_ok and e_ok) or str(qs.get("WJ06", "")) == "completed"
+			return d_ok and e_ok
 		"G07":
-			return bool(tv_done.get("F06", false)) or bool(wf.get("F06_done", false)) or str(qs.get("F06", "")) == "completed" or str(qs.get("WJ12", "")) == "completed"
+			return bool(tv_done.get("F06", false)) or bool(wf.get("F06_done", false)) or str(qs.get("F06", "")) == "completed"
 		"G08":
-			return bool(tv_done.get("G06", false)) or bool(wf.get("G06_done", false)) or str(qs.get("G06", "")) == "completed" or str(qs.get("WJ24", "")) == "completed"
+			return bool(tv_done.get("G06", false)) or bool(wf.get("G06_done", false)) or str(qs.get("G06", "")) == "completed"
 	return false
 
 static func unlock_growth_stage(book, stage_id: String, enforce_milestone: bool = false) -> Dictionary:

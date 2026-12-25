@@ -116,10 +116,13 @@ func _run():
 	_check(World.is_growth_stage_earned(b_gr, "G02"), "A06 boss_defeated unlocks G02")
 	_check(not World.is_growth_stage_earned(b_gr, "G03"), "A06 boss_defeated must NOT unlock G03 (A22)")
 	_check(not World.is_growth_stage_earned(b_gr, "G05"), "A06 boss_defeated must NOT unlock G05 (C22)")
-	# 04-成长与经济：职业徽章/工坊作品不得绕过冒险成长里程碑；必须完成 D06+E06/F06/G06 解锁 G06/G07/G08
+	# 04-成长与经济 / 01H:52：职业徽章与第二部早期 WJ06/12/24 均不得绕过远航四域 D06+E06/F06/G06 里程碑
 	for bi in 6:
 		b_gr.grant_badge("CX0%d_DONE" % (bi + 1))
-	_check(not World.is_growth_stage_earned(b_gr, "G04") and not World.is_growth_stage_earned(b_gr, "G06") and not World.is_growth_stage_earned(b_gr, "G08"), "Profession badges alone must NEVER bypass 01B adventure growth gates")
+	b_gr.set_quest_state("WJ06", "completed")
+	b_gr.set_quest_state("WJ12", "completed")
+	b_gr.set_quest_state("WJ24", "completed")
+	_check(not World.is_growth_stage_earned(b_gr, "G04") and not World.is_growth_stage_earned(b_gr, "G06") and not World.is_growth_stage_earned(b_gr, "G07") and not World.is_growth_stage_earned(b_gr, "G08"), "Profession badges and early Part-2 WJ quests must NEVER bypass 01B voyage growth gates")
 	b_gr.profile()["phase5_academy"] = {"tiered_voyage": {"realms_done": {"D06": true, "E06": true, "F06": true, "G06": true}}}
 	_check(World.is_growth_stage_earned(b_gr, "G06") and World.is_growth_stage_earned(b_gr, "G07") and World.is_growth_stage_earned(b_gr, "G08"), "D06+E06 / F06 / G06 voyage completion unlocks G06 / G07 / G08")
 	var g8: Dictionary = World.unlock_growth_stage(b, "G08")

@@ -125,6 +125,51 @@ static func ensure_cluster(ledger: Dictionary, cluster_id: String) -> Dictionary
 		}
 	return ledger.clusters[cluster_id]
 
+static func ensure_cluster_meta_defaults(ledger: Dictionary, cluster_id: String, c: Dictionary = {}, prev_utc: int = 0) -> Dictionary:
+	if not ledger.has("cluster_meta") or not (ledger.cluster_meta is Dictionary):
+		ledger["cluster_meta"] = {}
+	var meta_map: Dictionary = ledger.cluster_meta
+	if not meta_map.has(cluster_id) or not (meta_map[cluster_id] is Dictionary):
+		meta_map[cluster_id] = {}
+	var m: Dictionary = meta_map[cluster_id]
+	var defaults := {
+		"historical_peak_state": str(c.get("state", "unseen")),
+		"current_effective_state": str(c.get("state", "unseen")),
+		"last_valid_transfer_utc": 0,
+		"last_targeted_teaching_utc": 0,
+		"stable_utc": int(c.get("stable_utc", 0)),
+		"earliest_retest_utc": int(c.get("earliest_retest_utc", 0)),
+		"followup_21d_utc": 0,
+		"followup_60d_utc": 0,
+		"followup_stage": 0,
+		"last_recorded_utc": prev_utc,
+		"notes": [],
+		"merged_expired_checks": 0,
+		"clock_anomalies": []
+	}
+	for k in defaults:
+		if not m.has(k):
+			var v = defaults[k]
+			m[k] = v.duplicate() if v is Array else v
+	return m
+
+static func record_clock_rollback(meta: Dictionary, prev_utc: int, now_utc: int, after_seq: int) -> void:
+	var notes: Array = meta.get("notes", [])
+	if not ("time_unverified" in notes):
+		notes.append("time_unverified")
+	meta["notes"] = notes
+	var anomalies: Array = meta.get("clock_anomalies", [])
+	var dup_last: bool = not anomalies.is_empty() and anomalies[-1] is Dictionary and int(anomalies[-1].get("prev_utc", -1)) == prev_utc and int(anomalies[-1].get("observed_utc", -1)) == now_utc and int(anomalies[-1].get("after_seq", -2)) == after_seq
+	if not dup_last:
+		anomalies.append({
+			"prev_utc": prev_utc,
+			"observed_utc": now_utc,
+			"after_seq": after_seq,
+			"reason": "clock_rollback_detected"
+		})
+	meta["clock_anomalies"] = anomalies
+	meta["last_recorded_utc"] = maxi(int(meta.get("last_recorded_utc", 0)), prev_utc)
+
 static func _rank(state_name: String) -> int:
 	var idx := STATE_ORDER.find(state_name)
 	return idx if idx >= 0 else 0
@@ -171,35 +216,19 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		return result
 
 	var c: Dictionary = ensure_cluster(ledger, cluster_id)
-	var prev_act: int = int(c.get("last_activity_utc", 0))
 	var meta_map = ledger.get("cluster_meta", null)
 	var meta_rec: Dictionary = meta_map.get(cluster_id, {}) if (meta_map is Dictionary and meta_map.get(cluster_id, null) is Dictionary) else {}
 	var meta_notes: Array = meta_rec.get("notes", []) if meta_rec.get("notes", null) is Array else []
+	var prev_act: int = maxi(int(c.get("last_activity_utc", 0)), int(meta_rec.get("last_recorded_utc", 0)))
 	var rolled_back: bool = prev_act > 0 and now_utc < prev_act
 	var clock_bad: bool = rolled_back or bool(c.get("time_unverified", false)) or ("time_unverified" in meta_notes)
 	if rolled_back:
-		# 12D:44：直调 Learning.record_evidence 侦测时钟倒退时，持久化 time_unverified 与 clock_anomalies 防止后续前拨时间继续发证
+		# 12D:44：直调 Learning.record_evidence 侦测时钟倒退时，持久化完整 schema 的 cluster_meta 与 time_unverified 防止后续前拨时间继续发证
 		c["time_unverified"] = true
-		if not ledger.has("cluster_meta") or not (ledger.cluster_meta is Dictionary):
-			ledger["cluster_meta"] = {}
-		if not ledger.cluster_meta.has(cluster_id) or not (ledger.cluster_meta[cluster_id] is Dictionary):
-			ledger.cluster_meta[cluster_id] = {"notes": [], "clock_anomalies": [], "last_recorded_utc": prev_act}
-		var cm: Dictionary = ledger.cluster_meta[cluster_id]
-		var cm_notes: Array = cm.get("notes", [])
-		if not ("time_unverified" in cm_notes):
-			cm_notes.append("time_unverified")
-		cm["notes"] = cm_notes
-		var cm_anoms: Array = cm.get("clock_anomalies", [])
-		cm_anoms.append({
-			"prev_utc": prev_act,
-			"observed_utc": now_utc,
-			"after_seq": seq - 1,
-			"reason": "clock_rollback_detected"
-		})
-		cm["clock_anomalies"] = cm_anoms
-		cm["last_recorded_utc"] = maxi(int(cm.get("last_recorded_utc", 0)), prev_act)
+		var cm: Dictionary = ensure_cluster_meta_defaults(ledger, cluster_id, c, prev_act)
+		record_clock_rollback(cm, prev_act, now_utc, seq - 1)
 	elif not clock_bad:
-		c.last_activity_utc = maxi(prev_act, now_utc)
+		c.last_activity_utc = maxi(int(c.get("last_activity_utc", 0)), now_utc)
 
 	# 契约 26 / 12B：凡已曝光的隔离盲测题（包括争议记录、失手或看完整解法），立即记入 variant_roots_seen 防止再次抽回同题
 	var is_blind: bool = (exposure == "blind_reserved")
@@ -341,6 +370,9 @@ static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Diction
 		for i in range(log.size() - 1, -1, -1):
 			var entry = log[i]
 			if entry is Dictionary and str(entry.get("cluster_id", "")) == cluster_id and not bool(entry.get("independent", true)) and not bool(entry.get("retracted_motor_slip", false)):
+				# 12B:37：正式请求完整解法或针对性教学记录绝不得按手滑撤回
+				if str(entry.get("hint_level", "")) == "full_solution" or str(entry.get("behavior_id", "")) == "targeted_teaching":
+					continue
 				entry["retracted_motor_slip"] = true
 				entry["counts_as_attempt"] = false
 				retracted = true

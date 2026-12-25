@@ -234,6 +234,20 @@ func _initialize():
 		"is_retest": true
 	}, t_retest + 65 * Learning.SECONDS_PER_DAY)
 	assert(r_clk_after.cluster_state == "retained_21d" and r_clk_after.rejected_reason == "time_unverified", "12D:44 持久 time_unverified 须阻断回拨后前拨时间的留存发证")
+	# 验证 Learning.record_evidence 触发回拨后的 cluster_meta 与 PortfolioReviewEngine 完全兼容（生成家长报告与教学同步绝不缺键崩溃）
+	var PortfolioMod := preload("res://scripts/core/portfolio_review_engine.gd")
+	var rpt_after_clk: String = PortfolioMod.generate_parent_report_markdown(b, t_retest + 65 * Learning.SECONDS_PER_DAY)
+	assert(rpt_after_clk.contains("时间待确认"), "回拨后家长报告须稳定渲染且标注时间待确认")
+	var sync_after_clk: Dictionary = PortfolioMod.sync_from_blind_submission(b.profile().learning_ledger, "MATH_MOD_CYCLE", false, "full_solution", t_retest + 66 * Learning.SECONDS_PER_DAY)
+	assert(bool(sync_after_clk.ok), "回拨后 sync_from_blind_submission(full_solution) 绝不因缺键报错")
+	# 12B:37：retract_last_slip 绝不得撤回 full_solution / targeted_teaching 正式讲解记录
+	var b_slip := Book.new()
+	b_slip.save_path = "user://test-save-v2-slip.json"
+	b_slip.select("fox")
+	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "FS1", "family_id": "FF1", "variant_root": "V_FS1", "exposure": "blind_reserved", "independent": false, "hint_level": "full_solution"}, t0)
+	var r_no_retract := Learning.retract_last_slip(b_slip.profile().learning_ledger, "MATH_GEOM_SHAPE")
+	assert(not bool(r_no_retract.retracted), "12B:37 正式查看完整解法记录绝不得被按手滑撤回")
+	_cleanup(b_slip.save_path)
 	var flagged := Learning.refresh_review_bookmarks(b.profile().learning_ledger, t_ret21 + 50 * Learning.SECONDS_PER_DAY)
 	assert("MATH_MOD_CYCLE" in flagged and b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].state == "retained_21d")
 	assert(Learning.CORE_CLUSTERS.size() == 30, "主干能力簇总数应精确为 30")
