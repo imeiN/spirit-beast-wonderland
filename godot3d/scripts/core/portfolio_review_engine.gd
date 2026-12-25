@@ -187,13 +187,14 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 			"state": str(c.state)
 		}
 
-	# 12D: 针对性教学（示范关键分类 / 查看完整解法）从较晚时刻重新计 7 天
+	# 12D: 针对性教学（示范关键分类 / 查看完整解法）从较晚时刻顺延 7 天，绝不缩短已排定的 21/60 天抽检等待期
 	if action == "targeted_teaching":
 		m["last_targeted_teaching_utc"] = maxi(int(m.last_targeted_teaching_utc), now_utc)
 		var anchor: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
 		if anchor > 0 and (_state_rank(str(c.state)) >= _state_rank("can_transfer") or "needs_recheck" in m.notes):
-			m["earliest_retest_utc"] = anchor + RETEST_DELAY_DAYS * DAY_SEC
-			c["earliest_retest_utc"] = int(m.earliest_retest_utc)
+			var next_due: int = maxi(int(m.earliest_retest_utc), anchor + RETEST_DELAY_DAYS * DAY_SEC)
+			m["earliest_retest_utc"] = next_due
+			c["earliest_retest_utc"] = next_due
 		if _state_rank(str(c.state)) < _state_rank("practiced"):
 			c["state"] = "practiced"
 		m["current_effective_state"] = str(c.state)
@@ -226,12 +227,17 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 				c.transfers_passed.append(item_id)
 			m["last_valid_transfer_utc"] = maxi(int(m.last_valid_transfer_utc), now_utc)
 			c["last_activity_utc"] = maxi(int(c.get("last_activity_utc", 0)), now_utc)
-			if c.transfers_passed.size() >= 2 or "needs_recheck" in m.notes:
+			var was_recheck: bool = "needs_recheck" in m.notes
+			if c.transfers_passed.size() >= 2 or was_recheck:
 				if _state_rank(str(c.state)) < _state_rank("can_transfer"):
 					c["state"] = "can_transfer"
+				if was_recheck:
+					_remove_note(m, "needs_recheck")
+					c["needs_recheck_transfer"] = false
 				var anchor_t: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
-				m["earliest_retest_utc"] = anchor_t + RETEST_DELAY_DAYS * DAY_SEC
-				c["earliest_retest_utc"] = int(m.earliest_retest_utc)
+				var due_t: int = maxi(int(m.earliest_retest_utc), anchor_t + RETEST_DELAY_DAYS * DAY_SEC)
+				m["earliest_retest_utc"] = due_t
+				c["earliest_retest_utc"] = due_t
 			elif _state_rank(str(c.state)) < _state_rank("independent"):
 				c["state"] = "independent"
 			_update_peaks(c, m)
@@ -242,13 +248,21 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 			"state": str(c.state)
 		}
 
-	# 12D: 首次延迟复测（必须满足真实满 7 整日且无时钟异常）
+	# 12D: 首次延迟复测（必须满足真实满 7 整日、无时钟异常且不处于失手待重迁态）
 	if action == "delayed_retest":
 		if clock_bad or "time_unverified" in m.notes:
 			return {
 				"ok": false,
 				"seq": seq,
 				"reason": "time_unverified",
+				"state": str(c.state),
+				"notes": m.notes.duplicate()
+			}
+		if "needs_recheck" in m.notes:
+			return {
+				"ok": false,
+				"seq": seq,
+				"reason": "needs_fresh_transfer_first",
 				"state": str(c.state),
 				"notes": m.notes.duplicate()
 			}
@@ -264,8 +278,9 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 		if variant_root != "" and not (variant_root in c.variant_roots_seen):
 			c.variant_roots_seen.append(variant_root)
 		if not passed:
-			# 失手线：保留历史作品与最高态，挂附注「需要再看这一步」，永不清空旧记录
+			# 失手线：保留历史作品与最高态，挂附注「需要再看这一步」并要求先在新情境重新独立迁移再等 7 天，永不清空旧记录
 			_add_note(m, "needs_recheck")
+			c["needs_recheck_transfer"] = true
 			m["current_effective_state"] = "can_transfer"
 			return {
 				"ok": true,
@@ -390,17 +405,19 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 	if hint_level == "full_solution":
 		m["last_targeted_teaching_utc"] = maxi(int(m.last_targeted_teaching_utc), now_utc)
 		var anchor: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
-		if anchor > 0:
-			m["earliest_retest_utc"] = anchor + RETEST_DELAY_DAYS * DAY_SEC
-			c["earliest_retest_utc"] = int(m.earliest_retest_utc)
+		if anchor > 0 and (_state_rank(str(c.state)) >= _state_rank("can_transfer") or "needs_recheck" in m.notes):
+			var next_due: int = maxi(int(m.earliest_retest_utc), anchor + RETEST_DELAY_DAYS * DAY_SEC)
+			m["earliest_retest_utc"] = next_due
+			c["earliest_retest_utc"] = next_due
 		_update_peaks(c, m)
 		return {"ok": true, "mode": "targeted_teaching", "state": str(c.state)}
 	var eff_prev: String = prev_state if prev_state != "" else str(c.get("state", "unseen"))
 	var cur_st: String = str(c.get("state", "unseen"))
 	var earliest: int = prev_earliest if prev_earliest >= 0 else int(m.get("earliest_retest_utc", int(c.get("earliest_retest_utc", 0))))
 	if not passed:
-		if cur_st in ["can_transfer", "retained_7d", "retained_21d", "retained_60d", "mastered"]:
+		if cur_st in ["can_transfer", "retained_7d", "retained_21d", "retained_60d", "mastered"] and earliest > 0 and now_utc >= earliest:
 			_add_note(m, "needs_recheck")
+			c["needs_recheck_transfer"] = true
 		_update_peaks(c, m)
 		return {"ok": true, "mode": "failed_check", "state": str(c.state)}
 	# 时钟异常时绝不推进间隔留存态，并把 c.state 回滚到提交前的 eff_prev（防止 LearningEngine 在未知 meta 下提前晋升）
@@ -411,7 +428,20 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 				c["earliest_retest_utc"] = earliest
 		_update_peaks(c, m)
 		return {"ok": false, "reason": "time_unverified", "mode": "clock_blocked", "state": str(c.state)}
-	# 通过盲测：依据提交前状态 eff_prev 同步 7 日稳定点或 21/60 日抽检元数据（修复 bank.submit_response 先改 c.state 导致漏写 stable_utc/followup_* 的竞态）
+	# 12D 失手线恢复：若带 needs_recheck 附注，本次独立通过作为重新迁移并顺延 7 天等待，禁止立即直跳 retained_*
+	if "needs_recheck" in m.notes and _state_rank(eff_prev) >= _state_rank("can_transfer"):
+		_remove_note(m, "needs_recheck")
+		c["needs_recheck_transfer"] = false
+		if _state_rank(cur_st) > _state_rank(eff_prev):
+			c["state"] = eff_prev
+		m["last_valid_transfer_utc"] = maxi(int(m.last_valid_transfer_utc), now_utc)
+		var anc_rec: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
+		var due_rec: int = maxi(int(m.earliest_retest_utc), anc_rec + RETEST_DELAY_DAYS * DAY_SEC)
+		m["earliest_retest_utc"] = due_rec
+		c["earliest_retest_utc"] = due_rec
+		_update_peaks(c, m)
+		return {"ok": true, "mode": "recheck_transfer_rescheduled", "state": str(c.state)}
+	# 通过盲测：依据提交前状态 eff_prev 同步 7 日稳定点或 21/60 日抽检元数据
 	if eff_prev == "can_transfer" and earliest > 0 and now_utc >= earliest:
 		_promote_to_retained_7d(c, m, now_utc)
 		return {"ok": true, "mode": "delayed_retest_passed", "state": str(c.state)}
@@ -425,6 +455,12 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 		var f_sync: Dictionary = _apply_followup_pass(c, m, now_utc)
 		if bool(f_sync.get("ok", false)):
 			return f_sync
+		# 若未到 21/60 日真实抽检期，绝不让 c.state 越级残留与 m.followup_stage 脱节
+		if _state_rank(str(c.get("state", "unseen"))) > _state_rank(eff_prev):
+			c["state"] = eff_prev
+			c["earliest_retest_utc"] = int(m.earliest_retest_utc)
+		_update_peaks(c, m)
+		return f_sync
 	# 常规独立迁移或新通过：同步最后有效迁移时间与 7 日复测锚点
 	m["last_valid_transfer_utc"] = maxi(int(m.last_valid_transfer_utc), now_utc)
 	if str(c.get("state", "")) == "can_transfer" and int(c.get("earliest_retest_utc", 0)) > 0:
@@ -482,15 +518,24 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	var has_disputed_hint: bool = false
 	var last_valid_utc: int = 0
 	var last_teach_utc: int = 0
+	var eff_state: String = "unseen"
+	var rep_due: int = 0
+	var rep_stable: int = 0
+	var rep_21d: int = 0
+	var rep_60d: int = 0
+	var rep_stage: int = 0
+	var rep_needs_recheck: bool = false
 
+	# 12B: 按时间顺序重放非错触日志，准确重算全部下游依赖（含 accidental_touch 作废某次复测后撤销其派生的 retained_*）
 	for e in ledger.evidence_log:
 		if not (e is Dictionary) or str(e.get("cluster_id", "")) != cluster_id:
 			continue
 		var dkind: String = str(e.get("dispute_kind", ""))
 		var ts: int = int(e.get("utc", 0))
 		if dkind == "accidental_touch":
-			# 设备错触：不计作学科失败，也不计作认证成功
+			# 设备错触：不计作学科失败，也不计作任何认证/复测成功
 			continue
+		var beh: String = str(e.get("behavior_id", ""))
 		var eff_indep: bool = bool(e.get("independent", false))
 		var eff_hint: String = str(e.get("hint_level", "none"))
 		if dkind == "adult_hinted":
@@ -502,53 +547,99 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			if eff_hint == "full_solution":
 				eff_hint = "none"
 
-		if eff_hint == "full_solution":
+		if eff_hint == "full_solution" or beh == "targeted_teaching":
 			last_teach_utc = maxi(last_teach_utc, ts)
+			if _state_rank(eff_state) < _state_rank("practiced"):
+				eff_state = "practiced"
+			if _state_rank(eff_state) >= _state_rank("can_transfer") or rep_needs_recheck:
+				var anc_h: int = maxi(last_valid_utc, last_teach_utc)
+				rep_due = maxi(rep_due, anc_h + RETEST_DELAY_DAYS * DAY_SEC)
 			recent_public_window.append({"ok": false, "fam": ""})
 			if recent_public_window.size() > 5:
 				recent_public_window.pop_front()
 			continue
+
 		var fam: String = str(e.get("family_id", str(e.get("item_id", ""))))
-		if eff_indep:
+		if str(e.get("exposure", "")) == "blind_reserved":
+			if not eff_indep:
+				if _state_rank(eff_state) < _state_rank("practiced"):
+					eff_state = "practiced"
+				if _state_rank(eff_state) >= _state_rank("can_transfer") and rep_due > 0 and ts >= rep_due:
+					rep_needs_recheck = true
+				continue
 			valid_indep_count += 1
 			last_valid_utc = maxi(last_valid_utc, ts)
-			if str(e.get("exposure", "")) == "blind_reserved":
+			if _state_rank(eff_state) < _state_rank("can_transfer"):
 				independent_blind_families[fam] = true
-			else:
+				if independent_blind_families.size() >= 2:
+					eff_state = "can_transfer"
+					rep_due = maxi(last_valid_utc, last_teach_utc) + RETEST_DELAY_DAYS * DAY_SEC
+				else:
+					eff_state = "independent"
+			elif rep_needs_recheck:
+				independent_blind_families[fam] = true
+				rep_needs_recheck = false
+				rep_due = maxi(rep_due, maxi(last_valid_utc, last_teach_utc) + RETEST_DELAY_DAYS * DAY_SEC)
+			elif eff_state == "can_transfer" and rep_due > 0 and ts >= rep_due and beh != "transfer":
+				eff_state = "retained_7d"
+				rep_stable = ts
+				rep_21d = ts + FOLLOWUP_1_DAYS * DAY_SEC
+				rep_60d = ts + FOLLOWUP_2_DAYS * DAY_SEC
+				rep_stage = 0
+				rep_due = rep_21d
+			elif eff_state in ["retained_7d", "retained_21d"] and beh != "transfer":
+				if rep_stage == 0 and rep_60d > 0 and ts >= rep_60d:
+					eff_state = "retained_21d"
+					rep_stage = 1
+					rep_60d = ts + FOLLOWUP_2_DAYS * DAY_SEC
+					rep_due = rep_60d
+				elif rep_stage == 0 and rep_21d > 0 and ts >= rep_21d:
+					eff_state = "retained_21d"
+					rep_stage = 1
+					rep_due = rep_60d
+				elif rep_stage == 1 and rep_60d > 0 and ts >= rep_60d:
+					eff_state = "retained_60d"
+					rep_stage = 2
+					rep_due = 0
+		else:
+			if eff_indep:
+				valid_indep_count += 1
+				last_valid_utc = maxi(last_valid_utc, ts)
 				recent_public_window.append({"ok": true, "fam": fam})
-				if recent_public_window.size() > 5:
-					recent_public_window.pop_front()
-		elif str(e.get("exposure", "")) != "blind_reserved":
-			recent_public_window.append({"ok": false, "fam": ""})
+			else:
+				recent_public_window.append({"ok": false, "fam": ""})
 			if recent_public_window.size() > 5:
 				recent_public_window.pop_front()
-
-	# 12D：公开练习需近 5 题至少 4 题独立通过且覆盖 >= 2 个题族才算 independent；盲测独立迁移 1 族达 independent、>= 2 族达 can_transfer
-	var pub_ok_cnt: int = 0
-	var pub_fams := {}
-	for w in recent_public_window:
-		if bool(w.ok):
-			pub_ok_cnt += 1
-			if str(w.fam) != "":
-				pub_fams[str(w.fam)] = true
-	var public_indep_ready: bool = pub_ok_cnt >= 4 and pub_fams.size() >= 2
-
-	var eff_state: String = "unseen"
-	if valid_indep_count > 0 or last_teach_utc > 0:
-		eff_state = "practiced"
-	if independent_blind_families.size() >= 1 or public_indep_ready:
-		eff_state = "independent"
-	if independent_blind_families.size() >= 2:
-		eff_state = "can_transfer"
-		if _state_rank(str(c.get("state", "unseen"))) >= _state_rank("retained_7d") and not has_disputed_hint:
-			eff_state = str(c.get("state", "can_transfer"))
+			if _state_rank(eff_state) < _state_rank("practiced") and (valid_indep_count > 0 or last_teach_utc > 0):
+				eff_state = "practiced"
+			var pub_ok_cnt: int = 0
+			var pub_fams := {}
+			for w in recent_public_window:
+				if bool(w.ok):
+					pub_ok_cnt += 1
+					if str(w.fam) != "":
+						pub_fams[str(w.fam)] = true
+			if pub_ok_cnt >= 4 and pub_fams.size() >= 2 and _state_rank(eff_state) < _state_rank("independent"):
+				eff_state = "independent"
 
 	m["historical_peak_state"] = old_peak
 	m["current_effective_state"] = eff_state
+	m["stable_utc"] = rep_stable
+	m["followup_21d_utc"] = rep_21d
+	m["followup_60d_utc"] = rep_60d
+	m["followup_stage"] = rep_stage
+	m["earliest_retest_utc"] = rep_due
 	c["state"] = eff_state
+	c["stable_utc"] = rep_stable
+	c["earliest_retest_utc"] = rep_due
+	c["needs_recheck_transfer"] = rep_needs_recheck
+	if rep_needs_recheck:
+		_add_note(m, "needs_recheck")
+	else:
+		_remove_note(m, "needs_recheck")
 	if has_disputed_hint:
 		_add_note(m, "disputed_pending")
-		if last_teach_utc > 0:
+		if last_teach_utc > 0 and rep_due <= 0:
 			var anchor: int = maxi(last_valid_utc, last_teach_utc)
 			m["earliest_retest_utc"] = anchor + RETEST_DELAY_DAYS * DAY_SEC
 			c["earliest_retest_utc"] = int(m.earliest_retest_utc)

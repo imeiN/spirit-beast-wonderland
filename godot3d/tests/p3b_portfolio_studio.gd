@@ -67,11 +67,19 @@ func _run():
 	Portfolio.record_spaced_event(ledger, cid_slip, "transfer", true, d12, {"item_id": "S2", "family_id": "SF2"})
 	var r19_fail := Portfolio.record_spaced_event(ledger, cid_slip, "delayed_retest", false, d19)
 	_check(bool(r19_fail.ok) and not bool(r19_fail.passed) and "needs_recheck" in r19_fail.notes, "Slip line Day 19 fail attaches needs_recheck")
+	var r19_bypass := Portfolio.record_spaced_event(ledger, cid_slip, "delayed_retest", true, d19 + 60, {"item_id": "S_BYPASS"})
+	_check(not bool(r19_bypass.ok) and str(r19_bypass.get("reason", "")) == "needs_fresh_transfer_first", "12D slip line must block immediate same-day re-pass before fresh transfer")
 	Portfolio.record_spaced_event(ledger, cid_slip, "targeted_teaching", false, BASE_UTC + 20 * DAY)
 	var r22 := Portfolio.record_spaced_event(ledger, cid_slip, "transfer", true, BASE_UTC + 22 * DAY, {"item_id": "S3", "family_id": "SF3"})
 	_check(int(r22.earliest_retest_utc) == BASE_UTC + 29 * DAY, "Slip line Day 22 transfer -> earliest Day 29")
 	var r29 := Portfolio.record_spaced_event(ledger, cid_slip, "delayed_retest", true, BASE_UTC + 29 * DAY)
 	_check(bool(r29.ok) and int(r29.followup_21d_utc) == BASE_UTC + 50 * DAY and int(r29.followup_60d_utc) == BASE_UTC + 89 * DAY, "Slip line followups = Day 50 & 89")
+	# 12D：在 retained_7d 下查看完整解法绝不能缩短已排定的 21 天抽检日
+	var r30_teach := Portfolio.record_spaced_event(ledger, cid_slip, "targeted_teaching", false, BASE_UTC + 30 * DAY)
+	_check(int(r30_teach.earliest_retest_utc) == BASE_UTC + 50 * DAY, "Targeted teaching in retained_7d must NEVER shorten 21d followup due date")
+	# 12B：对唯一延迟复测通过记录标「设备错触」后，须撤销派生的 retained_7d 并保留历史最高态
+	var disp_acc_ret := Portfolio.file_parent_dispute(ledger, int(r29.seq), "accidental_touch", "复测误点")
+	_check(bool(disp_acc_ret.ok) and str(disp_acc_ret.recalculated.current_effective_state) == "can_transfer" and str(disp_acc_ret.recalculated.historical_peak_state) == "retained_7d", "12B accidental_touch on sole delayed_retest must revoke retained_7d while preserving peak")
 
 	# 离线线 + 双抽检错过合并：第 85 日回归时，cid_norm 的第 40 & 79 日抽检应合并为 1 次复核邀请且只计 1 次成功
 	var q85 := Portfolio.build_review_queue(ledger, BASE_UTC + 85 * DAY)
@@ -227,7 +235,7 @@ func _run():
 	_check(bool(imp.ok), "Backup import round-trip must pass SHA-256")
 	_check(b2.profile().portfolio_studio.pattern_studio.saved_patterns.size() == 1, "Saved pattern survives backup round-trip")
 	_check(b2.profile().portfolio_studio.wishbook.entries.has("WB_G5_STU"), "Wishbook entries survive backup round-trip")
-	_check(b2.profile().learning_ledger.disputes.size() == 2, "Disputes survive backup round-trip")
+	_check(b2.profile().learning_ledger.disputes.size() == 3, "Disputes survive backup round-trip")
 
 	# 独立清空学习档案：保留徽章与伙伴，仅清学习证据
 	var clr: Dictionary = Portfolio.clear_learning_records_only(b2, BASE_UTC + 86 * DAY)

@@ -12,9 +12,9 @@
     },
     {
       "id": "EC02",
-      "name": "晨曦金乌",
+      "name": "日晷鹤",
       "lineage": "翼光谱系",
-      "branch_a": "晴雾驱散·短距滑翔",
+      "branch_a": "日影测高·比例标尺",
       "branch_b": "日晷定拍·热流抬升"
     },
     {
@@ -180,38 +180,38 @@
     },
     {
       "id": "EC26",
-      "name": "磁铁岩龟",
-      "lineage": "岩晶甲壳谱系",
-      "branch_a": "磁北定轴·航向校准",
-      "branch_b": "岩桥承重·跨度加固"
+      "name": "雪灯獭",
+      "lineage": "星航谱系",
+      "branch_a": "低位侧照·雪痕显影",
+      "branch_b": "雪尺引路·回程定标"
     },
     {
       "id": "EC27",
-      "name": "石英共振蛙",
-      "lineage": "岩晶甲壳谱系",
-      "branch_a": "晶频共振·碎石开路",
-      "branch_b": "回声计时·深度测算"
+      "name": "罗盘隼",
+      "lineage": "星航谱系",
+      "branch_a": "双标拉线·真北校准",
+      "branch_b": "抗磁航向·高空俯瞰"
     },
     {
       "id": "EC28",
-      "name": "琥珀萤甲虫",
-      "lineage": "岩晶甲壳谱系",
-      "branch_a": "古纹拓印·字形显影",
-      "branch_b": "多源比对·线索标亮"
+      "name": "滑翔鼯",
+      "lineage": "星航谱系",
+      "branch_a": "顺逆落点·精准测算",
+      "branch_b": "风塔借流·静音缓降"
     },
     {
       "id": "EC29",
-      "name": "石钟乳蝙蝠",
-      "lineage": "岩晶甲壳谱系",
-      "branch_a": "暗室声呐·三维建图",
-      "branch_b": "窄道测宽·碰撞预警"
+      "name": "星轨狐",
+      "lineage": "星航谱系",
+      "branch_a": "避礁最短·闭合巡线",
+      "branch_b": "星砂记格·路径复核"
     },
     {
       "id": "EC30",
-      "name": "星砂海星",
-      "lineage": "岩晶甲壳谱系",
-      "branch_a": "五角对称·图形拼折",
-      "branch_b": "星图连线·顺序导引"
+      "name": "巡风信天翁",
+      "lineage": "星航谱系",
+      "branch_a": "高低换层·顺风省拍",
+      "branch_b": "暖流爬升·跨海稳航"
     },
     {
       "id": "EC31",
@@ -311,7 +311,7 @@
       "id": "CB06",
       "name": "晨雾航道清障",
       "members": [
-        "EC02",
+        "EC25",
         "EC04"
       ],
       "public_fallback": "高塔信号旗",
@@ -321,7 +321,7 @@
       "id": "CB07",
       "name": "压载天平校准",
       "members": [
-        "EC25",
+        "EC11",
         "EC17"
       ],
       "public_fallback": "水准压载尺",

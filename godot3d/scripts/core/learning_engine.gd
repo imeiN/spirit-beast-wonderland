@@ -191,10 +191,10 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 	if is_blind and is_new_variant:
 		c.variant_roots_seen.append(variant_root)
 
-	# 仅在正式考查中主动看完整解法时重置 7 天冷却；轻提示不重置（契约 26）。失手/看解法不清除待复核书签。
+	# 仅在正式考查中主动看完整解法时顺延 7 天冷却（绝不缩短既有的 21/60 天等待期）；轻提示不重置（契约 26）。失手/看解法不清除待复核书签。
 	if hint_level == "full_solution":
 		if _rank(str(c.state)) >= _rank("can_transfer"):
-			c.earliest_retest_utc = now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY
+			c.earliest_retest_utc = maxi(int(c.earliest_retest_utc), now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY)
 		if _rank(str(c.state)) < _rank("practiced"):
 			c.state = "practiced"
 		result.rejected_reason = "full_solution_resets_cooldown"
@@ -207,6 +207,9 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 	if not independent:
 		if _rank(str(c.state)) < _rank("practiced"):
 			c.state = "practiced"
+		# 12D 失手线：仅当已到复测/抽检窗口（now_utc >= earliest_retest_utc）的盲测失败，才挂待重迁标记要求换新情境再等 7 天；到期前轻提示练习不重置冷却（契约 26）
+		if is_blind and _rank(str(c.state)) >= _rank("can_transfer") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc):
+			c["needs_recheck_transfer"] = true
 		result.rejected_reason = "not_independent"
 		result.cluster_state = str(c.state)
 		return result
@@ -242,11 +245,17 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		cur_rank = _rank("independent")
 
 	# 至少 2 个不同 variant_root 且不同 family_id 的盲测独立通过 -> can_transfer；
-	# 12D：严格按真实时间满 7/21/60 日（21/60 日自首次稳定通过 stable_utc 起算，遇时钟倒退绝不发证）；专题精通 mastered 仅在稳定后凭综合评量授予
+	# 12D：严格按真实时间满 7/21/60 日（21/60 日自首次稳定通过 stable_utc 起算，遇时钟倒退绝不发证，失手后须重新独立迁移再等 7 天）；
+	# 专题精通 mastered 仅在稳定后经两套不同未见综合评量授予
+	var needs_retransfer: bool = bool(c.get("needs_recheck_transfer", false)) or ("needs_recheck" in meta_notes)
 	if cur_rank < _rank("can_transfer") and c.transfers_passed.size() >= 2:
 		c.state = "can_transfer"
 		c.earliest_retest_utc = now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY
 		cur_rank = _rank("can_transfer")
+	elif cur_rank >= _rank("can_transfer") and needs_retransfer and is_new_variant:
+		# 12D 失手线恢复：此次独立通过作为新情境重新迁移，按较晚时刻重新计 7 整日，不直接晋升留存态
+		c["needs_recheck_transfer"] = false
+		c.earliest_retest_utc = maxi(int(c.earliest_retest_utc), now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY)
 	elif cur_rank == _rank("can_transfer") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
 		if clock_bad:
 			result.rejected_reason = "time_unverified"
@@ -260,15 +269,22 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		else:
 			c.state = "retained_21d"
 			var st_base: int = int(c.get("stable_utc", 0))
-			c.earliest_retest_utc = (st_base + RETEST_DAYS_3 * SECONDS_PER_DAY) if st_base > 0 else (now_utc + (RETEST_DAYS_3 - RETEST_DAYS_2) * SECONDS_PER_DAY)
+			var sched_60: int = (st_base + RETEST_DAYS_3 * SECONDS_PER_DAY) if st_base > 0 else (now_utc + (RETEST_DAYS_3 - RETEST_DAYS_2) * SECONDS_PER_DAY)
+			# 12D 逾期合并护栏：若 21/60 日均已逾期，则本次合并为一次复核并将下一轮 60d 推至 now_utc + 60d，严禁同日连跳 retained_60d
+			c.earliest_retest_utc = (now_utc + RETEST_DAYS_3 * SECONDS_PER_DAY) if now_utc >= sched_60 else sched_60
 	elif cur_rank == _rank("retained_21d") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
 		if clock_bad:
 			result.rejected_reason = "time_unverified"
 		else:
 			c.state = "retained_60d"
 			c.earliest_retest_utc = 0
-	elif cur_rank >= _rank("retained_7d") and cur_rank < _rank("mastered") and bool(ev.get("comprehensive_verified", false)) and c.transfers_passed.size() >= 4 and is_new_variant:
-		c.state = "mastered"
+	elif cur_rank >= _rank("retained_7d") and cur_rank < _rank("mastered") and bool(ev.get("comprehensive_verified", false)) and is_new_variant:
+		var comp_list: Array = c.get("comprehensive_passes", [])
+		if variant_root != "" and not (variant_root in comp_list):
+			comp_list.append(variant_root)
+		c["comprehensive_passes"] = comp_list
+		if comp_list.size() >= 2:
+			c.state = "mastered"
 	elif clock_bad and cur_rank >= _rank("can_transfer") and is_retest:
 		result.rejected_reason = "time_unverified"
 

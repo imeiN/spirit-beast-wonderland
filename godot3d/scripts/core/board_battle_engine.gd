@@ -178,7 +178,7 @@ const PRESET_BG04_3X4 := {
 				[Vector2i(0, 1), Vector2i(0, 3), Vector2i(1, 0), Vector2i(1, 2), Vector2i(2, 1), Vector2i(2, 3)]
 			],
 			"combo_triggers": [
-				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC25", "EC17"], "public_instrument_cell": Vector2i(2, 3)}
+				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC11", "EC17"], "public_instrument_cell": Vector2i(2, 3)}
 			]
 		},
 		{
@@ -190,7 +190,7 @@ const PRESET_BG04_3X4 := {
 				[Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2), Vector2i(2, 3)]
 			],
 			"combo_triggers": [
-				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC25", "EC17"], "public_instrument_cell": Vector2i(1, 2)}
+				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC11", "EC17"], "public_instrument_cell": Vector2i(1, 2)}
 			]
 		},
 		{
@@ -200,7 +200,7 @@ const PRESET_BG04_3X4 := {
 			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
 			"core_workbench": "WB_WE03_SECDED",
 			"combo_triggers": [
-				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC25", "EC17"], "public_instrument_cell": Vector2i(0, 1)}
+				{"id": "CB07_BALLAST_SCALE", "squad_req": ["EC11", "EC17"], "public_instrument_cell": Vector2i(0, 1)}
 			]
 		}
 	]
@@ -316,7 +316,7 @@ const PRESET_BG07_3X4 := {
 				[Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]
 			],
 			"combo_triggers": [
-				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC02", "EC04"], "public_instrument_cell": Vector2i(1, 3)}
+				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC25", "EC04"], "public_instrument_cell": Vector2i(1, 3)}
 			]
 		},
 		{
@@ -328,7 +328,7 @@ const PRESET_BG07_3X4 := {
 				[Vector2i(0, 1), Vector2i(0, 3), Vector2i(2, 0), Vector2i(2, 2)]
 			],
 			"combo_triggers": [
-				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC02", "EC04"], "public_instrument_cell": Vector2i(1, 2)}
+				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC25", "EC04"], "public_instrument_cell": Vector2i(1, 2)}
 			]
 		},
 		{
@@ -338,7 +338,7 @@ const PRESET_BG07_3X4 := {
 			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
 			"core_workbench": "WB_WE02_DISPATCH",
 			"combo_triggers": [
-				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC02", "EC04"], "public_instrument_cell": Vector2i(0, 0)}
+				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC25", "EC04"], "public_instrument_cell": Vector2i(0, 0)}
 			]
 		}
 	]
@@ -525,8 +525,9 @@ func advance_beat(is_guarding: bool = false) -> Dictionary:
 		guard_cooldown = maxi(0, guard_cooldown - 1)
 		if hit:
 			hearts = maxi(0, hearts - 1)
-			# 05I：被波纹擦中退回上一安全格（若耗尽爱心则重开本阶段）
+			# 05I：被波纹擦中退回上一安全格并重放本拍（若耗尽爱心则重开本阶段）
 			player_cell = last_safe_cell
+			beat = maxi(0, beat - 1)
 			last_event = "wave_hit_knockback"
 			if hearts <= 0:
 				status = "lost"

@@ -164,6 +164,17 @@ func _initialize():
 		"is_retest": true
 	}, t_retest)
 	assert(r_ret.cluster_state == "retained_7d")
+	# 12D：在 retained_7d 下看完整解法绝不得把 21 天抽检期缩短为 +7 天
+	b.record_evidence({
+		"cluster_id": "MATH_MOD_CYCLE",
+		"item_id": "RES_05B_FULLSOL",
+		"family_id": "FAM_CYCLE_D2",
+		"variant_root": "V_RETEST_5B",
+		"exposure": "blind_reserved",
+		"independent": false,
+		"hint_level": "full_solution"
+	}, t_retest + 2 * Learning.SECONDS_PER_DAY)
+	assert(int(b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].earliest_retest_utc) == t_retest + 21 * Learning.SECONDS_PER_DAY, "12D: retained_7d 看解法不得缩短 21 天等待期")
 	var t_ret21 := t_retest + 21 * Learning.SECONDS_PER_DAY
 	var r_ret21 := b.record_evidence({
 		"cluster_id": "MATH_MOD_CYCLE",
@@ -176,6 +187,31 @@ func _initialize():
 	}, t_ret21)
 	assert(r_ret21.cluster_state == "retained_21d")
 	assert(int(b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].earliest_retest_utc) == t_retest + 60 * Learning.SECONDS_PER_DAY, "12D: 60天抽检必须自首次稳定通过 stable_utc 起算")
+	# 12D：专题精通需稳定后两套不同未见综合评量，单套不得直接发 mastered
+	var r_comp1 := b.record_evidence({
+		"cluster_id": "MATH_MOD_CYCLE",
+		"item_id": "RES_COMP_1",
+		"family_id": "FAM_COMP_1",
+		"variant_root": "V_COMP_1",
+		"exposure": "blind_reserved",
+		"independent": true,
+		"comprehensive_verified": true
+	}, t_ret21 + 60)
+	assert(r_comp1.cluster_state == "retained_21d", "12D: 仅 1 套综合评量不得提前授予 mastered")
+	# 12D 逾期合并护栏：retained_7d 逾期超过 60 天后首次通过只进 retained_21d，同日再测严禁连跳 retained_60d
+	var b_ov := Book.new()
+	b_ov.save_path = "user://test-save-v2-overdue.json"
+	b_ov.select("fox")
+	b_ov.record_evidence({"cluster_id": "MATH_PART_WHOLE", "item_id": "OV1", "family_id": "OF1", "variant_root": "V_OV1", "exposure": "blind_reserved", "independent": true}, t0)
+	b_ov.record_evidence({"cluster_id": "MATH_PART_WHOLE", "item_id": "OV2", "family_id": "OF2", "variant_root": "V_OV2", "exposure": "blind_reserved", "independent": true}, t0 + 60)
+	var t_ov7 := t0 + 8 * Learning.SECONDS_PER_DAY
+	var r_ov7 := b_ov.record_evidence({"cluster_id": "MATH_PART_WHOLE", "item_id": "OV3", "family_id": "OF3", "variant_root": "V_OV3", "exposure": "blind_reserved", "independent": true, "is_retest": true}, t_ov7)
+	assert(r_ov7.cluster_state == "retained_7d")
+	var t_ov65 := t_ov7 + 65 * Learning.SECONDS_PER_DAY
+	var r_ov65 := b_ov.record_evidence({"cluster_id": "MATH_PART_WHOLE", "item_id": "OV4", "family_id": "OF4", "variant_root": "V_OV4", "exposure": "blind_reserved", "independent": true, "is_retest": true}, t_ov65)
+	assert(r_ov65.cluster_state == "retained_21d")
+	var r_ov_same := b_ov.record_evidence({"cluster_id": "MATH_PART_WHOLE", "item_id": "OV5", "family_id": "OF5", "variant_root": "V_OV5", "exposure": "blind_reserved", "independent": true, "is_retest": true}, t_ov65 + 60)
+	assert(r_ov_same.cluster_state == "retained_21d", "12D: 逾期超 60 天合并复核后，同日不得连跳 retained_60d")
 	var r_clk_bad := b.record_evidence({
 		"cluster_id": "MATH_MOD_CYCLE",
 		"item_id": "RES_07_CLK_ROLLBACK",

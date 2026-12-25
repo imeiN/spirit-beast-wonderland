@@ -246,8 +246,9 @@ func verify_hypothesis(hypothesis_id: String, book = null, pact_choice: String =
 							next_sq.append(bid)
 						else:
 							next_sq[next_sq.size() - 1] = bid
+					var pacts_map: Dictionary = book.profile().ecology.get("pacts", {})
 					for member in ["EC01", "EC14"]:
-						if not (member in next_sq) and next_sq.size() < 3:
+						if pacts_map.has(member) and not (member in next_sq) and next_sq.size() < 3:
 							next_sq.append(member)
 					book.set_active_squad(next_sq)
 			book.record_evidence({
