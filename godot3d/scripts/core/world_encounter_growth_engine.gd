@@ -397,17 +397,18 @@ static func is_growth_stage_earned(book, stage_id: String) -> bool:
 	var wf: Dictionary = adv.get("world_flags", {})
 	var qs: Dictionary = adv.get("quest_states", {})
 	var badges: Array = adv.get("badges", [])
-	var chap: int = int(book.state.get("chapter", 0))
-	var flag_cnt: int = book.state.flags.size()
+	var ch0_done: int = book.completed_mainline_count(0)
+	var ch1_done: int = book.completed_mainline_count(1)
+	var ch2_done: int = book.completed_mainline_count(2)
 	match stage_id:
 		"G02":
-			return chap >= 1 or flag_cnt >= 6 or bool(wf.get("bridge_repaired", false)) or bool(book.state.flags.get("bridge_repaired", false))
+			return ch0_done >= 6 or bool(wf.get("boss_defeated", false)) or bool(book.state.flags.get("boss_defeated", false)) or str(qs.get("A06", "")) == "completed"
 		"G03":
-			return chap >= 1 or flag_cnt >= 22 or bool(wf.get("boss_defeated", false)) or bool(book.state.flags.get("boss_defeated", false)) or str(qs.get("A22", "")) == "completed"
+			return ch0_done >= 22 or bool(wf.get("trial_south_memory", false)) or bool(book.state.flags.get("trial_south_memory", false)) or str(qs.get("A22", "")) == "completed"
 		"G04":
-			return chap >= 2 or str(qs.get("B22", "")) == "completed" or badges.size() >= 2
+			return ch1_done >= 22 or bool(wf.get("trial_gate_ch2_star_tower", false)) or bool(book.state.flags.get("trial_gate_ch2_star_tower", false)) or str(qs.get("B22", "")) == "completed" or badges.size() >= 2
 		"G05":
-			return (chap >= 2 and (flag_cnt >= 22 or bool(wf.get("boss_defeated", false)) or bool(book.state.flags.get("boss_defeated", false)))) or str(qs.get("C22", "")) == "completed" or badges.size() >= 3
+			return ch2_done >= 22 or bool(wf.get("trial_gate_ch3_lighthouse", false)) or bool(book.state.flags.get("trial_gate_ch3_lighthouse", false)) or str(qs.get("C22", "")) == "completed" or badges.size() >= 3
 		"G06":
 			return str(qs.get("WJ06", "")) == "completed" or badges.any(func(x): return str(x).begins_with("CX")) or badges.size() >= 4
 		"G07":

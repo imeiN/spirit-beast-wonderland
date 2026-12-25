@@ -98,6 +98,7 @@ func _initialize():
 		"disputed": true
 	}, t0 + 5)
 	assert(not r_disp.accepted_for_certification and r_disp.rejected_reason == "disputed_evidence_paused")
+	assert("V_DISP_1" in b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].variant_roots_seen, "契约26/12B: 争议盲测题同样已曝光，必须记入 variant_roots_seen 防止重抽")
 	var r_res1 := b.record_evidence({
 		"cluster_id": "MATH_MOD_CYCLE",
 		"item_id": "RES_01",

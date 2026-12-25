@@ -179,18 +179,18 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 	if not clock_bad:
 		c.last_activity_utc = maxi(prev_act, now_utc)
 
-	# 12B/契约 26：被标为争议的证据暂停参与任何状态晋升认证
-	if bool(ev.get("disputed", false)):
-		result.rejected_reason = "disputed_evidence_paused"
-		result.cluster_state = str(c.state)
-		return result
-
-	# 契约 26：凡已曝光的隔离盲测题（无论通过、失误或看完整解法），立即记入 variant_roots_seen 防止再次抽回同题
+	# 契约 26 / 12B：凡已曝光的隔离盲测题（包括争议记录、失手或看完整解法），立即记入 variant_roots_seen 防止再次抽回同题
 	var is_blind: bool = (exposure == "blind_reserved")
 	var is_new_variant: bool = variant_root != "" and not (variant_root in c.variant_roots_seen)
 	var is_new_family: bool = family_id != "" and not (family_id in c.families_seen)
 	if is_blind and is_new_variant:
 		c.variant_roots_seen.append(variant_root)
+
+	# 12B/契约 26：被标为争议的证据暂停参与任何状态晋升认证
+	if bool(ev.get("disputed", false)):
+		result.rejected_reason = "disputed_evidence_paused"
+		result.cluster_state = str(c.state)
+		return result
 
 	# 仅在正式考查中主动看完整解法时顺延 7 天冷却（绝不缩短既有的 21/60 天等待期）；轻提示不重置（契约 26）。失手/看解法不清除待复核书签。
 	if hint_level == "full_solution":

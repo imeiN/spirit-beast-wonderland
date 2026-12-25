@@ -186,12 +186,17 @@ func _run():
 	# 时钟倒退护栏：绝不误判作弊，标「time_unverified」并拒绝以此发证；重算既保留倒退前已合法获得的 retained_7d，也禁止倒退后的新盲测借重算升至 retained_21d
 	var r_clk := Portfolio.record_spaced_event(ledger, cid_teach, "followup_check", true, BASE_UTC + 10 * DAY)
 	_check(not bool(r_clk.ok) and str(r_clk.reason) == "time_unverified", "Clock rollback must block cert with time_unverified")
-	# 模拟时钟回拨后继续作答并落盘日志，重算必须识别 m.clock_anomalies 拒绝授予 retained_21d
+	# 模拟时钟回拨后继续作答并落盘日志（即使时间 <= prev_utc），重算必须按 after_seq 拒绝授予 retained_21d
+	var m_clk_test: Dictionary = Portfolio.ensure_cluster_meta(ledger, cid_teach)
+	m_clk_test["clock_anomalies"][0]["prev_utc"] = BASE_UTC + 60 * DAY
 	ledger.clusters[cid_teach].variant_roots_seen.append("V_EXIT_ONLY_EXPOSED")
 	ledger.evidence_log.append({"seq": ledger.evidence_log.size() + 1, "utc": BASE_UTC + 50 * DAY, "cluster_id": cid_teach, "behavior_id": "followup_check", "item_id": "POST_ROLLBACK_PASS", "family_id": "PF_POST", "variant_root": "V_POST_RB", "exposure": "blind_reserved", "independent": true, "hint_level": "none", "disputed": false})
 	var rec_clk := Portfolio.recalculate_cluster(ledger, cid_teach)
-	_check(str(rec_clk.current_effective_state) == "retained_7d", "Replay must preserve pre-rollback retained_7d AND block post-rollback retained_21d via clock_anomalies")
+	_check(str(rec_clk.current_effective_state) == "retained_7d", "Replay must preserve pre-rollback retained_7d AND block post-rollback retained_21d via after_seq even when ts <= prev_utc")
 	_check("V_EXIT_ONLY_EXPOSED" in ledger.clusters[cid_teach].variant_roots_seen, "recalculate_cluster must NEVER erase exit-exposed variant_roots_seen")
+	# 未到期时的 followup_check(false) 必须返回 cooldown_not_elapsed 而非误挂 needs_recheck
+	var r_fu_pre_fail := Portfolio.record_spaced_event(ledger, cid_norm, "followup_check", false, BASE_UTC + 90 * DAY, {"item_id": "FU_PRE_FAIL"})
+	_check(not bool(r_fu_pre_fail.ok) and str(r_fu_pre_fail.get("reason", "")) == "cooldown_not_elapsed", "Pre-due followup_check(false) must return cooldown_not_elapsed without setting needs_recheck")
 	_check(Portfolio.explain_why_not_tested(ledger, cid_teach, BASE_UTC + 50 * DAY).contains("时间待确认"), "Explainer must mention time_unverified")
 
 	# ========== 2. 12B 家长争议复核、Markdown 报告与独立清空 ==========

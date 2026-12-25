@@ -106,6 +106,16 @@ func _run():
 	_check(World.GROWTH_STAGES.size() == 8, "01B must have 8 growth stages")
 	var bs: Dictionary = World.set_body_stage(b, "teen")
 	_check(is_equal_approx(float(bs.scale), 1.16) and int(bs.water_blue_mark_cm) == 60 and (142 in bs.height_leaf_notches), "Body stage scales to 1.16 while water mark stays 60cm")
+	# 01B 里程碑精确按章门槛：A03(bridge_repaired) 不得提前解锁 G02(A06)，A06(boss_defeated) 解锁 G02 但不得提前解锁 G03(A22) 或 G05(C22)
+	var b_gr = Book.new()
+	b_gr.save_path = "user://test-p3c-growth-gate.json"
+	b_gr.select("fox")
+	b_gr.state.flags["bridge_repaired"] = true
+	_check(not World.is_growth_stage_earned(b_gr, "G02"), "A03 bridge_repaired must NOT unlock G02 (A06)")
+	b_gr.state.flags["boss_defeated"] = true
+	_check(World.is_growth_stage_earned(b_gr, "G02"), "A06 boss_defeated unlocks G02")
+	_check(not World.is_growth_stage_earned(b_gr, "G03"), "A06 boss_defeated must NOT unlock G03 (A22)")
+	_check(not World.is_growth_stage_earned(b_gr, "G05"), "A06 boss_defeated must NOT unlock G05 (C22)")
 	var g8: Dictionary = World.unlock_growth_stage(b, "G08")
 	_check(int(g8.xiaoman_height_notch) == 104, "G08 adds Xiaoman height notch")
 	var pl: Dictionary = World.choose_plank_borrow(b, "keep_for_now")

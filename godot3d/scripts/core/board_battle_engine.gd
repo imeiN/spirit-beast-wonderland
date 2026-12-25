@@ -41,7 +41,7 @@ const PRESET_BG01_3X4 := {
 				[Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2), Vector2i(2, 3)]
 			],
 			"combo_triggers": [
-				{"id": "CB01_ECHO_RING", "squad_req": ["EC01", "EC33"], "public_instrument_cell": Vector2i(1, 3)}
+				{"id": "CB02_SIPHON_WEIGHT", "squad_req": ["EC09", "EC19"], "public_instrument_cell": Vector2i(1, 3)}
 			]
 		},
 		{
@@ -53,7 +53,7 @@ const PRESET_BG01_3X4 := {
 				[Vector2i(0, 3), Vector2i(1, 2), Vector2i(2, 1)]
 			],
 			"combo_triggers": [
-				{"id": "CB01_ECHO_RING", "squad_req": ["EC01", "EC33"], "public_instrument_cell": Vector2i(0, 2)}
+				{"id": "CB02_SIPHON_WEIGHT", "squad_req": ["EC09", "EC19"], "public_instrument_cell": Vector2i(0, 2)}
 			]
 		},
 		{
@@ -63,7 +63,7 @@ const PRESET_BG01_3X4 := {
 			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
 			"core_workbench": "WB_WE01_PARITY",
 			"combo_triggers": [
-				{"id": "CB01_ECHO_RING", "squad_req": ["EC01", "EC33"], "public_instrument_cell": Vector2i(2, 0)}
+				{"id": "CB02_SIPHON_WEIGHT", "squad_req": ["EC09", "EC19"], "public_instrument_cell": Vector2i(2, 0)}
 			]
 		}
 	]
@@ -87,7 +87,7 @@ const PRESET_BG02_3X4 := {
 				[Vector2i(0, 3), Vector2i(1, 2), Vector2i(2, 1)]
 			],
 			"combo_triggers": [
-				{"id": "CB05_GEAR_MOD", "squad_req": ["EC22", "EC28"], "public_instrument_cell": Vector2i(2, 0)}
+				{"id": "CB06_SUNDIAL_RATCHET", "squad_req": ["EC06", "EC24"], "public_instrument_cell": Vector2i(2, 0)}
 			]
 		},
 		{
@@ -99,7 +99,7 @@ const PRESET_BG02_3X4 := {
 				[Vector2i(0, 1), Vector2i(0, 3), Vector2i(2, 1), Vector2i(2, 3)]
 			],
 			"combo_triggers": [
-				{"id": "CB05_GEAR_MOD", "squad_req": ["EC22", "EC28"], "public_instrument_cell": Vector2i(1, 3)}
+				{"id": "CB06_SUNDIAL_RATCHET", "squad_req": ["EC06", "EC24"], "public_instrument_cell": Vector2i(1, 3)}
 			]
 		},
 		{
@@ -109,7 +109,7 @@ const PRESET_BG02_3X4 := {
 			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
 			"core_workbench": "WB_WE02_DISPATCH",
 			"combo_triggers": [
-				{"id": "CB05_GEAR_MOD", "squad_req": ["EC22", "EC28"], "public_instrument_cell": Vector2i(0, 2)}
+				{"id": "CB06_SUNDIAL_RATCHET", "squad_req": ["EC06", "EC24"], "public_instrument_cell": Vector2i(0, 2)}
 			]
 		}
 	]

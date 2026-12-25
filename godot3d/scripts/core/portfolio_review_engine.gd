@@ -120,7 +120,7 @@ static func _remove_note(meta: Dictionary, note_key: String):
 	notes.erase(note_key)
 	meta["notes"] = notes
 
-static func _check_clock_anomaly(meta: Dictionary, now_utc: int) -> bool:
+static func _check_clock_anomaly(meta: Dictionary, now_utc: int, after_seq: int = -1) -> bool:
 	var prev_utc: int = int(meta.get("last_recorded_utc", 0))
 	if prev_utc > 0 and now_utc < prev_utc:
 		_add_note(meta, "time_unverified")
@@ -128,6 +128,7 @@ static func _check_clock_anomaly(meta: Dictionary, now_utc: int) -> bool:
 		anomalies.append({
 			"prev_utc": prev_utc,
 			"observed_utc": now_utc,
+			"after_seq": after_seq,
 			"reason": "clock_rollback_detected"
 		})
 		meta["clock_anomalies"] = anomalies
@@ -147,7 +148,7 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 		return {"ok": false, "reason": "unknown_cluster"}
 	var c: Dictionary = Learning.ensure_cluster(ledger, cluster_id)
 	var m: Dictionary = ensure_cluster_meta(ledger, cluster_id)
-	var clock_bad: bool = _check_clock_anomaly(m, now_utc)
+	var clock_bad: bool = _check_clock_anomaly(m, now_utc, ledger.evidence_log.size())
 	var seq: int = ledger.evidence_log.size() + 1
 	var item_id: String = str(extra.get("item_id", "%s_%s_%d" % [cluster_id, action, seq]))
 	var family_id: String = str(extra.get("family_id", "FAM_" + action.to_upper()))
@@ -309,12 +310,19 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 			"followup_60d_utc": int(m.followup_60d_utc)
 		}
 
-	# 12D: 21 / 60 天抽检（若两项均错过，合并为一次复核邀请，不得一次计成两次成功；失手后须先新迁移并等 7 天；被拒事件绝不写入 evidence_log）
+	# 12D: 21 / 60 天抽检（若两项均错过，合并为一次复核邀请，不得一次计成两次成功；失手后须先新迁移并等 7 天；未到期绝不落盘或误挂失手）
 	if action == "followup_check":
 		if clock_bad or "time_unverified" in m.notes:
 			return {"ok": false, "seq": seq, "reason": "time_unverified", "state": str(c.state)}
 		if "needs_recheck" in m.notes:
 			return {"ok": false, "seq": seq, "reason": "needs_fresh_transfer_first", "state": str(c.state), "notes": m.notes.duplicate()}
+		var gate_fu: int = _effective_due(c, m)
+		var stage_fu: int = int(m.followup_stage)
+		var req_fu: int = maxi(int(m.followup_21d_utc), gate_fu) if stage_fu == 0 else (maxi(int(m.followup_60d_utc), gate_fu) if stage_fu == 1 else 0)
+		if stage_fu >= 2:
+			return {"ok": false, "seq": seq, "reason": "followups_completed", "state": str(c.state)}
+		if req_fu <= 0 or now_utc < req_fu:
+			return {"ok": false, "seq": seq, "reason": "cooldown_not_elapsed", "remaining_sec": maxi(0, req_fu - now_utc), "state": str(c.state)}
 		if not passed:
 			ledger.evidence_log.append(entry)
 			if variant_root != "" and not (variant_root in c.variant_roots_seen):
@@ -419,7 +427,7 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 		now_utc = int(Time.get_unix_time_from_system())
 	var c: Dictionary = Learning.ensure_cluster(ledger, cluster_id)
 	var m: Dictionary = ensure_cluster_meta(ledger, cluster_id)
-	var clock_bad: bool = _check_clock_anomaly(m, now_utc)
+	var clock_bad: bool = _check_clock_anomaly(m, now_utc, maxi(0, ledger.evidence_log.size() - 1))
 	if hint_level == "full_solution":
 		m["last_targeted_teaching_utc"] = maxi(int(m.last_targeted_teaching_utc), now_utc)
 		var anchor: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
@@ -544,13 +552,17 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	var last_valid_utc: int = 0
 	var last_teach_utc: int = 0
 	var prev_ts: int = 0
-	# 时钟异常按时间轴推进判定：仅阻断时钟倒退发生之后的留存晋升（同时核对 m.clock_anomalies 历史回拨点），绝不回溯抹去倒退之前已合法取得的 retained_7d/21d
+	# 时钟异常按日志序号与时间轴双重推进：after_seq 精确拦截时钟回拨之后的一切新日志（即使回拨后的时间仍 <= prev_utc），同时绝不回溯抹去回拨前已合法取得的 retained_7d/21d
 	var earliest_anom_prev: int = 0
+	var earliest_anom_seq: int = -1
 	for anom in m.get("clock_anomalies", []):
 		if anom is Dictionary:
 			var pv: int = int(anom.get("prev_utc", 0))
 			if pv > 0 and (earliest_anom_prev == 0 or pv < earliest_anom_prev):
 				earliest_anom_prev = pv
+			var aseq: int = int(anom.get("after_seq", -1))
+			if aseq >= 0 and (earliest_anom_seq < 0 or aseq < earliest_anom_seq):
+				earliest_anom_seq = aseq
 	var clock_anomalous: bool = false
 	var eff_state: String = "unseen"
 	var rep_due: int = 0
@@ -588,7 +600,8 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 				seen_roots[vr_e] = true
 				rebuilt_roots.append(vr_e)
 			continue
-		if (prev_ts > 0 and ts > 0 and ts < prev_ts) or (earliest_anom_prev > 0 and ts > earliest_anom_prev):
+		var e_seq: int = int(e.get("seq", 0))
+		if (earliest_anom_seq >= 0 and e_seq > earliest_anom_seq) or (prev_ts > 0 and ts > 0 and ts < prev_ts) or (earliest_anom_seq < 0 and earliest_anom_prev > 0 and ts > earliest_anom_prev):
 			clock_anomalous = true
 		elif ts > prev_ts:
 			prev_ts = ts

@@ -75,15 +75,15 @@ func run():
 	assert(not bg.paused)
 	# 阶段一：零灵兽站上公用器械格 (1,3) 连续触发 2 次进入阶段二
 	bg.player_cell = Vector2i(1, 3)
-	assert(bg.trigger_combo("CB01_ECHO_RING").via == "public_instrument")
-	assert(bg.trigger_combo("CB01_ECHO_RING").stage_index == 1)
+	assert(bg.trigger_combo("CB02_SIPHON_WEIGHT").via == "public_instrument")
+	assert(bg.trigger_combo("CB02_SIPHON_WEIGHT").stage_index == 1)
 	# 阶段二：站上公用器械格 (0,2) 触发 2 次进入阶段三
 	bg.player_cell = Vector2i(0, 2)
-	assert(bg.trigger_combo("CB01_ECHO_RING").ok)
-	assert(bg.trigger_combo("CB01_ECHO_RING").stage_index == 2)
+	assert(bg.trigger_combo("CB02_SIPHON_WEIGHT").ok)
+	assert(bg.trigger_combo("CB02_SIPHON_WEIGHT").stage_index == 2)
 	# 阶段三：站上 (2,0) 触发核心反制台 -> 完成反制台赢得首领战
 	bg.player_cell = Vector2i(2, 0)
-	var s3: Dictionary = bg.trigger_combo("CB01_ECHO_RING")
+	var s3: Dictionary = bg.trigger_combo("CB02_SIPHON_WEIGHT")
 	assert(s3.ok and s3.open_workbench == "WB_WE01_PARITY" and bg.status == "need_workbench")
 	var win: Dictionary = bg.complete_core_workbench(true)
 	assert(win.ok and win.status == "won")
