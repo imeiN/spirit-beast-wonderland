@@ -174,10 +174,15 @@ func _run():
 	_check(str(blind_ui.current_item.variant_root) != slip_vr, "Replacement blind item after motor slip must be unseen")
 	blind_ui.choose_option(int(blind_ui.current_item.answer_index), ms_t7 + 30)
 	_check(str(ms_l.clusters[ms_cid].state) == "retained_7d", "12D: Unseen replacement right after motor slip must pass retained_7d without extra 7d wait")
-	# 12B/12D：重算不得丢弃已达成的 mastered（两套未见综合评量），也不得因后续时钟倒退回溯抹去早先合法 retained_7d
+	# 12B/12D：重算不得丢弃已达成的 mastered（两套未见综合评量），也不得在 sync_from_blind_submission 时被回退到 retained_7d
+	var ms_prev_due: int = int(ms_l.clusters[ms_cid].earliest_retest_utc)
 	b_ms.record_evidence({"cluster_id": ms_cid, "item_id": "MC_1", "family_id": "FMC1", "variant_root": "V_MC1", "exposure": "blind_reserved", "independent": true, "comprehensive_verified": true}, ms_t7 + 120)
 	b_ms.record_evidence({"cluster_id": ms_cid, "item_id": "MC_2", "family_id": "FMC2", "variant_root": "V_MC2", "exposure": "blind_reserved", "independent": true, "comprehensive_verified": true}, ms_t7 + 180)
-	_check(str(ms_l.clusters[ms_cid].state) == "mastered", "2 unseen comprehensive passes after retained_7d reach mastered")
+	var ms_sync := Portfolio.sync_from_blind_submission(ms_l, ms_cid, true, "none", ms_t7 + 180, "retained_7d", ms_prev_due)
+	_check(bool(ms_sync.ok) and str(ms_l.clusters[ms_cid].state) == "mastered" and int(Portfolio.ensure_cluster_meta(ms_l, ms_cid).followup_stage) == 2, "sync_from_blind_submission must preserve freshly earned mastered before 21d due")
+	# 12D:17/39：已完成 mastered 后再走额外 transfer 不得重设 earliest_retest_utc
+	Portfolio.record_spaced_event(ms_l, ms_cid, "transfer", true, ms_t7 + 240, {"item_id": "MC_EXTRA_T", "family_id": "FMC_EX", "variant_root": "V_MC_EX"})
+	_check(int(ms_l.clusters[ms_cid].earliest_retest_utc) == 0 and int(Portfolio.ensure_cluster_meta(ms_l, ms_cid).earliest_retest_utc) == 0, "Extra transfer on mastered must never re-arm earliest_retest_utc")
 	var rec_mastered := Portfolio.recalculate_cluster(ms_l, ms_cid)
 	_check(str(rec_mastered.current_effective_state) == "mastered", "recalculate_cluster must preserve mastered without shadowing")
 	_check(int(ms_l.clusters[ms_cid].earliest_retest_utc) == 0 and int(Portfolio.ensure_cluster_meta(ms_l, ms_cid).earliest_retest_utc) == 0, "12D:37 mastered cluster must clear earliest_retest_utc on both dicts")
@@ -186,6 +191,26 @@ func _run():
 	_check(Portfolio.explain_why_not_tested(ms_l, ms_cid, ms_t7 + 90 * DAY).contains("已完成两轮长效抽检"), "12D:37 mastered cluster explainer must report completed followups")
 	var dr_mastered := Portfolio.record_spaced_event(ms_l, ms_cid, "delayed_retest", true, ms_t7 + 90 * DAY, {"item_id": "DR_M_BAD", "family_id": "FDM_BAD"})
 	_check(not bool(dr_mastered.ok) and str(ms_l.clusters[ms_cid].state) == "mastered", "12D:14 delayed_retest must reject mastered without demoting")
+	# 12D:17：已达 can_transfer 后若无 needs_recheck，额外 transfer 不得无限推迟 7 日复测锚点；失手态 needs_recheck 须排除在待复核队列与星图 due_ready 之外，且重算不将重迁与综合评量重复计次
+	var cid_nt := "MATH_PLACE_VALUE"
+	Portfolio.record_spaced_event(ms_l, cid_nt, "transfer", true, ms_t0, {"item_id": "PV1", "family_id": "PVF1", "variant_root": "V_PV1"})
+	Portfolio.record_spaced_event(ms_l, cid_nt, "transfer", true, ms_t0 + 60, {"item_id": "PV2", "family_id": "PVF2", "variant_root": "V_PV2"})
+	var pv_due0: int = int(ms_l.clusters[cid_nt].earliest_retest_utc)
+	Portfolio.record_spaced_event(ms_l, cid_nt, "transfer", true, ms_t0 + 3 * DAY, {"item_id": "PV3", "family_id": "PVF3", "variant_root": "V_PV3"})
+	_check(int(ms_l.clusters[cid_nt].earliest_retest_utc) == pv_due0, "12D:17 Extra transfer while already can_transfer without needs_recheck must not push earliest_retest_utc")
+	Portfolio.record_spaced_event(ms_l, cid_nt, "delayed_retest", false, pv_due0 + 60, {"item_id": "PV_F1", "family_id": "PVF4", "variant_root": "V_PV4"})
+	var q_pv := Portfolio.build_review_queue(ms_l, pv_due0 + 120)
+	_check(int(q_pv.total_due) == 0, "12D:46 needs_recheck cluster must be excluded from build_review_queue")
+	_check(Portfolio.explain_why_not_tested(ms_l, cid_nt, pv_due0 + 120).contains("需要再看这一步"), "12D:38 needs_recheck explainer must explain fresh transfer requirement")
+	var sm_pv := Portfolio.get_star_map_summary(ms_l, pv_due0 + 120)
+	for sm_row in sm_pv.by_domain.math:
+		if str(sm_row.cluster_id) == cid_nt:
+			_check(not bool(sm_row.due_ready), "needs_recheck cluster must not set due_ready in star map")
+	# 失手重迁带 comprehensive_verified 时仅服务于重迁阶段，recalculate_cluster 绝不重复计入 comprehensive_passes
+	var pv_rec_ts: int = pv_due0 + 300
+	ms_l.evidence_log.append({"seq": ms_l.evidence_log.size() + 1, "utc": pv_rec_ts, "cluster_id": cid_nt, "behavior_id": "transfer", "item_id": "PV_REC_COMP", "family_id": "PVF5", "variant_root": "V_PV5", "exposure": "blind_reserved", "independent": true, "hint_level": "none", "disputed": false, "comprehensive_verified": true})
+	Portfolio.recalculate_cluster(ms_l, cid_nt)
+	_check(ms_l.clusters[cid_nt].comprehensive_passes.is_empty(), "12D:39 Retransfer recovery pass must not also count toward comprehensive_passes")
 	blind_ui.close_panel()
 	blind_ui.queue_free()
 	await process_frame

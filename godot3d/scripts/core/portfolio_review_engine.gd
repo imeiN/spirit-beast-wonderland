@@ -169,6 +169,7 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 		"independent": passed and action != "targeted_teaching",
 		"hint_level": "full_solution" if action == "targeted_teaching" else str(extra.get("hint_level", "none")),
 		"disputed": false,
+		"triggered_needs_recheck": false,
 		"comprehensive_verified": bool(extra.get("comprehensive_verified", false)),
 		"summary": summary_text
 	}
@@ -229,17 +230,20 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 			m["last_valid_transfer_utc"] = maxi(int(m.last_valid_transfer_utc), now_utc)
 			c["last_activity_utc"] = maxi(int(c.get("last_activity_utc", 0)), now_utc)
 			var was_recheck: bool = ("needs_recheck" in m.notes) or bool(c.get("needs_recheck_transfer", false))
-			if c.transfers_passed.size() >= 2 or was_recheck:
-				if _state_rank(str(c.state)) < _state_rank("can_transfer"):
+			var st_before: String = str(c.state)
+			var entering_can_transfer: bool = _state_rank(st_before) < _state_rank("can_transfer") and c.transfers_passed.size() >= 2
+			if entering_can_transfer or was_recheck:
+				if _state_rank(st_before) < _state_rank("can_transfer"):
 					c["state"] = "can_transfer"
 				if was_recheck:
 					_remove_note(m, "needs_recheck")
 					c["needs_recheck_transfer"] = false
-				var anchor_t: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
-				var due_t: int = maxi(_effective_due(c, m), anchor_t + RETEST_DELAY_DAYS * DAY_SEC)
-				m["earliest_retest_utc"] = due_t
-				c["earliest_retest_utc"] = due_t
-			elif _state_rank(str(c.state)) < _state_rank("independent"):
+				if _state_rank(str(c.state)) < _state_rank("retained_60d"):
+					var anchor_t: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
+					var due_t: int = maxi(_effective_due(c, m), anchor_t + RETEST_DELAY_DAYS * DAY_SEC)
+					m["earliest_retest_utc"] = due_t
+					c["earliest_retest_utc"] = due_t
+			elif _state_rank(st_before) < _state_rank("independent"):
 				c["state"] = "independent"
 			_update_peaks(c, m)
 		else:
@@ -471,12 +475,16 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 					last_ev["triggered_needs_recheck"] = true
 		_update_peaks(c, m)
 		return {"ok": true, "mode": "failed_check", "state": str(c.state)}
-	# 时钟异常时绝不推进间隔留存态，并把 c.state 回滚到提交前的 eff_prev（防止 LearningEngine 在未知 meta 下提前晋升）
+	# 时钟异常时绝不推进间隔留存态，并把 c.state 回滚到提交前的 eff_prev（防止 LearningEngine 在未知 meta 下提前晋升；不依赖时钟间隔的 mastered 不回滚）
 	if clock_bad or "time_unverified" in m.notes:
-		if _state_rank(eff_prev) >= _state_rank("can_transfer") and _state_rank(cur_st) > _state_rank(eff_prev):
+		if _state_rank(eff_prev) >= _state_rank("can_transfer") and _state_rank(cur_st) > _state_rank(eff_prev) and cur_st != "mastered":
 			c["state"] = eff_prev
 			if earliest > 0:
 				c["earliest_retest_utc"] = earliest
+		if cur_st == "mastered":
+			_backfill_followup_meta(c, m, "mastered", 0)
+			_update_peaks(c, m)
+			return {"ok": true, "mode": "mastered_verified", "state": "mastered"}
 		_update_peaks(c, m)
 		return {"ok": false, "reason": "time_unverified", "mode": "clock_blocked", "state": str(c.state)}
 	# 12D 失手线恢复：若带 needs_recheck 附注，本次独立通过作为重新迁移并顺延 7 天等待，禁止立即直跳 retained_*
@@ -493,6 +501,11 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 		c["earliest_retest_utc"] = due_rec
 		_update_peaks(c, m)
 		return {"ok": true, "mode": "recheck_transfer_rescheduled", "state": str(c.state)}
+	# 12D:39 / 契约22：若本轮综合评量已达成 mastered，立即收束退场，绝不落入 retained_7d/21d 抽检分支被误降级
+	if cur_st == "mastered":
+		_backfill_followup_meta(c, m, "mastered", 0)
+		_update_peaks(c, m)
+		return {"ok": true, "mode": "mastered_verified", "state": "mastered"}
 	# 通过盲测：依据提交前状态 eff_prev 同步 7 日稳定点或 21/60 日抽检元数据
 	if eff_prev == "can_transfer" and earliest > 0 and now_utc >= earliest:
 		_promote_to_retained_7d(c, m, now_utc)
@@ -513,7 +526,7 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 	# 常规独立迁移或新通过：同步最后有效迁移时间与 7 日复测锚点
 	m["last_valid_transfer_utc"] = maxi(int(m.last_valid_transfer_utc), now_utc)
 	if str(c.get("state", "")) == "can_transfer" and int(c.get("earliest_retest_utc", 0)) > 0:
-		m["earliest_retest_utc"] = int(c.earliest_retest_utc)
+		m["earliest_retest_utc"] = maxi(int(m.earliest_retest_utc), int(c.earliest_retest_utc))
 	_update_peaks(c, m)
 	return {"ok": true, "mode": "synced", "state": str(c.state)}
 
@@ -687,6 +700,7 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			elif rep_needs_recheck:
 				rep_needs_recheck = false
 				rep_due = maxi(rep_due, maxi(last_valid_utc, last_teach_utc) + RETEST_DELAY_DAYS * DAY_SEC)
+				promoted_retention = true
 			elif eff_state == "can_transfer" and not clock_anomalous and rep_due > 0 and ts >= rep_due and beh != "transfer":
 				eff_state = "retained_7d"
 				rep_stable = ts
@@ -777,7 +791,7 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 		_remove_note(m, "needs_recheck")
 	if has_disputed_hint:
 		_add_note(m, "disputed_pending")
-		if last_teach_utc > 0 and rep_due <= 0:
+		if last_teach_utc > 0 and rep_due <= 0 and _state_rank(eff_state) < _state_rank("retained_60d"):
 			var anchor: int = maxi(last_valid_utc, last_teach_utc)
 			m["earliest_retest_utc"] = anchor + RETEST_DELAY_DAYS * DAY_SEC
 			c["earliest_retest_utc"] = int(m.earliest_retest_utc)
@@ -809,7 +823,7 @@ static func build_review_queue(ledger: Dictionary, now_utc: int = -1) -> Diction
 			continue
 		var m: Dictionary = ensure_cluster_meta(ledger, cid)
 		var notes: Array = m.get("notes", [])
-		if "time_unverified" in notes or "disputed_pending" in notes:
+		if "time_unverified" in notes or "disputed_pending" in notes or "needs_recheck" in notes or bool(c.get("time_unverified", false)) or bool(c.get("needs_recheck_transfer", false)):
 			continue
 		var st: String = str(c.get("state", "unseen"))
 		if st in ["retained_60d", "mastered"]:
@@ -866,7 +880,7 @@ static func explain_why_not_tested(ledger: Dictionary, cluster_id: String, now_u
 		return "「%s」还没有遇到过，不用着急测评；等冒险或工坊里自然遇到时再一起看。" % label
 	var m: Dictionary = ensure_cluster_meta(ledger, cluster_id)
 	var notes: Array = m.get("notes", [])
-	if "time_unverified" in notes:
+	if "time_unverified" in notes or bool(c.get("time_unverified", false)):
 		return "「%s」的本地时钟出现过倒退，当前标为「时间待确认」。你仍可以照常练习与冒险，只是暂不以这段间隔发证。" % label
 	if "disputed_pending" in notes:
 		return "「%s」有一条记录正在复核（例如当时有大人提醒），复核完成前先暂缓新的复测邀请，其他学科照常。" % label
@@ -874,6 +888,8 @@ static func explain_why_not_tested(ledger: Dictionary, cluster_id: String, now_u
 	if st in ["retained_60d", "mastered"] or int(m.get("followup_stage", 0)) >= 2:
 		_backfill_followup_meta(c, m, st, 0)
 		return "「%s」已完成两轮长效抽检，无需反复刷题，等以后复杂作品自然带出这个方法即可。" % label
+	if "needs_recheck" in notes or bool(c.get("needs_recheck_transfer", false)):
+		return "「%s」上次复核遇到卡壳（需要再看这一步），暂不发间隔复测邀请；先在新情境独立展示一次，再隔 7 整日复核。" % label
 	var due: int = _effective_due(c, m)
 	if due > now_utc:
 		var remain_h: int = int(ceil(float(due - now_utc) / 3600.0))
@@ -905,6 +921,8 @@ static func get_star_map_summary(ledger: Dictionary, now_utc: int = -1) -> Dicti
 		if _state_rank(st) > _state_rank(peak):
 			peak = st
 		state_counts[st] = int(state_counts.get(st, 0)) + 1
+		var notes_sm: Array = m.get("notes", [])
+		var blocked_sm: bool = ("time_unverified" in notes_sm) or ("disputed_pending" in notes_sm) or ("needs_recheck" in notes_sm) or bool(c.get("time_unverified", false)) or bool(c.get("needs_recheck_transfer", false))
 		var due: int = 0 if st in ["retained_60d", "mastered"] else _effective_due(c, m)
 		by_domain[dom].append({
 			"cluster_id": cid,
@@ -913,8 +931,8 @@ static func get_star_map_summary(ledger: Dictionary, now_utc: int = -1) -> Dicti
 			"state": st,
 			"state_label": str(STATE_LABELS.get(st, st)),
 			"historical_peak": peak,
-			"notes": m.get("notes", []).duplicate(),
-			"due_ready": due > 0 and now_utc >= due and _state_rank(st) >= _state_rank("can_transfer") and _state_rank(st) < _state_rank("retained_60d") and int(m.get("followup_stage", 0)) < 2,
+			"notes": notes_sm.duplicate(),
+			"due_ready": (not blocked_sm) and due > 0 and now_utc >= due and _state_rank(st) >= _state_rank("can_transfer") and _state_rank(st) < _state_rank("retained_60d") and int(m.get("followup_stage", 0)) < 2,
 			"needs_bookmark": bool(c.get("needs_review_bookmark", false)),
 			"transfers": c.get("transfers_passed", []).size()
 		})

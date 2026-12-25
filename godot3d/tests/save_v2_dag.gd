@@ -270,10 +270,12 @@ func _initialize():
 	assert(r_gs_7d.cluster_state == "retained_7d", "失手恢复满 7 天后直调 record_evidence 须顺利晋升 retained_7d，绝不陷入无限 7 天陷阱")
 	# 真正最新一条手滑失败撤回 -> 双处 needs_recheck 清除，且二次点击不得回溯更早记录
 	var t_gs_21 := t_gs_rec + 28 * Learning.SECONDS_PER_DAY
+	# 若历史上曾有一条到期前 transfer 失败或已裁定 equivalent_valid 的争议记录，后续单次真正手滑撤回仍须顺利清掉 needs_recheck
+	PortfolioMod.record_spaced_event(sl_l, "MATH_GEOM_SHAPE", "transfer", false, t_gs_rec + 10 * Learning.SECONDS_PER_DAY, {"item_id": "GS_PRE_TFAIL", "family_id": "GF_PTF", "variant_root": "V_GS_PTF"})
 	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "GS_SLIP", "family_id": "GF7", "variant_root": "V_GS7", "exposure": "blind_reserved", "independent": false}, t_gs_21)
 	assert("needs_recheck" in cm_gs.notes, "21 天到期失手须同步挂 needs_recheck")
 	var r_slip_ok := Learning.retract_last_slip(sl_l, "MATH_GEOM_SHAPE")
-	assert(bool(r_slip_ok.retracted) and not ("needs_recheck" in cm_gs.notes), "最新手滑撤回须同步清除 cluster_meta.notes 中的 needs_recheck")
+	assert(bool(r_slip_ok.retracted) and not ("needs_recheck" in cm_gs.notes), "最新手滑撤回须同步清除 cluster_meta.notes 中的 needs_recheck（不被前期未触发 transfer 失败卡死）")
 	var r_slip_twice := Learning.retract_last_slip(sl_l, "MATH_GEOM_SHAPE")
 	assert(not bool(r_slip_twice.retracted), "连续二次调用 retract_last_slip 绝不得跨越已撤回记录继续篡改旧历史")
 	_cleanup(b_slip.save_path)

@@ -444,11 +444,15 @@ static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Diction
 				var prev = log[j]
 				if not (prev is Dictionary) or str(prev.get("cluster_id", "")) != cluster_id:
 					continue
-				if bool(prev.get("retracted_motor_slip", false)) or str(prev.get("dispute_kind", "")) == "accidental_touch":
+				var prev_dkind: String = str(prev.get("dispute_kind", ""))
+				if bool(prev.get("retracted_motor_slip", false)) or prev_dkind == "accidental_touch":
 					continue
-				if bool(prev.get("independent", false)) and not bool(prev.get("disputed", false)) and str(prev.get("exposure", "")) == "blind_reserved":
+				if bool(prev.get("disputed", false)) and prev_dkind != "equivalent_valid":
+					continue
+				var prev_eff_indep: bool = bool(prev.get("independent", false)) or prev_dkind == "equivalent_valid"
+				if prev_eff_indep and str(prev.get("exposure", "")) == "blind_reserved":
 					break
-				var prev_trig: bool = bool(prev.get("triggered_needs_recheck", false)) if prev.has("triggered_needs_recheck") else (not bool(prev.get("independent", true)) and not bool(prev.get("disputed", false)) and str(prev.get("exposure", "")) == "blind_reserved")
+				var prev_trig: bool = bool(prev.get("triggered_needs_recheck", false)) if prev.has("triggered_needs_recheck") else (not prev_eff_indep and str(prev.get("exposure", "")) == "blind_reserved")
 				if prev_trig:
 					prior_unresolved = true
 					break
