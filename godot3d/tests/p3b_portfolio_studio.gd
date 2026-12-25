@@ -3,6 +3,7 @@ extends SceneTree
 # 12B 个人学习档案 + 12D 间隔复习四条线 + 05E 四封纸袋/4×4精确求解与盲试 + 01E 六年愿望册 + save-v2 往返 + UI 零泄漏。
 
 const Book = preload("res://scripts/book.gd")
+const Learning = preload("res://scripts/core/learning_engine.gd")
 const Portfolio = preload("res://scripts/core/portfolio_review_engine.gd")
 const Pattern = preload("res://scripts/core/pattern_blind_test_engine.gd")
 const Wishbook = preload("res://scripts/core/wishbook_engine.gd")
@@ -202,6 +203,37 @@ func _run():
 	Portfolio.record_spaced_event(ledger, cid_ct_fu, "transfer", true, BASE_UTC + 2 * DAY, {"item_id": "MF2", "family_id": "MFF2"})
 	var r_ct_fu_fail := Portfolio.record_spaced_event(ledger, cid_ct_fu, "followup_check", false, BASE_UTC + 20 * DAY, {"item_id": "MF_BAD_FU"})
 	_check(not bool(r_ct_fu_fail.ok) and str(r_ct_fu_fail.get("reason", "")) == "cooldown_not_elapsed", "can_transfer cluster without retained_7d must reject followup_check(false)")
+	# 12D：先经 LearningEngine.record_evidence 推进至 retained_21d（无预建 cluster_meta），再经 sync_from_blind_submission / followup_check / 家长报告均须保留阶段与历史最高，绝不降回 retained_21d
+	var b_dir := Book.new()
+	b_dir.save_path = "user://p3b-direct-ret21-%d.json" % OS.get_process_id()
+	b_dir.select("fox")
+	var d_cid := "MATH_PROB_BAYES"
+	var d_l: Dictionary = b_dir.profile().learning_ledger
+	Learning.record_evidence(d_l, {"cluster_id": d_cid, "item_id": "DR1", "family_id": "DF1", "variant_root": "V_DR1", "exposure": "blind_reserved", "independent": true}, BASE_UTC)
+	Learning.record_evidence(d_l, {"cluster_id": d_cid, "item_id": "DR2", "family_id": "DF2", "variant_root": "V_DR2", "exposure": "blind_reserved", "independent": true}, BASE_UTC + 60)
+	Learning.record_evidence(d_l, {"cluster_id": d_cid, "item_id": "DR3", "family_id": "DF3", "variant_root": "V_DR3", "exposure": "blind_reserved", "independent": true, "is_retest": true}, BASE_UTC + 60 + 7 * DAY)
+	Learning.record_evidence(d_l, {"cluster_id": d_cid, "item_id": "DR4", "family_id": "DF4", "variant_root": "V_DR4", "exposure": "blind_reserved", "independent": true, "is_retest": true}, BASE_UTC + 60 + 28 * DAY)
+	_check(str(d_l.clusters[d_cid].state) == "retained_21d", "Direct LearningEngine path reaches retained_21d")
+	var dir_rows: Array = Portfolio.build_parent_report_rows(b_dir, BASE_UTC + 60 + 30 * DAY)
+	var dir_row := {}
+	for rr in dir_rows:
+		if str(rr.cluster_id) == d_cid:
+			dir_row = rr
+	_check(not str(dir_row.get("basis", "")).contains("未接触"), "Parent report must show real historical peak state, never 未接触")
+	var dir_prev_due: int = int(d_l.clusters[d_cid].earliest_retest_utc)
+	Learning.record_evidence(d_l, {"cluster_id": d_cid, "item_id": "DR5", "family_id": "DF5", "variant_root": "V_DR5", "exposure": "blind_reserved", "independent": true, "is_retest": true}, BASE_UTC + 60 + 68 * DAY)
+	var dir_sync: Dictionary = Portfolio.sync_from_blind_submission(d_l, d_cid, true, "none", BASE_UTC + 60 + 68 * DAY, "retained_21d", dir_prev_due)
+	_check(bool(dir_sync.ok) and str(d_l.clusters[d_cid].state) == "retained_60d" and str(dir_sync.get("mode", "")) == "followup_60d_passed", "60d sync after direct LearningEngine retained_21d must reach retained_60d without demotion")
+	_check(int(Portfolio.ensure_cluster_meta(d_l, d_cid).merged_expired_checks) == 0, "60d pass from retained_21d must not falsely trigger merged_expired_checks")
+	# 同理验证直调 LearningEngine 升至 retained_7d 后直接走 record_spaced_event(followup_check) 可于 +21/+60 日顺畅通关
+	var d_cid2 := "MATH_GRAPH_PATH"
+	Learning.record_evidence(d_l, {"cluster_id": d_cid2, "item_id": "DG1", "family_id": "DGF1", "variant_root": "V_DG1", "exposure": "blind_reserved", "independent": true}, BASE_UTC)
+	Learning.record_evidence(d_l, {"cluster_id": d_cid2, "item_id": "DG2", "family_id": "DGF2", "variant_root": "V_DG2", "exposure": "blind_reserved", "independent": true}, BASE_UTC + 60)
+	Learning.record_evidence(d_l, {"cluster_id": d_cid2, "item_id": "DG3", "family_id": "DGF3", "variant_root": "V_DG3", "exposure": "blind_reserved", "independent": true, "is_retest": true}, BASE_UTC + 60 + 7 * DAY)
+	var dg_fu21: Dictionary = Portfolio.record_spaced_event(d_l, d_cid2, "followup_check", true, BASE_UTC + 60 + 28 * DAY, {"item_id": "DG4", "family_id": "DGF4", "variant_root": "V_DG4"})
+	_check(bool(dg_fu21.ok) and str(d_l.clusters[d_cid2].state) == "retained_21d", "followup_check after direct LearningEngine retained_7d must advance cleanly to retained_21d")
+	if FileAccess.file_exists(b_dir.save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(b_dir.save_path))
 	_check(Portfolio.explain_why_not_tested(ledger, cid_teach, BASE_UTC + 50 * DAY).contains("时间待确认"), "Explainer must mention time_unverified")
 
 	# ========== 2. 12B 家长争议复核、Markdown 报告与独立清空 ==========

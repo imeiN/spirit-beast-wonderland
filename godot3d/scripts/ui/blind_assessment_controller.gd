@@ -271,11 +271,12 @@ func choose_option(idx: int, now_utc: int = -1) -> Dictionary:
 	var prev_m: Dictionary = PortfolioScript.ensure_cluster_meta(ledger, active_cluster)
 	var prev_state: String = str(prev_c.get("state", "unseen"))
 	var prev_earliest: int = maxi(int(prev_m.get("earliest_retest_utc", 0)), int(prev_c.get("earliest_retest_utc", 0)))
+	var prev_needs_recheck: bool = bool(prev_c.get("needs_recheck_transfer", false)) or ("needs_recheck" in prev_m.get("notes", []))
 	var res := bank.submit_response(book, str(current_item.item_id), idx, used_hint_level, false, ts)
 	var beh_ids: Array = current_item.get("behavior_ids", [])
 	var err_cause := str(beh_ids[0]) if not beh_ids.is_empty() else active_cluster
 	var is_ok: bool = bool(res.get("correct", false))
-	var sync_res: Dictionary = PortfolioScript.sync_from_blind_submission(ledger, active_cluster, is_ok, used_hint_level, ts, prev_state, prev_earliest)
+	var sync_res: Dictionary = PortfolioScript.sync_from_blind_submission(ledger, active_cluster, is_ok, used_hint_level, ts, prev_state, prev_earliest, prev_needs_recheck)
 	if str(sync_res.get("state", "")) != "":
 		res["cluster_state"] = str(sync_res.state)
 	AdaptiveScript.record_attempt_signal(book, active_cluster, "independent_pass" if is_ok else "fail", err_cause, false, false)

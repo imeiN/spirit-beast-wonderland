@@ -132,18 +132,40 @@ static func ensure_cluster_meta_defaults(ledger: Dictionary, cluster_id: String,
 	if not meta_map.has(cluster_id) or not (meta_map[cluster_id] is Dictionary):
 		meta_map[cluster_id] = {}
 	var m: Dictionary = meta_map[cluster_id]
+	var c_src: Dictionary = c
+	if c_src.is_empty() and ledger.get("clusters", null) is Dictionary and ledger.clusters.get(cluster_id, null) is Dictionary:
+		c_src = ledger.clusters[cluster_id]
+	var st: String = str(c_src.get("state", "unseen"))
+	var st_rank: int = _rank(st)
+	var sb: int = int(c_src.get("stable_utc", 0))
+	var c_due: int = int(c_src.get("earliest_retest_utc", 0))
+	var last_rec: int = maxi(prev_utc, int(c_src.get("last_activity_utc", 0)))
+	var def_f21: int = (sb + RETEST_DAYS_2 * SECONDS_PER_DAY) if sb > 0 else (c_due if st == "retained_7d" else 0)
+	var def_f60: int = (sb + RETEST_DAYS_3 * SECONDS_PER_DAY) if sb > 0 else 0
+	var def_stage: int = 0
+	if st_rank >= _rank("retained_60d"):
+		def_stage = 2
+	elif st_rank >= _rank("retained_21d"):
+		def_stage = 1
+		if c_due > def_f60:
+			def_f60 = c_due
+	var def_notes: Array = []
+	if bool(c_src.get("time_unverified", false)):
+		def_notes.append("time_unverified")
+	if bool(c_src.get("needs_recheck_transfer", false)):
+		def_notes.append("needs_recheck")
 	var defaults := {
-		"historical_peak_state": str(c.get("state", "unseen")),
-		"current_effective_state": str(c.get("state", "unseen")),
-		"last_valid_transfer_utc": 0,
+		"historical_peak_state": st,
+		"current_effective_state": st,
+		"last_valid_transfer_utc": last_rec if st_rank >= _rank("can_transfer") else 0,
 		"last_targeted_teaching_utc": 0,
-		"stable_utc": int(c.get("stable_utc", 0)),
-		"earliest_retest_utc": int(c.get("earliest_retest_utc", 0)),
-		"followup_21d_utc": 0,
-		"followup_60d_utc": 0,
-		"followup_stage": 0,
-		"last_recorded_utc": prev_utc,
-		"notes": [],
+		"stable_utc": sb,
+		"earliest_retest_utc": c_due,
+		"followup_21d_utc": def_f21,
+		"followup_60d_utc": def_f60,
+		"followup_stage": def_stage,
+		"last_recorded_utc": last_rec,
+		"notes": def_notes,
 		"merged_expired_checks": 0,
 		"clock_anomalies": []
 	}
@@ -223,7 +245,7 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 	var rolled_back: bool = prev_act > 0 and now_utc < prev_act
 	var clock_bad: bool = rolled_back or bool(c.get("time_unverified", false)) or ("time_unverified" in meta_notes)
 	if rolled_back:
-		# 12D:44：直调 Learning.record_evidence 侦测时钟倒退时，持久化完整 schema 的 cluster_meta 与 time_unverified 防止后续前拨时间继续发证
+		# 12D:44：直调 Learning.record_evidence 检测时钟倒退时，持久化完整 schema 的 cluster_meta 与 time_unverified 防止后续前拨时间继续发证
 		c["time_unverified"] = true
 		var cm: Dictionary = ensure_cluster_meta_defaults(ledger, cluster_id, c, prev_act)
 		record_clock_rollback(cm, prev_act, now_utc, seq - 1)
@@ -260,8 +282,11 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		if _rank(str(c.state)) < _rank("practiced"):
 			c.state = "practiced"
 		# 12D 失手线：仅当已到复测/抽检窗口（now_utc >= earliest_retest_utc）的盲测失败，才挂待重迁标记要求换新情境再等 7 天；到期前轻提示练习不重置冷却（契约 26）
-		if is_blind and _rank(str(c.state)) >= _rank("can_transfer") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc):
+		var eff_fail_due: int = maxi(int(c.earliest_retest_utc), int(meta_rec.get("earliest_retest_utc", 0)))
+		if is_blind and _rank(str(c.state)) >= _rank("can_transfer") and eff_fail_due > 0 and now_utc >= eff_fail_due:
 			c["needs_recheck_transfer"] = true
+			if not meta_rec.is_empty() and meta_rec.get("notes", null) is Array and not ("needs_recheck" in meta_rec.notes):
+				meta_rec.notes.append("needs_recheck")
 		result.rejected_reason = "not_independent"
 		result.cluster_state = str(c.state)
 		return result
@@ -305,9 +330,15 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		c.earliest_retest_utc = now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY
 		cur_rank = _rank("can_transfer")
 	elif cur_rank >= _rank("can_transfer") and needs_retransfer and is_new_variant:
-		# 12D 失手线恢复：此次独立通过作为新情境重新迁移，按较晚时刻重新计 7 整日，不直接晋升留存态
+		# 12D 失手线恢复：此次独立通过作为新情境重新迁移，按较晚时刻重新计 7 整日并同步清除双处 needs_recheck，不直接晋升留存态
 		c["needs_recheck_transfer"] = false
-		c.earliest_retest_utc = maxi(int(c.earliest_retest_utc), now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY)
+		if meta_rec.get("notes", null) is Array:
+			meta_rec.notes.erase("needs_recheck")
+		var recheck_due: int = maxi(maxi(int(c.earliest_retest_utc), int(meta_rec.get("earliest_retest_utc", 0))), now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY)
+		c.earliest_retest_utc = recheck_due
+		if not meta_rec.is_empty():
+			meta_rec["earliest_retest_utc"] = recheck_due
+			meta_rec["last_valid_transfer_utc"] = maxi(int(meta_rec.get("last_valid_transfer_utc", 0)), now_utc)
 	elif cur_rank == _rank("can_transfer") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
 		if clock_bad:
 			result.rejected_reason = "time_unverified"
@@ -363,22 +394,30 @@ static func refresh_review_bookmarks(ledger: Dictionary, now_utc: int = -1) -> A
 	return flagged
 
 static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Dictionary:
-	# 12C/12D 规则：纯操作失误「刚才手滑」不算一次新尝试，保留审计轨迹并标注 retracted_motor_slip，绝不扣减既有掌握态；若为到期复测失手撤销，不强加额外 7 天等待！
+	# 12B:37 / 12C:40 / 12D:35：仅允许撤销该能力簇「最新一条」未撤回、非争议、非正式解法/教学的失手记录，绝不跨越后续记录回溯篡改历史失败
 	var retracted := false
 	if ledger.has("evidence_log") and ledger.evidence_log is Array:
 		var log: Array = ledger.evidence_log
 		for i in range(log.size() - 1, -1, -1):
 			var entry = log[i]
-			if entry is Dictionary and str(entry.get("cluster_id", "")) == cluster_id and not bool(entry.get("independent", true)) and not bool(entry.get("retracted_motor_slip", false)):
-				# 12B:37：正式请求完整解法或针对性教学记录绝不得按手滑撤回
-				if str(entry.get("hint_level", "")) == "full_solution" or str(entry.get("behavior_id", "")) == "targeted_teaching":
-					continue
+			if not (entry is Dictionary) or str(entry.get("cluster_id", "")) != cluster_id:
+				continue
+			if not bool(entry.get("independent", true)) \
+				and not bool(entry.get("retracted_motor_slip", false)) \
+				and not bool(entry.get("disputed", false)) \
+				and str(entry.get("hint_level", "")) != "full_solution" \
+				and str(entry.get("behavior_id", "")) != "targeted_teaching":
 				entry["retracted_motor_slip"] = true
 				entry["counts_as_attempt"] = false
 				retracted = true
-				break
-	if retracted and ledger.has("clusters") and ledger.clusters is Dictionary and ledger.clusters.has(cluster_id):
-		var c: Dictionary = ledger.clusters[cluster_id]
-		if c is Dictionary:
-			c["needs_recheck_transfer"] = false
+			break
+	if retracted:
+		if ledger.has("clusters") and ledger.clusters is Dictionary and ledger.clusters.has(cluster_id):
+			var c = ledger.clusters[cluster_id]
+			if c is Dictionary:
+				c["needs_recheck_transfer"] = false
+		if ledger.has("cluster_meta") and ledger.cluster_meta is Dictionary and ledger.cluster_meta.has(cluster_id):
+			var cm = ledger.cluster_meta[cluster_id]
+			if cm is Dictionary and cm.get("notes", null) is Array:
+				cm.notes.erase("needs_recheck")
 	return {"ok": true, "retracted": retracted, "cluster_id": cluster_id}

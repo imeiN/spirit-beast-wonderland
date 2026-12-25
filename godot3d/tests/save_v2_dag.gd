@@ -240,13 +240,36 @@ func _initialize():
 	assert(rpt_after_clk.contains("时间待确认"), "回拨后家长报告须稳定渲染且标注时间待确认")
 	var sync_after_clk: Dictionary = PortfolioMod.sync_from_blind_submission(b.profile().learning_ledger, "MATH_MOD_CYCLE", false, "full_solution", t_retest + 66 * Learning.SECONDS_PER_DAY)
 	assert(bool(sync_after_clk.ok), "回拨后 sync_from_blind_submission(full_solution) 绝不因缺键报错")
-	# 12B:37：retract_last_slip 绝不得撤回 full_solution / targeted_teaching 正式讲解记录
+	# 12B:37：retract_last_slip 仅检查最新记录，绝不跨越 full_solution / targeted_teaching / 通过记录回溯篡改旧失败；撤回手滑须同步清 cluster_meta.notes["needs_recheck"]
 	var b_slip := Book.new()
 	b_slip.save_path = "user://test-save-v2-slip.json"
 	b_slip.select("fox")
-	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "FS1", "family_id": "FF1", "variant_root": "V_FS1", "exposure": "blind_reserved", "independent": false, "hint_level": "full_solution"}, t0)
-	var r_no_retract := Learning.retract_last_slip(b_slip.profile().learning_ledger, "MATH_GEOM_SHAPE")
-	assert(not bool(r_no_retract.retracted), "12B:37 正式查看完整解法记录绝不得被按手滑撤回")
+	var sl_l: Dictionary = b_slip.profile().learning_ledger
+	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "GS_T1", "family_id": "GF1", "variant_root": "V_GS1", "exposure": "blind_reserved", "independent": true}, t0)
+	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "GS_T2", "family_id": "GF2", "variant_root": "V_GS2", "exposure": "blind_reserved", "independent": true}, t0 + 60)
+	var t_gs7 := t0 + 60 + 7 * Learning.SECONDS_PER_DAY
+	# 到期盲测真实失败 -> 挂双处 needs_recheck，之后再看 full_solution -> retract_last_slip 绝不得回溯撤回旧失败
+	var cm_gs: Dictionary = PortfolioMod.ensure_cluster_meta(sl_l, "MATH_GEOM_SHAPE")
+	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "GS_FAIL_OLD", "family_id": "GF3", "variant_root": "V_GS3", "exposure": "blind_reserved", "independent": false}, t_gs7)
+	assert(bool(sl_l.clusters["MATH_GEOM_SHAPE"].get("needs_recheck_transfer", false)) and "needs_recheck" in cm_gs.notes, "到期盲测失败须同步挂双处 needs_recheck")
+	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "GS_FS", "family_id": "GF4", "variant_root": "V_GS4", "exposure": "blind_reserved", "independent": false, "hint_level": "full_solution"}, t_gs7 + 60)
+	var r_no_retract := Learning.retract_last_slip(sl_l, "MATH_GEOM_SHAPE")
+	assert(not bool(r_no_retract.retracted), "12B:37 最新记录为 full_solution 时绝不得跨越回溯撤回更早的失败")
+	assert(bool(sl_l.clusters["MATH_GEOM_SHAPE"].get("needs_recheck_transfer", false)) and "needs_recheck" in cm_gs.notes, "拒绝撤回后原有 needs_recheck 须保持完整")
+	# 独立直调 Learning.record_evidence 失手恢复后须同步清除 cluster_meta.notes["needs_recheck"]，满 7 天即可晋升 retained_7d（不陷入无限 7 天循环）
+	var t_gs_rec := t_gs7 + 120
+	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "GS_RECHECK", "family_id": "GF5", "variant_root": "V_GS5", "exposure": "blind_reserved", "independent": true}, t_gs_rec)
+	assert(not bool(sl_l.clusters["MATH_GEOM_SHAPE"].get("needs_recheck_transfer", false)) and not ("needs_recheck" in cm_gs.notes), "直调 record_evidence 失手恢复须同时清除 cluster_meta.notes 中的 needs_recheck")
+	var r_gs_7d := b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "GS_R7", "family_id": "GF6", "variant_root": "V_GS6", "exposure": "blind_reserved", "independent": true, "is_retest": true}, t_gs_rec + 7 * Learning.SECONDS_PER_DAY)
+	assert(r_gs_7d.cluster_state == "retained_7d", "失手恢复满 7 天后直调 record_evidence 须顺利晋升 retained_7d，绝不陷入无限 7 天陷阱")
+	# 真正最新一条手滑失败撤回 -> 双处 needs_recheck 清除，且二次点击不得回溯更早记录
+	var t_gs_21 := t_gs_rec + 28 * Learning.SECONDS_PER_DAY
+	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "GS_SLIP", "family_id": "GF7", "variant_root": "V_GS7", "exposure": "blind_reserved", "independent": false}, t_gs_21)
+	assert("needs_recheck" in cm_gs.notes, "21 天到期失手须同步挂 needs_recheck")
+	var r_slip_ok := Learning.retract_last_slip(sl_l, "MATH_GEOM_SHAPE")
+	assert(bool(r_slip_ok.retracted) and not ("needs_recheck" in cm_gs.notes), "最新手滑撤回须同步清除 cluster_meta.notes 中的 needs_recheck")
+	var r_slip_twice := Learning.retract_last_slip(sl_l, "MATH_GEOM_SHAPE")
+	assert(not bool(r_slip_twice.retracted), "连续二次调用 retract_last_slip 绝不得跨越已撤回记录继续篡改旧历史")
 	_cleanup(b_slip.save_path)
 	var flagged := Learning.refresh_review_bookmarks(b.profile().learning_ledger, t_ret21 + 50 * Learning.SECONDS_PER_DAY)
 	assert("MATH_MOD_CYCLE" in flagged and b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].state == "retained_21d")

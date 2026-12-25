@@ -86,7 +86,23 @@ static func ensure_portfolio_fields(ledger: Dictionary) -> Dictionary:
 
 static func ensure_cluster_meta(ledger: Dictionary, cluster_id: String) -> Dictionary:
 	ensure_portfolio_fields(ledger)
-	return Learning.ensure_cluster_meta_defaults(ledger, cluster_id)
+	var c_existing: Dictionary = ledger.clusters[cluster_id] if (ledger.get("clusters", null) is Dictionary and ledger.clusters.get(cluster_id, null) is Dictionary) else {}
+	return Learning.ensure_cluster_meta_defaults(ledger, cluster_id, c_existing, int(c_existing.get("last_activity_utc", 0)))
+
+static func _backfill_followup_meta(c: Dictionary, m: Dictionary, ref_state: String, gate_due: int = 0) -> void:
+	if int(m.followup_21d_utc) <= 0 and int(c.get("stable_utc", 0)) > 0:
+		var sb: int = int(c.get("stable_utc", 0))
+		m["stable_utc"] = sb
+		m["followup_21d_utc"] = sb + FOLLOWUP_1_DAYS * DAY_SEC
+		m["followup_60d_utc"] = sb + FOLLOWUP_2_DAYS * DAY_SEC
+	if ref_state == "retained_21d":
+		if int(m.followup_stage) < 1:
+			m["followup_stage"] = 1
+		if gate_due > int(m.followup_60d_utc):
+			m["followup_60d_utc"] = gate_due
+	elif ref_state in ["retained_60d", "mastered"]:
+		if int(m.followup_stage) < 2:
+			m["followup_stage"] = 2
 
 static func _state_rank(st: String) -> int:
 	var idx: int = Learning.STATE_ORDER.find(st)
@@ -209,7 +225,7 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 				c.transfers_passed.append(item_id)
 			m["last_valid_transfer_utc"] = maxi(int(m.last_valid_transfer_utc), now_utc)
 			c["last_activity_utc"] = maxi(int(c.get("last_activity_utc", 0)), now_utc)
-			var was_recheck: bool = "needs_recheck" in m.notes
+			var was_recheck: bool = ("needs_recheck" in m.notes) or bool(c.get("needs_recheck_transfer", false))
 			if c.transfers_passed.size() >= 2 or was_recheck:
 				if _state_rank(str(c.state)) < _state_rank("can_transfer"):
 					c["state"] = "can_transfer"
@@ -242,7 +258,7 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 				"state": str(c.state),
 				"notes": m.notes.duplicate()
 			}
-		if "needs_recheck" in m.notes:
+		if "needs_recheck" in m.notes or bool(c.get("needs_recheck_transfer", false)):
 			return {
 				"ok": false,
 				"seq": seq,
@@ -289,9 +305,10 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 	if action == "followup_check":
 		if clock_bad or "time_unverified" in m.notes:
 			return {"ok": false, "seq": seq, "reason": "time_unverified", "state": str(c.state)}
-		if "needs_recheck" in m.notes:
+		if "needs_recheck" in m.notes or bool(c.get("needs_recheck_transfer", false)):
 			return {"ok": false, "seq": seq, "reason": "needs_fresh_transfer_first", "state": str(c.state), "notes": m.notes.duplicate()}
 		var gate_fu: int = _effective_due(c, m)
+		_backfill_followup_meta(c, m, str(c.state), gate_fu)
 		var stage_fu: int = int(m.followup_stage)
 		if stage_fu >= 2:
 			return {"ok": false, "seq": seq, "reason": "followups_completed", "state": str(c.state)}
@@ -395,7 +412,7 @@ static func _update_peaks(c: Dictionary, m: Dictionary):
 	m["current_effective_state"] = cur
 
 # 由隔离盲测控制器提交后同步 12D 间隔复测元数据（复用共享状态推进，不重复写入 evidence_log）
-static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, passed: bool, hint_level: String = "none", now_utc: int = -1, prev_state: String = "", prev_earliest: int = -1) -> Dictionary:
+static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, passed: bool, hint_level: String = "none", now_utc: int = -1, prev_state: String = "", prev_earliest: int = -1, prev_needs_recheck: bool = false) -> Dictionary:
 	ensure_portfolio_fields(ledger)
 	if not Learning.CORE_CLUSTERS.has(cluster_id):
 		return {"ok": false, "reason": "unknown_cluster"}
@@ -432,7 +449,7 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 		_update_peaks(c, m)
 		return {"ok": false, "reason": "time_unverified", "mode": "clock_blocked", "state": str(c.state)}
 	# 12D 失手线恢复：若带 needs_recheck 附注，本次独立通过作为重新迁移并顺延 7 天等待，禁止立即直跳 retained_*
-	if "needs_recheck" in m.notes and _state_rank(eff_prev) >= _state_rank("can_transfer"):
+	if (prev_needs_recheck or "needs_recheck" in m.notes) and _state_rank(eff_prev) >= _state_rank("can_transfer"):
 		_remove_note(m, "needs_recheck")
 		c["needs_recheck_transfer"] = false
 		if _state_rank(cur_st) > _state_rank(eff_prev):
@@ -450,12 +467,8 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 		_promote_to_retained_7d(c, m, now_utc)
 		return {"ok": true, "mode": "delayed_retest_passed", "state": str(c.state)}
 	if eff_prev in ["retained_7d", "retained_21d"]:
-		# 若 LearningEngine 此前未写入 m.followup_*（如早期直接调 submit_response 升至 retained_7d），用 stable_utc 兜底补齐锚点
-		if int(m.followup_21d_utc) <= 0 and int(c.get("stable_utc", 0)) > 0:
-			var sb: int = int(c.get("stable_utc", 0))
-			m["stable_utc"] = sb
-			m["followup_21d_utc"] = sb + FOLLOWUP_1_DAYS * DAY_SEC
-			m["followup_60d_utc"] = sb + FOLLOWUP_2_DAYS * DAY_SEC
+		# 若 LearningEngine 此前未同步 m.followup_* / followup_stage（如早期直接调 submit_response 升至 retained_7d/21d），按 eff_prev 补齐锚点与阶段
+		_backfill_followup_meta(c, m, eff_prev, earliest)
 		var f_sync: Dictionary = _apply_followup_pass(c, m, now_utc, earliest)
 		if bool(f_sync.get("ok", false)):
 			return f_sync
@@ -767,6 +780,7 @@ static func build_review_queue(ledger: Dictionary, now_utc: int = -1) -> Diction
 		var due: int = _effective_due(c, m)
 		var st: String = str(c.get("state", "unseen"))
 		if due > 0 and now_utc >= due and _state_rank(st) >= _state_rank("can_transfer"):
+			_backfill_followup_meta(c, m, st, due)
 			var domain: String = str(Learning.CORE_CLUSTERS[cid].domain)
 			var due_21: int = int(m.get("followup_21d_utc", 0))
 			var due_60: int = int(m.get("followup_60d_utc", 0))
@@ -828,7 +842,7 @@ static func explain_why_not_tested(ledger: Dictionary, cluster_id: String, now_u
 	if due > 0 and now_utc >= due:
 		return "「%s」已经满足间隔，今天随时可以从手册里接一次新的未见复测，也可以今天先跳过，不影响任何冒险或称号。" % label
 	var st: String = str(c.get("state", "unseen"))
-	if st == "retained_60d":
+	if st in ["retained_60d", "mastered"]:
 		return "「%s」已完成两轮长效抽检，无需反复刷题，等以后复杂作品自然带出这个方法即可。" % label
 	return "「%s」目前处在「%s」阶段，还可以先在不同情境里多试两次独立迁移。" % [label, str(STATE_LABELS.get(st, st))]
 
@@ -1024,7 +1038,10 @@ static func build_parent_report_rows(book, now_utc: int = -1) -> Array:
 			basis = "已在 %d 类不同陌生情境独立迁移通过。" % maxi(2, transfers)
 			cannot_infer = "尚未通过满 7 整日后的独立延迟复测，更未通过整个学科专题。"
 		else:
-			basis = "已通过延迟验证（状态：%s），历史最高：%s。" % [str(STATE_LABELS.get(st, st)), str(STATE_LABELS.get(str(m.historical_peak_state), st))]
+			var peak_st: String = str(m.historical_peak_state)
+			if _state_rank(st) > _state_rank(peak_st):
+				peak_st = st
+			basis = "已通过延迟验证（状态：%s），历史最高：%s。" % [str(STATE_LABELS.get(st, st)), str(STATE_LABELS.get(peak_st, st))]
 			cannot_infer = "仅代表本核心簇达标，不代表整门学科全免修。"
 		if not notes.is_empty():
 			var note_txts: PackedStringArray = []
