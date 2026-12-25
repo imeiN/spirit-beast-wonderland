@@ -27,10 +27,22 @@ var active_tab: int = 0
 var selected_post_id: String = "P01"
 var selected_garden_id: String = "HD01"
 var selected_station_id: String = "starlake"
+var selected_comm_id: String = ""
 var market_mode: String = "emergency_bag"
 var garden_plans: Array = [[2, 1], [1, 1], [2, 0]]
 var garden_use_clip: bool = true
 var garden_mid_low_water: bool = false
+var garden_care_mode: String = "window_quiet"
+var p04_choice_idx: int = 0
+var p05_missing_pick: String = "乙"
+var p07_clock_pick: int = 605
+var p12_rules: Dictionary = {
+	"read_seal_and_route": true,
+	"dedup_echo": false,
+	"hold_unlabeled": false,
+	"retry_offline": false,
+	"wait_signature": false
+}
 var status_text: String = "活态群岛长期日常 · 所有工程离线可玩，零强制签到与零金币消费。"
 
 var tab_buttons: Array = []
@@ -102,11 +114,11 @@ func _ensure_built():
 	margin.add_child(sheet)
 
 	var outer := VBoxContainer.new()
-	outer.add_theme_constant_override("separation", 14)
+	outer.add_theme_constant_override("separation", 16)
 	sheet.add_child(outer)
 
 	var top_bar := HBoxContainer.new()
-	top_bar.add_theme_constant_override("separation", 12)
+	top_bar.add_theme_constant_override("separation", 16)
 	outer.add_child(top_bar)
 
 	tab_buttons.clear()
@@ -131,7 +143,7 @@ func _ensure_built():
 
 	left_box = VBoxContainer.new()
 	left_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_box.add_theme_constant_override("separation", 12)
+	left_box.add_theme_constant_override("separation", 16)
 	l_scroll.add_child(left_box)
 
 	var r_panel := PanelContainer.new()
@@ -146,7 +158,7 @@ func _ensure_built():
 
 	right_box = VBoxContainer.new()
 	right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_box.add_theme_constant_override("separation", 12)
+	right_box.add_theme_constant_override("separation", 16)
 	r_scroll.add_child(right_box)
 
 	status_lbl = _lbl(status_text, SEA, 17)
@@ -224,27 +236,105 @@ func _build_tab_post_office():
 	right_box.add_child(_lbl("%s · [%s]" % [str(cur.title), str(cur.stage)], INK, 22))
 	right_box.add_child(_lbl(str(cur.summary), SEA, 18))
 
-	# 实时数学核验展示
+	# 实时交互式数学核验（05A：P04/P05/P07/P12 必须通过对应核验器方可交付）
+	var can_deliver: bool = unlocked
+	var verify_fail_hint: String = ""
+	var p12_exc_ready: bool = false
 	if selected_post_id == "P03":
 		var ev3: Dictionary = PostScript.evaluate_p03_beats(2, true)
 		right_box.add_child(_lbl("试水槽暗号枚举（禁全空）：%d 组 → %s" % [int(ev3.usable_count), str(ev3.codes)], INK, 17))
+	elif selected_post_id == "P04":
+		var splits := [[[4, 2], [3, 1]], [[4, 1], [3, 2]], [[4, 3], [2, 1]]]
+		var srow := HBoxContainer.new()
+		srow.add_theme_constant_override("separation", 16)
+		for si in splits.size():
+			var s_idx: int = si
+			var sp: Array = splits[s_idx]
+			srow.add_child(_btn("一班%s / 二班%s" % [str(sp[0]), str(sp[1])], GOLD if p04_choice_idx == s_idx else PAPER, INK, func():
+				p04_choice_idx = s_idx
+				SfxScript.play("click")
+				_refresh()
+			, Vector2(160, 52), 15))
+		right_box.add_child(srow)
+		var sel_sp: Array = splits[p04_choice_idx]
+		var ev4: Dictionary = PostScript.evaluate_p04_cargo(sel_sp[0], sel_sp[1], 5, 4, 2)
+		can_deliver = unlocked and bool(ev4.valid) and bool(ev4.full_both)
+		verify_fail_hint = "当前装船一班 %d 格 / 二班 %d 格，未同时满足上限 5 格与二班载 2 格件！" % [int(ev4.shift1_load), int(ev4.shift2_load)]
+		right_box.add_child(_lbl("核验：一班 %d/5 · 二班 %d/5 · %s" % [int(ev4.shift1_load), int(ev4.shift2_load), "✓ 双满载合法" if can_deliver else "✗ 请调整分船"], SEA if can_deliver else CORAL, 16))
+	elif selected_post_id == "P05":
+		var ev5: Dictionary = PostScript.evaluate_p05_dedup(["甲", "乙", "丙", "丁"], ["甲", "乙", "乙", "丁"])
+		var mrow := HBoxContainer.new()
+		mrow.add_theme_constant_override("separation", 16)
+		for seal_c in ["甲", "乙", "丙", "丁"]:
+			var sc: String = seal_c
+			mrow.add_child(_btn("漏了：%s" % sc, GOLD if p05_missing_pick == sc else PAPER, INK, func():
+				p05_missing_pick = sc
+				SfxScript.play("click")
+				_refresh()
+			, Vector2(106, 52), 16))
+		right_box.add_child(mrow)
+		can_deliver = unlocked and (p05_missing_pick in ev5.missing_seals)
+		verify_fail_hint = "报文「甲、乙、乙、丁」去重后共 %d 封，请找出真正漏掉的信印！" % int(ev5.unique_letters)
+		right_box.add_child(_lbl("收到 4 声叮咚，去重后独立来信 %d 封（重复回声 %d 次）" % [int(ev5.unique_letters), int(ev5.duplicate_echoes)], SEA, 16))
+	elif selected_post_id == "P07":
+		var ev7: Dictionary = PostScript.evaluate_p07_clocks([{"house_min": 480, "station_min": 485}, {"house_min": 540, "station_min": 547}], 600)
+		var crow := HBoxContainer.new()
+		crow.add_theme_constant_override("separation", 16)
+		for pair in [[605, "10:05（固定+5）"], [607, "10:07（固定+7）"], [609, "10:09（每时+2漂移）"]]:
+			var mval: int = int(pair[0])
+			crow.add_child(_btn(str(pair[1]), GOLD if p07_clock_pick == mval else PAPER, INK, func():
+				p07_clock_pick = mval
+				SfxScript.play("click")
+				_refresh()
+			, Vector2(162, 52), 15))
+		right_box.add_child(crow)
+		can_deliver = unlocked and (p07_clock_pick == int(ev7.predicted_station_min))
+		verify_fail_hint = "偏差在 8:00(+5) 与 9:00(+7) 间匀速增加，请按漂移率推算 10:00 对应站钟！"
+		right_box.add_child(_lbl("校时观测：8:00→8:05，9:00→9:07，请选择屋钟 10:00 对应的站钟时刻。", SEA, 16))
 	elif selected_post_id == "P08":
 		var ev8: Dictionary = PostScript.evaluate_p08_boats(31, 3, 5, 7)
 		right_box.add_child(_lbl("31 格两型满载全解：%s · 限 ≤7 艘唯一保留：%s" % [str(ev8.all_solutions), str(ev8.filtered_solutions)], INK, 17))
 	elif selected_post_id == "P11":
 		var ev11: Dictionary = PostScript.evaluate_p11_reach([1, 2, 3, 4], [2], [3, 4])
 		right_box.add_child(_lbl("空船/满船双态无遮挡交集格：%s（留低台由收件人独立按！）" % str(ev11.always_reachable), INK, 17))
+	elif selected_post_id == "P12":
+		var rgrid := GridContainer.new()
+		rgrid.columns = 2
+		rgrid.add_theme_constant_override("h_separation", 16)
+		rgrid.add_theme_constant_override("v_separation", 16)
+		for rpair in [
+			["dedup_echo", "异常① 重复回声去重"],
+			["hold_unlabeled", "异常② 无标签件暂存"],
+			["retry_offline", "异常③ 失联站点重试"],
+			["wait_signature", "异常④ 未签收不报齐"]
+		]:
+			var rk: String = str(rpair[0])
+			var ron: bool = bool(p12_rules.get(rk, false))
+			rgrid.add_child(_btn("%s %s" % ["✓" if ron else "□", str(rpair[1])], MINT if ron else PAPER, INK, func():
+				p12_rules[rk] = not ron
+				SfxScript.play("click")
+				_refresh()
+			, Vector2(210, 52), 15))
+		right_box.add_child(rgrid)
+		var ev12: Dictionary = PostScript.simulate_p12_handover(p12_rules)
+		p12_exc_ready = bool(ev12.all_exceptions_ok)
+		can_deliver = unlocked and bool(ev12.normal_ok)
+		right_box.add_child(_lbl("交接复跑：%s" % ("✓ 常规 + 四类异常全部通过！" if p12_exc_ready else ("常规可行；未补异常条款：" + "、".join(PackedStringArray(ev12.missing_rules)))), SEA if p12_exc_ready else CORAL, 16))
 
 	var act_row := HBoxContainer.new()
 	act_row.add_theme_constant_override("separation", 16)
 	right_box.add_child(act_row)
-	var ship_btn := _btn("试航并实寄交付" if unlocked else "请先完成前置委托", GOLD if unlocked else Color("b6c4be"), INK, func():
-		var res: Dictionary = PostScript.complete_order(book, selected_post_id, ["我试过", "朋友能用", "我讲得清"], selected_post_id == "P12")
+	var ship_btn := _btn("试航并实寄交付" if unlocked else "请先完成前置委托", GOLD if can_deliver else Color("b6c4be"), INK, func():
+		if not can_deliver:
+			SfxScript.play("chime_hint")
+			_set_status(verify_fail_hint if verify_fail_hint != "" else "请先完成前置核验后再交付。")
+			return
+		var res: Dictionary = PostScript.complete_order(book, selected_post_id, ["我试过", "朋友能用", "我讲得清"], selected_post_id == "P12" and p12_exc_ready)
 		if bool(res.get("ok", false)):
 			CalScript.record_outing(book, "post_" + selected_post_id)
 			book.save()
 			SfxScript.play("beacon_ignite" if selected_post_id == "P12" else "chime_ok")
-			_set_status("✓ %s 已交付收件人并收到回信！邮局累计经验 %d/%d。" % [selected_post_id, int(res.total_post_xp), PostScript.MAX_POST_XP])
+			_set_status("✓ %s 已验证交付并收到回信！邮局累计经验 %d/%d。" % [selected_post_id, int(res.total_post_xp), PostScript.MAX_POST_XP])
 		else:
 			SfxScript.play("chime_hint")
 			_set_status("尚未解锁 %s，请先完成前置委托（P01 起步）。" % selected_post_id)
@@ -255,7 +345,7 @@ func _build_tab_post_office():
 
 	right_box.add_child(_lbl("孩子自创题试水槽（05A：找出为何总和够却装不下！）", INK, 20))
 	var cp_row := HBoxContainer.new()
-	cp_row.add_theme_constant_override("separation", 14)
+	cp_row.add_theme_constant_override("separation", 16)
 	right_box.add_child(cp_row)
 	cp_row.add_child(_btn("试测 [5,5] 装不可拆 [4,4,2]", CORAL, PAPER, func():
 		var rec: Dictionary = PostScript.save_custom_puzzle(book, "不可拆冲突 [4,4,2]", [5, 5], [4, 4, 2])
@@ -300,7 +390,7 @@ func _build_tab_calendar():
 	right_box.add_child(_lbl(str(spec.prompt), SEA, 18))
 
 	var row1 := HBoxContainer.new()
-	row1.add_theme_constant_override("separation", 14)
+	row1.add_theme_constant_override("separation", 16)
 	right_box.add_child(row1)
 	row1.add_child(_btn("完成本月邀请（记 1 次外出）", GOLD, INK, func():
 		CalScript.complete_month_event(book, str(spec.id))
@@ -324,7 +414,7 @@ func _build_tab_calendar():
 	# 跨年风图因果链 + Y04/Y10 数学工具
 	right_box.add_child(_lbl("跨年风图后果（Y02 → Y12 → 来年 Y05）与缺测核对", INK, 19))
 	var row2 := HBoxContainer.new()
-	row2.add_theme_constant_override("separation", 12)
+	row2.add_theme_constant_override("separation", 16)
 	right_box.add_child(row2)
 	row2.add_child(_btn("寄出带河岸地标风图", SEA, PAPER, func():
 		CalScript.record_wind_map(book, true, true)
@@ -353,7 +443,7 @@ func _build_tab_calendar():
 	var stroll_on: bool = bool(st.get("stroll_mode", false))
 	right_box.add_child(_lbl("01G 没有任务的出门日（随时收起推荐，只去草甸散步拓印）", INK, 19))
 	var row3 := HBoxContainer.new()
-	row3.add_theme_constant_override("separation", 12)
+	row3.add_theme_constant_override("separation", 16)
 	right_box.add_child(row3)
 	row3.add_child(_btn("自由散步模式：%s" % ["开（已静音推荐）" if stroll_on else "关"], MINT if stroll_on else SEA, INK if stroll_on else PAPER, func():
 		CalScript.set_stroll_mode(book, not stroll_on)
@@ -464,23 +554,28 @@ func _build_tab_garden():
 	right_box.add_child(_lbl(str(cur.hint), SEA, 16))
 
 	var opt_row := HBoxContainer.new()
-	opt_row.add_theme_constant_override("separation", 12)
+	opt_row.add_theme_constant_override("separation", 16)
 	right_box.add_child(opt_row)
-	opt_row.add_child(_btn("保鲜夹：%s" % ["开（最多留1枚给下班）" if garden_use_clip else "关"], MINT if garden_use_clip else CORAL, INK if garden_use_clip else PAPER, func():
+	opt_row.add_child(_btn("保鲜夹：%s" % ["开" if garden_use_clip else "关"], MINT if garden_use_clip else CORAL, INK if garden_use_clip else PAPER, func():
 		garden_use_clip = not garden_use_clip
 		SfxScript.play("click")
 		_refresh()
-	, Vector2(226, 52), 15))
-	opt_row.add_child(_btn("中班限水 2 滴：%s" % ["开" if garden_mid_low_water else "关"], GOLD if garden_mid_low_water else SEA, INK if garden_mid_low_water else PAPER, func():
+	, Vector2(138, 52), 15))
+	opt_row.add_child(_btn("中班限水2滴：%s" % ["开" if garden_mid_low_water else "关"], GOLD if garden_mid_low_water else SEA, INK if garden_mid_low_water else PAPER, func():
 		garden_mid_low_water = not garden_mid_low_water
 		SfxScript.play("click")
 		_refresh()
-	, Vector2(180, 52), 15))
+	, Vector2(166, 52), 15))
+	opt_row.add_child(_btn("照料：%s" % ["静窗" if garden_care_mode == "window_quiet" else "晨雾"], PAPER, INK, func():
+		garden_care_mode = "morning_mist" if garden_care_mode == "window_quiet" else "window_quiet"
+		SfxScript.play("click")
+		_refresh()
+	, Vector2(126, 52), 15))
 
 	for si in 3:
 		var s_idx: int = si
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
+		row.add_theme_constant_override("separation", 16)
 		right_box.add_child(row)
 		var e_val: int = int(garden_plans[s_idx][0])
 		var l_val: int = int(garden_plans[s_idx][1])
@@ -498,22 +593,34 @@ func _build_tab_garden():
 			, Vector2(76, 52), 16))
 
 	var run_row := HBoxContainer.new()
-	run_row.add_theme_constant_override("separation", 14)
+	run_row.add_theme_constant_override("separation", 16)
 	right_box.add_child(run_row)
-	run_row.add_child(_btn("填入可行示例并试开" if not sols.is_empty() else "提交无解反证（0 解！）", GOLD if not sols.is_empty() else CORAL, INK if not sols.is_empty() else PAPER, func():
-		if sols.is_empty():
-			var res0: Dictionary = MarketScript.complete_garden_order(book, selected_garden_id, garden_plans, "window_quiet")
-			book.save()
-			SfxScript.play("chime_ok" if bool(res0.get("ok", false)) else "chime_hint")
-			_set_status("✓ 已证实当前条件下 %s 严格无解（0 解），必须与小鹿/小云兽协商改期，不能拿后班花补昨日空缺！" % selected_garden_id)
-		else:
-			garden_plans = sols[0].duplicate(true)
-			var res1: Dictionary = MarketScript.complete_garden_order(book, selected_garden_id, garden_plans, "window_quiet")
+	var is_hd05_proof: bool = selected_garden_id == "HD05"
+	run_row.add_child(_btn("提交 HD05 无解反证（0 解！）" if is_hd05_proof else "校验并提交当前排班", CORAL if is_hd05_proof else GOLD, PAPER if is_hd05_proof else INK, func():
+		var res_g: Dictionary = MarketScript.complete_garden_order(book, selected_garden_id, garden_plans, garden_care_mode, garden_use_clip, w_use)
+		if bool(res_g.get("ok", false)):
 			book.save()
 			SfxScript.play("chime_ok")
-			_set_status("✓ %s 三班试开通过！方案 %s，总用水 %d 滴，当前条件共 %d 种可行安排。" % [selected_garden_id, str(garden_plans), int(res1.get("total_water", 0)), sols.size()])
+			if bool(res_g.get("proved_impossible", false)):
+				_set_status("✓ 已证实 %s 在标准条件下严格无解（0 解），必须协商改期，不能拿后班花补昨日空缺！" % selected_garden_id)
+			else:
+				_set_status("✓ %s 三班排班 %s 试开通过！总用水 %d 滴，当前条件共 %d 种可行方案。" % [selected_garden_id, str(garden_plans), int(res_g.get("total_water", 0)), sols.size()])
+		else:
+			SfxScript.play("chime_hint")
+			var rsn: String = str(res_g.get("reason", "invalid"))
+			if rsn == "clip_required_for_order":
+				_set_status("当前关闭了保鲜夹导致 %s 无法完成——这属于缺少工具，请重新打开保鲜夹再排班！" % selected_garden_id)
+			else:
+				_set_status("当前排班 %s 未通过校验（原因：%s），请调整早/晚花数量或点「填入参考示例」试看。" % [str(garden_plans), rsn])
 		_refresh()
-	, Vector2(280, 54), 17))
+	, Vector2(236, 54), 16))
+	if not sols.is_empty():
+		run_row.add_child(_btn("填入参考示例试看", MINT, INK, func():
+			garden_plans = sols[0].duplicate(true)
+			SfxScript.play("click")
+			_set_status("已将一种参考方案 %s 填入排班格，你可以核对每班苗床与水量后再点提交！" % str(garden_plans))
+			_refresh()
+		, Vector2(180, 54), 16))
 
 # ---------- TAB 4: 04D 小镇代班 + 05D 动态去重委托 ----------
 func _build_tab_delegation():
@@ -536,7 +643,7 @@ func _build_tab_delegation():
 	right_box.add_child(_lbl("班规底线：%s" % str(st_spec.default_rule), SEA, 16))
 
 	var pol_row := HBoxContainer.new()
-	pol_row.add_theme_constant_override("separation", 10)
+	pol_row.add_theme_constant_override("separation", 16)
 	right_box.add_child(pol_row)
 	for pk in ["wait_for_me", "as_usual", "agreed_exception"]:
 		var p_id: String = str(pk)
@@ -549,23 +656,32 @@ func _build_tab_delegation():
 			_refresh()
 		, Vector2(132, 52), 16))
 
+	var trial_done: bool = DelScript.has_completed_station_work(book, selected_station_id)
 	var shift_row := HBoxContainer.new()
-	shift_row.add_theme_constant_override("separation", 12)
+	shift_row.add_theme_constant_override("separation", 16)
 	right_box.add_child(shift_row)
+	if not trial_done:
+		shift_row.add_child(_btn("亲手跑通首班演练", GOLD, INK, func():
+			DelScript.record_station_trial(book, selected_station_id)
+			book.save()
+			SfxScript.play("chime_ok")
+			_set_status("✓ 你已亲手跑通 %s 首班演练，现在可将日常重复班托付给居民照旧办！" % str(st_spec.name))
+			_refresh()
+		, Vector2(180, 52), 15))
 	shift_row.add_child(_btn("推进一次常规代班", MINT, INK, func():
 		var e: Dictionary = DelScript.run_single_shift(book, selected_station_id, "none")
 		book.save()
 		SfxScript.play("chime_ok" if bool(e.resident_handled) else "click")
 		_set_status(str(e.evidence_note))
 		_refresh()
-	, Vector2(190, 52), 16))
-	shift_row.add_child(_btn("模拟未约变化（验安全停机）", CORAL, PAPER, func():
+	, Vector2(170, 52), 15))
+	shift_row.add_child(_btn("模拟未约变化（验停机）", CORAL, PAPER, func():
 		var e: Dictionary = DelScript.run_single_shift(book, selected_station_id, "slot_missing")
 		book.save()
 		SfxScript.play("chime_hint")
 		_set_status(str(e.evidence_note))
 		_refresh()
-	, Vector2(236, 52), 16))
+	, Vector2(184, 52), 15))
 
 	# 05D 动态防换皮委托推荐（严格最多 1 主目标 + 2 可忽略，散步模式收起）
 	var stroll_on: bool = bool(CalScript.get_state(book).get("stroll_mode", false))
@@ -575,30 +691,53 @@ func _build_tab_delegation():
 		right_box.add_child(_lbl("当前处于「没有任务的出门日」自由散步模式，所有委托推荐已静默收起。", SEA, 17))
 	else:
 		var pri: Dictionary = rec_pack.get("primary", {})
+		var opt_list: Array = rec_pack.get("optional", [])
 		if pri.is_empty():
 			right_box.add_child(_lbl("全部 12 项非重复动态委托已完成！", SEA, 17))
 		else:
-			right_box.add_child(_lbl("主推荐：%s\n对象：%s · 目标：%s · 约束：%s" % [
-				str(pri.title), str(pri.object), str(pri.goal), str(pri.constraints)
+			var pool_c: Array = [pri]
+			pool_c.append_array(opt_list)
+			var active_comm: Dictionary = pri
+			for cand_c in pool_c:
+				if str(cand_c.id) == selected_comm_id:
+					active_comm = cand_c
+					break
+			selected_comm_id = str(active_comm.id)
+			if not opt_list.is_empty():
+				var inv_row := HBoxContainer.new()
+				inv_row.add_theme_constant_override("separation", 16)
+				for ci in pool_c.size():
+					var cc: Dictionary = pool_c[ci]
+					var ccid: String = str(cc.id)
+					var tag_c: String = "主荐 " if ci == 0 else "可选 "
+					inv_row.add_child(_btn(tag_c + ccid, GOLD if ccid == selected_comm_id else PAPER, INK, func():
+						selected_comm_id = ccid
+						SfxScript.play("click")
+						_refresh()
+					, Vector2(126, 52), 15))
+				right_box.add_child(inv_row)
+			right_box.add_child(_lbl("当前选看：%s\n对象：%s · 目标：%s · 约束：%s\n验证依据：%s" % [
+				str(active_comm.title), str(active_comm.object), str(active_comm.goal), str(active_comm.constraints), str(active_comm.evidence)
 			], INK, 16))
 			var resp_row := HBoxContainer.new()
-			resp_row.add_theme_constant_override("separation", 12)
+			resp_row.add_theme_constant_override("separation", 16)
 			right_box.add_child(resp_row)
 			for rpair in [["try", "我来试"], ["audit", "我来找漏"], ["teach", "我来教"]]:
 				var rk: String = str(rpair[0])
 				var rname: String = str(rpair[1])
-				resp_row.add_child(_btn("以「%s」完成 %s" % [rname, str(pri.id)], GOLD if rk == "audit" else MINT, INK, func():
-					DelScript.complete_commission(book, str(pri.id), rk)
-					CalScript.record_outing(book, "comm_" + str(pri.id))
+				resp_row.add_child(_btn("以「%s」结案 %s" % [rname, str(active_comm.id)], GOLD if rk == "audit" else MINT, INK, func():
+					DelScript.complete_commission(book, str(active_comm.id), rk)
+					CalScript.record_outing(book, "comm_" + str(active_comm.id))
+					selected_comm_id = ""
 					book.save()
 					SfxScript.play("chime_ok")
-					_set_status("✓ 以「%s」结案 %s，结构指纹 %s 已登记防换皮去重！" % [rname, str(pri.id), str(pri.fingerprint)])
+					_set_status("✓ 以「%s」结案 %s，结构指纹 %s 已登记防换皮去重！" % [rname, str(active_comm.id), str(active_comm.fingerprint)])
 					_refresh()
-				, Vector2(168, 52), 16))
+				, Vector2(158, 52), 15))
 
 	# DY02 现场找漏检验按钮
 	var dy_row := HBoxContainer.new()
-	dy_row.add_theme_constant_override("separation", 10)
+	dy_row.add_theme_constant_override("separation", 16)
 	right_box.add_child(dy_row)
 	dy_row.add_child(_btn("DY02 验 [4,3,1] 找漏", CORAL, PAPER, func():
 		var ev: Dictionary = DelScript.evaluate_dy02_fish_tides([4, 3, 1])

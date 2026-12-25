@@ -178,6 +178,7 @@ static func build_ticket_bag(book, zone: String, active_facilities: Array = [], 
 	var candidates: Array = []
 	var ticket_slots: Array = [] # [{slot_index_1based, qid, weight}]
 	var pity_candidates: Array = []
+	var admitted_ids: Dictionary = {}
 
 	for q in ENCOUNTERS:
 		var qid: String = str(q.id)
@@ -185,6 +186,15 @@ static func build_ticket_bag(book, zone: String, active_facilities: Array = [], 
 			continue
 		var freq: String = str(q.facility_req)
 		if freq != "" and not (freq in active_facilities):
+			continue
+		# 02D 互斥约束（如 Q05/Q06、Q07/Q08）：若互斥项已在本轮入袋或刚近两次触发，则不再同袋冲突
+		var excluded: bool = false
+		for ex_id in q.get("excludes", []):
+			var exs: String = str(ex_id)
+			if admitted_ids.has(exs) or (exs in recent):
+				excluded = true
+				break
+		if excluded:
 			continue
 		var rec: Dictionary = hist.get(qid, {})
 		if bool(rec.get("skipped_quietly", false)) and not bool(rec.get("new_condition", false)):
@@ -218,6 +228,7 @@ static func build_ticket_bag(book, zone: String, active_facilities: Array = [], 
 			"enqueue_seq": int(order_map[qid])
 		}
 		candidates.append(cand)
+		admitted_ids[qid] = true
 		if streak >= 3:
 			pity_candidates.append(cand)
 		for _t in weight:
@@ -239,13 +250,33 @@ static func build_ticket_bag(book, zone: String, active_facilities: Array = [], 
 	}
 
 # deterministic_slot_1based > 0 时按指定签号抽取（便于精确单元测试与可复核重演）
+# 实时抵达抽取（deterministic_slot_1based <= 0）会锁定本次抵达签果直至玩家处理或略过，防止读档/重开刷签！
 static func draw_encounter(book, zone: String, active_facilities: Array = [], personal_choice_consequences: Array = [], deterministic_slot_1based: int = -1) -> Dictionary:
-	var bag: Dictionary = build_ticket_bag(book, zone, active_facilities, personal_choice_consequences)
-	var cands: Array = bag.candidates
-	if cands.is_empty():
-		return {"ok": true, "drawn": {}, "quiet_walk": true, "message": "当前没有新偶遇候选，安静逛逛岛屿吧。"}
 	var wi: Dictionary = ensure_world_state(book)
 	var enc: Dictionary = wi.encounters
+	var fac_sorted: Array = active_facilities.duplicate()
+	fac_sorted.sort()
+	var arrival_key: String = "%s|%s" % [zone, ",".join(PackedStringArray(fac_sorted))]
+	var bag: Dictionary = build_ticket_bag(book, zone, active_facilities, personal_choice_consequences)
+	var cands: Array = bag.candidates
+	if deterministic_slot_1based <= 0 and enc.get("locked_draw", {}) is Dictionary:
+		var ld: Dictionary = enc.get("locked_draw", {})
+		var lqid: String = str(ld.get("qid", ""))
+		if lqid != "" and str(ld.get("key", "")) == arrival_key:
+			for c in cands:
+				if str(c.id) == lqid:
+					return {
+						"ok": true,
+						"quiet_walk": false,
+						"locked_replay": true,
+						"via_pity": bool(ld.get("via_pity", false)),
+						"slot": int(ld.get("slot", 0)),
+						"total_tickets": int(ld.get("total_tickets", int(bag.total_tickets))),
+						"drawn": get_encounter(lqid),
+						"bag": bag
+					}
+	if cands.is_empty():
+		return {"ok": true, "drawn": {}, "quiet_walk": true, "message": "当前没有新偶遇候选，安静逛逛岛屿吧。"}
 	var misses: Dictionary = enc.miss_streaks
 
 	var picked_id: String = ""
@@ -270,9 +301,19 @@ static func draw_encounter(book, zone: String, active_facilities: Array = [], pe
 		else:
 			misses[cid] = int(misses.get(cid, 0)) + 1
 
+	if deterministic_slot_1based <= 0:
+		enc["locked_draw"] = {
+			"key": arrival_key,
+			"qid": picked_id,
+			"slot": chosen_slot,
+			"total_tickets": int(bag.total_tickets),
+			"via_pity": via_pity
+		}
+
 	return {
 		"ok": true,
 		"quiet_walk": false,
+		"locked_replay": false,
 		"via_pity": via_pity,
 		"slot": chosen_slot,
 		"total_tickets": int(bag.total_tickets),
@@ -287,6 +328,9 @@ static func resolve_encounter(book, qid: String, choice: String) -> Dictionary:
 	var wi: Dictionary = ensure_world_state(book)
 	var enc: Dictionary = wi.encounters
 	var rec: Dictionary = enc.history.get(qid, {"seen_count": 0, "resolved": false, "last_choice": "", "skipped_quietly": false, "new_condition": false})
+	var ld_cur = enc.get("locked_draw", {})
+	if ld_cur is Dictionary and str(ld_cur.get("qid", "")) == qid:
+		enc["locked_draw"] = {}
 	if choice == "skip_this_time":
 		rec["skipped_quietly"] = true
 		enc.history[qid] = rec
@@ -345,15 +389,50 @@ static func set_body_stage(book, stage_key: String) -> Dictionary:
 		"height_leaf_notches": notches.duplicate()
 	}
 
-static func unlock_growth_stage(book, stage_id: String) -> Dictionary:
+static func is_growth_stage_earned(book, stage_id: String) -> bool:
+	if book == null or stage_id == "G01":
+		return true
+	var p: Dictionary = book.profile()
+	var adv: Dictionary = p.get("adventure", {})
+	var wf: Dictionary = adv.get("world_flags", {})
+	var qs: Dictionary = adv.get("quest_states", {})
+	var badges: Array = adv.get("badges", [])
+	var chap: int = int(book.state.get("chapter", 0))
+	var prog: int = int(book.progress)
+	match stage_id:
+		"G02":
+			return chap >= 1 or prog >= 6 or bool(wf.get("bridge_repaired", false)) or bool(book.state.flags.get("bridge_repaired", false))
+		"G03":
+			return chap >= 1 or prog >= 22 or bool(wf.get("boss_defeated", false)) or bool(book.state.flags.get("boss_defeated", false))
+		"G04":
+			return chap >= 2 or str(qs.get("B22", "")) == "completed" or badges.size() >= 2
+		"G05":
+			return (chap >= 2 and prog >= 22) or str(qs.get("C22", "")) == "completed" or badges.size() >= 3
+		"G06":
+			return str(qs.get("WJ06", "")) == "completed" or badges.any(func(x): return str(x).begins_with("CX")) or badges.size() >= 4
+		"G07":
+			var nm_done: Dictionary = p.get("living_world", {}).get("night_market", {}).get("completed_orders", {})
+			return nm_done.has("X06") or str(qs.get("WJ12", "")) == "completed" or badges.size() >= 5
+		"G08":
+			return bool(wf.get("G06_done", false)) or str(qs.get("G06", "")) == "completed" or str(qs.get("WJ24", "")) == "completed" or badges.size() >= 6
+	return false
+
+static func unlock_growth_stage(book, stage_id: String, enforce_milestone: bool = false) -> Dictionary:
 	var g: Dictionary = ensure_world_state(book).growth_01b
 	var unlocked: Array = g.get("unlocked_stages", ["G01"])
+	if enforce_milestone and not (stage_id in unlocked) and not is_growth_stage_earned(book, stage_id):
+		return {
+			"ok": false,
+			"earned": false,
+			"unlocked_count": unlocked.size(),
+			"xiaoman_height_notch": int(g.get("xiaoman_height_notch", 0))
+		}
 	if not (stage_id in unlocked):
 		unlocked.append(stage_id)
 	g["unlocked_stages"] = unlocked
 	if stage_id == "G08" and int(g.get("xiaoman_height_notch", 0)) == 0:
 		g["xiaoman_height_notch"] = 104
-	return {"ok": true, "unlocked_count": unlocked.size(), "xiaoman_height_notch": int(g.get("xiaoman_height_notch", 0))}
+	return {"ok": true, "earned": true, "unlocked_count": unlocked.size(), "xiaoman_height_notch": int(g.get("xiaoman_height_notch", 0))}
 
 static func set_home_bookmark(book, bookmark_key: String) -> bool:
 	if not HOME_BOOKMARKS.has(bookmark_key):

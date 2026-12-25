@@ -28,14 +28,20 @@ const GARDEN_ORDERS := {
 
 const GARDEN_ORDER_IDS := ["HD01", "HD02", "HD03", "HD04", "HD05", "HD06"]
 
+static func _ensure_lw(book) -> Dictionary:
+	var prof: Dictionary = book.profile()
+	if not prof.has("living_world") or not (prof.living_world is Dictionary):
+		prof["living_world"] = {}
+	return prof.living_world
+
 static func get_market_state(book) -> Dictionary:
-	var lw: Dictionary = book.profile().get("living_world", {})
+	var lw: Dictionary = _ensure_lw(book)
 	if not lw.has("night_market"):
 		lw["night_market"] = {"completed_orders": {}, "ledger_runs": [], "street_layout": {}, "installed_facilities": []}
 	return lw["night_market"]
 
 static func get_garden_state(book) -> Dictionary:
-	var lw: Dictionary = book.profile().get("living_world", {})
+	var lw: Dictionary = _ensure_lw(book)
 	if not lw.has("garden_shifts"):
 		lw["garden_shifts"] = {"completed_orders": {}, "care_mode": "window_quiet", "saved_plans": {}}
 	return lw["garden_shifts"]
@@ -264,21 +270,31 @@ static func enumerate_garden_solutions(targets: Array, water_caps: Array = [4, 4
 							sols.append(plan)
 	return sols
 
-static func complete_garden_order(book, order_id: String, plan: Array, care_mode: String = "window_quiet") -> Dictionary:
+static func complete_garden_order(book, order_id: String, plan: Array, care_mode: String = "window_quiet", use_clip_override = null, water_caps_override: Array = []) -> Dictionary:
 	if not GARDEN_ORDERS.has(order_id):
-		return {"ok": false}
+		return {"ok": false, "reason": "unknown_order"}
 	var spec: Dictionary = GARDEN_ORDERS[order_id]
 	var st: Dictionary = get_garden_state(book)
 	st.care_mode = care_mode
+	var eff_clip: bool = bool(spec.clip) if use_clip_override == null else bool(use_clip_override)
+	var eff_water: Array = spec.water if water_caps_override.size() != 3 else water_caps_override
+	var sols: Array = enumerate_garden_solutions(spec.targets, eff_water, eff_clip)
 	if order_id == "HD05":
-		var sols: Array = enumerate_garden_solutions(spec.targets, spec.water, true)
-		var proved_impossible: bool = sols.is_empty()
+		var canonical_sols: Array = enumerate_garden_solutions(spec.targets, spec.water, true)
+		var proved_impossible: bool = canonical_sols.is_empty()
 		if proved_impossible:
 			st.completed_orders["HD05"] = {"proved_impossible": true, "care_mode": care_mode}
-		return {"ok": proved_impossible, "proved_impossible": proved_impossible, "solution_count": sols.size()}
-	var sim: Dictionary = simulate_garden_shifts(plan, spec.targets, spec.water, bool(spec.clip))
+		return {"ok": proved_impossible, "proved_impossible": proved_impossible, "solution_count": canonical_sols.size()}
+	if sols.is_empty():
+		return {
+			"ok": false,
+			"proved_impossible": false,
+			"reason": "clip_required_for_order" if (not eff_clip and bool(spec.clip)) else "infeasible_under_current_toggle",
+			"solution_count": 0
+		}
+	var sim: Dictionary = simulate_garden_shifts(plan, spec.targets, eff_water, eff_clip)
 	if bool(sim.valid):
-		st.completed_orders[order_id] = {"plan": plan.duplicate(true), "water": int(sim.total_water), "care_mode": care_mode}
+		st.completed_orders[order_id] = {"plan": plan.duplicate(true), "water": int(sim.total_water), "care_mode": care_mode, "use_clip": eff_clip, "water_caps": eff_water.duplicate()}
 		st.saved_plans[order_id] = plan.duplicate(true)
 	sim["ok"] = bool(sim.valid)
 	return sim

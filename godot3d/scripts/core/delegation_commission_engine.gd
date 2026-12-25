@@ -37,17 +37,56 @@ const COMMISSIONS := [
 	{"id": "DY12", "station": "meadow", "title": "DY12 草甸 · 多出一杯", "fingerprint": "conservation_audit_no_guess", "object": "进8杯 vs 记5+2+2=9杯", "goal": "指出 9≠8 守恒矛盾且拒绝随意减一，要求复测", "constraints": "单凭该表不可妄断哪项错", "evidence": "标注矛盾并选口补测", "change_source": "记录总和比进水多 1 杯", "answer_space": "拒绝瞎改并补测核实", "preset_exception": false}
 ]
 
+const STATION_AGREED_EXCEPTIONS := {
+	"valley": ["backside_stake"],
+	"meadow": ["ruler_span_check"]
+}
+
+static func _ensure_lw(book) -> Dictionary:
+	var prof: Dictionary = book.profile()
+	if not prof.has("living_world") or not (prof.living_world is Dictionary):
+		prof["living_world"] = {}
+	return prof.living_world
+
 static func get_delegation_state(book) -> Dictionary:
-	var lw: Dictionary = book.profile().get("living_world", {})
+	var lw: Dictionary = _ensure_lw(book)
 	if not lw.has("delegation"):
-		lw["delegation"] = {"stations": {}, "shift_log": [], "pending_proposals": []}
+		lw["delegation"] = {"stations": {}, "shift_log": [], "pending_proposals": [], "completed_trials": {}}
+	if not lw["delegation"].has("completed_trials"):
+		lw["delegation"]["completed_trials"] = {}
 	return lw["delegation"]
 
 static func get_commission_state(book) -> Dictionary:
-	var lw: Dictionary = book.profile().get("living_world", {})
+	var lw: Dictionary = _ensure_lw(book)
 	if not lw.has("commissions"):
 		lw["commissions"] = {"completed_ids": {}, "active_id": "", "seen_fingerprints": []}
 	return lw["commissions"]
+
+static func record_station_trial(book, station_id: String) -> bool:
+	if not STATIONS.has(station_id):
+		return false
+	var st: Dictionary = get_delegation_state(book)
+	st.completed_trials[station_id] = true
+	return true
+
+static func has_completed_station_work(book, station_id: String) -> bool:
+	if not STATIONS.has(station_id):
+		return false
+	var st: Dictionary = get_delegation_state(book)
+	if bool(st.completed_trials.get(station_id, false)):
+		return true
+	var lw: Dictionary = _ensure_lw(book)
+	if station_id == "bookhouse" and not lw.get("post_office", {}).get("completed_orders", {}).is_empty():
+		return true
+	if station_id == "bellmarket" and not lw.get("night_market", {}).get("completed_orders", {}).is_empty():
+		return true
+	if station_id == "meadow" and not lw.get("garden_shifts", {}).get("completed_orders", {}).is_empty():
+		return true
+	var done_comms: Dictionary = get_commission_state(book).get("completed_ids", {})
+	for c in COMMISSIONS:
+		if str(c.station) == station_id and done_comms.has(str(c.id)):
+			return true
+	return false
 
 static func get_station_policy(book, station_id: String) -> String:
 	var st: Dictionary = get_delegation_state(book)
@@ -83,16 +122,21 @@ static func run_single_shift(book, station_id: String, change_kind: String = "no
 		outcome = "paused_for_player"
 		evidence_note = "居民仅在桌面摆好影子模型，等你回来亲手启动。"
 		needs_player = (change_kind != "none")
+	elif not has_completed_station_work(book, station_id):
+		outcome = "needs_prior_trial"
+		resident_handled = false
+		needs_player = true
+		evidence_note = "该工位尚未由你亲手跑通首班演练，居民只摆模型、绝不替你首跑（请先点「亲手跑通首班演练」）。"
 	elif change_kind == "none":
 		outcome = "ran_as_usual"
 		resident_handled = true
 		rec.shift_count = int(rec.get("shift_count", 0)) + 1
 		evidence_note = "条件完全一致，居民照旧完成本班并留下一枚小脚印（不自动扣物资或刷经验）。"
-	elif pol == "agreed_exception" and change_kind in ["backside_stake", "ruler_span_check"]:
+	elif pol == "agreed_exception" and (change_kind in STATION_AGREED_EXCEPTIONS.get(station_id, [])):
 		outcome = "handled_agreed_exception"
 		resident_handled = true
 		rec.shift_count = int(rec.get("shift_count", 0)) + 1
-		evidence_note = "属于事先约好的例外，居民复测通过并保留前后两幅证物供你回看！"
+		evidence_note = "属于本工位事先约好的例外，居民复测通过并保留前后两幅证物供你回看！"
 	else:
 		outcome = "stopped_with_evidence"
 		resident_handled = false

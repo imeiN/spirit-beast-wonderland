@@ -12,6 +12,7 @@ const Learning = preload("res://scripts/core/learning_engine.gd")
 const SfxScript = preload("res://scripts/core/sfx_synth.gd")
 const ReadAloudScript = preload("res://scripts/core/read_aloud_bridge.gd")
 const AdaptiveScript = preload("res://scripts/core/adaptive_selector_engine.gd")
+const PortfolioScript = preload("res://scripts/core/portfolio_review_engine.gd")
 
 const INK = Color("153c45")
 const SEA = Color("155d60")
@@ -236,8 +237,9 @@ func use_full_solution(now_utc: int = -1):
 	used_hint_level = "full_solution"
 	hint_lbl.text = "完整解法（已重置 7 天复测冷却）：" + str(current_item.get("full_solution", ""))
 	if book != null and bank != null:
-		# 立即记录查看完整解法，按契约 26 重置 7 天冷却，并按 12C 中断连续独立成功计数
+		# 立即记录查看完整解法，按契约 26 重置 7 天冷却，并同步 12D 复核元数据与 12C 信号
 		var res := bank.submit_response(book, str(current_item.item_id), -1, "full_solution", false, now_utc)
+		PortfolioScript.sync_from_blind_submission(book.profile().learning_ledger, active_cluster, false, "full_solution", now_utc)
 		AdaptiveScript.record_attempt_signal(book, active_cluster, "hinted_pass", "", false, false)
 		book.save()
 		answered = true
@@ -261,6 +263,9 @@ func choose_option(idx: int, now_utc: int = -1) -> Dictionary:
 	var beh_ids: Array = current_item.get("behavior_ids", [])
 	var err_cause := str(beh_ids[0]) if not beh_ids.is_empty() else active_cluster
 	var is_ok: bool = bool(res.get("correct", false))
+	var sync_res: Dictionary = PortfolioScript.sync_from_blind_submission(book.profile().learning_ledger, active_cluster, is_ok, used_hint_level, now_utc)
+	if bool(sync_res.get("ok", false)) and str(sync_res.get("state", "")) != "":
+		res["cluster_state"] = str(sync_res.state)
 	AdaptiveScript.record_attempt_signal(book, active_cluster, "independent_pass" if is_ok else "fail", err_cause, false, false)
 	book.save()
 	var full_sol := str(current_item.get("full_solution", ""))

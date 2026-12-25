@@ -42,6 +42,9 @@ static func poll_web_import(book) -> Dictionary:
 	if not OS.has_feature("web") or book == null:
 		return {"pending": false}
 	var status: String = str(JavaScriptBridge.eval("window.__sbwImportStatus || ''", true))
+	if status in ["cancelled", "read_error", "error"]:
+		JavaScriptBridge.eval("window.__sbwImportStatus = '';", true)
+		return {"pending": false, "done": true, "status": status}
 	if status != "ready":
 		return {"pending": false, "status": status}
 	var raw: String = str(JavaScriptBridge.eval("(function(){ var s = window.__sbwPendingImportJson || ''; window.__sbwPendingImportJson = ''; window.__sbwImportStatus = 'consumed'; return s; })()", true))

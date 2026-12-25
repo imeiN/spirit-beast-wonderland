@@ -661,7 +661,7 @@ func import_backup_json(raw: String) -> Dictionary:
 			return {"ok": false, "error": "missing_payload"}
 		var expected := str(parsed.get("checksum", ""))
 		var actual := _canonical_json(parsed.payload).sha256_text()
-		if expected != "" and expected != actual:
+		if expected == "" or expected != actual:
 			return {"ok": false, "error": "checksum_mismatch"}
 		payload = parsed.payload
 	var normalized := {}

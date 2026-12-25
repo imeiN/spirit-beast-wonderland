@@ -62,8 +62,16 @@ func _run():
 	_check(bool(evo.ok) and str(evo.evolved_form) == "帆耳", "I01 evolves to 帆耳 after independent resident trial")
 	var tog: Dictionary = Wild.toggle_appearance_and_mode(b, "I01", "base", 1)
 	_check(bool(tog.ok) and str(tog.appearance) == "base", "Can freely toggle back to base appearance")
+	# 03C 校验：答案索引分布不统一为 0，且升格需第二部 WJ03 前置
+	var idxs := {}
+	for wv in Wild.WILD_VISITORS:
+		idxs[int(wv.correct_idx)] = true
+	_check(idxs.size() >= 3, "03C visitors must vary correct_idx across 0/1/2")
+	var prom_blocked: Dictionary = Wild.promote_to_part2_squad(b, "I01")
+	_check(not bool(prom_blocked.ok) and str(prom_blocked.get("reason", "")) == "wj03_not_unlocked", "Promotion blocked before Part 2 WJ03")
+	b.profile().adventure.quest_states["WJ03"] = "completed"
 	var prom: Dictionary = Wild.promote_to_part2_squad(b, "I01")
-	_check(bool(prom.ok) and str(prom.part2_ec_id) == "EC14" and b.profile().ecology.pacts.has("EC14"), "I01 smoothly promotes to EC14")
+	_check(bool(prom.ok) and str(prom.part2_ec_id) == "EC14" and b.profile().ecology.pacts.has("EC14"), "I01 smoothly promotes to EC14 after WJ03")
 	var rel: Dictionary = Wild.release_agreement(b, "I01")
 	_check(bool(rel.ok) and bool(rel.footprint_preserved), "Releasing agreement preserves footprints")
 
@@ -84,6 +92,15 @@ func _run():
 	_check(not bool(r_q05_1.grants_currency_or_xp) and str(b.profile().world_integration.encounters.mobile_stall_last_end) == "bell_market", "Q05 switches next first end to bell_market")
 	var r_skip: Dictionary = World.resolve_encounter(b, "Q01", "skip_this_time")
 	_check(bool(r_skip.skipped) and not bool(r_skip.grants_currency_or_xp), "skip_this_time is calm and penalty-free")
+	# 02D 互斥与抵达锁签验证（在干净新档上校验 Q05/Q06 互斥与抵达未决前锁签）
+	var b_ex = Book.new()
+	b_ex.select("fox")
+	var bag_ex: Dictionary = World.build_ticket_bag(b_ex, "street", ["mobile_stall", "rain_locker"], [])
+	_check(bag_ex.candidates.size() == 1, "Mutually exclusive Q05/Q06 must not both enter the same bag")
+	var ld1: Dictionary = World.draw_encounter(b_ex, "street", ["mobile_stall"], [])
+	var ld2: Dictionary = World.draw_encounter(b_ex, "street", ["mobile_stall"], [])
+	_check(bool(ld2.get("locked_replay", false)) and str(ld1.drawn.id) == str(ld2.drawn.id), "Live draw must stay locked per arrival until resolved")
+	World.resolve_encounter(b_ex, str(ld1.drawn.id), "skip_this_time")
 
 	# ========== 4. 01B 八次长大、水位与身高分列、木板借不借与双人生路线 ==========
 	_check(World.GROWTH_STAGES.size() == 8, "01B must have 8 growth stages")
@@ -139,6 +156,7 @@ func _run():
 	for tab_i in 4:
 		ui.open_world_adventure(b, tab_i)
 		await process_frame
+		_check_sep16(ui)
 	# 在 Tab 0 实际挥扇 6 次跑通 LC01（北、东、北、西、东、北 -> 6 吹 12 格！）
 	ui.open_world_adventure(b, 0, "LC01")
 	await process_frame
@@ -146,6 +164,11 @@ func _run():
 		ui._blow_cart(dk)
 	_check(ui.fc_pos == Cart.NURSERY_GOAL and ui.fc_mask == 3 and ui.fc_blows == 6 and ui.fc_steps == 12, "LC01 interactive 6-blow run must finish at 甲5 in 6 blows / 12 steps")
 	_check(b.profile().world_integration.flower_cart.verified_boards.has("LC01"), "LC01 verified persisted in book")
+	# 改动挡木后通关绝不代认官方 LC02，而是写入 custom_boards
+	ui._load_cart_board("LC02")
+	ui.fc_edit_mode = true
+	ui._toggle_block_at(Vector2i(0, 0))
+	_check(ui.fc_is_custom_edited, "Editing blocks flags custom board")
 	ui.close_panel()
 	ui.queue_free()
 	await process_frame
@@ -163,3 +186,14 @@ func _run():
 
 	print("PASS p3c_world_integration: 05F(LC01-06 exact+6blow run), 03C(6 visitors+stealth+evo+EC14), 02D(3/2/1 bag+pity), 01B(8 stages+3 scales), 3D(8 portals+6 wild+landmarks), orphans=%d->%d" % [orphans_before, orphans_after])
 	quit(0)
+
+func _check_sep16(node: Node):
+	if node is BoxContainer and node.has_theme_constant_override("separation"):
+		_check(node.get_theme_constant("separation") >= 16, "Contract 25 separation >= 16 on %s" % node.name)
+	if node is GridContainer:
+		if node.has_theme_constant_override("h_separation"):
+			_check(node.get_theme_constant("h_separation") >= 16, "Contract 25 h_separation >= 16")
+		if node.has_theme_constant_override("v_separation"):
+			_check(node.get_theme_constant("v_separation") >= 16, "Contract 25 v_separation >= 16")
+	for ch in node.get_children():
+		_check_sep16(ch)

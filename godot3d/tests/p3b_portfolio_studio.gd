@@ -79,6 +79,14 @@ func _run():
 	_check(int(q85.total_due) >= 2 and q85.optional_queue.size() == int(q85.total_due) - 1, "Same-day multiple due items must emit 1 primary + optional_queue")
 	var r_merge := Portfolio.record_spaced_event(ledger, cid_norm, "followup_check", true, BASE_UTC + 85 * DAY)
 	_check(bool(r_merge.get("merged_two_expired", false)) and int(r_merge.get("counted_successes", 0)) == 1, "Missed 21d+60d must merge into 1 check and count as 1 success")
+	# 同日紧接再测不得利用旧 followup_60d_utc 直接连跳 retained_60d！
+	var r_same_day := Portfolio.record_spaced_event(ledger, cid_norm, "followup_check", true, BASE_UTC + 85 * DAY + 60, {"item_id": "SD_RETRY"})
+	_check(not bool(r_same_day.ok) and str(r_same_day.get("reason", "")) == "cooldown_not_elapsed", "Same-day followup retry after merged overdue must be blocked")
+	# 契约 26：非 blind_reserved 来源及重复 variant_root 必须拒绝认证
+	var r_nonblind := Portfolio.record_spaced_event(ledger, cid_norm, "transfer", true, BASE_UTC + 86 * DAY, {"exposure": "public_practice", "item_id": "NB1"})
+	_check(not bool(r_nonblind.ok) and str(r_nonblind.get("reason", "")) == "non_blind_exposure", "Non-blind exposure must be rejected for transfer cert")
+	var r_dup_vr := Portfolio.record_spaced_event(ledger, cid_norm, "transfer", true, BASE_UTC + 86 * DAY, {"item_id": "T1_DUP", "variant_root": "T1"})
+	_check(not bool(r_dup_vr.ok) and str(r_dup_vr.get("reason", "")) == "duplicate_variant_root", "Duplicate variant_root must be rejected")
 
 	# 时钟倒退护栏：绝不误判作弊，标「time_unverified」并拒绝以此发证
 	var r_clk := Portfolio.record_spaced_event(ledger, cid_teach, "followup_check", true, BASE_UTC + 10 * DAY)
@@ -161,9 +169,19 @@ func _run():
 	_check(not md.contains("%") and not md.contains("金币") and not md.contains("/100") and not md.contains("得分："), "Report must have ZERO numeric percentage/score/gold")
 	_check(md.contains("我的引线框"), "Visible custom pattern appears in portfolio section")
 
-	# save-v2 磁盘保存与 .sbwsave.json SHA-256 备份往返
+	# 邮局自创题作品键名对齐验证（capacities/items/solvable/exhaustive）
+	b.profile().living_world.post_office.custom_puzzles = [{"title": "自创装箱单", "capacities": [5, 5], "items": [4, 4, 1, 1], "solvable": true, "exhaustive": true}]
+	var works_chk: Array = Portfolio.collect_child_works(b)
+	var po_work_ok: bool = works_chk.any(func(w): return str(w.source) == "邮局自创题" and str(w.detail).contains("[5, 5]") and str(w.detail).contains("可行"))
+	_check(po_work_ok, "collect_child_works must read capacities/items/solvable keys cleanly")
+
+	# save-v2 磁盘保存与 .sbwsave.json SHA-256 备份往返（含空 checksum 必须拒收）
 	_check(b.save(), "save-v2 with portfolio_studio must save cleanly")
 	var bak_json: String = b.export_backup_json(BASE_UTC + 85 * DAY)
+	var empty_cs_dict: Dictionary = JSON.parse_string(bak_json)
+	empty_cs_dict["checksum"] = ""
+	var empty_cs_imp: Dictionary = Book.new().import_backup_json(JSON.stringify(empty_cs_dict))
+	_check(not bool(empty_cs_imp.ok) and str(empty_cs_imp.get("error", "")) == "checksum_mismatch", "Empty checksum in sbwsave-v2 must be rejected")
 	var b2 = Book.new()
 	var imp: Dictionary = b2.import_backup_json(bak_json)
 	_check(bool(imp.ok), "Backup import round-trip must pass SHA-256")
@@ -182,12 +200,19 @@ func _run():
 	for tab_i in 4:
 		ui.open_studio(b, tab_i)
 		await process_frame
-	# 试测 Tab 2 4×4 触控拼接两格布条（甲2 + 甲3）
+		_check_sep16(ui)
+	# 试测 Tab 2 4×4 触控拼接两格布条（甲2 + 甲3），以及盲试模式切换页签自动取消且隐藏求解按钮
 	ui.open_studio(b, 2)
 	await process_frame
 	ui._on_pattern_cell_pressed(1)
 	ui._on_pattern_cell_pressed(2)
 	_check(ui.pat_author_dominoes.size() == 1, "Clicking two adjacent cells stitches 1 domino")
+	ui.pat_blind_mode = true
+	ui._refresh()
+	await process_frame
+	_check(not _has_button_text(ui, "查验整框解数"), "Solver button must be hidden during 05E blind mode")
+	ui.switch_tab(0)
+	_check(not ui.pat_blind_mode, "Switching tab must exit 05E blind mode")
 	ui.close_panel()
 	ui.queue_free()
 	await process_frame
@@ -198,3 +223,22 @@ func _run():
 
 	print("PASS p3b_portfolio_studio: 12D(4 lines+merge+clock), 12B(disputes+md-report+clear), 05E(36/6/1/0+bottleneck+blind), 01E(18+skip-grade), orphans=%d->%d" % [orphans_before, orphans_after])
 	quit(0)
+
+func _check_sep16(node: Node):
+	if node is BoxContainer and node.has_theme_constant_override("separation"):
+		_check(node.get_theme_constant("separation") >= 16, "Contract 25 separation >= 16 on %s" % node.name)
+	if node is GridContainer:
+		if node.has_theme_constant_override("h_separation"):
+			_check(node.get_theme_constant("h_separation") >= 16, "Contract 25 h_separation >= 16")
+		if node.has_theme_constant_override("v_separation"):
+			_check(node.get_theme_constant("v_separation") >= 16, "Contract 25 v_separation >= 16")
+	for ch in node.get_children():
+		_check_sep16(ch)
+
+func _has_button_text(node: Node, substr: String) -> bool:
+	if node is Button and node.text.contains(substr):
+		return true
+	for ch in node.get_children():
+		if _has_button_text(ch, substr):
+			return true
+	return false

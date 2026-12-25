@@ -123,11 +123,11 @@ func _ensure_built():
 	margin.add_child(sheet)
 
 	var outer := VBoxContainer.new()
-	outer.add_theme_constant_override("separation", 12)
+	outer.add_theme_constant_override("separation", 16)
 	sheet.add_child(outer)
 
 	var top_bar := HBoxContainer.new()
-	top_bar.add_theme_constant_override("separation", 12)
+	top_bar.add_theme_constant_override("separation", 16)
 	outer.add_child(top_bar)
 
 	for i in TAB_TITLES.size():
@@ -151,7 +151,7 @@ func _ensure_built():
 
 	left_box = VBoxContainer.new()
 	left_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_box.add_theme_constant_override("separation", 12)
+	left_box.add_theme_constant_override("separation", 16)
 	left_scroll.add_child(left_box)
 
 	var right_panel := PanelContainer.new()
@@ -166,7 +166,7 @@ func _ensure_built():
 
 	right_box = VBoxContainer.new()
 	right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_box.add_theme_constant_override("separation", 12)
+	right_box.add_theme_constant_override("separation", 16)
 	right_scroll.add_child(right_box)
 
 	status_lbl = _lbl("个人学习档案 · 零时间衰减 · 仅本机保存", SEA, 17)
@@ -180,6 +180,8 @@ func open_studio(book_ref, tab_idx: int = 0):
 	switch_tab(clampi(tab_idx, 0, TAB_TITLES.size() - 1))
 
 func close_panel():
+	pat_blind_mode = false
+	pat_start_cell = -1
 	visible = false
 	SfxScript.play("click")
 	closed.emit()
@@ -187,6 +189,8 @@ func close_panel():
 func switch_tab(tab_idx: int):
 	active_tab = clampi(tab_idx, 0, TAB_TITLES.size() - 1)
 	clear_confirm_armed = false
+	pat_blind_mode = false
+	pat_start_cell = -1
 	SfxScript.play("click")
 	for i in tab_buttons.size():
 		var on: bool = i == active_tab
@@ -269,6 +273,17 @@ func _build_tab_star_map():
 			close_panel()
 			blind_assessment_requested.emit(pcid)
 		, Vector2(260, 54), 17))
+	var opt_q: Array = queue.get("optional_queue", [])
+	if not opt_q.is_empty():
+		left_box.add_child(_lbl("其余可选备选队列（%d 项，绝不催促）：" % opt_q.size(), SEA, 15))
+		for oq in opt_q.slice(0, 2):
+			var ocid: String = str(oq.cluster_id)
+			left_box.add_child(_btn("○ 自选复核：%s" % str(oq.label), PAPER, INK, func():
+				ledger["last_review_cluster"] = ocid
+				book.save()
+				close_panel()
+				blind_assessment_requested.emit(ocid)
+			, Vector2(260, 52), 15))
 
 	left_box.add_child(_btn("问问：为什么今天没给我测这一项？", PAPER, INK, func():
 		why_text = PortfolioScript.explain_why_not_tested(ledger, selected_cluster)
@@ -380,7 +395,7 @@ func _build_tab_parent_report():
 		var card := PanelContainer.new()
 		card.add_theme_stylebox_override("panel", _style_box(PAPER, 14, Color("c4d8ce")))
 		var cv := VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 4)
+		cv.add_theme_constant_override("separation", 16)
 		card.add_child(cv)
 		cv.add_child(_lbl("%s — 【%s】" % [str(r.project), str(r.step)], INK, 17))
 		cv.add_child(_lbl("依据：%s" % str(r.basis), SEA, 15))
@@ -400,7 +415,7 @@ func _build_tab_parent_report():
 			var disp_str: String = " · 已标[%s]" % str(PortfolioScript.DISPUTE_LABELS.get(str(ev.get("dispute_kind", "")), "")) if bool(ev.get("disputed", false)) else ""
 			right_box.add_child(_lbl("#%d %s · %s%s" % [seq_id, cid, "独立通过" if bool(ev.get("independent", false)) else "辅助/未过", disp_str], INK, 16))
 			var drow := HBoxContainer.new()
-			drow.add_theme_constant_override("separation", 10)
+			drow.add_theme_constant_override("separation", 16)
 			for dk in ["adult_hinted", "accidental_touch", "equivalent_valid"]:
 				var dkey: String = dk
 				drow.add_child(_btn(str(PortfolioScript.DISPUTE_LABELS[dkey]), PAPER, INK, func():
@@ -499,8 +514,8 @@ func _build_tab_pattern_studio():
 	# 4×4 可触控网格（每格 >= 74×58pt，字形 + 编号 + 坐标全盲可用）
 	var grid := GridContainer.new()
 	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 16)
 	left_box.add_child(grid)
 
 	for idx in 16:
@@ -534,7 +549,7 @@ func _build_tab_pattern_studio():
 
 	# 快捷工具条
 	var tools := HBoxContainer.new()
-	tools.add_theme_constant_override("separation", 10)
+	tools.add_theme_constant_override("separation", 16)
 	if not pat_blind_mode:
 		tools.add_child(_btn("试铺布条" if pat_mode != "tile" else "★试铺中", GOLD if pat_mode == "tile" else PAPER, INK, func():
 			pat_mode = "tile"
@@ -578,7 +593,7 @@ func _build_tab_pattern_studio():
 		, Vector2(300, 54), 16))
 	else:
 		var brow := HBoxContainer.new()
-		brow.add_theme_constant_override("separation", 10)
+		brow.add_theme_constant_override("separation", 16)
 		brow.add_child(_btn("交还作者核对对比", GOLD, INK, func():
 			var cmp: Dictionary = PatternScript.record_blind_attempt(book, pat_active_pattern_id, pat_tester_dominoes, "同伴试铺者")
 			book.save()
@@ -621,37 +636,45 @@ func _build_tab_pattern_studio():
 
 	right_box.add_child(_lbl("题签意图与核对诊断（不代替儿童自己证明）", SEA, 18))
 	var irow := HBoxContainer.new()
-	irow.add_theme_constant_override("separation", 10)
+	irow.add_theme_constant_override("separation", 16)
 	for ik in ["find_one", "prove_impossible", "explore_free"]:
 		var ikey: String = ik
-		irow.add_child(_btn(
+		var ib := _btn(
 			str(PatternScript.INTENT_LABELS[ikey]),
 			GOLD if pat_intent == ikey else PAPER, INK,
 			func():
+				if pat_blind_mode:
+					return
 				pat_intent = ikey
 				SfxScript.play("click")
 				_refresh()
-		, Vector2(118, 52), 14))
+		, Vector2(118, 52), 14)
+		ib.disabled = pat_blind_mode
+		irow.add_child(ib)
 	right_box.add_child(irow)
 
-	right_box.add_child(_btn("查验整框解数与无解原因（并校验题签）", MINT, INK, func():
-		var val: Dictionary = PatternScript.validate_title_card(pat_windows, pat_intent, doms)
-		var diag: Dictionary = val.diagnosis
-		pat_feedback = "整框合法铺法：%d 种。%s｜题签校验：%s" % [int(val.solution_count), str(diag.summary), str(val.advice)]
-		SfxScript.play("chime_ok" if bool(val.ok) else "chime_hint")
-		_set_status(pat_feedback)
-		_refresh()
-	, Vector2(340, 52), 16))
+	# 05E 红线：盲试试铺期间严禁展示或启用求解诊断按钮，避免向试铺者泄露解数与答案！
+	if pat_blind_mode:
+		right_box.add_child(_lbl("盲试试铺进行中：求解诊断与作者针脚已扣在背面，请铺完后点击左侧「交还作者核对对比」。", CORAL, 16))
+	else:
+		right_box.add_child(_btn("查验整框解数与无解原因（并校验题签）", MINT, INK, func():
+			var val: Dictionary = PatternScript.validate_title_card(pat_windows, pat_intent, doms)
+			var diag: Dictionary = val.diagnosis
+			pat_feedback = "整框合法铺法：%d 种。%s｜题签校验：%s" % [int(val.solution_count), str(diag.summary), str(val.advice)]
+			SfxScript.play("chime_ok" if bool(val.ok) else "chime_hint")
+			_set_status(pat_feedback)
+			_refresh()
+		, Vector2(340, 52), 16))
 
-	right_box.add_child(_btn("将当前木框收入作品夹（不计入学科盲测）", PAPER, INK, func():
-		var saved: Dictionary = PatternScript.save_custom_pattern(book, pat_title, pat_intent, pat_windows, pat_author_dominoes)
-		pat_active_pattern_id = str(saved.pattern.id)
-		book.save()
-		SfxScript.play("bookmark")
-		pat_feedback = "已保存作品 %s（合法铺法 %d 种），现可在作品夹与家长页查看！" % [pat_active_pattern_id, int(saved.pattern.solution_count)]
-		_set_status(pat_feedback)
-		_refresh()
-	, Vector2(340, 52), 16))
+		right_box.add_child(_btn("将当前木框收入作品夹（不计入学科盲测）", PAPER, INK, func():
+			var saved: Dictionary = PatternScript.save_custom_pattern(book, pat_title, pat_intent, pat_windows, pat_author_dominoes)
+			pat_active_pattern_id = str(saved.pattern.id)
+			book.save()
+			SfxScript.play("bookmark")
+			pat_feedback = "已保存作品 %s（合法铺法 %d 种），现可在作品夹与家长页查看！" % [pat_active_pattern_id, int(saved.pattern.solution_count)]
+			_set_status(pat_feedback)
+			_refresh()
+		, Vector2(340, 52), 16))
 
 	right_box.add_child(_lbl("现场反馈：" + pat_feedback, INK, 16))
 
@@ -663,7 +686,7 @@ func _build_tab_wishbook():
 
 	left_box.add_child(_lbl("三本平行愿望册（随时换册，不要求填生日/按顺序）", INK, 19))
 	var bk_row := HBoxContainer.new()
-	bk_row.add_theme_constant_override("separation", 10)
+	bk_row.add_theme_constant_override("separation", 16)
 	for bk in ["map", "habitat", "studio"]:
 		var bkey: String = bk
 		var on: bool = bkey == cur_bk
@@ -711,7 +734,7 @@ func _build_tab_wishbook():
 	var msg_panel := PanelContainer.new()
 	msg_panel.add_theme_stylebox_override("panel", _style_box(PAPER, 14, GOLD))
 	var mv := VBoxContainer.new()
-	mv.add_theme_constant_override("separation", 6)
+	mv.add_theme_constant_override("separation", 16)
 	msg_panel.add_child(mv)
 	mv.add_child(_lbl("当事人试用留言：「%s」" % str(meta.get("peer_prompt", "")), INK, 16))
 	mv.add_child(_lbl("对方给的修改建议：%s" % str(meta.get("peer_suggestion", "")), SEA, 16))
@@ -739,7 +762,7 @@ func _build_tab_wishbook():
 	, Vector2(340, 54), 16))
 
 	var opt_row := HBoxContainer.new()
-	opt_row.add_theme_constant_override("separation", 12)
+	opt_row.add_theme_constant_override("separation", 16)
 	opt_row.add_child(_btn("保留旧版并写清适用范围", PAPER, INK, func():
 		WishbookScript.record_peer_visit(book, wb_selected_entry, "keep_with_scope", "仅适用原定出发方向与晴朗时段")
 		book.save()
@@ -765,12 +788,38 @@ func _build_tab_wishbook():
 			_refresh()
 		, Vector2(340, 52), 15))
 
-	var lang_cur: String = str(wb.get("language_level", "standard"))
-	var next_lang: String = "short_sentence" if lang_cur == "standard" else ("read_aloud" if lang_cur == "short_sentence" else "standard")
-	var lang_lbl: String = "标准文字" if lang_cur == "standard" else ("短句卡片" if lang_cur == "short_sentence" else "点读朗读")
-	right_box.add_child(_btn("读写难度独立调节：当前【%s】（点切换）" % lang_lbl, SEA, PAPER, func():
-		WishbookScript.set_difficulty_prefs(book, str(wb.get("action_level", "standard")), next_lang)
+	var wish_presets := [
+		"我想做一张连别人也一眼看懂的岛屿图",
+		"我想留一片灵兽愿意自己回来的安静栖地",
+		"我想开一间让新来孩子也能照着摆的小学坊"
+	]
+	var cur_wish: String = str(wb.get("personal_wish", wish_presets[0]))
+	var next_wish: String = wish_presets[(wish_presets.find(cur_wish) + 1) % wish_presets.size()]
+	right_box.add_child(_btn("我的岛上心愿：%s（点换一句）" % cur_wish, PAPER, INK, func():
+		WishbookScript.set_personal_wish(book, next_wish)
 		book.save()
 		SfxScript.play("click")
 		_refresh()
-	, Vector2(320, 52), 16))
+	, Vector2(340, 52), 15))
+
+	var act_cur: String = str(wb.get("action_level", "standard"))
+	var next_act: String = "gentle" if act_cur == "standard" else ("deep" if act_cur == "gentle" else "standard")
+	var act_lbl: String = "标准步骤" if act_cur == "standard" else ("轻缓少步" if act_cur == "gentle" else "深入多步")
+	var lang_cur: String = str(wb.get("language_level", "standard"))
+	var next_lang: String = "short_sentence" if lang_cur == "standard" else ("read_aloud" if lang_cur == "short_sentence" else "standard")
+	var lang_lbl: String = "标准文字" if lang_cur == "standard" else ("短句卡片" if lang_cur == "short_sentence" else "点读朗读")
+	var pref_row := HBoxContainer.new()
+	pref_row.add_theme_constant_override("separation", 16)
+	pref_row.add_child(_btn("操作节奏：%s" % act_lbl, SEA, PAPER, func():
+		WishbookScript.set_difficulty_prefs(book, next_act, lang_cur)
+		book.save()
+		SfxScript.play("click")
+		_refresh()
+	, Vector2(166, 52), 15))
+	pref_row.add_child(_btn("读写难度：%s" % lang_lbl, SEA, PAPER, func():
+		WishbookScript.set_difficulty_prefs(book, act_cur, next_lang)
+		book.save()
+		SfxScript.play("click")
+		_refresh()
+	, Vector2(166, 52), 15))
+	right_box.add_child(pref_row)

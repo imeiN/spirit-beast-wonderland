@@ -83,6 +83,7 @@ func _run():
 	root.add_child(ui)
 	ui.open_panel(b2)
 	await process_frame
+	_check_sep16(ui)
 	ui.close_panel()
 	ui.queue_free()
 	await process_frame
@@ -93,3 +94,14 @@ func _run():
 
 	print("PASS p3d_tts_weather_pwa: ReadAloud(zh/en/strip/mute), Weather3D(6 modes+reduced_motion), PwaSave(import+SHA256+guide), orphans=%d->%d" % [orphans_before, orphans_after])
 	quit(0)
+
+func _check_sep16(node: Node):
+	if node is BoxContainer and node.has_theme_constant_override("separation"):
+		_check(node.get_theme_constant("separation") >= 16, "Contract 25 separation >= 16 on %s" % node.name)
+	if node is GridContainer:
+		if node.has_theme_constant_override("h_separation"):
+			_check(node.get_theme_constant("h_separation") >= 16, "Contract 25 h_separation >= 16")
+		if node.has_theme_constant_override("v_separation"):
+			_check(node.get_theme_constant("v_separation") >= 16, "Contract 25 v_separation >= 16")
+	for ch in node.get_children():
+		_check_sep16(ch)

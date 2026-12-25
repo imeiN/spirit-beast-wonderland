@@ -27,7 +27,10 @@ const MEADOW_RUBBINGS := [
 ]
 
 static func get_state(book) -> Dictionary:
-	var lw: Dictionary = book.profile().get("living_world", {})
+	var prof: Dictionary = book.profile()
+	if not prof.has("living_world") or not (prof.living_world is Dictionary):
+		prof["living_world"] = {}
+	var lw: Dictionary = prof.living_world
 	if not lw.has("calendar"):
 		lw["calendar"] = {
 			"year": 1, "month": 1, "outing_count": 0, "outing_keys": [],

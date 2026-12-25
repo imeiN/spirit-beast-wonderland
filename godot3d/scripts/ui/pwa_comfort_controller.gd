@@ -36,6 +36,15 @@ func _process(_dt):
 	if not visible or not polling_import or book == null:
 		return
 	var res: Dictionary = PwaScript.poll_web_import(book)
+	if bool(res.get("done", false)):
+		polling_import = false
+		var st_str: String = str(res.get("status", ""))
+		if st_str == "cancelled":
+			_set_status("已取消选择备份文件，原有进度安全保留。")
+		else:
+			SfxScript.play("chime_hint")
+			_set_status("读取备份文件失败（%s），原有进度安全保留。" % st_str)
+		return
 	if bool(res.get("pending", false)):
 		polling_import = false
 		if bool(res.get("ok", false)):
@@ -107,11 +116,11 @@ func _ensure_built():
 	margin.add_child(sheet)
 
 	var outer := VBoxContainer.new()
-	outer.add_theme_constant_override("separation", 14)
+	outer.add_theme_constant_override("separation", 16)
 	sheet.add_child(outer)
 
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 14)
+	top.add_theme_constant_override("separation", 16)
 	outer.add_child(top)
 
 	var title := _lbl("语音点读 · 四季天气氛围 · iPad 离线 PWA 助手", INK, 22)
@@ -132,7 +141,7 @@ func _ensure_built():
 
 	left_box = VBoxContainer.new()
 	left_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_box.add_theme_constant_override("separation", 12)
+	left_box.add_theme_constant_override("separation", 16)
 	lscroll.add_child(left_box)
 
 	var rpanel := PanelContainer.new()
@@ -147,7 +156,7 @@ func _ensure_built():
 
 	right_box = VBoxContainer.new()
 	right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_box.add_theme_constant_override("separation", 12)
+	right_box.add_theme_constant_override("separation", 16)
 	rscroll.add_child(right_box)
 
 	status_lbl = _lbl("全离线可用 · 零云端上传 · 家长与孩子安心使用", SEA, 17)
@@ -185,7 +194,12 @@ func _refresh():
 	var acc: Dictionary = book.accessibility()
 	var read_on: bool = bool(acc.get("read_aloud", true))
 	var reduced: bool = bool(acc.get("reduced_motion", false))
-	var cal: Dictionary = book.profile().get("living_world", {}).get("calendar", {})
+	var prof: Dictionary = book.profile()
+	if not prof.has("living_world") or not (prof.living_world is Dictionary):
+		prof["living_world"] = {}
+	if not prof.living_world.has("calendar") or not (prof.living_world.calendar is Dictionary):
+		prof.living_world["calendar"] = {"weather_replay": "sunny"}
+	var cal: Dictionary = prof.living_world.calendar
 	var cur_weather: String = str(cal.get("weather_replay", "sunny"))
 
 	# 左栏：语音点读 + 3D 四季天气粒子氛围
@@ -214,8 +228,8 @@ func _refresh():
 		left_box.add_child(_lbl("提示：当前已开启「减少动效模式」，3D 动态粒子已自动停歇以保护视觉舒适。", SEA, 15))
 	var wgrid := GridContainer.new()
 	wgrid.columns = 2
-	wgrid.add_theme_constant_override("h_separation", 10)
-	wgrid.add_theme_constant_override("v_separation", 10)
+	wgrid.add_theme_constant_override("h_separation", 16)
+	wgrid.add_theme_constant_override("v_separation", 16)
 	left_box.add_child(wgrid)
 	for wk in ["sunny", "mist", "rain", "fireflies", "petals", "starlight"]:
 		var wkey: String = wk
@@ -262,7 +276,7 @@ func _refresh():
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", _style_box(PAPER, 14, Color("c4d8ce")))
 	var cv := VBoxContainer.new()
-	cv.add_theme_constant_override("separation", 6)
+	cv.add_theme_constant_override("separation", 16)
 	card.add_child(cv)
 	for step_txt in PwaScript.get_ipad_install_steps():
 		cv.add_child(_lbl(str(step_txt), INK, 15))

@@ -367,9 +367,6 @@ func _setup_modular_v2():
 			land.world_landmarks_3d.refresh_dynamic_landmarks(book)
 		persist()
 	)
-	world_adventure_layer.sanctuary_portal_requested.connect(func(sid):
-		enter_sanctuary_slice(sid)
-	)
 
 	pwa_comfort_layer=PwaComfortScene.instantiate()
 	ui_v2_layer.add_child(pwa_comfort_layer)
@@ -595,6 +592,7 @@ func _on_workbench_dismissed(_wid:String,_draft:Dictionary):
 func open_blind_assessment(cluster_id:String="MATH_PART_WHOLE", target_level:String="", target_behavior:String=""):
 	if blind_assessment_layer==null or game_root==null: return
 	_release_active_preview()
+	if world_interact_btn: world_interact_btn.visible=false
 	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"blind_cluster":cluster_id},true)
 	blind_assessment_layer.open_cluster(book,cluster_id,target_level,target_behavior)
 	_set_web_journey_tag("隔离盲测")
@@ -603,6 +601,7 @@ func open_blind_assessment(cluster_id:String="MATH_PART_WHOLE", target_level:Str
 func open_ecology_observe(species_id:String="EC09"):
 	if ecology_observe_layer==null or game_root==null: return
 	_release_active_preview()
+	if world_interact_btn: world_interact_btn.visible=false
 	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"ecology":species_id},true)
 	ecology_observe_layer.open_observation(book,species_id)
 	_set_web_journey_tag("灵兽生态观察")
@@ -611,6 +610,7 @@ func open_ecology_observe(species_id:String="EC09"):
 func open_profession_workshop(project_id:String="CX01"):
 	if profession_workshop_layer==null or game_root==null: return
 	_release_active_preview()
+	if world_interact_btn: world_interact_btn.visible=false
 	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"workshop":project_id},true)
 	profession_workshop_layer.open_workshop(book,project_id)
 	_set_web_journey_tag("双职筹码工坊")
@@ -619,7 +619,8 @@ func open_profession_workshop(project_id:String="CX01"):
 func open_campaign_vol1(vol_id:String="VOL1"):
 	if campaign_layer==null or game_root==null: return
 	_release_active_preview()
-	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"campaign":vol_id},true)
+	if world_interact_btn: world_interact_btn.visible=false
+	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"campaign":vol_id},true)
 	campaign_layer.open_campaign(book,vol_id)
 	var vtag:String="第二部Vol4剧场" if vol_id=="VOL4" else ("第二部Vol3剧场" if vol_id=="VOL3" else ("第二部Vol2剧场" if vol_id=="VOL2" else "第二部Vol1剧场"))
 	_set_web_journey_tag(vtag)
@@ -628,7 +629,8 @@ func open_campaign_vol1(vol_id:String="VOL1"):
 func open_living_world(tab_idx:int=0):
 	if living_world_layer==null or game_root==null: return
 	_release_active_preview()
-	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"living_world":tab_idx},true)
+	if world_interact_btn: world_interact_btn.visible=false
+	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"living_world":tab_idx},true)
 	living_world_layer.open_living_world(book,tab_idx)
 	_set_web_journey_tag("活态群岛日常")
 	_sync_input_arbiter_zones()
@@ -636,7 +638,8 @@ func open_living_world(tab_idx:int=0):
 func open_portfolio_studio(tab_idx:int=0):
 	if portfolio_studio_layer==null or game_root==null: return
 	_release_active_preview()
-	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"portfolio_studio":tab_idx},true)
+	if world_interact_btn: world_interact_btn.visible=false
+	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"portfolio_studio":tab_idx},true)
 	portfolio_studio_layer.open_studio(book,tab_idx)
 	_set_web_journey_tag("学习档案与盲试工坊")
 	_sync_input_arbiter_zones()
@@ -645,7 +648,7 @@ func open_world_adventure(tab_idx:int=0,focus_id:String=""):
 	if world_adventure_layer==null or game_root==null: return
 	_release_active_preview()
 	if world_interact_btn: world_interact_btn.visible=false
-	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"world_adventure":tab_idx},true)
+	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"world_adventure":tab_idx},true)
 	world_adventure_layer.open_world_adventure(book,tab_idx,focus_id)
 	_set_web_journey_tag("大世界实体冒险")
 	_sync_input_arbiter_zones()
@@ -654,7 +657,7 @@ func open_pwa_comfort():
 	if pwa_comfort_layer==null or game_root==null: return
 	_release_active_preview()
 	if world_interact_btn: world_interact_btn.visible=false
-	game_root.transition_to(GameRootScript.UiState.HANDBOOK_OPEN,{"pwa_comfort":true},true)
+	game_root.transition_to(GameRootScript.UiState.WORKBENCH_OPEN,{"pwa_comfort":true},true)
 	pwa_comfort_layer.open_panel(book)
 	_set_web_journey_tag("语音天气与离线助手")
 	_sync_input_arbiter_zones()

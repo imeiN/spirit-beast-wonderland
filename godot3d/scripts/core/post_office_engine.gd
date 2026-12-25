@@ -26,7 +26,10 @@ const ORDERS := {
 const ORDER_IDS := ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12"]
 
 static func get_state(book) -> Dictionary:
-	var lw: Dictionary = book.profile().get("living_world", {})
+	var prof: Dictionary = book.profile()
+	if not prof.has("living_world") or not (prof.living_world is Dictionary):
+		prof["living_world"] = {}
+	var lw: Dictionary = prof.living_world
 	if not lw.has("post_office"):
 		lw["post_office"] = {"completed_orders": {}, "mail_log": [], "custom_puzzles": [], "xp_awarded": 0}
 	return lw["post_office"]

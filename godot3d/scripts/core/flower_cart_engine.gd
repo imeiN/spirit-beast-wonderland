@@ -360,6 +360,28 @@ static func record_board_verified(book, board_id: String, blows: int, steps: int
 	}
 	return st.verified_boards[board_id]
 
+static func save_custom_board(book, title: String, blocks: Array, blows: int = 0, steps: int = 0) -> Dictionary:
+	var st: Dictionary = ensure_cart_state(book)
+	var analysis: Dictionary = analyze_board(blocks, START_CELL, 0)
+	var ser_blocks: Array = []
+	for b in blocks:
+		var rc: Vector2i = b if (b is Vector2i) else Vector2i(int(b[0]), int(b[1]))
+		ser_blocks.append([rc.x, rc.y])
+	var rec := {
+		"id": "CUSTOM_%d" % (st.custom_boards.size() + 1),
+		"title": title,
+		"blocks": ser_blocks,
+		"solvable": bool(analysis.solvable),
+		"min_blows": int(analysis.min_blows),
+		"min_steps": int(analysis.min_steps),
+		"player_blows": blows,
+		"player_steps": steps
+	}
+	st.custom_boards.append(rec)
+	if st.custom_boards.size() > 16:
+		st.custom_boards = st.custom_boards.slice(st.custom_boards.size() - 16)
+	return rec
+
 # 05F 兜底：实在不想玩滑道可以直接端花盘送花，推进故事但不授予「滑道已验证」
 static func deliver_by_hand_fallback(book, board_id: String) -> Dictionary:
 	var st: Dictionary = ensure_cart_state(book)

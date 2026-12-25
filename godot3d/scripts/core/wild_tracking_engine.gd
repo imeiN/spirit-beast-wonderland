@@ -46,8 +46,8 @@ const WILD_VISITORS := [
 		"location_name": "星湖浮台",
 		"clue": "落雨后水面漾起细圈，桥下传来「两短一长」的轻叩声。",
 		"prompt": "怎样敲击浮台才能请它探头回应？",
-		"options": ["敲两短一长，空一格等它回敲", "连续快速连敲六下盖过回声", "只敲一下长音不留空拍"],
-		"correct_idx": 0,
+		"options": ["连续快速连敲六下盖过回声", "敲两短一长，空一格等它回敲", "只敲一下长音不留空拍"],
+		"correct_idx": 1,
 		"wrong_hint": "把两条波轨分开看：连敲会盖过它的回应，需要空出一拍留给它回敲！",
 		"approach_sign": "点点把一枚圆润空壳推上岸，水面浮出清晰的叠环波纹！",
 		"collab_1": "在星湖两端记录两处到声时间差",
@@ -70,8 +70,8 @@ const WILD_VISITORS := [
 		"location_name": "矿山试车台",
 		"clue": "三只垫片盒里有一只在动，车底留下锯齿状拖痕，但矿车本身也在响。",
 		"prompt": "怎样设计对照试验找到藏在盒里的豆钉？",
-		"options": ["同台试空盒/1枚/3枚与同重木片盒，分离车响与盒响", "只用手掂最重的那一盒直接打开", "把三盒同时摇晃听总声音"],
-		"correct_idx": 0,
+		"options": ["只用手掂最重的那一盒直接打开", "把三盒同时摇晃听总声音", "同台试空盒/1枚/3枚与同重木片盒，分离车响与盒响"],
+		"correct_idx": 2,
 		"wrong_hint": "只凭重量猜会和同重木片混淆！先排除矿车本身的响声，再找会随盒移动的抓挠声。",
 		"approach_sign": "换车复验后，豆钉自己从装垫片的样盒里好奇地探出头！",
 		"collab_1": "矿车旁定位螺丝掉落的精确位置",
@@ -94,8 +94,8 @@ const WILD_VISITORS := [
 		"location_name": "四时溪畔浅槽",
 		"clue": "账页背面留着微亮粉痕，平放的叶片在浅槽里一直打转。",
 		"prompt": "怎样用单变量水槽试出它愿意落脚的叶舟？",
-		"options": ["平放叶与折边叶用相同水量各试两次，选不进漩涡的一只", "一片多倒水、一片少倒水只试一次", "把叶片直接按在水底不让它漂"],
-		"correct_idx": 0,
+		"options": ["一片多倒水、一片少倒水只试一次", "平放叶与折边叶用相同水量各试两次，选不进漩涡的一只", "把叶片直接按在水底不让它漂"],
+		"correct_idx": 1,
 		"wrong_hint": "若两次起点或水量不同，结果会互相打架——必须保持相同水量和起点对照试两次！",
 		"approach_sign": "翻页轻轻落在折边叶舟干燥的那一面，收拢叶脉翅膀！",
 		"collab_1": "在晒谷棚帮居民轻轻翻开潮湿账页",
@@ -118,8 +118,8 @@ const WILD_VISITORS := [
 		"location_name": "原野低窗台地",
 		"clue": "脚印在雪尺边突然看不见了，正面强光下只剩白茫茫一片。",
 		"prompt": "怎样摆灯看清背光处的两层凸痕，又不踩坏它的脚印？",
-		"options": ["把模型灯降到低窗侧照，选不穿过脚印的摆灯点留回程", "把强光灯举在正上方直射雪面", "顺着脚印踩过去近距离用手摸"],
-		"correct_idx": 0,
+		"options": ["把强光灯举在正上方直射雪面", "顺着脚印踩过去近距离用手摸", "把模型灯降到低窗侧照，选不穿过脚印的摆灯点留回程"],
+		"correct_idx": 2,
 		"wrong_hint": "正面强光下凸痕会被照平变成白面！降低灯位从侧面照，同时避开脚印路径。",
 		"approach_sign": "斜斜沿原路踱回来，用鼻尖在雪边轻轻印出一朵小花！",
 		"collab_1": "从低窗高度点亮夜晚回程路标",
@@ -142,8 +142,8 @@ const WILD_VISITORS := [
 		"location_name": "镜海礁岸画室",
 		"clue": "水面和画板映出两张方向相反的箭头，岸上看向左、船上看向右。",
 		"prompt": "怎样让岸上与海上两边对出同一条路线？",
-		"options": ["用透明板从背侧对照，先标一块不随视角改变的固定礁石再画路线", "直接把岸上的箭头照抄到水面上", "凭感觉把左右全部反过来画"],
-		"correct_idx": 0,
+		"options": ["直接把岸上的箭头照抄到水面上", "用透明板从背侧对照，先标一块不随视角改变的固定礁石再画路线", "凭感觉把左右全部反过来画"],
+		"correct_idx": 1,
 		"wrong_hint": "视角反了时，必须先把同一块不变的礁石对齐，再分别从岸上与海上走一遍核对！",
 		"approach_sign": "小括沿正确一侧滑过水面，留下两枚对称的括号形水纹！",
 		"collab_1": "在礁岸画室对齐正反透明镜图",
@@ -234,12 +234,27 @@ static func attempt_invitation(book, visitor_id: String, option_idx: int, agreem
 		}
 	rec["acquainted"] = true
 	rec["retreated_to_clue_2"] = false
-	rec["agreement"] = agreement if (agreement in ["visit", "stay", "bookmark_only"]) else "visit"
+	rec["agreement"] = agreement if (agreement in ["visit", "stay", "bookmark_only", "decline", "later"]) else "visit"
+	var ag_note: String = str({
+		"visit": "已约定来访合作。",
+		"stay": "已约定常来营地小住。",
+		"bookmark_only": "已仅留足迹书签。",
+		"decline": "已温和谢绝同行，仅留足迹纪念（随时可改约）。",
+		"later": "已约定改日再约，不催促不限时。"
+	}.get(str(rec.agreement), "已收录足迹与相识页。"))
 	return {
 		"ok": true,
 		"passed": true,
-		"message": str(meta.approach_sign) + " 已收录足迹与相识页（可随时邀约、改昵称或解除约定）。"
+		"agreement": str(rec.agreement),
+		"message": str(meta.approach_sign) + " " + ag_note
 	}
+
+static func set_agreement(book, visitor_id: String, agreement: String) -> Dictionary:
+	if not (agreement in ["visit", "stay", "bookmark_only", "decline", "later", "released"]):
+		return {"ok": false, "reason": "invalid_agreement"}
+	var rec: Dictionary = ensure_visitor_record(book, visitor_id)
+	rec["agreement"] = agreement
+	return {"ok": true, "agreement": agreement}
 
 # 第二页：记录实质不同的两次合作（同一动作仅改数不算第二次！）
 static func record_collaboration(book, visitor_id: String, collab_tag: String) -> Dictionary:
@@ -299,7 +314,15 @@ static func release_agreement(book, visitor_id: String) -> Dictionary:
 	rec["agreement"] = "released"
 	return {"ok": true, "footprint_preserved": bool(rec.page1_footprint), "message": "已温和解除当前约定，图鉴足迹与旧作品完整保留，随时可回头再约。"}
 
-# 第二部平滑升格并入 03F / 03H 三槽小队
+static func has_wj03_unlocked(book) -> bool:
+	if book == null:
+		return false
+	var adv: Dictionary = book.profile().get("adventure", {})
+	var qs: Dictionary = adv.get("quest_states", {})
+	var wf: Dictionary = adv.get("world_flags", {})
+	return str(qs.get("WJ03", "")) == "completed" or bool(wf.get("WJ03_done", false)) or bool(wf.get("WJ03", false)) or bool(book.state.flags.get("WJ03_done", false))
+
+# 第二部 WJ03 后平滑升格并入 03F / 03H 三槽小队
 static func promote_to_part2_squad(book, visitor_id: String) -> Dictionary:
 	var meta: Dictionary = get_visitor(visitor_id)
 	if meta.is_empty():
@@ -307,6 +330,12 @@ static func promote_to_part2_squad(book, visitor_id: String) -> Dictionary:
 	var rec: Dictionary = ensure_visitor_record(book, visitor_id)
 	if not bool(rec.acquainted):
 		return {"ok": false, "reason": "not_acquainted"}
+	if not has_wj03_unlocked(book):
+		return {
+			"ok": false,
+			"reason": "wj03_not_unlocked",
+			"message": "03C 规约：需先在第二部 Vol.1 完成 WJ03《会挑水的叶子》解锁便携栖木包，再将野外访客正式编入 03H 三槽小队。"
+		}
 	var ec_id: String = str(meta.part2_ec_id)
 	rec["promoted_to_ec"] = true
 	book.record_pact(ec_id, {

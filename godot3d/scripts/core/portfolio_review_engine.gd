@@ -150,6 +150,15 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 	var family_id: String = str(extra.get("family_id", "FAM_" + action.to_upper()))
 	var variant_root: String = str(extra.get("variant_root", item_id))
 	var summary_text: String = str(extra.get("summary", ""))
+	var default_exp: String = "blind_reserved" if action in ["transfer", "delayed_retest", "followup_check"] else "public_practice"
+	var exposure: String = str(extra.get("exposure", default_exp))
+
+	# 契约 26：认证类迁移/延迟复测/抽检必须来自隔离盲测题（blind_reserved）且不可重复认证同一 variant_root
+	if action in ["transfer", "delayed_retest", "followup_check"]:
+		if exposure != "blind_reserved":
+			return {"ok": false, "reason": "non_blind_exposure", "counted_as_new_evidence": false, "state": str(c.state)}
+		if passed and variant_root != "" and (variant_root in c.variant_roots_seen):
+			return {"ok": false, "reason": "duplicate_variant_root", "counted_as_new_evidence": false, "state": str(c.state)}
 
 	var entry := {
 		"seq": seq,
@@ -159,7 +168,7 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 		"item_id": item_id,
 		"family_id": family_id,
 		"variant_root": variant_root,
-		"exposure": "blind_reserved" if action in ["transfer", "delayed_retest", "followup_check"] else "public_practice",
+		"exposure": exposure,
 		"independent": passed and action != "targeted_teaching",
 		"hint_level": "full_solution" if action == "targeted_teaching" else str(extra.get("hint_level", "none")),
 		"disputed": false,
@@ -254,6 +263,8 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 				"notes": m.notes.duplicate()
 			}
 		# 通过延迟复测 -> 稳定（retained_7d），按实际通过时刻起算 21 天 / 60 天抽检
+		if variant_root != "" and not (variant_root in c.variant_roots_seen):
+			c.variant_roots_seen.append(variant_root)
 		_remove_note(m, "needs_recheck")
 		c["state"] = "retained_7d"
 		c["last_activity_utc"] = now_utc
@@ -284,14 +295,18 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 		if not passed:
 			_add_note(m, "needs_recheck")
 			return {"ok": true, "seq": seq, "passed": false, "state": str(c.state), "notes": m.notes.duplicate()}
-		_remove_note(m, "needs_recheck")
 		if both_overdue:
-			# 合并两次过期抽检：历史两项记为已过期并合并，本次仅记一次有效复核（升级至 retained_21d，开启新一轮 60d 或结项提示）
+			# 合并两次过期抽检：历史两项记为已过期并合并，本次仅记一次有效复核，同时将下一轮 60d 抽检起点推至 now_utc + 60d 防止同日连跳
+			if variant_root != "" and not (variant_root in c.variant_roots_seen):
+				c.variant_roots_seen.append(variant_root)
+			_remove_note(m, "needs_recheck")
 			m["merged_expired_checks"] = int(m.merged_expired_checks) + 2
 			c["state"] = "retained_21d"
 			m["followup_stage"] = 1
-			m["earliest_retest_utc"] = now_utc + FOLLOWUP_2_DAYS * DAY_SEC
-			c["earliest_retest_utc"] = int(m.earliest_retest_utc)
+			var next_60: int = now_utc + FOLLOWUP_2_DAYS * DAY_SEC
+			m["followup_60d_utc"] = next_60
+			m["earliest_retest_utc"] = next_60
+			c["earliest_retest_utc"] = next_60
 			_update_peaks(c, m)
 			return {
 				"ok": true,
@@ -301,16 +316,28 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 				"counted_successes": 1,
 				"state": str(c.state)
 			}
-		if int(m.followup_stage) == 0 and due_21 > 0 and now_utc >= due_21:
+		if int(m.followup_stage) == 0:
+			if due_21 <= 0 or now_utc < due_21:
+				return {"ok": false, "seq": seq, "reason": "cooldown_not_elapsed", "remaining_sec": maxi(0, due_21 - now_utc), "state": str(c.state)}
+			if variant_root != "" and not (variant_root in c.variant_roots_seen):
+				c.variant_roots_seen.append(variant_root)
+			_remove_note(m, "needs_recheck")
 			c["state"] = "retained_21d"
 			m["followup_stage"] = 1
 			m["earliest_retest_utc"] = due_60
 			c["earliest_retest_utc"] = due_60
-		elif int(m.followup_stage) == 1 and due_60 > 0 and now_utc >= due_60:
+		elif int(m.followup_stage) == 1:
+			if due_60 <= 0 or now_utc < due_60:
+				return {"ok": false, "seq": seq, "reason": "cooldown_not_elapsed", "remaining_sec": maxi(0, due_60 - now_utc), "state": str(c.state)}
+			if variant_root != "" and not (variant_root in c.variant_roots_seen):
+				c.variant_roots_seen.append(variant_root)
+			_remove_note(m, "needs_recheck")
 			c["state"] = "retained_60d"
 			m["followup_stage"] = 2
 			m["earliest_retest_utc"] = 0
 			c["earliest_retest_utc"] = 0
+		else:
+			return {"ok": false, "seq": seq, "reason": "followups_completed", "state": str(c.state)}
 		c["last_activity_utc"] = now_utc
 		c["needs_review_bookmark"] = false
 		_update_peaks(c, m)
@@ -324,6 +351,82 @@ static func _update_peaks(c: Dictionary, m: Dictionary):
 	if _state_rank(cur) > _state_rank(peak):
 		m["historical_peak_state"] = cur
 	m["current_effective_state"] = cur
+
+# 由隔离盲测控制器提交后同步 12D 间隔复测元数据（不重复写入 evidence_log，避免与 AssessmentBank.submit_response 双写）
+static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, passed: bool, hint_level: String = "none", now_utc: int = -1) -> Dictionary:
+	ensure_portfolio_fields(ledger)
+	if not Learning.CORE_CLUSTERS.has(cluster_id):
+		return {"ok": false, "reason": "unknown_cluster"}
+	if now_utc < 0:
+		now_utc = int(Time.get_unix_time_from_system())
+	var c: Dictionary = Learning.ensure_cluster(ledger, cluster_id)
+	var m: Dictionary = ensure_cluster_meta(ledger, cluster_id)
+	var clock_bad: bool = _check_clock_anomaly(m, now_utc)
+	if hint_level == "full_solution":
+		m["last_targeted_teaching_utc"] = maxi(int(m.last_targeted_teaching_utc), now_utc)
+		var anchor: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
+		if anchor > 0:
+			m["earliest_retest_utc"] = anchor + RETEST_DELAY_DAYS * DAY_SEC
+			c["earliest_retest_utc"] = int(m.earliest_retest_utc)
+		_update_peaks(c, m)
+		return {"ok": true, "mode": "targeted_teaching", "state": str(c.state)}
+	var cur_st: String = str(c.get("state", "unseen"))
+	var earliest: int = int(m.get("earliest_retest_utc", int(c.get("earliest_retest_utc", 0))))
+	if not passed:
+		if cur_st in ["can_transfer", "retained_7d", "retained_21d", "retained_60d"]:
+			_add_note(m, "needs_recheck")
+		_update_peaks(c, m)
+		return {"ok": true, "mode": "failed_check", "state": str(c.state)}
+	# 通过盲测：若已到 7 日延迟复测或 21/60 日抽检窗口且时钟可信，则平滑推进留存态
+	if not clock_bad and not ("time_unverified" in m.notes):
+		if cur_st == "can_transfer" and earliest > 0 and now_utc >= earliest:
+			_remove_note(m, "needs_recheck")
+			c["state"] = "retained_7d"
+			m["stable_utc"] = now_utc
+			m["followup_21d_utc"] = now_utc + FOLLOWUP_1_DAYS * DAY_SEC
+			m["followup_60d_utc"] = now_utc + FOLLOWUP_2_DAYS * DAY_SEC
+			m["followup_stage"] = 0
+			m["earliest_retest_utc"] = int(m.followup_21d_utc)
+			c["earliest_retest_utc"] = int(m.followup_21d_utc)
+			_update_peaks(c, m)
+			return {"ok": true, "mode": "delayed_retest_passed", "state": str(c.state)}
+		if cur_st in ["retained_7d", "retained_21d"]:
+			var due_21: int = int(m.followup_21d_utc)
+			var due_60: int = int(m.followup_60d_utc)
+			var both_overdue: bool = due_21 > 0 and due_60 > 0 and now_utc >= due_60 and int(m.followup_stage) == 0
+			if both_overdue:
+				_remove_note(m, "needs_recheck")
+				m["merged_expired_checks"] = int(m.merged_expired_checks) + 2
+				c["state"] = "retained_21d"
+				m["followup_stage"] = 1
+				var next_60: int = now_utc + FOLLOWUP_2_DAYS * DAY_SEC
+				m["followup_60d_utc"] = next_60
+				m["earliest_retest_utc"] = next_60
+				c["earliest_retest_utc"] = next_60
+				_update_peaks(c, m)
+				return {"ok": true, "mode": "followup_merged", "state": str(c.state)}
+			if int(m.followup_stage) == 0 and due_21 > 0 and now_utc >= due_21:
+				_remove_note(m, "needs_recheck")
+				c["state"] = "retained_21d"
+				m["followup_stage"] = 1
+				m["earliest_retest_utc"] = due_60
+				c["earliest_retest_utc"] = due_60
+				_update_peaks(c, m)
+				return {"ok": true, "mode": "followup_21d_passed", "state": str(c.state)}
+			if int(m.followup_stage) == 1 and due_60 > 0 and now_utc >= due_60:
+				_remove_note(m, "needs_recheck")
+				c["state"] = "retained_60d"
+				m["followup_stage"] = 2
+				m["earliest_retest_utc"] = 0
+				c["earliest_retest_utc"] = 0
+				_update_peaks(c, m)
+				return {"ok": true, "mode": "followup_60d_passed", "state": str(c.state)}
+	# 常规独立迁移或新通过：同步最后有效迁移时间与 7 日复测锚点
+	m["last_valid_transfer_utc"] = maxi(int(m.last_valid_transfer_utc), now_utc)
+	if str(c.get("state", "")) == "can_transfer" and int(c.get("earliest_retest_utc", 0)) > 0:
+		m["earliest_retest_utc"] = int(c.earliest_retest_utc)
+	_update_peaks(c, m)
+	return {"ok": true, "mode": "synced", "state": str(c.state)}
 
 # 12B: 家长争议标注与按时间顺序重算有效掌握态（不删除原日期、不倒填首答、不收回已获纪念物）
 static func file_parent_dispute(ledger: Dictionary, seq: int, kind: String, reason: String = "", now_utc: int = -1) -> Dictionary:
@@ -370,6 +473,7 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 		old_peak = str(c.get("state", "unseen"))
 
 	var independent_blind_families := {}
+	var recent_public_window: Array = []
 	var valid_indep_count: int = 0
 	var has_disputed_hint: bool = false
 	var last_valid_utc: int = 0
@@ -396,18 +500,39 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 
 		if eff_hint == "full_solution":
 			last_teach_utc = maxi(last_teach_utc, ts)
+			recent_public_window.append({"ok": false, "fam": ""})
+			if recent_public_window.size() > 5:
+				recent_public_window.pop_front()
 			continue
+		var fam: String = str(e.get("family_id", str(e.get("item_id", ""))))
 		if eff_indep:
 			valid_indep_count += 1
 			last_valid_utc = maxi(last_valid_utc, ts)
 			if str(e.get("exposure", "")) == "blind_reserved":
-				var fam: String = str(e.get("family_id", str(e.get("item_id", ""))))
 				independent_blind_families[fam] = true
+			else:
+				recent_public_window.append({"ok": true, "fam": fam})
+				if recent_public_window.size() > 5:
+					recent_public_window.pop_front()
+		elif str(e.get("exposure", "")) != "blind_reserved":
+			recent_public_window.append({"ok": false, "fam": ""})
+			if recent_public_window.size() > 5:
+				recent_public_window.pop_front()
+
+	# 12D：公开练习需近 5 题至少 4 题独立通过且覆盖 >= 2 个题族才算 independent；盲测独立迁移 1 族达 independent、>= 2 族达 can_transfer
+	var pub_ok_cnt: int = 0
+	var pub_fams := {}
+	for w in recent_public_window:
+		if bool(w.ok):
+			pub_ok_cnt += 1
+			if str(w.fam) != "":
+				pub_fams[str(w.fam)] = true
+	var public_indep_ready: bool = pub_ok_cnt >= 4 and pub_fams.size() >= 2
 
 	var eff_state: String = "unseen"
-	if valid_indep_count == 0 and last_teach_utc > 0:
+	if valid_indep_count > 0 or last_teach_utc > 0:
 		eff_state = "practiced"
-	elif valid_indep_count > 0:
+	if independent_blind_families.size() >= 1 or public_indep_ready:
 		eff_state = "independent"
 	if independent_blind_families.size() >= 2:
 		eff_state = "can_transfer"
@@ -583,11 +708,16 @@ static func collect_child_works(book) -> Array:
 	for idx in custom_po.size():
 		var cp: Dictionary = custom_po[idx]
 		var wid := "WORK_POC_" + str(idx + 1)
+		var caps: Array = cp.get("capacities", cp.get("boats", []))
+		var items: Array = cp.get("items", cp.get("boxes", []))
+		var is_solv: bool = bool(cp.get("solvable", cp.get("feasible", false)))
+		var is_exh: bool = bool(cp.get("exhaustive", true))
+		var verdict_txt: String = "可行" if is_solv else ("已证明无解" if is_exh else "超出穷举上限（未证明无解）")
 		works.append({
 			"work_id": wid,
 			"source": "邮局自创题",
-			"title": "自创装箱单 #%d" % (idx + 1),
-			"detail": "船舱 %s / 货物 %s（%s）" % [str(cp.get("boats", [])), str(cp.get("boxes", [])), "可行" if bool(cp.get("feasible", false)) else "已证明无解"],
+			"title": str(cp.get("title", "自创装箱单 #%d" % (idx + 1))),
+			"detail": "船舱 %s / 货物 %s（%s）" % [str(caps), str(items), verdict_txt],
 			"visibility": str(vis_map.get(wid, "portfolio"))
 		})
 
@@ -779,18 +909,19 @@ static func trigger_web_report_download(markdown_text: String, filename: String 
 	if not OS.has_feature("web"):
 		return false
 	var b64: String = Marshalls.utf8_to_base64(markdown_text)
+	var js_name: String = JSON.stringify(filename)
 	var js := """
 	(function(){
 		var bytes = Uint8Array.from(atob('%s'), function(c){ return c.charCodeAt(0); });
 		var blob = new Blob([bytes], {type: 'text/markdown;charset=utf-8'});
 		var a = document.createElement('a');
 		a.href = URL.createObjectURL(blob);
-		a.download = '%s';
+		a.download = %s;
 		document.body.appendChild(a);
 		a.click();
 		document.body.removeChild(a);
 		setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
 	})();
-	""" % [b64, filename]
+	""" % [b64, js_name]
 	JavaScriptBridge.eval(js, true)
 	return true

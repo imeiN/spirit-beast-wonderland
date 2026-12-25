@@ -61,6 +61,7 @@ static func speak(raw_text: String, force_lang: String = "") -> bool:
 
 	if OS.has_feature("web"):
 		var b64: String = Marshalls.utf8_to_base64(clean)
+		var js_lang: String = JSON.stringify(lang)
 		var js := """
 		(function(){
 			try {
@@ -71,13 +72,13 @@ static func speak(raw_text: String, force_lang: String = "") -> bool:
 				var text = new TextDecoder('utf-8').decode(bytes);
 				window.speechSynthesis.cancel();
 				var u = new SpeechSynthesisUtterance(text);
-				u.lang = '%s';
+				u.lang = %s;
 				u.rate = 0.94;
 				u.pitch = 1.04;
 				window.speechSynthesis.speak(u);
 			} catch (e) {}
 		})();
-		""" % [b64, lang]
+		""" % [b64, js_lang]
 		JavaScriptBridge.eval(js, true)
 		return true
 

@@ -21,7 +21,6 @@ const TAB_TITLES := ["风推花车滑道", "野外灵兽寻踪", "世界偶遇�
 
 signal closed()
 signal hero_scale_changed(body_stage: String)
-signal sanctuary_portal_requested(sanctuary_id: String)
 
 var book = null
 var active_tab: int = 0
@@ -38,10 +37,12 @@ var fc_dirs: Array = []
 var fc_trail: Array = []
 var fc_history: Array = [] # undo stack
 var fc_edit_mode: bool = false
-var fc_feedback: String = "挥动四向风吹推花车：必须在丙2低窗与丁4小铃停住盖印，再停入甲5苗圃！"
+var fc_is_custom_edited: bool = false
+var fc_feedback: String = "挥动四向风吹推花车（亦可用键盘方向键）：必须在丙2低窗与丁4小铃停住盖印，再停入甲5苗圃！"
 
 # Tab 1: 03C 野外灵兽寻踪状态
 var wt_selected_id: String = "I01"
+var wt_invite_agreement: String = "visit"
 var wt_feedback: String = "放轻脚步靠近或点「我在这里等」，查看两条线索再布邀请。"
 
 # Tab 2: 02D 世界偶遇状态
@@ -63,6 +64,20 @@ func _ready():
 	visible = false
 	_load_cart_board("LC01")
 	_ensure_built()
+
+func _unhandled_input(event):
+	if not visible or active_tab != 0:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var dk: String = ""
+		match event.keycode:
+			KEY_UP, KEY_W: dk = "N"
+			KEY_DOWN, KEY_S: dk = "S"
+			KEY_LEFT, KEY_A: dk = "W"
+			KEY_RIGHT, KEY_D: dk = "E"
+		if dk != "":
+			_blow_cart(dk)
+			get_viewport().set_input_as_handled()
 
 func _style_box(bg: Color, radius: int = 16, border: Color = Color("ffffff55")) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -124,11 +139,11 @@ func _ensure_built():
 	margin.add_child(sheet)
 
 	var outer := VBoxContainer.new()
-	outer.add_theme_constant_override("separation", 12)
+	outer.add_theme_constant_override("separation", 16)
 	sheet.add_child(outer)
 
 	var top_bar := HBoxContainer.new()
-	top_bar.add_theme_constant_override("separation", 12)
+	top_bar.add_theme_constant_override("separation", 16)
 	outer.add_child(top_bar)
 
 	for i in TAB_TITLES.size():
@@ -152,7 +167,7 @@ func _ensure_built():
 
 	left_box = VBoxContainer.new()
 	left_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_box.add_theme_constant_override("separation", 10)
+	left_box.add_theme_constant_override("separation", 16)
 	left_scroll.add_child(left_box)
 
 	var right_panel := PanelContainer.new()
@@ -167,7 +182,7 @@ func _ensure_built():
 
 	right_box = VBoxContainer.new()
 	right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_box.add_theme_constant_override("separation", 10)
+	right_box.add_theme_constant_override("separation", 16)
 	right_scroll.add_child(right_box)
 
 	status_lbl = _lbl("3D 大世界融合冒险 · 秘境门/野生灵兽/花车木槽已实装于群岛地形", SEA, 16)
@@ -227,6 +242,7 @@ func _refresh():
 # ========== Tab 0: 05F 风推花车与自造滑道 ==========
 func _load_cart_board(board_id: String):
 	fc_board_id = board_id
+	fc_is_custom_edited = false
 	fc_blocks = []
 	for b in CartScript.BOARDS:
 		if str(b.id) == board_id:
@@ -267,7 +283,12 @@ func _blow_cart(dir_key: String):
 	var ev: Dictionary = CartScript.evaluate_session(fc_blocks, fc_pos, fc_mask, fc_blows, fc_steps)
 	fc_feedback = str(ev.message)
 	if str(ev.status) in ["solved_optimal", "solved_non_optimal"] and book != null:
-		CartScript.record_board_verified(book, fc_board_id, fc_blows, fc_steps, fc_dirs)
+		if fc_is_custom_edited:
+			# 05F 契约：改动过挡木的自造滑道收入 custom_boards，绝不代认官方 LC01–LC06 验收！
+			CartScript.save_custom_board(book, "自造滑道（源自 %s）" % fc_board_id, fc_blocks, fc_blows, fc_steps)
+			fc_feedback += "（已收入自造滑道夹；未改原盘时通关才计入 %s 官方验收。）" % fc_board_id
+		else:
+			CartScript.record_board_verified(book, fc_board_id, fc_blows, fc_steps, fc_dirs)
 		book.save()
 		SfxScript.play("beacon_ignite")
 	else:
@@ -285,10 +306,11 @@ func _toggle_block_at(rc: Vector2i):
 		return
 	if rc in fc_blocks:
 		fc_blocks.erase(rc)
-		fc_feedback = "已拔除 %s 挡木，花车自动推回树屋起点。" % CartScript.cell_label(rc)
+		fc_feedback = "已拔除 %s 挡木，花车自动推回树屋起点（当前为自造滑道，不计入原盘验收）。" % CartScript.cell_label(rc)
 	else:
 		fc_blocks.append(rc)
-		fc_feedback = "已在 %s 安放挡木，花车自动推回树屋起点。" % CartScript.cell_label(rc)
+		fc_feedback = "已在 %s 安放挡木，花车自动推回树屋起点（当前为自造滑道，不计入原盘验收）。" % CartScript.cell_label(rc)
+	fc_is_custom_edited = true
 	_reset_cart_run()
 	SfxScript.play("click")
 	_refresh()
@@ -297,8 +319,8 @@ func _build_tab_flower_cart():
 	left_box.add_child(_lbl("05F 5×5 草甸木槽（▲ 叶柄指北 · 吹 %d 次 / 走 %d 格）" % [fc_blows, fc_steps], INK, 18))
 	var grid := GridContainer.new()
 	grid.columns = 5
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 16)
 	left_box.add_child(grid)
 
 	for r in CartScript.GRID_N:
@@ -340,7 +362,7 @@ func _build_tab_flower_cart():
 
 	# 四向大按钮（零划动控力，触屏友好）
 	var drow := HBoxContainer.new()
-	drow.add_theme_constant_override("separation", 8)
+	drow.add_theme_constant_override("separation", 16)
 	for pair in [["N", "↑北"], ["W", "←西"], ["S", "↓南"], ["E", "→东"]]:
 		var dk: String = pair[0]
 		var db := _btn(pair[1], GOLD, INK, func(): _blow_cart(dk), Vector2(78, 52), 17)
@@ -349,7 +371,7 @@ func _build_tab_flower_cart():
 	left_box.add_child(drow)
 
 	var trow := HBoxContainer.new()
-	trow.add_theme_constant_override("separation", 8)
+	trow.add_theme_constant_override("separation", 16)
 	trow.add_child(_btn("退一步", SLATE, INK, func():
 		if not fc_history.is_empty():
 			var prev: Dictionary = fc_history.pop_back()
@@ -409,6 +431,16 @@ func _build_tab_flower_cart():
 		_refresh()
 	, Vector2(360, 52), 15))
 
+	if fc_is_custom_edited:
+		right_box.add_child(_btn("保存当前自造滑道（共 %d 张已存）" % cart_st.get("custom_boards", []).size(), GOLD, INK, func():
+			var rec_c: Dictionary = CartScript.save_custom_board(book, "自造滑道（源自 %s）" % fc_board_id, fc_blocks, fc_blows, fc_steps)
+			book.save()
+			fc_feedback = "已保存自造滑道 %s（%s）。" % [str(rec_c.id), ("可通，最少 %d 吹" % int(rec_c.min_blows)) if bool(rec_c.solvable) else "目前无解，可作找错题"]
+			SfxScript.play("bookmark")
+			_set_status(fc_feedback)
+			_refresh()
+		, Vector2(360, 52), 15))
+
 	right_box.add_child(_btn("直接端花盘送花（不玩滑道也推进故事）", PAPER, INK, func():
 		var fb: Dictionary = CartScript.deliver_by_hand_fallback(book, fc_board_id)
 		book.save()
@@ -457,12 +489,23 @@ func _build_tab_wild_tracking():
 	right_box.add_child(_lbl("无灵兽公用器械兜底：%s" % str(meta.public_tool), SEA, 15))
 
 	if not bool(rec.acquainted):
+		right_box.add_child(_lbl("相识后约定方式（可随时更改，拒绝零惩罚）：", SEA, 15))
+		var ag_row := HBoxContainer.new()
+		ag_row.add_theme_constant_override("separation", 16)
+		for apair in [["visit", "约定来访"], ["later", "改日再约"], ["decline", "仅留足迹"]]:
+			var ak: String = str(apair[0])
+			ag_row.add_child(_btn(str(apair[1]), GOLD if wt_invite_agreement == ak else PAPER, INK, func():
+				wt_invite_agreement = ak
+				SfxScript.play("click")
+				_refresh()
+			, Vector2(108, 52), 15))
+		right_box.add_child(ag_row)
 		right_box.add_child(_lbl("布置邀请：%s" % str(meta.prompt), SEA, 16))
 		var opts: Array = meta.options
 		for i in opts.size():
 			var oi: int = i
 			right_box.add_child(_btn(str(opts[oi]), PAPER, INK, func():
-				var res: Dictionary = WildScript.attempt_invitation(book, wt_selected_id, oi, "visit")
+				var res: Dictionary = WildScript.attempt_invitation(book, wt_selected_id, oi, wt_invite_agreement)
 				book.save()
 				wt_feedback = str(res.message)
 				SfxScript.play("chime_ok" if bool(res.passed) else "chime_hint")
@@ -505,12 +548,12 @@ func _build_tab_wild_tracking():
 				_refresh()
 			, Vector2(340, 52), 15))
 		var act_row := HBoxContainer.new()
-		act_row.add_theme_constant_override("separation", 10)
+		act_row.add_theme_constant_override("separation", 16)
 		act_row.add_child(_btn("升格并入第二部 %s" % str(meta.part2_ec_id), GOLD, INK, func():
 			var pr: Dictionary = WildScript.promote_to_part2_squad(book, wt_selected_id)
 			book.save()
 			wt_feedback = str(pr.message)
-			SfxScript.play("chime_ok")
+			SfxScript.play("chime_ok" if bool(pr.ok) else "chime_hint")
 			_refresh()
 		, Vector2(180, 52), 15))
 		act_row.add_child(_btn("解除约定（留图鉴）", SLATE, INK, func():
@@ -532,7 +575,7 @@ func _build_tab_encounters():
 
 	left_box.add_child(_lbl("02D 十二件长期后果偶遇（零离线扣款 · 零刷经验）", INK, 18))
 	var frow := HBoxContainer.new()
-	frow.add_theme_constant_override("separation", 6)
+	frow.add_theme_constant_override("separation", 16)
 	for pair in [["balancer", "匀风轮"], ["emergency_bag", "应急袋"], ["mobile_stall", "移动摊"], ["rain_locker", "雨棚柜"]]:
 		var fkey: String = pair[0]
 		var fb := _btn(pair[1], GOLD if enc_facility == fkey else PAPER, INK, func():
@@ -644,7 +687,7 @@ func _build_tab_growth():
 	left_box.add_child(_lbl("终章后双人生路线（随时在树下交接板互换，纪念物全保留）", SEA, 17))
 	var cur_rt: String = str(g.get("life_route", "roam"))
 	var rrow := HBoxContainer.new()
-	rrow.add_theme_constant_override("separation", 10)
+	rrow.add_theme_constant_override("separation", 16)
 	for rk in ["roam", "academy"]:
 		var rkey: String = rk
 		var rbtn := _btn(str(WorldScript.LIFE_ROUTES[rkey].name), GOLD if rkey == cur_rt else PAPER, INK, func():
@@ -664,22 +707,28 @@ func _build_tab_growth():
 	for stg in WorldScript.GROWTH_STAGES:
 		var sid: String = str(stg.id)
 		var done: bool = sid in unlocked
+		var earned: bool = done or WorldScript.is_growth_stage_earned(book, sid)
+		var st_tag: String = " ✓已刻痕" if done else (" ★可刻痕" if earned else "（预告）")
 		right_box.add_child(_btn(
-			"%s %s（%s）%s — %s" % [sid, str(stg.title), str(stg.milestone), " ✓" if done else "", str(stg.first_deed)],
-			MINT if done else PAPER, INK,
+			"%s %s（%s）%s — %s" % [sid, str(stg.title), str(stg.milestone), st_tag, str(stg.first_deed)],
+			MINT if done else (GOLD if earned else PAPER), INK,
 			func():
 				gr_selected_stage = sid
-				WorldScript.unlock_growth_stage(book, sid)
-				book.save()
-				gr_feedback = "门框留痕：%s" % str(stg.trace)
-				SfxScript.play("bookmark")
+				var ul: Dictionary = WorldScript.unlock_growth_stage(book, sid, true)
+				if bool(ul.ok):
+					book.save()
+					gr_feedback = "门框留痕已登记：%s" % str(stg.trace)
+					SfxScript.play("bookmark")
+				else:
+					gr_feedback = "尚未抵达里程碑 %s（预告留痕：%s），推进冒险后再来门框刻痕！" % [str(stg.milestone), str(stg.trace)]
+					SfxScript.play("click")
 				_refresh()
 		, Vector2(360, 52), 14))
 
 	right_box.add_child(_lbl("河狸来借家园练习板（不碰 A03 公桥板，四选一绝不贴负面标签）", SEA, 17))
 	var cur_pl: String = str(g.get("plank_choice", "undecided"))
 	var prow := HBoxContainer.new()
-	prow.add_theme_constant_override("separation", 6)
+	prow.add_theme_constant_override("separation", 16)
 	for pk in ["lend", "schedule_swap", "keep_for_now", "undecided"]:
 		var pkey: String = pk
 		var pb := _btn(str(WorldScript.PLANK_CHOICES[pkey].label), GOLD if pkey == cur_pl else PAPER, INK, func():

@@ -108,14 +108,26 @@ func run():
 	assert(MarketScript.enumerate_garden_solutions([2, 3, 6], [4, 4, 4], false).size() == 2, "HD06 无夹子精确剩 2 解")
 	var hd5_res: Dictionary = MarketScript.complete_garden_order(b, "HD05", [[2, 1], [2, 0], [3, 0]])
 	assert(bool(hd5_res.ok) and bool(hd5_res.proved_impossible), "HD05 无解反证应合规结案")
+	var hd3_noclip: Dictionary = MarketScript.complete_garden_order(b, "HD03", [[1, 1], [2, 0], [3, 0]], "window_quiet", false, [4, 4, 4])
+	assert(not bool(hd3_noclip.ok) and str(hd3_noclip.get("reason", "")) == "clip_required_for_order", "HD03 关夹不得误判为合规无解结案")
 
-	# 5. 04D 小镇代班三态班规 + 05D 动态防换皮委托与 DY02 分组容量反例
+	# 5. 04D 小镇代班三态班规（需先首班演练 + 站点专属例外校验）+ 05D 动态防换皮委托与 DY02 分组容量反例
 	assert(DelScript.STATION_IDS.size() == 6 and DelScript.COMMISSIONS.size() == 12, "应有 6 处镇民工位与 12 张动态委托底稿")
 	DelScript.set_station_policy(b, "starlake", "as_usual")
+	var sh_pre: Dictionary = DelScript.run_single_shift(b, "starlake", "none")
+	assert(not bool(sh_pre.resident_handled) and str(sh_pre.outcome) == "needs_prior_trial", "未首跑演练前居民不得照旧代班")
+	DelScript.record_station_trial(b, "starlake")
 	var sh_ok: Dictionary = DelScript.run_single_shift(b, "starlake", "none")
 	var sh_stop: Dictionary = DelScript.run_single_shift(b, "starlake", "slot_missing")
 	assert(bool(sh_ok.resident_handled) and int(sh_ok.resources_deducted) == 0 and not bool(sh_ok.mastery_forged), "常规代班不扣物资不伪造学习证据")
 	assert(not bool(sh_stop.resident_handled) and bool(sh_stop.needs_player), "未约变化必安全停机留证等待玩家")
+	DelScript.set_station_policy(b, "starlake", "agreed_exception")
+	var sh_wrong_st: Dictionary = DelScript.run_single_shift(b, "starlake", "backside_stake")
+	assert(not bool(sh_wrong_st.resident_handled), "非花谷工位不得放行 backside_stake 例外")
+	DelScript.set_station_policy(b, "valley", "agreed_exception")
+	DelScript.record_station_trial(b, "valley")
+	var sh_val_ok: Dictionary = DelScript.run_single_shift(b, "valley", "backside_stake")
+	assert(bool(sh_val_ok.resident_handled), "花谷工位应放行约好的 backside_stake 例外")
 	assert(not bool(DelScript.evaluate_dy02_fish_tides([3, 3, 1]).feasible), "DY02 [3,3,1] 总量 7<8 必无解")
 	assert(not bool(DelScript.evaluate_dy02_fish_tides([4, 3, 1]).feasible), "DY02 [4,3,1] 虽共 8 格但受分组约束仍无解")
 	assert(bool(DelScript.evaluate_dy02_fish_tides([3, 4, 1]).feasible) and bool(DelScript.evaluate_dy02_fish_tides([3, 3, 2]).feasible), "DY02 [3,4,1] 与 [3,3,2] 均可行")
@@ -135,6 +147,7 @@ func run():
 	for ti in 5:
 		lw_ui.switch_tab(ti)
 		await process_frame
+		_assert_sep16(lw_ui)
 	lw_ui.close_panel()
 	lw_ui.queue_free()
 	await process_frame
@@ -162,3 +175,14 @@ func run():
 
 	print("PASS p3_living_archipelago: 05A(12 orders+70XP+custom), 02C(12 months+Y04/Y10/Y05), 04C(54/24+56/26+X06), 04E(HD01-06), 04D(6 stations)+05D(12 DY+DY02), orphans=%d->%d" % [orph0, orph1])
 	quit()
+
+func _assert_sep16(node: Node):
+	if node is BoxContainer and node.has_theme_constant_override("separation"):
+		assert(node.get_theme_constant("separation") >= 16, "Contract 25 violation: separation < 16 on %s" % node.name)
+	if node is GridContainer:
+		if node.has_theme_constant_override("h_separation"):
+			assert(node.get_theme_constant("h_separation") >= 16, "Contract 25 violation: h_separation < 16")
+		if node.has_theme_constant_override("v_separation"):
+			assert(node.get_theme_constant("v_separation") >= 16, "Contract 25 violation: v_separation < 16")
+	for ch in node.get_children():
+		_assert_sep16(ch)
