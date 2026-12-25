@@ -124,11 +124,11 @@ func _ensure_built():
 	margin.add_child(sheet)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 14)
+	vbox.add_theme_constant_override("separation", 16)
 	sheet.add_child(vbox)
 
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 10)
+	header.add_theme_constant_override("separation", 16)
 	vbox.add_child(header)
 
 	title_label = _lbl("现场建模与三步实验反证台", INK, 20)
@@ -147,7 +147,7 @@ func _ensure_built():
 	vbox.add_child(beat_summary_label)
 
 	var beat_row := HBoxContainer.new()
-	beat_row.add_theme_constant_override("separation", 8)
+	beat_row.add_theme_constant_override("separation", 16)
 	vbox.add_child(beat_row)
 	for t in 12:
 		var cell := PanelContainer.new()
@@ -168,7 +168,7 @@ func _ensure_built():
 	for i in 3:
 		var box := HBoxContainer.new()
 		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		box.add_theme_constant_override("separation", 12)
+		box.add_theme_constant_override("separation", 16)
 		var pl := _lbl("%s 周期%d 相位0" % [tower_names[i], periods[i]], INK, 18)
 		pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		box.add_child(pl)
@@ -193,7 +193,7 @@ func _ensure_built():
 
 	# 证据卡勾选区（三步反证第二步）
 	cards_box = VBoxContainer.new()
-	cards_box.add_theme_constant_override("separation", 12)
+	cards_box.add_theme_constant_override("separation", 16)
 	cards_box.visible = false
 	vbox.add_child(cards_box)
 
@@ -204,6 +204,11 @@ func open_workbench(dsl: Dictionary = {}):
 	periods = spec.get("periods", [2, 3, 4]).duplicate()
 	if drafts.has(wid):
 		var d: Dictionary = drafts[wid]
+		if d.has("periods"):
+			periods = d.periods.duplicate()
+			spec.periods = periods.duplicate()
+		if d.has("has_solution"):
+			spec.has_solution = bool(d.has_solution)
 		phases = d.phases.duplicate()
 		conflict_trials = int(d.conflict_trials)
 		disprove_mode = bool(d.disprove_mode)
@@ -219,6 +224,8 @@ func open_workbench(dsl: Dictionary = {}):
 	_refresh_view()
 
 func switch_periods(new_periods: Array, solvable: bool):
+	# 切回灯塔周期试算时始终还原 WE01 规格，严禁篡改 WE02/WE03/WE04 的 has_solution 绕过反证！
+	spec = DEFAULT_WE01_DSL.duplicate(true)
 	periods = new_periods.duplicate()
 	spec.periods = periods.duplicate()
 	spec.has_solution = solvable
@@ -226,6 +233,8 @@ func switch_periods(new_periods: Array, solvable: bool):
 	conflict_trials = 0
 	disprove_mode = false
 	selected_cards = []
+	title_label.text = str(spec.get("title", "WB_WE01_PARITY"))
+	_rebuild_evidence_cards()
 	_refresh_view()
 
 func _rebuild_evidence_cards():
@@ -462,14 +471,24 @@ static func evaluate_12beat(p_arr: Array, ph_arr: Array) -> Dictionary:
 		if hits.is_empty():
 			dark_beats.append(t)
 	var consecutive_dark := []
+	var max_dark_run: int = 0
 	for t in 12:
 		if lit_by[t].is_empty() and lit_by[(t + 1) % 12].is_empty():
 			consecutive_dark.append([t + 1, ((t + 1) % 12) + 1])
+		# 02G 航船底线：环上任意连续 3 拍内至少有一座灯亮起（最长连暗 <= 2）
+		if lit_by[t].is_empty():
+			var run_len: int = 0
+			while run_len < 12 and lit_by[(t + run_len) % 12].is_empty():
+				run_len += 1
+			max_dark_run = maxi(max_dark_run, run_len)
+	var ship_rule_ok: bool = max_dark_run <= 2
 	return {
 		"lit_by": lit_by,
 		"dark_beats": dark_beats,
 		"consecutive_dark_pairs": consecutive_dark,
-		"has_window": not consecutive_dark.is_empty()
+		"max_dark_run": max_dark_run,
+		"ship_rule_ok": ship_rule_ok,
+		"has_window": (not consecutive_dark.is_empty()) and ship_rule_ok
 	}
 
 func _refresh_view():
@@ -495,11 +514,21 @@ func _refresh_view():
 			panel.add_theme_stylebox_override("panel", _style_box(lit_bg, 12))
 			lbl.text = "%d\n●%s" % [t + 1, tags]
 			lbl.add_theme_color_override("font_color", GOLD)
+	var wid_cur := str(spec.get("workbench_id", "WB_WE01_PARITY"))
 	var pair_count: int = eval.consecutive_dark_pairs.size()
-	beat_summary_label.text = "当前周期 (%d, %d, %d) · 暗拍 %d 格 · 连续两拍暗窗 %d 组 · 已冲突试跑 %d 次" % [
-		int(periods[0]), int(periods[1]), int(periods[2]),
-		eval.dark_beats.size(), pair_count, conflict_trials
-	]
+	if wid_cur == "WB_WE02_DISPATCH":
+		var b_we02 := evaluate_we02_bound([3, 5, 7], 4)
+		beat_summary_label.text = "WE02 四岛星形船运紧界：三档 BFS 精确 3/5/7 航段（6 航段必无解）；(3,5,7) 最长连阻 %d 拍 → 最小安全窗 %d 拍 · 已冲突试跑 %d 次" % [int(b_we02.max_blocked_run), int(b_we02.min_safe_window), conflict_trials]
+	elif wid_cur == "WB_WE03_SECDED":
+		beat_summary_label.text = "WE03 校验距离证明：d=3 仅可单纠，遇双错必误纠为邻码；须升级 d=4 SECDED 才可单纠双检不误纠 · 已冲突试跑 %d 次" % conflict_trials
+	elif wid_cur == "WB_WE04_DUAL":
+		var d_opt := evaluate_we04_dual(2, 4)
+		beat_summary_label.text = "WE04 对偶上界：3x+2y≤14 与 5x+3y≤22 直接相加得 8x+5y≤36（最优 x=2,y=4 得 %d 人，37 人必无解）· 已冲突试跑 %d 次" % [int(d_opt.guests), conflict_trials]
+	else:
+		beat_summary_label.text = "当前周期 (%d, %d, %d) · 暗拍 %d 格 · 连暗最长达 %d 拍（航船底线≤2） · 有效双暗窗 %d 组 · 已冲突试跑 %d 次" % [
+			int(periods[0]), int(periods[1]), int(periods[2]),
+			eval.dark_beats.size(), int(eval.max_dark_run), pair_count if bool(eval.ship_rule_ok) else 0, conflict_trials
+		]
 	cards_box.visible = disprove_mode
 	for cid in card_buttons:
 		var cb: Button = card_buttons[cid]
@@ -512,13 +541,23 @@ func _refresh_view():
 		cb.add_theme_stylebox_override("normal", _style_box(MINT if picked else PAPER, 14, GOLD if picked else Color("b4c7bf")))
 
 func run_experiment_trial() -> Dictionary:
+	var wid := str(spec.get("workbench_id", "WB_WE01_PARITY"))
+	if wid in ["WB_WE02_DISPATCH", "WB_WE03_SECDED", "WB_WE04_DUAL"]:
+		conflict_trials += 1
+		trial_feedback_label.text = "已记录第 %d 次边界试跑冲突（当前目标无法突破数学界），请点「② 宣称无解」勾选严谨反证卡！" % conflict_trials
+		SfxScript.play("chime_hint")
+		_refresh_view()
+		return {"has_window": false, "conflict_trials": conflict_trials}
 	var eval := evaluate_12beat(periods, phases)
 	if eval.has_window:
-		trial_feedback_label.text = "实验成功！找到连续两拍暗窗 %s，点击「③ 正式交付结论」提交。" % str(eval.consecutive_dark_pairs)
+		trial_feedback_label.text = "实验成功！找到满足航船安全底线（连暗≤2）的连续两拍暗窗 %s，点击「③ 正式交付结论」提交。" % str(eval.consecutive_dark_pairs)
 		SfxScript.play("chime_ok")
 	else:
 		conflict_trials += 1
-		trial_feedback_label.text = "本轮排期没有连续两拍暗窗（已记录第 %d 次冲突实验）。可继续调相，或点击「② 宣称无解」提交反证。" % conflict_trials
+		if not bool(eval.ship_rule_ok):
+			trial_feedback_label.text = "违反航船底线！出现连续 %d 拍全暗（任意连续 3 拍内必须至少亮 1 盏灯），已记录第 %d 次冲突。" % [int(eval.max_dark_run), conflict_trials]
+		else:
+			trial_feedback_label.text = "本轮排期没有连续两拍暗窗（已记录第 %d 次冲突实验）。可继续调相，或点击「② 宣称无解」提交反证。" % conflict_trials
 		SfxScript.play("chime_hint")
 	_refresh_view()
 	return eval
@@ -584,6 +623,13 @@ func submit_formal() -> Dictionary:
 			SfxScript.play("chime_hint")
 		return res
 	else:
+		if not solvable:
+			conflict_trials += 1
+			res.reason = "requires_disproof"
+			trial_feedback_label.text = "本工单不存在可行构造解，请先勾选「② 宣称无解 · 勾选反证卡」提交严格反证！"
+			SfxScript.play("chime_hint")
+			_refresh_view()
+			return res
 		var eval := evaluate_12beat(periods, phases)
 		if eval.has_window:
 			res.passed = true
@@ -597,8 +643,8 @@ func submit_formal() -> Dictionary:
 			submitted.emit(wid, res)
 		else:
 			conflict_trials += 1
-			res.reason = "no_consecutive_dark_window"
-			trial_feedback_label.text = "当前排期还没有连续两拍暗窗。若是 (2,3,4) 周期，试试宣称无解并勾选反证卡！"
+			res.reason = "ship_rule_violated" if not bool(eval.ship_rule_ok) else "no_consecutive_dark_window"
+			trial_feedback_label.text = "违反连续 3 拍至少亮 1 灯的航船安全底线，请继续调相！" if not bool(eval.ship_rule_ok) else "当前排期还没有连续两拍暗窗。若是 (2,3,4) 周期，试试宣称无解并勾选反证卡！"
 			SfxScript.play("chime_hint")
 			_refresh_view()
 		return res
@@ -606,6 +652,8 @@ func submit_formal() -> Dictionary:
 func dismiss_keep_draft():
 	var wid := str(spec.get("workbench_id", "WB_WE01_PARITY"))
 	var snap := {
+		"periods": periods.duplicate(),
+		"has_solution": bool(spec.get("has_solution", false)),
 		"phases": phases.duplicate(),
 		"conflict_trials": conflict_trials,
 		"disprove_mode": disprove_mode,

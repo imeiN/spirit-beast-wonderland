@@ -89,7 +89,7 @@ func _ensure_built():
 	add_child(panel_box)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 10)
+	vbox.add_theme_constant_override("separation", 16)
 	panel_box.add_child(vbox)
 
 	var head := HBoxContainer.new()
@@ -104,13 +104,14 @@ func _ensure_built():
 	proximity_btn.visible = false
 	head.add_child(proximity_btn)
 
-	head.add_child(_btn("重置本室", SEA, PAPER, _on_reset_room, Vector2(104, 52), 16))
+	head.add_child(_btn("撤回上一步", PAPER, INK, _on_undo_step, Vector2(118, 52), 16))
+	head.add_child(_btn("复原本室初态", SEA, PAPER, _on_reset_room, Vector2(128, 52), 16))
 
 	room_status_lbl = _lbl("", MINT, 17)
 	vbox.add_child(room_status_lbl)
 
 	body_box = VBoxContainer.new()
-	body_box.add_theme_constant_override("separation", 10)
+	body_box.add_theme_constant_override("separation", 16)
 	vbox.add_child(body_box)
 
 	nav_row = HBoxContainer.new()
@@ -150,9 +151,17 @@ func detach_sanctuary():
 func _on_room_changed(_rid: String, _fl: int):
 	_refresh()
 
+func _on_undo_step():
+	if sanctuary == null:
+		return
+	sanctuary.undo_last_step()
+	_refresh()
+
 func _on_reset_room():
 	if sanctuary == null:
 		return
+	sonar_probes = [[], [], []]
+	active_probe_idx = 0
 	sanctuary.reset_current_room()
 	_refresh()
 
@@ -201,7 +210,7 @@ func _refresh():
 				"已唯一锁定全部 7 龛！" if ev.unique_identifiable else ("存在碰撞盲区 %s" % str(ev.collisions.slice(0, 2)))
 			]
 			var p_row := HBoxContainer.new()
-			p_row.add_theme_constant_override("separation", 12)
+			p_row.add_theme_constant_override("separation", 16)
 			body_box.add_child(p_row)
 			for p_i in 3:
 				p_row.add_child(_btn(
@@ -224,7 +233,7 @@ func _refresh():
 			, Vector2(142, 52), 16))
 
 			var n_row := HBoxContainer.new()
-			n_row.add_theme_constant_override("separation", 10)
+			n_row.add_theme_constant_override("separation", 16)
 			body_box.add_child(n_row)
 			for niche in range(1, 8):
 				var picked: bool = niche in sonar_probes[active_probe_idx]
@@ -258,11 +267,10 @@ func _refresh():
 				sanctuary.place_proxy_stake("RD01_R03")
 				_refresh()
 			, Vector2(160, 52), 17))
-			var light_btn := _btn("点亮古星锚" if aligned else "水位未达 6/6", GOLD if aligned else Color("607679"), INK, func():
+			var light_btn := _btn("确认 3F 水位对齐（前往 R06 启总枢机）" if aligned else "水位未达 6/6", GOLD if aligned else Color("607679"), INK, func():
 				if aligned:
-					anchor_completed.emit(sanctuary.sanctuary_id)
-					room_status_lbl.text = "★ RD01 古星锚已点亮！三层虹吸校准完成！"
-			, Vector2(170, 52), 17)
+					room_status_lbl.text = "✓ 3F 水位 6/6 已稳固！请校准 2F 回声镜后前往 R06 点亮古星锚总枢机。"
+			, Vector2(280, 52), 16)
 			light_btn.disabled = not aligned
 			row3.add_child(light_btn)
 		"RD01_R04":
@@ -313,7 +321,7 @@ func _refresh():
 			var lmps: Array = p_st.lamps
 			room_status_lbl.text = "奇偶风灯 %s（每次必翻 2 盏，亮灯数恒为偶数；点亮 4 盏即可过关）" % str(lmps)
 			var r_d2 := HBoxContainer.new()
-			r_d2.add_theme_constant_override("separation", 12)
+			r_d2.add_theme_constant_override("separation", 16)
 			body_box.add_child(r_d2)
 			r_d2.add_child(_btn("翻 (1,2) 灯", GOLD, INK, func():
 				sanctuary.flip_rd02_lamp_pair(0, 1)
@@ -530,15 +538,15 @@ func _refresh():
 		"RD07_R02":
 			var gl_st: Dictionary = sanctuary.room_states["RD07_R02"]
 			var gl_ok: bool = bool(gl_st.get("glide_solved", false))
-			room_status_lbl.text = "12 格跨海滑翔：低空逆风 12 拍 vs 爬升 2 拍+高空顺风 6 拍 = 8 拍 · %s" % ("✓ 已选高空顺风省 4 拍！" if gl_ok else "当前全程低空逆风 12 拍")
+			room_status_lbl.text = "12 格跨海滑翔（临界 8 格）：低空逆风 2格/拍=6 拍 vs 爬升 2 拍+高空顺风 4格/拍=5 拍 · %s" % ("✓ 已选高空顺风省 1 拍！" if gl_ok else "当前低空逆风 6 拍")
 			var r_gl := HBoxContainer.new()
 			r_gl.add_theme_constant_override("separation", 16)
 			body_box.add_child(r_gl)
-			r_gl.add_child(_btn("低空逆风（12 拍）", SEA, PAPER, func():
+			r_gl.add_child(_btn("低空逆风（6 拍）", SEA, PAPER, func():
 				sanctuary.solve_rd07_glide("low")
 				_refresh()
 			, Vector2(196, 52), 16))
-			r_gl.add_child(_btn("升空借顺风（2+6=8 拍）", GOLD if not gl_ok else MINT, INK, func():
+			r_gl.add_child(_btn("升空借顺风（2+3=5 拍）", GOLD if not gl_ok else MINT, INK, func():
 				sanctuary.solve_rd07_glide("high")
 				_refresh()
 			, Vector2(236, 52), 16))
@@ -572,18 +580,18 @@ func _refresh():
 			, Vector2(226, 52), 16))
 		"RD08_R02":
 			var wg_st: Dictionary = sanctuary.room_states["RD08_R02"]
-			var wgs: Array = wg_st.get("wings", [8, 4, 4, 6])
+			var wgs: Array = wg_st.get("wings", [4, 4, 4, 2])
 			var wg_ok: bool = bool(wg_st.get("wings_solved", false))
-			room_status_lbl.text = "零号星锚四翼 %s（每翼须在 [4,7] 且总和 22，北翼小满锁定 6）· %s" % [str(wgs), "✓ 四翼区间协同通过！" if wg_ok else "西翼 8 超出上限 7"]
+			room_status_lbl.text = "零号星锚四翼 [西,东,南,北]=%s（西[2..5] 东[3..6] 南[1..4] 北[2..4] 且 东西=南北+3，总和恒奇）· %s" % [str(wgs), "✓ 四翼奇偶协同通过！" if wg_ok else "东西与南北未差 3（偶数总和必无解）"]
 			var r_wg := HBoxContainer.new()
 			r_wg.add_theme_constant_override("separation", 16)
 			body_box.add_child(r_wg)
-			r_wg.add_child(_btn("越界方案 [8,4,4,6]", SEA, PAPER, func():
-				sanctuary.solve_rd08_four_wings([8, 4, 4, 6])
+			r_wg.add_child(_btn("偶和反例 [4,4,4,2]（和14）", SEA, PAPER, func():
+				sanctuary.solve_rd08_four_wings([4, 4, 4, 2])
 				_refresh()
-			, Vector2(204, 52), 16))
-			r_wg.add_child(_btn("四翼配平 [6,5,5,6]（和22）", GOLD if not wg_ok else MINT, INK, func():
-				sanctuary.solve_rd08_four_wings([6, 5, 5, 6])
+			, Vector2(236, 52), 16))
+			r_wg.add_child(_btn("四翼配平 [5,4,3,3]（和15）", GOLD if not wg_ok else MINT, INK, func():
+				sanctuary.solve_rd08_four_wings([5, 4, 3, 3])
 				_refresh()
 			, Vector2(246, 52), 16))
 		"RD08_R03":

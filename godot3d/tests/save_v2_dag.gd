@@ -84,6 +84,20 @@ func _initialize():
 		"independent": true
 	}, t0)
 	assert(not r_pub.accepted_for_certification and r_pub.cluster_state == "independent")
+	# 契约 26：公开题严禁污染隔离盲测的 variant_roots_seen / families_seen
+	assert(not ("V_PUB_1" in b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].variant_roots_seen), "公开题不得污染盲测 variant_roots_seen")
+	assert(not ("FAM_A" in b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].families_seen), "公开题不得污染盲测 families_seen")
+	# 争议证据必须暂停认证晋升
+	var r_disp := b.record_evidence({
+		"cluster_id": "MATH_MOD_CYCLE",
+		"item_id": "RES_DISP",
+		"family_id": "FAM_DISP",
+		"variant_root": "V_DISP_1",
+		"exposure": "blind_reserved",
+		"independent": true,
+		"disputed": true
+	}, t0 + 5)
+	assert(not r_disp.accepted_for_certification and r_disp.rejected_reason == "disputed_evidence_paused")
 	var r_res1 := b.record_evidence({
 		"cluster_id": "MATH_MOD_CYCLE",
 		"item_id": "RES_01",
@@ -126,7 +140,7 @@ func _initialize():
 		"hint_level": "light"
 	}, t0 + 3600)
 	assert(int(b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].earliest_retest_utc) == due_before, "轻提示不得重置冷却")
-	# 完整解法重置 7 天冷却
+	# 完整解法重置 7 天冷却，且盲测题即便看完整解法也必须记入 variant_roots_seen 防复抽同题
 	b.record_evidence({
 		"cluster_id": "MATH_MOD_CYCLE",
 		"item_id": "RES_04",
@@ -137,6 +151,7 @@ func _initialize():
 		"hint_level": "full_solution"
 	}, t0 + 7200)
 	assert(int(b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].earliest_retest_utc) > due_before, "完整解法应重置 7 天冷却")
+	assert("V_FULL_4" in b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].variant_roots_seen, "看完整解法的盲测题必须记入 variant_roots_seen 防止重抽")
 	# 7 天后复测通过 -> retained_7d，再过 30 天只挂书签不降级
 	var t_retest := t0 + 7200 + 8 * Learning.SECONDS_PER_DAY
 	var r_ret := b.record_evidence({

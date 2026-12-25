@@ -94,7 +94,7 @@ func _ensure_built():
 	margin.add_child(sheet)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 14)
+	vbox.add_theme_constant_override("separation", 16)
 	sheet.add_child(vbox)
 
 	var top := HBoxContainer.new()
@@ -109,8 +109,8 @@ func _ensure_built():
 
 	var tab_grid := GridContainer.new()
 	tab_grid.columns = 6
-	tab_grid.add_theme_constant_override("h_separation", 12)
-	tab_grid.add_theme_constant_override("v_separation", 10)
+	tab_grid.add_theme_constant_override("h_separation", 16)
+	tab_grid.add_theme_constant_override("v_separation", 16)
 	vbox.add_child(tab_grid)
 	for pid in ["CX01", "CX02", "CX03", "CX04", "CX05", "CX06", "CX07", "CX08", "CX09", "CX10", "CX11", "CX12"]:
 		var b := _btn(pid, SEA, PAPER, func(): select_project(pid), Vector2(96, 52), 17)

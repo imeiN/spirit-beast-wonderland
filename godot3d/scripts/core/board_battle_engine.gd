@@ -412,6 +412,8 @@ var step_by_step: bool = true
 var paused: bool = false
 var hearts: int = 5
 var player_cell: Vector2i = Vector2i(1, 0)
+var last_safe_cell: Vector2i = Vector2i(1, 0)
+var guard_cooldown: int = 0
 var active_squad: Array = []
 var status: String = "active" # active | need_workbench | won | lost
 var last_event: String = ""
@@ -432,6 +434,8 @@ func setup(cfg: Dictionary, squad: Array = [], step_mode: bool = true):
 	paused = false
 	active_squad = squad.duplicate()
 	player_cell = Vector2i(mini(1, rows - 1), 0)
+	last_safe_cell = player_cell
+	guard_cooldown = 0
 	status = "active"
 	last_event = "battle_started"
 
@@ -455,6 +459,13 @@ func next_danger_cells() -> Array:
 		return []
 	return waves[(beat + 1) % waves.size()]
 
+func next_two_danger_cells() -> Array:
+	var st := current_stage()
+	var waves: Array = st.get("waves", [])
+	if waves.is_empty():
+		return []
+	return waves[(beat + 2) % waves.size()]
+
 func set_paused(is_paused: bool):
 	paused = is_paused
 
@@ -476,28 +487,53 @@ func tick(dt: float) -> bool:
 func move_player(delta: Vector2i) -> Dictionary:
 	if status != "active" or paused:
 		return {"moved": false, "beat_advanced": false}
+	var prev_safe := player_cell
+	if not (prev_safe in current_danger_cells()):
+		last_safe_cell = prev_safe
 	var target := Vector2i(clampi(player_cell.x + delta.x, 0, rows - 1), clampi(player_cell.y + delta.y, 0, cols - 1))
 	player_cell = target
 	var advanced := false
 	if step_by_step:
-		advance_beat()
+		advance_beat(false)
 		advanced = true
-	return {"moved": true, "cell": player_cell, "beat_advanced": advanced, "hearts": hearts}
+	return {"moved": true, "cell": player_cell, "beat_advanced": advanced, "hearts": hearts, "status": status}
 
-func advance_beat() -> Dictionary:
+# 05I：举板与移动互斥；举板挡住本拍擦伤并令下一拍进入护板翻面冷却（cooldown=1）
+func guard_beat() -> Dictionary:
 	if status != "active" or paused:
-		return {"beat": beat, "hit": false}
+		return {"ok": false, "reason": "not_active"}
+	if guard_cooldown > 0:
+		return {"ok": false, "reason": "guard_cooldown", "guard_cooldown": guard_cooldown}
+	var res := advance_beat(true)
+	res["ok"] = true
+	return res
+
+func advance_beat(is_guarding: bool = false) -> Dictionary:
+	if status != "active" or paused:
+		return {"beat": beat, "hit": false, "status": status}
+	var pre_danger := current_danger_cells()
+	if not (player_cell in pre_danger):
+		last_safe_cell = player_cell
 	beat += 1
 	var danger := current_danger_cells()
 	var hit := player_cell in danger
-	if hit:
-		hearts = maxi(0, hearts - 1)
-		last_event = "wave_hit"
-		if hearts <= 0:
-			status = "lost"
+	if is_guarding:
+		guard_cooldown = 1
+		hit = false
+		last_event = "wave_guarded"
 	else:
-		last_event = "wave_dodged"
-	return {"beat": beat, "hit": hit, "hearts": hearts, "status": status}
+		guard_cooldown = maxi(0, guard_cooldown - 1)
+		if hit:
+			hearts = maxi(0, hearts - 1)
+			# 05I：被波纹擦中退回上一安全格（若耗尽爱心则重开本阶段）
+			player_cell = last_safe_cell
+			last_event = "wave_hit_knockback"
+			if hearts <= 0:
+				status = "lost"
+		else:
+			last_safe_cell = player_cell
+			last_event = "wave_dodged"
+	return {"beat": beat, "hit": hit, "guarded": is_guarding, "guard_cooldown": guard_cooldown, "hearts": hearts, "status": status}
 
 func can_trigger_combo(combo_id: String) -> Dictionary:
 	var st := current_stage()
@@ -526,6 +562,8 @@ func trigger_combo(combo_id: String) -> Dictionary:
 	if not check.ok:
 		return check
 	var st := current_stage()
+	beat += 1
+	guard_cooldown = maxi(0, guard_cooldown - 1)
 	stage_hits += 1
 	last_event = "combo_triggered:" + str(check.via)
 	var needed := int(st.get("goal_hits", 1))
@@ -553,5 +591,8 @@ func complete_core_workbench(passed: bool) -> Dictionary:
 		status = "won" if stage_index >= stages.size() else "active"
 		last_event = "workbench_counter_success"
 		return {"ok": true, "status": status}
+	# 取消或未通过反制台时恢复 active，防止永久卡死在 need_workbench
+	status = "active"
+	stage_hits = maxi(0, stage_hits - 1)
 	last_event = "workbench_retry"
 	return {"ok": false, "status": status}

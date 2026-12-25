@@ -14,7 +14,9 @@ static func get_font() -> FontVariation:
 		return _cached
 	var fv := FontVariation.new()
 	fv.base_font = BASE_FONT
-	fv.fallbacks = [PART2_FONT, SYM_FONT]
+	var sys_font := SystemFont.new()
+	sys_font.font_names = PackedStringArray(["PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", "sans-serif"])
+	fv.fallbacks = [PART2_FONT, SYM_FONT, sys_font]
 	_cached = fv
 	return _cached
 

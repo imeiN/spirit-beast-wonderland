@@ -86,7 +86,7 @@ func validate_candidate_for_blind_test(item: Dictionary) -> Dictionary:
 		return {"ok": false, "reason": "review_rejected:" + rev}
 	if strict_reviewed_only and rev != "教研已核" and rev != "approved":
 		return {"ok": false, "reason": "review_pending:" + rev}
-	if str(item.get("item_id", "")) == "" or str(item.get("variant_root", "")) == "":
+	if str(item.get("item_id", "")) == "" or str(item.get("variant_root", "")) == "" or str(item.get("family_id", "")) == "":
 		return {"ok": false, "reason": "missing_metadata"}
 	return {"ok": true, "reason": ""}
 
@@ -175,6 +175,7 @@ func submit_response(book, item_id: String, chosen_index: int, hint_level: Strin
 		"is_retest": is_retest
 	}
 	var ledger_res: Dictionary = book.record_evidence(ev, now_utc)
+	book.save()
 	return {
 		"ok": true,
 		"correct": correct,

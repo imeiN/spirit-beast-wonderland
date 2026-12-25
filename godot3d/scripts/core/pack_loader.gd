@@ -81,21 +81,21 @@ func mount_volume_pack(volume_id: String) -> Dictionary:
 			if ok:
 				mounted_volumes[volume_id] = "external_pck:" + p
 				return {"ok": true, "mode": mounted_volumes[volume_id], "volume": volume_id}
-	# 无外部 .pck 时验证内置资源可达并标记 embedded
+	# 无外部 .pck 时验证内置资源可达；仅在零缺失时标记 embedded
 	var missing := []
 	for res_path in VOLUME_MANIFEST[volume_id].resources:
 		if not FileAccess.file_exists(str(res_path)) and not ResourceLoader.exists(str(res_path)):
 			missing.append(str(res_path))
-	mounted_volumes[volume_id] = "embedded"
+	if missing.is_empty():
+		mounted_volumes[volume_id] = "embedded"
 	return {"ok": missing.is_empty(), "mode": "embedded", "volume": volume_id, "missing": missing}
 
 func preload_scene_async(res_paths: Array) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
-	pending_requests.clear()
 	var queued := 0
 	for p in res_paths:
 		var sp := str(p)
-		if loaded_cache.has(sp):
+		if loaded_cache.has(sp) or (sp in pending_requests):
 			continue
 		if ResourceLoader.exists(sp):
 			# .scn / .tscn / .tres 走线程化异步预载

@@ -267,6 +267,8 @@ static func complete_project(book, project_id: String, x: int, y: int) -> Dictio
 		return eval
 	var p: Dictionary = FLAGSHIP_PROJECTS[project_id]
 	var profs: Dictionary = book.profile().adventure.professions
+	var badges: Array = book.profile().adventure.badges
+	var already_done: bool = (project_id + "_DONE") in badges
 	for pr_id in p.pair:
 		var rec: Dictionary = profs.get(pr_id, {"tier": 1, "works": []})
 		var works: Array = rec.get("works", [])
@@ -276,15 +278,20 @@ static func complete_project(book, project_id: String, x: int, y: int) -> Dictio
 		rec.tier = mini(5, maxi(int(rec.get("tier", 1)), 1 + works.size()))
 		profs[pr_id] = rec
 		book.grant_badge("%s_T%d" % [pr_id, int(rec.tier)])
-	book.grant_badge(project_id + "_DONE")
-	book.add_star_rank(1)
-	book.record_evidence({
-		"cluster_id": "MATH_OPT_LP",
-		"item_id": "STORY_" + project_id,
-		"family_id": "FAM_LP_CHIPS",
-		"variant_root": "V_" + project_id,
-		"exposure": "public_story",
-		"independent": true
-	})
+	# 04F 红线：重复提交相同工程绝不重复发放星航职阶或伪造第二份证据（幂等）
+	if not already_done:
+		book.grant_badge(project_id + "_DONE")
+		book.add_star_rank(1)
+		book.record_evidence({
+			"cluster_id": "MATH_OPT_LP",
+			"item_id": "STORY_" + project_id,
+			"family_id": "FAM_LP_CHIPS",
+			"variant_root": "V_" + project_id,
+			"exposure": "public_story",
+			"independent": true
+		})
+	else:
+		eval["already_completed"] = true
+		eval["feedback"] = "★ 该工程此前已竣工签收！方案仍为帕累托最优，复核完成（不重复发奖励）。"
 	book.save()
 	return eval

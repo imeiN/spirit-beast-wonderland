@@ -38,6 +38,8 @@ func run():
 	assert(not near.is_empty() and str(near.kind) == "valve", "靠近 1F 水阀柱应触发近距互动: " + str(near))
 	var v_trig: Dictionary = sanc.trigger_nearby_interactable()
 	assert(bool(v_trig.get("ok", false)) and int(sanc.room_states["RD01_R01"].water_level) == 1)
+	# 05G 撤回上一步验证：撤回水阀操作应恢复 water_level == 0
+	assert(sanc.undo_last_step() and int(sanc.room_states["RD01_R01"].water_level) == 0)
 	# 设定水位 6/6 -> 走去西翼 R04 校准压载放下北侧捷径梯 ladder_north -> 爬梯去 R05 旋转回声镜 -> 去 R06 点亮古星锚枢机
 	sanc.set_r01_valve(0, 2)
 	sanc.set_r01_valve(1, 2)
@@ -78,14 +80,36 @@ func run():
 	var opt_res: Dictionary = ws.submit_project()
 	assert(opt_res.ok and opt_res.reason == "pareto_optimal")
 	assert("CX01_DONE" in scene.book.profile().adventure.badges)
+	var rank_after_cx01: int = int(scene.book.profile().adventure.star_rank)
+	var repeat_res: Dictionary = ws.submit_project()
+	assert(bool(repeat_res.ok) and bool(repeat_res.get("already_completed", false)) and int(scene.book.profile().adventure.star_rank) == rank_after_cx01, "04F: 重复提交 CX01 不得二次发放星航职阶")
 	assert(int(scene.book.profile().adventure.professions["PR01"].tier) >= 2)
 	ws.close_workshop()
 
-	# 4. 36 灵兽目录 + 12 连携 + A/B 双分支进化 + EP02 盐晶晶背螺对照
+	# 3B. WE01 航船三拍底线与 WE02 反证防绕过校验 + 05I 举板/冷却/反制取消防软锁
+	var ship_bad: Dictionary = WorkbenchScript.evaluate_12beat([4, 4, 4], [0, 0, 0])
+	assert(not bool(ship_bad.ship_rule_ok) and not bool(ship_bad.has_window), "02G: (4,4,4) 连续 3 拍全暗必须被航船底线拦截")
+	scene.workbench_layer.open_we02_tight_bound()
+	scene.workbench_layer.switch_periods([4, 3, 4], true)
+	assert(str(scene.workbench_layer.spec.workbench_id) == "WB_WE01_PARITY", "切周期不得把 WB_WE02 篡改为可解")
+	scene.workbench_layer.visible = false
+	var bb_t := preload("res://scripts/core/board_battle_engine.gd").new()
+	var g1 := bb_t.guard_beat()
+	assert(bool(g1.ok) and bool(g1.guarded) and bb_t.guard_cooldown == 1, "05I 举板首拍生效并进入 1 拍冷却")
+	assert(not bool(bb_t.guard_beat().ok), "05I 冷却拍内不可连续举板")
+	assert(bb_t.next_two_danger_cells() is Array, "05I 提供两拍预警")
+	bb_t.status = "need_workbench"
+	bb_t.complete_core_workbench(false)
+	assert(bb_t.status == "active", "取消阶段三反制台应恢复 active 绝不软锁")
+
+	# 4. 36 灵兽目录（含 03F EC25 日曜小金乌解耦）+ 12 连携 + 缔约后 A/B 双分支进化（未缔约拒绝刷进化）+ EP02 盐晶晶背螺对照
 	var cat: Dictionary = EcologyScript.load_catalog()
 	assert(cat.species.size() == 36 and cat.combos.size() == 12)
+	assert(cat.species.any(func(s): return str(s.id) == "EC25" and str(s.name) == "日曜小金乌"), "03F: EC25 须为日曜小金乌，不得与寄居蟹居民混同")
 	var active_cbs: Array = EcologyScript.get_active_combos(["EC01", "EC14", "EC09"])
 	assert(active_cbs.size() == 1 and str(active_cbs[0].id) == "CB01")
+	assert(not bool(EcologyScript.set_evolution_branch(scene.book, "EC09", "B").ok), "未缔约物种不得凭空刷进化")
+	scene.book.record_pact("EC09", {"stage": "grown", "branch": "A", "nickname": "棱镜蝶", "coops": 2})
 	var br_res: Dictionary = EcologyScript.set_evolution_branch(scene.book, "EC09", "B")
 	assert(br_res.ok and str(scene.book.profile().ecology.pacts["EC09"].branch) == "B")
 	var ep02 := EcologyScript.new(EcologyScript.SPEC_EC34)

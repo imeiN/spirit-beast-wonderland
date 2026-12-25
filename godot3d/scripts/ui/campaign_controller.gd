@@ -89,11 +89,11 @@ func _ensure_built():
 	margin.add_child(sheet)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 14)
+	vbox.add_theme_constant_override("separation", 16)
 	sheet.add_child(vbox)
 
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 12)
+	top.add_theme_constant_override("separation", 16)
 	vbox.add_child(top)
 
 	title_lbl = _lbl("第二部 · 连续剧场与双螺旋任务链", INK, 20)
@@ -118,7 +118,7 @@ func _ensure_built():
 
 	left_list = VBoxContainer.new()
 	left_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_list.add_theme_constant_override("separation", 14)
+	left_list.add_theme_constant_override("separation", 16)
 	l_scroll.add_child(left_list)
 
 	var r_panel := PanelContainer.new()
@@ -128,7 +128,7 @@ func _ensure_built():
 	split.add_child(r_panel)
 
 	right_box = VBoxContainer.new()
-	right_box.add_theme_constant_override("separation", 14)
+	right_box.add_theme_constant_override("separation", 16)
 	r_panel.add_child(right_box)
 
 	status_lbl = _lbl("双螺旋连续剧情：支持 G06 后正式续接或 C22 后提前体验，自动回响第一部记忆抉择。", SEA, 17)
@@ -148,6 +148,8 @@ func switch_volume(vol_id: String):
 	engine.load_volume(vol_id)
 	var auto_claimed: Array = engine.sync_auto_claims(book)
 	if not auto_claimed.is_empty():
+		if book != null:
+			book.save()
 		status_lbl.text = "已自动签收完成章节：%s · 当前星航职阶 %d" % [", ".join(auto_claimed), int(book.profile().adventure.star_rank)]
 	selected_idx = 0
 	for i in engine.chapters.size():
@@ -206,6 +208,8 @@ func _refresh():
 	if cur_st == "ready_to_claim":
 		btn_row.add_child(_btn("签收本章并解锁下一章 ★", GOLD, INK, func():
 			engine.claim_chapter(book, str(cur.id))
+			if book != null:
+				book.save()
 			SfxScript.play("beacon_ignite")
 			_refresh()
 		, Vector2(260, 56), 19))

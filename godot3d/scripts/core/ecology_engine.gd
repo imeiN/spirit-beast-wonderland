@@ -103,12 +103,15 @@ static func set_evolution_branch(book, beast_id: String, branch: String) -> Dict
 		return {"ok": false, "reason": "invalid_branch"}
 	var pacts: Dictionary = book.profile().ecology.pacts
 	if not pacts.has(beast_id):
-		pacts[beast_id] = {"stage": "grown", "branch": branch, "nickname": beast_id, "coops": 1}
+		return {"ok": false, "reason": "not_pacted_yet"}
+	var rec: Dictionary = pacts[beast_id]
+	rec["branch"] = branch
+	if int(rec.get("coops", 1)) >= 2:
+		rec["stage"] = "dual"
 	else:
-		pacts[beast_id].branch = branch
-		pacts[beast_id].stage = "dual"
+		rec["stage"] = str(rec.get("stage", "grown"))
 	book.save()
-	return {"ok": true, "beast_id": beast_id, "branch": branch, "stage": str(pacts[beast_id].stage)}
+	return {"ok": true, "beast_id": beast_id, "branch": branch, "stage": str(rec.stage)}
 
 var spec: Dictionary = {}
 var step: int = Step.OBSERVE_TRACES
@@ -179,13 +182,28 @@ func run_controlled_experiment(setup_a: Dictionary, setup_b: Dictionary) -> Dict
 		last_feedback = "这是一组严谨的单变量对照（检验了 %s），但本轮要验证的是「%s（%s）」，请改测该变量差异！" % [changed_var, var_lbl, target_var]
 		return {"ok": false, "reason": "wrong_target_variable", "diff_vars": diff_vars, "feedback": last_feedback}
 
+	# 03G：检验两座设邀台是否真正固定在物种偏好基准条件上，且至少一侧命中 true_preference[target_var]
+	var pref: Dictionary = spec.get("true_preference", {})
+	for k in ["color", "light", "humidity"]:
+		if k == target_var:
+			continue
+		if pref.has(k) and str(setup_a.get(k, "")) != str(pref[k]):
+			last_feedback = "固定条件与现场线索不符：虽然保持了单变量，但固定项「%s」未对准线索观测到的「%s」，%s未能现身！" % [k, str(pref[k]), sp_name]
+			return {"ok": false, "reason": "baseline_mismatch", "diff_vars": diff_vars, "feedback": last_feedback}
+	if pref.has(target_var):
+		var want_v: String = str(pref[target_var])
+		if str(setup_a.get(target_var, "")) != want_v and str(setup_b.get(target_var, "")) != want_v:
+			last_feedback = "两边都未包含目标偏好的「%s」，%s没有在任一座设邀台停留！" % [want_v, sp_name]
+			return {"ok": false, "reason": "target_preference_absent", "diff_vars": diff_vars, "feedback": last_feedback}
+
 	tested_pairs.append({"a": setup_a.duplicate(), "b": setup_b.duplicate()})
 	valid_control_passed = true
 	step = Step.VERIFY_HABIT
 	last_feedback = "单变量对照成功！其他条件完全一致时，%s稳稳偏向了目标条件。进入第三步：选择严谨结论（注意 S14 边界）！" % sp_name
 	return {"ok": true, "reason": "single_variable_valid", "diff_vars": diff_vars, "step": step, "feedback": last_feedback}
 
-func verify_hypothesis(hypothesis_id: String, book = null) -> Dictionary:
+# pact_choice (03G 三选一平等入口): "squad" 邀入三槽小队 | "camp" 先回栖木营地休息 | "atlas_only" 只收图鉴留在原地看望
+func verify_hypothesis(hypothesis_id: String, book = null, pact_choice: String = "squad") -> Dictionary:
 	if step < Step.VERIFY_HABIT:
 		return {"ok": false, "reason": "need_experiment_first", "feedback": "请先通过第二步单变量对照实验。"}
 	for h in spec.get("hypotheses", []):
@@ -201,24 +219,32 @@ func verify_hypothesis(hypothesis_id: String, book = null) -> Dictionary:
 		var sp_name := _species_name()
 		var ep_code := "EP04" if bid == "EC36" else ("EP03" if bid == "EC10" else ("EP02" if bid == "EC34" else "EP01"))
 		var v_root := "V_EP04_STAR_WHALE" if bid == "EC36" else ("V_EP03_DEW_DEER" if bid == "EC10" else ("V_EP02_SALT_SNAIL" if bid == "EC34" else "V_EP01_PRISM_BUTTERFLY"))
-		last_feedback = "★ 严谨结论通过！%s（%s）与你温柔缔约，已可编入三槽小队！" % [sp_name, bid]
+		var choice_norm: String = pact_choice if (pact_choice in ["squad", "camp", "atlas_only"]) else "squad"
+		var choice_msg: String = {
+			"squad": "已编入三槽探险小队！",
+			"camp": "已请它先回栖木营地休息，随时可编入小队！",
+			"atlas_only": "已收录图鉴并留在原地自然栖息，绝不强留！"
+		}[choice_norm]
+		last_feedback = "★ 严谨结论通过！%s（%s）与你温柔缔约，%s" % [sp_name, bid, choice_msg]
 		if book != null:
 			book.profile().ecology.field_notes[bid] = {
 				"clues": collected_traces.size(),
 				"rejected_hypotheses": rejected_hypotheses.duplicate(),
-				"tested_pairs": tested_pairs.size()
+				"tested_pairs": tested_pairs.size(),
+				"pact_choice": choice_norm
 			}
-			book.record_pact(bid, {"stage": "grown", "branch": "A", "nickname": sp_name, "coops": 1})
-			# 终章 EC36 缔约直接编成 CB12 星锚潮汐大合奏主力队；其余物种确保三槽就绪
-			if bid == "EC36":
-				book.set_active_squad(["EC36", "EC01", "EC19"])
-			else:
-				var cur_sq: Array = book.profile().ecology.get("active_squad", [])
-				var next_sq := cur_sq.duplicate()
-				for member in ["EC01", "EC14", bid]:
-					if not (member in next_sq) and next_sq.size() < 3:
-						next_sq.append(member)
-				book.set_active_squad(next_sq)
+			book.record_pact(bid, {"stage": "grown", "branch": "A", "nickname": sp_name, "coops": 1, "placement": choice_norm})
+			# 仅在玩家选择 "squad" 时编入三槽小队（03G：回营地/留原地同样是平等合法结局）
+			if choice_norm == "squad":
+				if bid == "EC36":
+					book.set_active_squad(["EC36", "EC01", "EC19"])
+				else:
+					var cur_sq: Array = book.profile().ecology.get("active_squad", [])
+					var next_sq := cur_sq.duplicate()
+					for member in ["EC01", "EC14", bid]:
+						if not (member in next_sq) and next_sq.size() < 3:
+							next_sq.append(member)
+					book.set_active_squad(next_sq)
 			book.record_evidence({
 				"cluster_id": "SCI_CONTROL_VAR",
 				"item_id": "STORY_" + ep_code + "_" + bid,
@@ -228,5 +254,5 @@ func verify_hypothesis(hypothesis_id: String, book = null) -> Dictionary:
 				"independent": true
 			})
 			book.save()
-		return {"ok": true, "step": step, "beast_id": bid, "feedback": last_feedback}
+		return {"ok": true, "step": step, "beast_id": bid, "pact_choice": choice_norm, "feedback": last_feedback}
 	return {"ok": false, "reason": "unknown_hypothesis"}

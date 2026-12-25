@@ -193,7 +193,7 @@ func _ensure_built():
 	root_box.add_child(profile_card)
 
 	var pc_vbox := VBoxContainer.new()
-	pc_vbox.add_theme_constant_override("separation", 12)
+	pc_vbox.add_theme_constant_override("separation", MIN_SEPARATION)
 	profile_card.add_child(pc_vbox)
 
 	profile_header_btn = _make_button("秘境剖面 · 1F ▾", SEA, GOLD, Vector2(248, 52), 19)
@@ -201,7 +201,7 @@ func _ensure_built():
 	pc_vbox.add_child(profile_header_btn)
 
 	profile_body = VBoxContainer.new()
-	profile_body.add_theme_constant_override("separation", 12)
+	profile_body.add_theme_constant_override("separation", MIN_SEPARATION)
 	pc_vbox.add_child(profile_body)
 
 	profile_floor_row = HBoxContainer.new()
@@ -261,7 +261,7 @@ func _ensure_built():
 	root_box.add_child(boss_drawer_panel)
 
 	var drawer_box := VBoxContainer.new()
-	drawer_box.add_theme_constant_override("separation", 12)
+	drawer_box.add_theme_constant_override("separation", MIN_SEPARATION)
 	boss_drawer_panel.add_child(drawer_box)
 
 	boss_drawer_toggle_btn = _make_button("换宠抽屉（展开停拍）", SEA, GOLD, Vector2(210, 52), 18)
@@ -541,8 +541,6 @@ func audit_touch_metrics() -> Dictionary:
 			violations.append("min_size:%s:%s" % [btn.text, str(btn.custom_minimum_size)])
 	for node in find_children("*", "BoxContainer", true, false):
 		var box: BoxContainer = node
-		if box == profile_body or box == profile_card.get_child(0) or box == boss_drawer_panel.get_child(0):
-			continue
 		var sep := box.get_theme_constant("separation")
 		if sep < MIN_SEPARATION:
 			violations.append("separation:%s:%d" % [box.name, sep])

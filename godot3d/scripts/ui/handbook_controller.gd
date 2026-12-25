@@ -154,7 +154,7 @@ func _ensure_built():
 
 	right_detail = VBoxContainer.new()
 	right_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_detail.add_theme_constant_override("separation", 14)
+	right_detail.add_theme_constant_override("separation", 16)
 	right_scroll.add_child(right_detail)
 
 	status_label = _lbl("万象手册 2.0 · 时间与天气已暂停", SEA, 18)
@@ -173,6 +173,9 @@ func close_handbook():
 
 func _release_preview_viewport():
 	if preview_container != null and is_instance_valid(preview_container):
+		var parent := preview_container.get_parent()
+		if parent != null:
+			parent.remove_child(preview_container)
 		preview_container.queue_free()
 	preview_container = null
 	preview_viewport = null

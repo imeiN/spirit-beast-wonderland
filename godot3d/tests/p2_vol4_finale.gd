@@ -75,11 +75,11 @@ func run():
 	scene.profession_workshop_layer.close_workshop()
 	assert(bool(camp.claim_chapter(scene.book, "WJ19").ok))
 
-	# 4. WJ20: RD07 云端逆风巢穴（Dijkstra 有向最短路 7 拍 + 顺逆风高空滑翔）
+	# 4. WJ20: RD07 云端逆风巢穴（Dijkstra 有向最短路 7 拍 + 13G EP08 临界航程 8 格 / 12 格省 1 拍）
 	var djk: Dictionary = SanctuaryScript.shortest_directed_path(4, SanctuaryScript.RD07_EDGES, 0, 3)
 	assert(bool(djk.reachable) and int(djk.distance) == 7 and djk.path == [0, 1, 2, 3])
-	assert(not bool(SanctuaryScript.evaluate_wind_layer_switch(3, 2).high_better))
-	assert(int(SanctuaryScript.evaluate_wind_layer_switch(12, 2).saved) == 4)
+	assert(not bool(SanctuaryScript.evaluate_wind_layer_switch(8, 2).high_better) and int(SanctuaryScript.evaluate_wind_layer_switch(8, 2).saved) == 0)
+	assert(bool(SanctuaryScript.evaluate_wind_layer_switch(12, 2).high_better) and int(SanctuaryScript.evaluate_wind_layer_switch(12, 2).saved) == 1)
 
 	scene.enter_sanctuary_slice("RD07")
 	var s7 = scene.sanctuary_ctrl
@@ -126,9 +126,10 @@ func run():
 	assert(not bool(b_bad.ok) and bool(b_bad.overloaded))
 	assert(bool(s8.solve_rd08_buoyancy(12).ok))
 	assert(s8.move_via_edge("RD08_R02"))
-	assert(not bool(s8.solve_rd08_four_wings([8, 4, 4, 6]).ok)) # 西翼 8 > 7 越界
-	assert(bool(SanctuaryScript.evaluate_four_wings_mp07([4, 7, 5, 6]).valid)) # 多解共存
-	assert(bool(s8.solve_rd08_four_wings([6, 5, 5, 6]).ok))
+	assert(not bool(s8.solve_rd08_four_wings([6, 5, 5, 6]).ok)) # 西翼 6>5 越界且偶和 22 必无解
+	assert(not bool(SanctuaryScript.evaluate_four_wings_mp07([4, 4, 4, 2]).valid)) # 偶和 14 不满足 东西=南北+3
+	assert(bool(SanctuaryScript.evaluate_four_wings_mp07([4, 6, 3, 4]).valid)) # 多解共存 (10=7+3, 和17奇)
+	assert(bool(s8.solve_rd08_four_wings([5, 4, 3, 3]).ok)) # 9=6+3, 和15奇
 	assert(s8.move_via_edge("RD08_R03"))
 	assert(bool(s8.activate_rd08_hub().ok))
 	scene.sanctuary_panel_layer.anchor_completed.emit("RD08")

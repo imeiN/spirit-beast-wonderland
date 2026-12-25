@@ -138,9 +138,11 @@ func run():
 	assert(bool(wb5.passed) and "BG05_CLEARED" in scene.book.profile().adventure.badges)
 	assert(bool(camp.claim_chapter(scene.book, "WJ16").ok))
 
-	# BG06 玄晶巨穿山甲动态小队连携检验
+	# BG06 玄晶巨穿山甲动态已缔约小队连携检验
 	scene.enter_boss_board_slice("BG06")
 	assert(str(scene.board_battle.config.battle_id) == "BG06_MAGNET_PANGOLIN")
+	for req_m in scene.board_battle.current_stage().combo_triggers[0].squad_req:
+		scene.book.record_pact(str(req_m), {"stage": "grown", "branch": "A", "coops": 1})
 	scene.boss_board_layer._equip_stage_combo_squad()
 	var bg6_hit: Dictionary = scene.boss_board_layer.trigger_active_combo()
 	assert(bool(bg6_hit.ok) and str(bg6_hit.via) == "squad_combo")

@@ -104,6 +104,8 @@ static func apply_effects(effects: Array, book) -> Array:
 			var choice := str(eff.get("choice", ""))
 			book.set_memory_choice(mid, choice)
 			applied.append({"type": "memory_choice", "key": mid, "choice": choice})
+	if not applied.is_empty() and book != null:
+		book.save()
 	return applied
 
 static func dawn_stage_prereq(index: int, ch_mainline: Array) -> Dictionary:

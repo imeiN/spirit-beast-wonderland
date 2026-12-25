@@ -108,6 +108,7 @@ signal room_changed(room_id: String, floor_num: int)
 signal proxy_reading_updated(reading_text: String, val: int)
 signal cross_floor_signal_emitted(signal_name: String, payload: Dictionary)
 signal proximity_changed(interactable: Dictionary)
+signal anchor_lit(sanctuary_id: String)
 
 var dsl: Dictionary = {}
 var sanctuary_id: String = "RD01"
@@ -118,6 +119,7 @@ var current_room_id: String = "RD01_R01"
 var proxy_stake_room: String = ""
 var proxy_stake_val: int = 0
 var room_states: Dictionary = {}
+var room_undo_stack: Dictionary = {} # room_id -> Array[Dictionary]
 var opened_shortcuts: Array = []
 
 # 室内 3D 主角与相机
@@ -943,47 +945,87 @@ func trigger_nearby_interactable() -> Dictionary:
 		"rd02_hub":
 			return activate_rd02_hub()
 		"rd03_ternary":
-			return solve_rd03_ternary_scale([3, 3, 3])
+			var cur_sp: Array = room_states["RD03_R01"].get("split", [4, 4, 1])
+			var nxt_sp: Array = [3, 3, 3] if cur_sp == [4, 4, 1] else [4, 4, 1]
+			return solve_rd03_ternary_scale(nxt_sp)
 		"rd03_secded":
-			return solve_rd03_secded(4)
+			var cur_md: int = int(room_states["RD03_R02"].get("min_distance", 3))
+			return solve_rd03_secded(4 if cur_md == 3 else 3)
 		"rd03_hub":
 			return activate_rd03_hub()
 		"rd04_parity":
-			return solve_rd04_parity([[0, 0], [3, 2]])
+			var cur_rem: Array = room_states["RD04_R01"].get("removed_cells", [[0, 0], [3, 3]])
+			var nxt_rem: Array = [[0, 0], [3, 2]] if cur_rem == [[0, 0], [3, 3]] else [[0, 0], [3, 3]]
+			return solve_rd04_parity(nxt_rem)
 		"rd04_hamilton":
 			return solve_rd04_hamilton()
 		"rd04_hub":
 			return activate_rd04_hub()
 		"rd05_paths":
-			return solve_rd05_paths(17)
+			var cur_g: int = int(room_states["RD05_R01"].get("selected_count", 35))
+			return solve_rd05_paths(17 if cur_g != 17 else 35)
 		"rd05_dew":
-			return solve_rd05_dew(12)
+			var cur_d: int = int(room_states["RD05_R02"].get("total_spoons", 14))
+			return solve_rd05_dew(12 if cur_d != 12 else 14)
 		"rd05_hub":
 			return activate_rd05_hub()
 		"rd06_pigeonhole":
-			return solve_rd06_pigeonhole(3)
+			var cur_pr: int = int(room_states["RD06_R01"].get("probe_rounds", 2))
+			return solve_rd06_pigeonhole(3 if cur_pr == 2 else 2)
 		"rd06_elastic":
-			return solve_rd06_elastic(4)
+			var cur_e: int = int(room_states["RD06_R02"].get("elastic_e", 5))
+			return solve_rd06_elastic((cur_e % 5) + 1)
 		"rd06_hub":
 			return activate_rd06_hub()
 		"rd07_shortest":
-			return solve_rd07_shortest([0, 1, 2, 3])
+			var cur_p: Array = room_states["RD07_R01"].get("chosen_path", [0, 3])
+			return solve_rd07_shortest([0, 1, 2, 3] if cur_p == [0, 3] else [0, 3])
 		"rd07_glide":
-			return solve_rd07_glide("high")
+			var cur_m: String = str(room_states["RD07_R02"].get("mode", "low"))
+			return solve_rd07_glide("high" if cur_m == "low" else "low")
 		"rd07_hub":
 			return activate_rd07_hub()
 		"rd08_buoyancy":
-			return solve_rd08_buoyancy(12)
+			var cur_sl: int = int(room_states["RD08_R01"].get("salt_load", 14))
+			return solve_rd08_buoyancy(12 if cur_sl != 12 else 14)
 		"rd08_wings":
-			return solve_rd08_four_wings([6, 5, 5, 6])
+			var cur_wg: Array = room_states["RD08_R02"].get("wings", [4, 4, 4, 2])
+			return solve_rd08_four_wings([5, 4, 3, 3] if cur_wg != [5, 4, 3, 3] else [4, 4, 4, 2])
 		"rd08_hub":
 			return activate_rd08_hub()
 	return {"ok": false, "reason": "unknown_kind"}
+
+func _push_room_undo(rid: String):
+	if not room_states.has(rid):
+		return
+	if not room_undo_stack.has(rid):
+		room_undo_stack[rid] = []
+	var stack: Array = room_undo_stack[rid]
+	stack.append(room_states[rid].duplicate(true))
+	if stack.size() > 16:
+		stack.pop_front()
+	room_undo_stack[rid] = stack
+
+# 05G：「撤回上一步」与「复原本室初态」并列提供
+func undo_last_step() -> bool:
+	var stack: Array = room_undo_stack.get(current_room_id, [])
+	if stack.is_empty():
+		return false
+	room_states[current_room_id] = stack.pop_back()
+	if current_room_id == "RD01_R01" and room_states.has("RD01_R03"):
+		var w: int = int(room_states["RD01_R01"].get("water_level", 0))
+		room_states["RD01_R03"].observed_water_level = w
+		room_states["RD01_R03"].anchor_aligned = (w == int(room_states["RD01_R03"].target_water_level))
+		_refresh_proxy_reading()
+	_sync_3d_props()
+	SfxScript.play("click")
+	return true
 
 # RD02_R01 中国剩余定理同余风闸（t ≡ 2 mod 3 且 t ≡ 1 mod 4 -> 最小正解 t = 5）
 func solve_rd02_crt(t_val: int) -> Dictionary:
 	if not room_states.has("RD02_R01"):
 		return {"ok": false}
+	_push_room_undo("RD02_R01")
 	var st: Dictionary = room_states["RD02_R01"]
 	st.dial_t = clampi(t_val, 1, 12)
 	var ok: bool = (int(st.dial_t) % 3 == 2) and (int(st.dial_t) % 4 == 1)
@@ -1073,10 +1115,13 @@ func activate_rd02_hub() -> Dictionary:
 	var r3_ok: bool = bool(room_states.get("RD02_R03", {}).get("euler_solved", false))
 	if not r1_ok or not r3_ok:
 		return {"ok": false, "reason": "need_rd02_r01_and_r03", "r1_ok": r1_ok, "r3_ok": r3_ok}
+	var was_lit: bool = bool(room_states["RD02_R04"].get("bell_lit", false))
 	room_states["RD02_R04"].bell_lit = true
 	_sync_3d_props()
 	SfxScript.play("beacon_ignite")
-	return {"ok": true, "bell_lit": true}
+	if not was_lit:
+		anchor_lit.emit(sanctuary_id)
+	return {"ok": true, "bell_lit": true, "already_lit": was_lit}
 
 # RD03_R01 九珠无砝码三进制天平（3² = 9，首次称量必分 3-3-3 才能两称必出！）
 static func evaluate_ternary_balance(total_balls: int, first_split: Array) -> Dictionary:
@@ -1143,10 +1188,13 @@ func activate_rd03_hub() -> Dictionary:
 	var r2_ok: bool = bool(room_states.get("RD03_R02", {}).get("secded_solved", false))
 	if not r1_ok or not r2_ok:
 		return {"ok": false, "reason": "need_rd03_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
+	var was_lit: bool = bool(room_states["RD03_R03"].get("prism_lit", false))
 	room_states["RD03_R03"].prism_lit = true
 	_sync_3d_props()
 	SfxScript.play("beacon_ignite")
-	return {"ok": true, "prism_lit": true}
+	if not was_lit:
+		anchor_lit.emit(sanctuary_id)
+	return {"ok": true, "prism_lit": true, "already_lit": was_lit}
 
 # RD04_R01 4×4 残角冰砖黑白奇偶不变量（MP04：挖同色两角剩 8黑6白 必无解；移至异色格成 7黑7白 可解！）
 static func evaluate_board_parity(board_size: int, removed_cells: Array) -> Dictionary:
@@ -1241,10 +1289,13 @@ func activate_rd04_hub() -> Dictionary:
 	var r2_ok: bool = bool(room_states.get("RD04_R02", {}).get("cycle_verified", false))
 	if not r1_ok or not r2_ok:
 		return {"ok": false, "reason": "need_rd04_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
+	var was_lit: bool = bool(room_states["RD04_R03"].get("anchor_lit", false))
 	room_states["RD04_R03"].anchor_lit = true
 	_sync_3d_props()
 	SfxScript.play("beacon_ignite")
-	return {"ok": true, "anchor_lit": true}
+	if not was_lit:
+		anchor_lit.emit(sanctuary_id)
+	return {"ok": true, "anchor_lit": true, "already_lit": was_lit}
 
 # RD05_R01 4×3 有障格图最短路径精确 DP 计数（MP05：全路径 35 − 经障碍 (2,1) 的 3×6=18 = 17 条）
 static func count_grid_paths_blocked(dx: int, dy: int, blocked: Array) -> int:
@@ -1307,10 +1358,13 @@ func activate_rd05_hub() -> Dictionary:
 	var r2_ok: bool = bool(room_states.get("RD05_R02", {}).get("dew_solved", false))
 	if not r1_ok or not r2_ok:
 		return {"ok": false, "reason": "need_rd05_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
+	var was_lit: bool = bool(room_states["RD05_R03"].get("moss_lit", false))
 	room_states["RD05_R03"].moss_lit = true
 	_sync_3d_props()
 	SfxScript.play("beacon_ignite")
-	return {"ok": true, "moss_lit": true}
+	if not was_lit:
+		anchor_lit.emit(sanctuary_id)
+	return {"ok": true, "moss_lit": true, "already_lit": was_lit}
 
 # RD06_R01 十航槽三态抽屉信息界（EP06：2 轮最多 3²=9 < 10 必有盲区，3 轮 3³=27 ≥ 10 可唯一锁定）
 static func evaluate_ternary_pigeonhole(slot_count: int, probe_rounds: int) -> Dictionary:
@@ -1358,10 +1412,13 @@ func activate_rd06_hub() -> Dictionary:
 	var r2_ok: bool = bool(room_states.get("RD06_R02", {}).get("elastic_solved", false))
 	if not r1_ok or not r2_ok:
 		return {"ok": false, "reason": "need_rd06_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
+	var was_lit: bool = bool(room_states["RD06_R03"].get("crystal_lit", false))
 	room_states["RD06_R03"].crystal_lit = true
 	_sync_3d_props()
 	SfxScript.play("beacon_ignite")
-	return {"ok": true, "crystal_lit": true}
+	if not was_lit:
+		anchor_lit.emit(sanctuary_id)
+	return {"ok": true, "crystal_lit": true, "already_lit": was_lit}
 
 # RD07_R01 有向加权最短路 Dijkstra（OM03/M19：顺逆风非对称图，0->1->2->3=7 < 0->1->3=8 < 0->3=9）
 const RD07_EDGES := [[0, 3, 9], [0, 1, 2], [1, 2, 2], [2, 3, 3], [0, 2, 6], [1, 3, 6]]
@@ -1429,14 +1486,15 @@ func solve_rd07_shortest(chosen_path: Array) -> Dictionary:
 	SfxScript.play("chime_ok" if ok else "chime_hint")
 	return {"ok": ok, "cost": st.cost, "optimal_distance": int(opt.distance), "optimal_path": opt.path}
 
-# RD07_R02 高低双层顺逆风滑翔换层（EC30：爬升耗 2 拍 + 高空顺风速 2 格/拍）
+# RD07_R02 高低双层顺逆风滑翔换层（13G EP08 精确规约：低空逆风 2 格/拍，高空顺风 4 格/拍 + 爬升耗 2 拍 -> 临界航程 8 格）
 static func evaluate_wind_layer_switch(distance: int, climb_cost: int = 2) -> Dictionary:
-	var low_beats: int = distance
-	var high_beats: int = climb_cost + int(ceil(float(distance) / 2.0))
+	var low_beats: int = int(ceil(float(distance) / 2.0))
+	var high_beats: int = climb_cost + int(ceil(float(distance) / 4.0))
 	return {
 		"distance": distance,
 		"low_beats": low_beats,
 		"high_beats": high_beats,
+		"critical_distance": climb_cost * 4,
 		"saved": low_beats - high_beats,
 		"high_better": high_beats < low_beats
 	}
@@ -1444,6 +1502,7 @@ static func evaluate_wind_layer_switch(distance: int, climb_cost: int = 2) -> Di
 func solve_rd07_glide(mode: String) -> Dictionary:
 	if not room_states.has("RD07_R02"):
 		return {"ok": false}
+	_push_room_undo("RD07_R02")
 	var ev: Dictionary = evaluate_wind_layer_switch(12, 2)
 	var ok: bool = (mode == "high") and bool(ev.high_better)
 	var st: Dictionary = room_states["RD07_R02"]
@@ -1460,10 +1519,13 @@ func activate_rd07_hub() -> Dictionary:
 	var r2_ok: bool = bool(room_states.get("RD07_R02", {}).get("glide_solved", false))
 	if not r1_ok or not r2_ok:
 		return {"ok": false, "reason": "need_rd07_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
+	var was_lit: bool = bool(room_states["RD07_R03"].get("wind_lit", false))
 	room_states["RD07_R03"].wind_lit = true
 	_sync_3d_props()
 	SfxScript.play("beacon_ignite")
-	return {"ok": true, "wind_lit": true}
+	if not was_lit:
+		anchor_lit.emit(sanctuary_id)
+	return {"ok": true, "wind_lit": true, "already_lit": was_lit}
 
 # RD08_R01 阿基米德浮力线性吃水配平（排水量 = 自重 + 载重；6 + 12 = 18 恰好稳态吃水）
 static func evaluate_buoyancy_balance(hull_weight: int, salt_load: int, target_disp: int) -> Dictionary:
@@ -1478,6 +1540,7 @@ static func evaluate_buoyancy_balance(hull_weight: int, salt_load: int, target_d
 func solve_rd08_buoyancy(salt_load: int) -> Dictionary:
 	if not room_states.has("RD08_R01"):
 		return {"ok": false}
+	_push_room_undo("RD08_R01")
 	var ev: Dictionary = evaluate_buoyancy_balance(6, salt_load, 18)
 	var st: Dictionary = room_states["RD08_R01"]
 	st.salt_load = salt_load
@@ -1487,23 +1550,35 @@ func solve_rd08_buoyancy(salt_load: int) -> Dictionary:
 	SfxScript.play("chime_ok" if bool(ev.balanced) else "chime_hint")
 	return ev
 
-# RD08_R02 零号星锚四翼区间约束与总和配平（MP07：每翼 ∈ [4, 7] 且总和 == 22，多解共存！）
-static func evaluate_four_wings_mp07(wings: Array, lo: int = 4, hi: int = 7, target_sum: int = 22) -> Dictionary:
+# RD08_R02 零号星锚四翼区间约束与奇偶不变量（14I MP07 精确规约：西∈[2,5]、东∈[3,6]、南∈[1,4]、北∈[2,4]，且 东西之和 == 南北之和 + 3 -> 总输出 2B+3 恒为奇数）
+static func evaluate_four_wings_mp07(wings: Array) -> Dictionary:
 	if wings.size() != 4:
-		return {"valid": false, "sum": 0, "all_in_range": false}
-	var s: int = 0
-	var in_rng: bool = true
-	for w in wings:
-		var v: int = int(w)
-		s += v
-		if v < lo or v > hi:
-			in_rng = false
-	return {"valid": in_rng and (s == target_sum), "sum": s, "all_in_range": in_rng, "target": target_sum}
+		return {"valid": false, "sum": 0, "all_in_range": false, "diff_ok": false, "is_odd": false}
+	var w: int = int(wings[0])
+	var e: int = int(wings[1])
+	var s: int = int(wings[2])
+	var n: int = int(wings[3])
+	var in_rng: bool = (w >= 2 and w <= 5) and (e >= 3 and e <= 6) and (s >= 1 and s <= 4) and (n >= 2 and n <= 4)
+	var we_sum: int = w + e
+	var sn_sum: int = s + n
+	var diff_ok: bool = (we_sum == sn_sum + 3)
+	var total: int = we_sum + sn_sum
+	var is_odd: bool = (total % 2 == 1)
+	return {
+		"valid": in_rng and diff_ok and is_odd,
+		"sum": total,
+		"we_sum": we_sum,
+		"sn_sum": sn_sum,
+		"all_in_range": in_rng,
+		"diff_ok": diff_ok,
+		"is_odd": is_odd
+	}
 
 func solve_rd08_four_wings(wings: Array) -> Dictionary:
 	if not room_states.has("RD08_R02"):
 		return {"ok": false}
-	var ev: Dictionary = evaluate_four_wings_mp07(wings, 4, 7, 22)
+	_push_room_undo("RD08_R02")
+	var ev: Dictionary = evaluate_four_wings_mp07(wings)
 	var st: Dictionary = room_states["RD08_R02"]
 	st.wings = wings.duplicate()
 	st.wings_solved = bool(ev.valid)
@@ -1517,10 +1592,13 @@ func activate_rd08_hub() -> Dictionary:
 	var r2_ok: bool = bool(room_states.get("RD08_R02", {}).get("wings_solved", false))
 	if not r1_ok or not r2_ok:
 		return {"ok": false, "reason": "need_rd08_r01_and_r02", "r1_ok": r1_ok, "r2_ok": r2_ok}
+	var was_lit: bool = bool(room_states["RD08_R03"].get("abyss_lit", false))
 	room_states["RD08_R03"].abyss_lit = true
 	_sync_3d_props()
 	SfxScript.play("beacon_ignite")
-	return {"ok": true, "abyss_lit": true}
+	if not was_lit:
+		anchor_lit.emit(sanctuary_id)
+	return {"ok": true, "abyss_lit": true, "already_lit": was_lit}
 
 func move_via_edge(target_room_id: String) -> bool:
 	if not rooms_by_id.has(current_room_id):
@@ -1565,10 +1643,13 @@ func activate_r06_core() -> Dictionary:
 	var r5_ok: bool = bool(room_states.get("RD01_R05", {}).get("aligned", false))
 	if not r3_ok or not r5_ok:
 		return {"ok": false, "reason": "need_r03_and_r05", "r03_ok": r3_ok, "r05_ok": r5_ok}
+	var was_lit: bool = bool(room_states["RD01_R06"].get("harmonic_lit", false))
 	room_states["RD01_R06"].harmonic_lit = true
 	_sync_3d_props()
 	SfxScript.play("beacon_ignite")
-	return {"ok": true, "harmonic_lit": true}
+	if not was_lit:
+		anchor_lit.emit(sanctuary_id)
+	return {"ok": true, "harmonic_lit": true, "already_lit": was_lit}
 
 func place_proxy_stake(room_id: String = ""):
 	proxy_stake_room = current_room_id if room_id == "" else room_id
@@ -1668,20 +1749,23 @@ func _sync_3d_props():
 func set_r01_valve(valve_idx: int, value: int) -> Dictionary:
 	if not room_states.has("RD01_R01") or valve_idx < 0 or valve_idx >= 3:
 		return {"ok": false}
+	_push_room_undo("RD01_R01")
 	var st: Dictionary = room_states["RD01_R01"]
 	var valves: Array = st.valves
 	valves[valve_idx] = clampi(value, 0, 3)
 	var sum_val := int(valves[0]) + int(valves[1]) + int(valves[2])
 	st.water_level = sum_val
+	var is_aligned: bool = false
 	if room_states.has("RD01_R03"):
 		var r3: Dictionary = room_states["RD01_R03"]
 		r3.observed_water_level = sum_val
-		r3.anchor_aligned = (sum_val == int(r3.target_water_level))
+		is_aligned = (sum_val == int(r3.target_water_level))
+		r3.anchor_aligned = is_aligned
 	cross_floor_signal_emitted.emit("upper_water_level_delta", {"source": "RD01_R01", "target": "RD01_R03", "water_level": sum_val})
 	_sync_3d_props()
 	_refresh_proxy_reading()
-	SfxScript.play("chime_ok" if bool(room_states.get("RD01_R03", {}).get("anchor_aligned", false)) else "valve", sum_val)
-	return {"ok": true, "valves": valves.duplicate(), "water_level": sum_val, "aligned": bool(room_states["RD01_R03"].anchor_aligned)}
+	SfxScript.play("chime_ok" if is_aligned else "valve", sum_val)
+	return {"ok": true, "valves": valves.duplicate(), "water_level": sum_val, "aligned": is_aligned}
 
 static func evaluate_sonar_plan(niche_count: int, probe_sets: Array, states_per_probe: int = 2) -> Dictionary:
 	var signatures := {}
@@ -1722,6 +1806,7 @@ func solve_r02_sonar(probe_sets: Array) -> Dictionary:
 func reset_current_room() -> bool:
 	if not rooms_by_id.has(current_room_id):
 		return false
+	room_undo_stack[current_room_id] = []
 	room_states[current_room_id] = rooms_by_id[current_room_id].get("initial_state", {}).duplicate(true)
 	if current_room_id == "RD01_R01" and room_states.has("RD01_R03"):
 		room_states["RD01_R03"].observed_water_level = 0

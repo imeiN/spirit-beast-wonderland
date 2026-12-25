@@ -171,9 +171,21 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 
 	var c: Dictionary = ensure_cluster(ledger, cluster_id)
 	c.last_activity_utc = now_utc
-	c.needs_review_bookmark = false
 
-	# 仅在正式考查中主动看完整解法时重置 7 天冷却；轻提示不重置（契约 26）。
+	# 12B/契约 26：被标为争议的证据暂停参与任何状态晋升认证
+	if bool(ev.get("disputed", false)):
+		result.rejected_reason = "disputed_evidence_paused"
+		result.cluster_state = str(c.state)
+		return result
+
+	# 契约 26：凡已曝光的隔离盲测题（无论通过、失误或看完整解法），立即记入 variant_roots_seen 防止再次抽回同题
+	var is_blind: bool = (exposure == "blind_reserved")
+	var is_new_variant: bool = variant_root != "" and not (variant_root in c.variant_roots_seen)
+	var is_new_family: bool = family_id != "" and not (family_id in c.families_seen)
+	if is_blind and is_new_variant:
+		c.variant_roots_seen.append(variant_root)
+
+	# 仅在正式考查中主动看完整解法时重置 7 天冷却；轻提示不重置（契约 26）。失手/看解法不清除待复核书签。
 	if hint_level == "full_solution":
 		if _rank(str(c.state)) >= _rank("can_transfer"):
 			c.earliest_retest_utc = now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY
@@ -193,28 +205,25 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		result.cluster_state = str(c.state)
 		return result
 
-	# 同构防刷检查：相同 variant_root 不能重复计为跨族迁移
-	var is_new_variant: bool = variant_root != "" and not (variant_root in c.variant_roots_seen)
-	var is_new_family: bool = family_id != "" and not (family_id in c.families_seen)
-	if is_new_variant:
-		c.variant_roots_seen.append(variant_root)
-	if is_new_family and is_new_variant:
-		c.families_seen.append(family_id)
+	# 独立通过后才清除待复核书签
+	c.needs_review_bookmark = false
 
 	if item_id != "" and not (item_id in c.recent_independent):
 		c.recent_independent.append(item_id)
 		if c.recent_independent.size() > 8:
 			c.recent_independent.pop_front()
 
-	# 公开练习 / 剧情题：可推进至 practiced / independent，但严禁越权授予盲测认证
-	if exposure != "blind_reserved":
+	# 公开练习 / 剧情题：严禁污染隔离盲测 variant_roots_seen / families_seen，严禁越权授予盲测认证
+	if not is_blind:
 		if _rank(str(c.state)) < _rank("independent"):
 			c.state = "independent"
 		result.rejected_reason = "public_item_cannot_certify"
 		result.cluster_state = str(c.state)
 		return result
 
-	# 隔离盲测题（blind_reserved）
+	# 隔离盲测题（blind_reserved）：同构防刷，仅全新 variant_root + 新 family_id 可计为跨族迁移
+	if is_new_family and is_new_variant:
+		c.families_seen.append(family_id)
 	result.accepted_for_certification = true
 	if is_new_family and is_new_variant and item_id != "" and not (item_id in c.transfers_passed):
 		c.transfers_passed.append(item_id)
@@ -226,15 +235,16 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		c.state = "independent"
 		cur_rank = _rank("independent")
 
-	# 至少 2 个不同 variant_root 且不同 family_id 的盲测独立通过 -> can_transfer
+	# 至少 2 个不同 variant_root 且不同 family_id 的盲测独立通过 -> can_transfer；3 个以上不同族盲测 -> mastered；满 7/21/60 日新变式复测 -> retained_*
 	if cur_rank < _rank("can_transfer") and c.transfers_passed.size() >= 2:
 		c.state = "can_transfer"
 		c.earliest_retest_utc = now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY
 		cur_rank = _rank("can_transfer")
-	elif cur_rank == _rank("can_transfer") and (is_retest or now_utc >= int(c.earliest_retest_utc)) and int(c.earliest_retest_utc) > 0:
-		if now_utc >= int(c.earliest_retest_utc) and is_new_variant:
-			c.state = "retained_7d"
-			c.earliest_retest_utc = now_utc + RETEST_DAYS_2 * SECONDS_PER_DAY
+	elif cur_rank in [_rank("can_transfer"), _rank("mastered")] and (is_retest or now_utc >= int(c.earliest_retest_utc)) and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
+		c.state = "retained_7d"
+		c.earliest_retest_utc = now_utc + RETEST_DAYS_2 * SECONDS_PER_DAY
+	elif cur_rank == _rank("can_transfer") and c.transfers_passed.size() >= 3 and is_new_variant:
+		c.state = "mastered"
 	elif cur_rank == _rank("retained_7d") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
 		c.state = "retained_21d"
 		c.earliest_retest_utc = now_utc + RETEST_DAYS_3 * SECONDS_PER_DAY

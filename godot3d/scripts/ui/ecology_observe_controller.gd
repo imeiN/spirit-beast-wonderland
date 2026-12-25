@@ -94,11 +94,11 @@ func _ensure_built():
 	margin.add_child(sheet)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 14)
+	vbox.add_theme_constant_override("separation", 16)
 	sheet.add_child(vbox)
 
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 12)
+	top.add_theme_constant_override("separation", 16)
 	vbox.add_child(top)
 
 	step_lbl = _lbl("灵兽生态 · 四步观察缔约（EC09 棱镜蝶 · EP01）", INK, 22)
@@ -117,7 +117,7 @@ func _ensure_built():
 
 	content_box = VBoxContainer.new()
 	content_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content_box.add_theme_constant_override("separation", 14)
+	content_box.add_theme_constant_override("separation", 16)
 	vbox.add_child(content_box)
 
 	feedback_lbl = _lbl("", SEA, 19)
@@ -197,71 +197,8 @@ func _refresh():
 		EcologyScript.Step.DESIGN_EXPERIMENT:
 			var goal_txt := "目标：固定「星光 + 潮雾」，单独对比弹性潮汐 (12+e) 与锁死 12 拍对星锚领航鲸的影响！" if is_ep04 else ("目标：固定「苔藓台 + 阴凉」，单独验证蓄露灵麂是否需要「微湿晨露」。提示：先统一光照再对比湿度！" if is_ep03 else ("目标：固定「盐晶石 + 微湿」，单独验证盐晶晶背螺是否需要「强光」。提示：先统一基质再对比光照！" if is_ep02 else "目标：设计两组公平对照实验，单独验证棱镜蝶是否偏好「蓝花」。提示：别让光照或湿度同时不同！"))
 			content_box.add_child(_lbl(goal_txt, INK, 19))
-			var row_a := HBoxContainer.new()
-			row_a.add_theme_constant_override("separation", 16)
-			content_box.add_child(row_a)
-			row_a.add_child(_lbl("实验台 A：", INK, 19))
-			if is_ep04:
-				row_a.add_child(_btn("节律：" + ("弹性12+e" if setup_a.color == "elastic" else "锁死12拍"), SEA, PAPER, func():
-					setup_a.color = "locked" if setup_a.color == "elastic" else "elastic"
-					_refresh()
-				, Vector2(168, 52), 17))
-			elif is_ep03:
-				row_a.add_child(_btn("台面：" + ("苔藓台" if setup_a.color == "moss" else "光石台"), SEA, PAPER, func():
-					setup_a.color = "stone" if setup_a.color == "moss" else "moss"
-					_refresh()
-				, Vector2(160, 52), 17))
-			elif is_ep02:
-				row_a.add_child(_btn("基质：" + ("盐晶石" if setup_a.color == "salt" else "普通礁石"), SEA, PAPER, func():
-					setup_a.color = "rock" if setup_a.color == "salt" else "salt"
-					_refresh()
-				, Vector2(160, 52), 17))
-			else:
-				row_a.add_child(_btn("花色：" + ("蓝花" if setup_a.color == "blue" else "白花"), SEA, PAPER, func():
-					setup_a.color = "white" if setup_a.color == "blue" else "blue"
-					_refresh()
-				, Vector2(148, 52), 17))
-			row_a.add_child(_btn("光照：" + ("强光" if setup_a.light == "bright" else "阴凉"), SEA, PAPER, func():
-				setup_a.light = "dim" if setup_a.light == "bright" else "bright"
-				_refresh()
-			, Vector2(148, 52), 17))
-			row_a.add_child(_btn("湿度：" + ("微湿" if setup_a.humidity == "mist" else "干燥"), SEA, PAPER, func():
-				setup_a.humidity = "dry" if setup_a.humidity == "mist" else "mist"
-				_refresh()
-			, Vector2(148, 52), 17))
-
-			var row_b := HBoxContainer.new()
-			row_b.add_theme_constant_override("separation", 16)
-			content_box.add_child(row_b)
-			row_b.add_child(_lbl("对照台 B：", INK, 19))
-			if is_ep04:
-				row_b.add_child(_btn("节律：" + ("弹性12+e" if setup_b.color == "elastic" else "锁死12拍"), GOLD, INK, func():
-					setup_b.color = "locked" if setup_b.color == "elastic" else "elastic"
-					_refresh()
-				, Vector2(168, 52), 17))
-			elif is_ep03:
-				row_b.add_child(_btn("台面：" + ("苔藓台" if setup_b.color == "moss" else "光石台"), GOLD, INK, func():
-					setup_b.color = "stone" if setup_b.color == "moss" else "moss"
-					_refresh()
-				, Vector2(160, 52), 17))
-			elif is_ep02:
-				row_b.add_child(_btn("基质：" + ("盐晶石" if setup_b.color == "salt" else "普通礁石"), GOLD, INK, func():
-					setup_b.color = "rock" if setup_b.color == "salt" else "salt"
-					_refresh()
-				, Vector2(160, 52), 17))
-			else:
-				row_b.add_child(_btn("花色：" + ("蓝花" if setup_b.color == "blue" else "白花"), GOLD, INK, func():
-					setup_b.color = "white" if setup_b.color == "blue" else "blue"
-					_refresh()
-				, Vector2(148, 52), 17))
-			row_b.add_child(_btn("光照：" + ("强光" if setup_b.light == "bright" else "阴凉"), GOLD, INK, func():
-				setup_b.light = "dim" if setup_b.light == "bright" else "bright"
-				_refresh()
-			, Vector2(148, 52), 17))
-			row_b.add_child(_btn("湿度：" + ("微湿" if setup_b.humidity == "mist" else "干燥"), GOLD, INK, func():
-				setup_b.humidity = "dry" if setup_b.humidity == "mist" else "mist"
-				_refresh()
-			, Vector2(148, 52), 17))
+			_add_setup_row("实验台 A：", setup_a, SEA, PAPER, is_ep02, is_ep03, is_ep04)
+			_add_setup_row("对照台 B：", setup_b, GOLD, INK, is_ep02, is_ep03, is_ep04)
 
 			content_box.add_child(_btn("放置对照设邀台并观察%s落点" % sp_name, MINT, INK, func():
 				var exp_res: Dictionary = engine.run_controlled_experiment(setup_a, setup_b)
@@ -269,17 +206,63 @@ func _refresh():
 				_refresh()
 			, Vector2(360, 56), 19))
 		EcologyScript.Step.VERIFY_HABIT:
-			content_box.add_child(_lbl("单变量对照完成！选择符合科学边界（S14）的观察结论以和平缔约：", INK, 19))
+			content_box.add_child(_lbl("单变量对照完成！选择符合科学边界（S14）的观察结论，并自由决定缔约后的去向（03G 三选一平等）：", INK, 18))
+			var choice_row := HBoxContainer.new()
+			choice_row.add_theme_constant_override("separation", 16)
+			content_box.add_child(choice_row)
+			var cur_choice: String = str(get_meta("pact_choice", "squad"))
+			for cpair in [["squad", "邀入探险小队"], ["camp", "请回栖木营地休息"], ["atlas_only", "只收图鉴原地看望"]]:
+				var ck: String = str(cpair[0])
+				choice_row.add_child(_btn(str(cpair[1]), GOLD if cur_choice == ck else PAPER, INK, func():
+					set_meta("pact_choice", ck)
+					SfxScript.play("click")
+					_refresh()
+				, Vector2(180, 52), 16))
 			for hyp in engine.spec.hypotheses:
 				var hid := str(hyp.id)
 				var hb := _btn(str(hyp.text), SEA, PAPER, func():
-					var v_res: Dictionary = engine.verify_hypothesis(hid, book)
+					var p_choice: String = str(get_meta("pact_choice", "squad"))
+					var v_res: Dictionary = engine.verify_hypothesis(hid, book, p_choice)
 					SfxScript.play("beacon_ignite" if bool(v_res.get("ok", false)) else "chime_hint")
 					_refresh()
 				, Vector2(520, 62), 18)
 				hb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				content_box.add_child(hb)
 		EcologyScript.Step.PACT_FORMED:
-			content_box.add_child(_lbl("★ 缔约成功！%s %s 已加入你的生态伙伴图鉴，并自动编入三槽小队。" % [active_species_id, sp_name], SEA, 21))
-			content_box.add_child(_lbl("无需任何抽卡或数值刷级，在秘境和 3×4 棋盘中可随时激活三槽连携！", INK, 18))
+			content_box.add_child(_lbl("★ 缔约成功！%s %s 已记入生态伙伴图鉴（%s）。" % [active_species_id, sp_name, engine.last_feedback], SEA, 20))
+			content_box.add_child(_lbl("无需任何抽卡或数值刷级，随时可在栖木调整出战三槽或使用公用器械兜底！", INK, 18))
 			content_box.add_child(_btn("完成并返回探索", GOLD, INK, _on_close, Vector2(220, 56), 19))
+
+func _add_setup_row(prefix: String, setup_dict: Dictionary, bg: Color, fg: Color, is_ep02: bool, is_ep03: bool, is_ep04: bool):
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	content_box.add_child(row)
+	row.add_child(_lbl(prefix, INK, 19))
+	if is_ep04:
+		row.add_child(_btn("节律：" + ("弹性12+e" if setup_dict.color == "elastic" else "锁死12拍"), bg, fg, func():
+			setup_dict.color = "locked" if setup_dict.color == "elastic" else "elastic"
+			_refresh()
+		, Vector2(168, 52), 17))
+	elif is_ep03:
+		row.add_child(_btn("台面：" + ("苔藓台" if setup_dict.color == "moss" else "光石台"), bg, fg, func():
+			setup_dict.color = "stone" if setup_dict.color == "moss" else "moss"
+			_refresh()
+		, Vector2(160, 52), 17))
+	elif is_ep02:
+		row.add_child(_btn("基质：" + ("盐晶石" if setup_dict.color == "salt" else "普通礁石"), bg, fg, func():
+			setup_dict.color = "rock" if setup_dict.color == "salt" else "salt"
+			_refresh()
+		, Vector2(160, 52), 17))
+	else:
+		row.add_child(_btn("花色：" + ("蓝花" if setup_dict.color == "blue" else "白花"), bg, fg, func():
+			setup_dict.color = "white" if setup_dict.color == "blue" else "blue"
+			_refresh()
+		, Vector2(148, 52), 17))
+	row.add_child(_btn("光照：" + ("强光" if setup_dict.light == "bright" else "阴凉"), bg, fg, func():
+		setup_dict.light = "dim" if setup_dict.light == "bright" else "bright"
+		_refresh()
+	, Vector2(148, 52), 17))
+	row.add_child(_btn("湿度：" + ("微湿" if setup_dict.humidity == "mist" else "干燥"), bg, fg, func():
+		setup_dict.humidity = "dry" if setup_dict.humidity == "mist" else "mist"
+		_refresh()
+	, Vector2(148, 52), 17))

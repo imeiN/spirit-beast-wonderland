@@ -82,13 +82,20 @@ func close_overlay() -> bool:
 	return false
 
 func enter_sanctuary(sanctuary_id: String, outdoor_pose: Dictionary, initial_snapshot: Dictionary) -> bool:
+	if not transition_to(UiState.SANCTUARY_ACTIVE, {"sanctuary_id": sanctuary_id}):
+		return false
 	outdoor_return_pose = outdoor_pose.duplicate(true)
 	active_sanctuary_id = sanctuary_id
 	active_sanctuary_snapshot = initial_snapshot.duplicate(true)
 	if book != null:
 		book.save_sanctuary_bookmark(sanctuary_id, active_sanctuary_snapshot)
+		book.save()
 		sanctuary_bookmark_saved.emit(sanctuary_id, active_sanctuary_snapshot)
-	return transition_to(UiState.SANCTUARY_ACTIVE, {"sanctuary_id": sanctuary_id})
+	return true
+
+func update_sanctuary_snapshot(snapshot: Dictionary):
+	if active_sanctuary_id != "" and not snapshot.is_empty():
+		active_sanctuary_snapshot = snapshot.duplicate(true)
 
 func bookmark_and_exit_sanctuary(current_snapshot: Dictionary = {}) -> Dictionary:
 	if active_sanctuary_id != "":
@@ -118,6 +125,7 @@ func update_accessibility(patch: Dictionary):
 	var acc: Dictionary = book.accessibility()
 	acc.merge(patch, true)
 	book.sync_legacy_to_v2()
+	book.save()
 	accessibility_changed.emit(acc.duplicate(true))
 
 func notify_world_flag(flag_name: String, value: bool = true):
@@ -138,7 +146,10 @@ func handle_background_interrupt():
 				book.save()
 		UiState.BOSS_BOARD:
 			boss_timer_paused.emit(true)
-		UiState.WORKBENCH_OPEN, UiState.HANDBOOK_OPEN:
+		UiState.WORKBENCH_OPEN:
+			if book != null:
+				book.save()
+		UiState.HANDBOOK_OPEN:
 			pass
 	background_interrupted.emit(current_state)
 

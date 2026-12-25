@@ -135,9 +135,11 @@ func run():
 	assert(bool(wb3.passed) and "BG03_CLEARED" in scene.book.profile().adventure.badges)
 	assert(bool(camp.claim_chapter(scene.book, "WJ10").ok))
 
-	# BG04 冰晶重甲龟动态匹配小队连携验证
+	# BG04 冰晶重甲龟动态匹配已缔约小队连携验证（未缔约绝不凭空刷出小队）
 	scene.enter_boss_board_slice("BG04")
 	assert(str(scene.board_battle.config.battle_id) == "BG04_FROST_CARAPACE")
+	for req_m in scene.board_battle.current_stage().combo_triggers[0].squad_req:
+		scene.book.record_pact(str(req_m), {"stage": "grown", "branch": "A", "coops": 1})
 	scene.boss_board_layer._equip_stage_combo_squad()
 	var bg4_hit: Dictionary = scene.boss_board_layer.trigger_active_combo()
 	assert(bool(bg4_hit.ok) and str(bg4_hit.via) == "squad_combo")
