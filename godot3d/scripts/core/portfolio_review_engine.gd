@@ -120,8 +120,8 @@ static func _remove_note(meta: Dictionary, note_key: String):
 	notes.erase(note_key)
 	meta["notes"] = notes
 
-static func _check_clock_anomaly(meta: Dictionary, now_utc: int, after_seq: int = -1) -> bool:
-	var prev_utc: int = int(meta.get("last_recorded_utc", 0))
+static func _check_clock_anomaly(meta: Dictionary, now_utc: int, after_seq: int = -1, cluster_last_act: int = 0) -> bool:
+	var prev_utc: int = maxi(int(meta.get("last_recorded_utc", 0)), cluster_last_act)
 	if prev_utc > 0 and now_utc < prev_utc:
 		_add_note(meta, "time_unverified")
 		var anomalies: Array = meta.get("clock_anomalies", [])
@@ -132,6 +132,7 @@ static func _check_clock_anomaly(meta: Dictionary, now_utc: int, after_seq: int 
 			"reason": "clock_rollback_detected"
 		})
 		meta["clock_anomalies"] = anomalies
+		meta["last_recorded_utc"] = prev_utc
 		return true
 	if now_utc > prev_utc:
 		meta["last_recorded_utc"] = now_utc
@@ -148,7 +149,7 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 		return {"ok": false, "reason": "unknown_cluster"}
 	var c: Dictionary = Learning.ensure_cluster(ledger, cluster_id)
 	var m: Dictionary = ensure_cluster_meta(ledger, cluster_id)
-	var clock_bad: bool = _check_clock_anomaly(m, now_utc, ledger.evidence_log.size())
+	var clock_bad: bool = _check_clock_anomaly(m, now_utc, ledger.evidence_log.size(), int(c.get("last_activity_utc", 0)))
 	var seq: int = ledger.evidence_log.size() + 1
 	var item_id: String = str(extra.get("item_id", "%s_%s_%d" % [cluster_id, action, seq]))
 	var family_id: String = str(extra.get("family_id", "FAM_" + action.to_upper()))
@@ -318,10 +319,11 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 			return {"ok": false, "seq": seq, "reason": "needs_fresh_transfer_first", "state": str(c.state), "notes": m.notes.duplicate()}
 		var gate_fu: int = _effective_due(c, m)
 		var stage_fu: int = int(m.followup_stage)
-		var req_fu: int = maxi(int(m.followup_21d_utc), gate_fu) if stage_fu == 0 else (maxi(int(m.followup_60d_utc), gate_fu) if stage_fu == 1 else 0)
 		if stage_fu >= 2:
 			return {"ok": false, "seq": seq, "reason": "followups_completed", "state": str(c.state)}
-		if req_fu <= 0 or now_utc < req_fu:
+		var base_fu: int = int(m.followup_21d_utc) if stage_fu == 0 else int(m.followup_60d_utc)
+		var req_fu: int = maxi(base_fu, gate_fu)
+		if base_fu <= 0 or now_utc < req_fu:
 			return {"ok": false, "seq": seq, "reason": "cooldown_not_elapsed", "remaining_sec": maxi(0, req_fu - now_utc), "state": str(c.state)}
 		if not passed:
 			ledger.evidence_log.append(entry)
@@ -427,7 +429,7 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 		now_utc = int(Time.get_unix_time_from_system())
 	var c: Dictionary = Learning.ensure_cluster(ledger, cluster_id)
 	var m: Dictionary = ensure_cluster_meta(ledger, cluster_id)
-	var clock_bad: bool = _check_clock_anomaly(m, now_utc, maxi(0, ledger.evidence_log.size() - 1))
+	var clock_bad: bool = _check_clock_anomaly(m, now_utc, maxi(0, ledger.evidence_log.size() - 1), int(c.get("last_activity_utc", 0)))
 	if hint_level == "full_solution":
 		m["last_targeted_teaching_utc"] = maxi(int(m.last_targeted_teaching_utc), now_utc)
 		var anchor: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))

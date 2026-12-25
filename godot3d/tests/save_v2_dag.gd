@@ -223,6 +223,17 @@ func _initialize():
 		"is_retest": true
 	}, t_retest + 5 * Learning.SECONDS_PER_DAY)
 	assert(r_clk_bad.cluster_state == "retained_21d" and r_clk_bad.rejected_reason == "time_unverified", "12D: 时钟倒退禁止推进留存态")
+	# 12D:44：时钟倒退必须持久记入 time_unverified，后续即使把时钟拨回未来也不得继续发证 retained_60d
+	var r_clk_after := b.record_evidence({
+		"cluster_id": "MATH_MOD_CYCLE",
+		"item_id": "RES_08_POST_CLK_FORWARD",
+		"family_id": "FAM_CYCLE_G",
+		"variant_root": "V_RETEST_8",
+		"exposure": "blind_reserved",
+		"independent": true,
+		"is_retest": true
+	}, t_retest + 65 * Learning.SECONDS_PER_DAY)
+	assert(r_clk_after.cluster_state == "retained_21d" and r_clk_after.rejected_reason == "time_unverified", "12D:44 持久 time_unverified 须阻断回拨后前拨时间的留存发证")
 	var flagged := Learning.refresh_review_bookmarks(b.profile().learning_ledger, t_ret21 + 50 * Learning.SECONDS_PER_DAY)
 	assert("MATH_MOD_CYCLE" in flagged and b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].state == "retained_21d")
 	assert(Learning.CORE_CLUSTERS.size() == 30, "主干能力簇总数应精确为 30")

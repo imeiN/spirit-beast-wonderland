@@ -175,8 +175,30 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 	var meta_map = ledger.get("cluster_meta", null)
 	var meta_rec: Dictionary = meta_map.get(cluster_id, {}) if (meta_map is Dictionary and meta_map.get(cluster_id, null) is Dictionary) else {}
 	var meta_notes: Array = meta_rec.get("notes", []) if meta_rec.get("notes", null) is Array else []
-	var clock_bad: bool = (prev_act > 0 and now_utc < prev_act) or ("time_unverified" in meta_notes)
-	if not clock_bad:
+	var rolled_back: bool = prev_act > 0 and now_utc < prev_act
+	var clock_bad: bool = rolled_back or bool(c.get("time_unverified", false)) or ("time_unverified" in meta_notes)
+	if rolled_back:
+		# 12D:44：直调 Learning.record_evidence 侦测时钟倒退时，持久化 time_unverified 与 clock_anomalies 防止后续前拨时间继续发证
+		c["time_unverified"] = true
+		if not ledger.has("cluster_meta") or not (ledger.cluster_meta is Dictionary):
+			ledger["cluster_meta"] = {}
+		if not ledger.cluster_meta.has(cluster_id) or not (ledger.cluster_meta[cluster_id] is Dictionary):
+			ledger.cluster_meta[cluster_id] = {"notes": [], "clock_anomalies": [], "last_recorded_utc": prev_act}
+		var cm: Dictionary = ledger.cluster_meta[cluster_id]
+		var cm_notes: Array = cm.get("notes", [])
+		if not ("time_unverified" in cm_notes):
+			cm_notes.append("time_unverified")
+		cm["notes"] = cm_notes
+		var cm_anoms: Array = cm.get("clock_anomalies", [])
+		cm_anoms.append({
+			"prev_utc": prev_act,
+			"observed_utc": now_utc,
+			"after_seq": seq - 1,
+			"reason": "clock_rollback_detected"
+		})
+		cm["clock_anomalies"] = cm_anoms
+		cm["last_recorded_utc"] = maxi(int(cm.get("last_recorded_utc", 0)), prev_act)
+	elif not clock_bad:
 		c.last_activity_utc = maxi(prev_act, now_utc)
 
 	# 契约 26 / 12B：凡已曝光的隔离盲测题（包括争议记录、失手或看完整解法），立即记入 variant_roots_seen 防止再次抽回同题

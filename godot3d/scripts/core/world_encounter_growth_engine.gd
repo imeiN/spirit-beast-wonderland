@@ -396,7 +396,7 @@ static func is_growth_stage_earned(book, stage_id: String) -> bool:
 	var adv: Dictionary = p.get("adventure", {})
 	var wf: Dictionary = adv.get("world_flags", {})
 	var qs: Dictionary = adv.get("quest_states", {})
-	var badges: Array = adv.get("badges", [])
+	var tv_done: Dictionary = p.get("phase5_academy", {}).get("tiered_voyage", {}).get("realms_done", {})
 	var ch0_done: int = book.completed_mainline_count(0)
 	var ch1_done: int = book.completed_mainline_count(1)
 	var ch2_done: int = book.completed_mainline_count(2)
@@ -406,16 +406,17 @@ static func is_growth_stage_earned(book, stage_id: String) -> bool:
 		"G03":
 			return ch0_done >= 22 or bool(wf.get("trial_south_memory", false)) or bool(book.state.flags.get("trial_south_memory", false)) or str(qs.get("A22", "")) == "completed"
 		"G04":
-			return ch1_done >= 22 or bool(wf.get("trial_gate_ch2_star_tower", false)) or bool(book.state.flags.get("trial_gate_ch2_star_tower", false)) or str(qs.get("B22", "")) == "completed" or badges.size() >= 2
+			return ch1_done >= 22 or bool(wf.get("trial_gate_ch2_star_tower", false)) or bool(book.state.flags.get("trial_gate_ch2_star_tower", false)) or str(qs.get("B22", "")) == "completed"
 		"G05":
-			return ch2_done >= 22 or bool(wf.get("trial_gate_ch3_lighthouse", false)) or bool(book.state.flags.get("trial_gate_ch3_lighthouse", false)) or str(qs.get("C22", "")) == "completed" or badges.size() >= 3
+			return ch2_done >= 22 or bool(wf.get("trial_gate_ch3_lighthouse", false)) or bool(book.state.flags.get("trial_gate_ch3_lighthouse", false)) or str(qs.get("C22", "")) == "completed"
 		"G06":
-			return str(qs.get("WJ06", "")) == "completed" or badges.any(func(x): return str(x).begins_with("CX")) or badges.size() >= 4
+			var d_ok: bool = bool(tv_done.get("D06", false)) or bool(wf.get("D06_done", false)) or str(qs.get("D06", "")) == "completed"
+			var e_ok: bool = bool(tv_done.get("E06", false)) or bool(wf.get("E06_done", false)) or str(qs.get("E06", "")) == "completed"
+			return (d_ok and e_ok) or str(qs.get("WJ06", "")) == "completed"
 		"G07":
-			var nm_done: Dictionary = p.get("living_world", {}).get("night_market", {}).get("completed_orders", {})
-			return nm_done.has("X06") or str(qs.get("WJ12", "")) == "completed" or badges.size() >= 5
+			return bool(tv_done.get("F06", false)) or bool(wf.get("F06_done", false)) or str(qs.get("F06", "")) == "completed" or str(qs.get("WJ12", "")) == "completed"
 		"G08":
-			return bool(wf.get("G06_done", false)) or str(qs.get("G06", "")) == "completed" or str(qs.get("WJ24", "")) == "completed" or badges.size() >= 6
+			return bool(tv_done.get("G06", false)) or bool(wf.get("G06_done", false)) or str(qs.get("G06", "")) == "completed" or str(qs.get("WJ24", "")) == "completed"
 	return false
 
 static func unlock_growth_stage(book, stage_id: String, enforce_milestone: bool = false) -> Dictionary:

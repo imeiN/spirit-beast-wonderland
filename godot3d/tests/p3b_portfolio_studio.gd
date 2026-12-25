@@ -194,9 +194,14 @@ func _run():
 	var rec_clk := Portfolio.recalculate_cluster(ledger, cid_teach)
 	_check(str(rec_clk.current_effective_state) == "retained_7d", "Replay must preserve pre-rollback retained_7d AND block post-rollback retained_21d via after_seq even when ts <= prev_utc")
 	_check("V_EXIT_ONLY_EXPOSED" in ledger.clusters[cid_teach].variant_roots_seen, "recalculate_cluster must NEVER erase exit-exposed variant_roots_seen")
-	# 未到期时的 followup_check(false) 必须返回 cooldown_not_elapsed 而非误挂 needs_recheck
+	# 未到期或尚未进入 retained_7d（followup_21d_utc==0）时的 followup_check(false) 必须返回 cooldown_not_elapsed 而非误挂 needs_recheck
 	var r_fu_pre_fail := Portfolio.record_spaced_event(ledger, cid_norm, "followup_check", false, BASE_UTC + 90 * DAY, {"item_id": "FU_PRE_FAIL"})
 	_check(not bool(r_fu_pre_fail.ok) and str(r_fu_pre_fail.get("reason", "")) == "cooldown_not_elapsed", "Pre-due followup_check(false) must return cooldown_not_elapsed without setting needs_recheck")
+	var cid_ct_fu := "MATH_MEASUREMENT"
+	Portfolio.record_spaced_event(ledger, cid_ct_fu, "transfer", true, BASE_UTC + 1 * DAY, {"item_id": "MF1", "family_id": "MFF1"})
+	Portfolio.record_spaced_event(ledger, cid_ct_fu, "transfer", true, BASE_UTC + 2 * DAY, {"item_id": "MF2", "family_id": "MFF2"})
+	var r_ct_fu_fail := Portfolio.record_spaced_event(ledger, cid_ct_fu, "followup_check", false, BASE_UTC + 20 * DAY, {"item_id": "MF_BAD_FU"})
+	_check(not bool(r_ct_fu_fail.ok) and str(r_ct_fu_fail.get("reason", "")) == "cooldown_not_elapsed", "can_transfer cluster without retained_7d must reject followup_check(false)")
 	_check(Portfolio.explain_why_not_tested(ledger, cid_teach, BASE_UTC + 50 * DAY).contains("时间待确认"), "Explainer must mention time_unverified")
 
 	# ========== 2. 12B 家长争议复核、Markdown 报告与独立清空 ==========
