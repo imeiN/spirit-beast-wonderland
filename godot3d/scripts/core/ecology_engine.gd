@@ -69,11 +69,11 @@ const SPEC_EC36 := {
 	"true_preference": {"color": "elastic", "light": "bright", "humidity": "mist"},
 	"target_variable": "color", # EP04：固定海面星光与潮雾，单变量对比「弹性 12+e 呼吸节律」与「锁死 12 拍」！
 	"traces": [
-		{"id": "W1", "text": "当零号星锚留出 e∈{1..4} 弹性呼吸拍时，领航鲸发出长波和鸣并护航货船"},
-		{"id": "W2", "text": "历史上强行打死 12 拍铁楔的年份，外海领航鲸群全部被迫滞留深海雾外"}
+		{"id": "W1", "text": "当零号星锚留出 e∈{1..4} 弹性呼吸拍时，星潮海龙发出长波和鸣并护航货船"},
+		{"id": "W2", "text": "历史上强行打死 12 拍铁楔的年份，外海星潮海龙全部被迫滞留深海雾外"}
 	],
 	"hypotheses": [
-		{"id": "H_LOCKED_12", "text": "强行把周期锁死在 12 拍、不留呼吸拍也能让领航鲸与货船共生", "valid": false},
+		{"id": "H_LOCKED_12", "text": "强行把周期锁死在 12 拍、不留呼吸拍也能让星潮海龙与货船共生", "valid": false},
 		{"id": "H_ELASTIC_SYMBIOSIS", "text": "在固定星光与潮雾条件下，弹性周期 12+e（1≤e≤4）同时保障 ≥3/4 航道与百兽和鸣", "valid": true}
 	]
 }

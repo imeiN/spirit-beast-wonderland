@@ -108,7 +108,7 @@ func _ensure_built():
 	ep01_btn = _btn("EP01 蝶", GOLD, INK, func(): switch_species("EC02"), Vector2(104, 52), 15)
 	ep02_btn = _btn("EP02 螺", SEA, PAPER, func(): switch_species("EC34"), Vector2(104, 52), 15)
 	ep03_btn = _btn("EP03 麂", SEA, PAPER, func(): switch_species("EC10"), Vector2(104, 52), 15)
-	ep04_btn = _btn("EP04 鲸", SEA, PAPER, func(): switch_species("EC36"), Vector2(104, 52), 15)
+	ep04_btn = _btn("EP04 龙", SEA, PAPER, func(): switch_species("EC36"), Vector2(104, 52), 15)
 	top.add_child(ep01_btn)
 	top.add_child(ep02_btn)
 	top.add_child(ep03_btn)
@@ -195,7 +195,7 @@ func _refresh():
 				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				content_box.add_child(b)
 		EcologyScript.Step.DESIGN_EXPERIMENT:
-			var goal_txt := "目标：固定「星光 + 潮雾」，单独对比弹性潮汐 (12+e) 与锁死 12 拍对星锚领航鲸的影响！" if is_ep04 else ("目标：固定「苔藓台 + 阴凉」，单独验证蓄露灵麂是否需要「微湿晨露」。提示：先统一光照再对比湿度！" if is_ep03 else ("目标：固定「盐晶石 + 微湿」，单独验证盐晶晶背螺是否需要「强光」。提示：先统一基质再对比光照！" if is_ep02 else "目标：设计两组公平对照实验，单独验证棱镜蝶是否偏好「蓝花」。提示：别让光照或湿度同时不同！"))
+			var goal_txt := "目标：固定「星光 + 潮雾」，单独对比弹性潮汐 (12+e) 与锁死 12 拍对星潮海龙的影响！" if is_ep04 else ("目标：固定「苔藓台 + 阴凉」，单独验证蓄露灵麂是否需要「微湿晨露」。提示：先统一光照再对比湿度！" if is_ep03 else ("目标：固定「盐晶石 + 微湿」，单独验证盐晶晶背螺是否需要「强光」。提示：先统一基质再对比光照！" if is_ep02 else "目标：设计两组公平对照实验，单独验证棱镜蝶是否偏好「蓝花」。提示：别让光照或湿度同时不同！"))
 			content_box.add_child(_lbl(goal_txt, INK, 19))
 			_add_setup_row("实验台 A：", setup_a, SEA, PAPER, is_ep02, is_ep03, is_ep04)
 			_add_setup_row("对照台 B：", setup_b, GOLD, INK, is_ep02, is_ep03, is_ep04)

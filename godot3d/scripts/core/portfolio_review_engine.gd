@@ -544,7 +544,13 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	var last_valid_utc: int = 0
 	var last_teach_utc: int = 0
 	var prev_ts: int = 0
-	# 时钟异常按时间轴推进判定：仅阻断时钟倒退发生之后的留存晋升，绝不回溯抹去倒退之前已合法取得的 retained_7d/21d
+	# 时钟异常按时间轴推进判定：仅阻断时钟倒退发生之后的留存晋升（同时核对 m.clock_anomalies 历史回拨点），绝不回溯抹去倒退之前已合法取得的 retained_7d/21d
+	var earliest_anom_prev: int = 0
+	for anom in m.get("clock_anomalies", []):
+		if anom is Dictionary:
+			var pv: int = int(anom.get("prev_utc", 0))
+			if pv > 0 and (earliest_anom_prev == 0 or pv < earliest_anom_prev):
+				earliest_anom_prev = pv
 	var clock_anomalous: bool = false
 	var eff_state: String = "unseen"
 	var rep_due: int = 0
@@ -560,22 +566,29 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			continue
 		if bool(e.get("rejected", false)):
 			continue
+		var vr_e: String = str(e.get("variant_root", str(e.get("item_id", ""))))
+		var is_blind_e: bool = str(e.get("exposure", "")) == "blind_reserved"
 		if bool(e.get("retracted_motor_slip", false)):
 			# 12D §抽检后怎么处理#2：手滑撤销不计失败、不触发 7 天等待，但已曝光盲测题仍记入 variant_roots_seen 改投未见替补
-			var vr_slip: String = str(e.get("variant_root", str(e.get("item_id", ""))))
-			if str(e.get("exposure", "")) == "blind_reserved" and vr_slip != "" and not seen_roots.has(vr_slip):
-				seen_roots[vr_slip] = true
-				rebuilt_roots.append(vr_slip)
+			if is_blind_e and vr_e != "" and not seen_roots.has(vr_e):
+				seen_roots[vr_e] = true
+				rebuilt_roots.append(vr_e)
 			continue
 		var dkind: String = str(e.get("dispute_kind", ""))
 		var ts: int = int(e.get("utc", 0))
 		if dkind == "accidental_touch":
-			# 设备错触：不计作学科失败，也不计作任何认证/复测成功
+			# 设备错触：不计作学科失败，也不计作任何认证/复测成功；若已曝光盲测题仍保留其 variant_root（12B:48）
+			if is_blind_e and vr_e != "" and not seen_roots.has(vr_e):
+				seen_roots[vr_e] = true
+				rebuilt_roots.append(vr_e)
 			continue
 		if bool(e.get("disputed", false)) and dkind == "":
-			# 未决争议记录暂停参与认证晋升（契约 26）
+			# 未决争议记录暂停参与认证晋升，已曝光盲测题仍保留其 variant_root（契约 26）
+			if is_blind_e and vr_e != "" and not seen_roots.has(vr_e):
+				seen_roots[vr_e] = true
+				rebuilt_roots.append(vr_e)
 			continue
-		if prev_ts > 0 and ts > 0 and ts < prev_ts:
+		if (prev_ts > 0 and ts > 0 and ts < prev_ts) or (earliest_anom_prev > 0 and ts > earliest_anom_prev):
 			clock_anomalous = true
 		elif ts > prev_ts:
 			prev_ts = ts
@@ -591,7 +604,6 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			if eff_hint == "full_solution":
 				eff_hint = "none"
 
-		var vr_e: String = str(e.get("variant_root", str(e.get("item_id", ""))))
 		if eff_hint == "full_solution" or beh == "targeted_teaching":
 			if str(e.get("exposure", "")) == "blind_reserved" and vr_e != "" and not seen_roots.has(vr_e):
 				seen_roots[vr_e] = true
@@ -706,7 +718,20 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	c["stable_utc"] = rep_stable
 	c["earliest_retest_utc"] = rep_due
 	c["needs_recheck_transfer"] = rep_needs_recheck
-	c["variant_roots_seen"] = rebuilt_roots
+	# 契约 26 §2 / 12C#4：variant_roots_seen 严格单调只增不减，保留退出曝光、同族拒收、错触与未决争议的已见盲测根
+	var merged_roots: Array = []
+	var merged_map := {}
+	for existing_vr in c.get("variant_roots_seen", []):
+		var sv := str(existing_vr)
+		if sv != "" and not merged_map.has(sv):
+			merged_map[sv] = true
+			merged_roots.append(sv)
+	for rb_vr in rebuilt_roots:
+		var rsv := str(rb_vr)
+		if rsv != "" and not merged_map.has(rsv):
+			merged_map[rsv] = true
+			merged_roots.append(rsv)
+	c["variant_roots_seen"] = merged_roots
 	c["families_seen"] = rebuilt_families
 	c["transfers_passed"] = rebuilt_transfers
 	c["comprehensive_passes"] = rebuilt_comp_passes

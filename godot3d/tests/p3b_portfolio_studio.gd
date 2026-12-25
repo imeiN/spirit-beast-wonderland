@@ -183,11 +183,15 @@ func _run():
 	blind_ui.queue_free()
 	await process_frame
 
-	# 时钟倒退护栏：绝不误判作弊，标「time_unverified」并拒绝以此发证；且重算不得回溯抹去倒退前已合法获得的 retained_7d
+	# 时钟倒退护栏：绝不误判作弊，标「time_unverified」并拒绝以此发证；重算既保留倒退前已合法获得的 retained_7d，也禁止倒退后的新盲测借重算升至 retained_21d
 	var r_clk := Portfolio.record_spaced_event(ledger, cid_teach, "followup_check", true, BASE_UTC + 10 * DAY)
 	_check(not bool(r_clk.ok) and str(r_clk.reason) == "time_unverified", "Clock rollback must block cert with time_unverified")
+	# 模拟时钟回拨后继续作答并落盘日志，重算必须识别 m.clock_anomalies 拒绝授予 retained_21d
+	ledger.clusters[cid_teach].variant_roots_seen.append("V_EXIT_ONLY_EXPOSED")
+	ledger.evidence_log.append({"seq": ledger.evidence_log.size() + 1, "utc": BASE_UTC + 50 * DAY, "cluster_id": cid_teach, "behavior_id": "followup_check", "item_id": "POST_ROLLBACK_PASS", "family_id": "PF_POST", "variant_root": "V_POST_RB", "exposure": "blind_reserved", "independent": true, "hint_level": "none", "disputed": false})
 	var rec_clk := Portfolio.recalculate_cluster(ledger, cid_teach)
-	_check(str(rec_clk.current_effective_state) == "retained_7d", "Replay must preserve valid retained_7d earned BEFORE later clock rollback")
+	_check(str(rec_clk.current_effective_state) == "retained_7d", "Replay must preserve pre-rollback retained_7d AND block post-rollback retained_21d via clock_anomalies")
+	_check("V_EXIT_ONLY_EXPOSED" in ledger.clusters[cid_teach].variant_roots_seen, "recalculate_cluster must NEVER erase exit-exposed variant_roots_seen")
 	_check(Portfolio.explain_why_not_tested(ledger, cid_teach, BASE_UTC + 50 * DAY).contains("时间待确认"), "Explainer must mention time_unverified")
 
 	# ========== 2. 12B 家长争议复核、Markdown 报告与独立清空 ==========

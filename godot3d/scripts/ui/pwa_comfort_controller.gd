@@ -7,6 +7,7 @@ const SfxScript = preload("res://scripts/core/sfx_synth.gd")
 const ReadAloudScript = preload("res://scripts/core/read_aloud_bridge.gd")
 const WeatherScript = preload("res://scripts/weather_atmosphere_3d.gd")
 const PwaScript = preload("res://scripts/core/pwa_save_bridge.gd")
+const CalendarScript = preload("res://scripts/core/calendar_engine.gd")
 
 const INK = Color("153c45")
 const SEA = Color("155d60")
@@ -194,12 +195,7 @@ func _refresh():
 	var acc: Dictionary = book.accessibility()
 	var read_on: bool = bool(acc.get("read_aloud", true))
 	var reduced: bool = bool(acc.get("reduced_motion", false))
-	var prof: Dictionary = book.profile()
-	if not prof.has("living_world") or not (prof.living_world is Dictionary):
-		prof["living_world"] = {}
-	if not prof.living_world.has("calendar") or not (prof.living_world.calendar is Dictionary):
-		prof.living_world["calendar"] = {"weather_replay": "sunny"}
-	var cal: Dictionary = prof.living_world.calendar
+	var cal: Dictionary = CalendarScript.get_state(book)
 	var cur_weather: String = str(cal.get("weather_replay", "sunny"))
 
 	# 左栏：语音点读 + 3D 四季天气粒子氛围

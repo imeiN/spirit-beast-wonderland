@@ -7,7 +7,7 @@ extends SceneTree
 # 5. BG07 苍穹信天翁王（零灵兽兜底 + 阶段三联动 WE02）
 # 6. RD08 深海盐晶残垣（阿基米德浮力 6+12=18 + MP07 四翼区间 [4,7] 总和 22 多解共存 + 总枢纽）
 # 7. BG08 瀚海晶鲸四阶段史诗终局战（水/风/光/逻辑四阶段 + 阶段四联动 WE04 + CB12 连携）
-# 8. EP04 星锚领航鲸（EC36）单变量潮汐节律对照 + 自动编成 CB12 星锚潮汐大合奏 + VOL4_COMPLETE
+# 8. EP04 星潮海龙（EC36）单变量潮汐节律对照 + 激活 CB12 星潮共鸣曲 + VOL4_COMPLETE
 # 9. 360 / 360 隔离盲测库 100% 满覆盖 LearningEngine 全 30 核心能力簇（每簇 12 题，360 个唯一 variant_root）
 
 const CampaignScript = preload("res://scripts/core/story_campaign_engine.gd")
@@ -165,7 +165,7 @@ func run():
 	assert("BG08_CLEARED" in scene.book.profile().adventure.badges)
 	assert(bool(camp.claim_chapter(scene.book, "WJ23").ok))
 
-	# 8. WJ24: EP04 星锚领航鲸（EC36）终章缔约 + CB12 星锚潮汐大合奏 + VOL4_COMPLETE（03H：仅编入已缔约灵兽）
+	# 8. WJ24: EP04 星潮海龙（EC36）终章缔约 + CB12 星潮共鸣曲 + VOL4_COMPLETE（03H：仅编入已缔约灵兽）
 	var b_unpacted = preload("res://scripts/book.gd").new()
 	b_unpacted.save_path = "user://test-vol4-ec36-pacted-only.json"
 	b_unpacted.select("fox")

@@ -270,7 +270,7 @@ const PRESET_BG06_3X4 := {
 				[Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2), Vector2i(2, 3)]
 			],
 			"combo_triggers": [
-				{"id": "CB09_RAIL_RESONANCE", "squad_req": ["EC18", "EC35"], "public_instrument_cell": Vector2i(0, 3)}
+				{"id": "CB05_MAG_RAIL_GLIDE", "squad_req": ["EC22", "EC28"], "public_instrument_cell": Vector2i(0, 3)}
 			]
 		},
 		{
@@ -282,7 +282,7 @@ const PRESET_BG06_3X4 := {
 				[Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]
 			],
 			"combo_triggers": [
-				{"id": "CB09_RAIL_RESONANCE", "squad_req": ["EC18", "EC35"], "public_instrument_cell": Vector2i(2, 1)}
+				{"id": "CB05_MAG_RAIL_GLIDE", "squad_req": ["EC22", "EC28"], "public_instrument_cell": Vector2i(2, 1)}
 			]
 		},
 		{
@@ -292,7 +292,7 @@ const PRESET_BG06_3X4 := {
 			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
 			"core_workbench": "WB_WE04_DUAL",
 			"combo_triggers": [
-				{"id": "CB09_RAIL_RESONANCE", "squad_req": ["EC18", "EC35"], "public_instrument_cell": Vector2i(1, 0)}
+				{"id": "CB05_MAG_RAIL_GLIDE", "squad_req": ["EC22", "EC28"], "public_instrument_cell": Vector2i(1, 0)}
 			]
 		}
 	]
@@ -316,7 +316,7 @@ const PRESET_BG07_3X4 := {
 				[Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]
 			],
 			"combo_triggers": [
-				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC06", "EC24"], "public_instrument_cell": Vector2i(1, 3)}
+				{"id": "CB04_LEAF_WIND_FERRY", "squad_req": ["EC11", "EC14"], "public_instrument_cell": Vector2i(1, 3)}
 			]
 		},
 		{
@@ -328,7 +328,7 @@ const PRESET_BG07_3X4 := {
 				[Vector2i(0, 1), Vector2i(0, 3), Vector2i(2, 0), Vector2i(2, 2)]
 			],
 			"combo_triggers": [
-				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC06", "EC24"], "public_instrument_cell": Vector2i(1, 2)}
+				{"id": "CB04_LEAF_WIND_FERRY", "squad_req": ["EC11", "EC14"], "public_instrument_cell": Vector2i(1, 2)}
 			]
 		},
 		{
@@ -338,7 +338,7 @@ const PRESET_BG07_3X4 := {
 			"waves": [[Vector2i(1, 1), Vector2i(1, 2)]],
 			"core_workbench": "WB_WE02_DISPATCH",
 			"combo_triggers": [
-				{"id": "CB06_MIST_CLEAR", "squad_req": ["EC06", "EC24"], "public_instrument_cell": Vector2i(0, 0)}
+				{"id": "CB04_LEAF_WIND_FERRY", "squad_req": ["EC11", "EC14"], "public_instrument_cell": Vector2i(0, 0)}
 			]
 		}
 	]
