@@ -180,6 +180,12 @@ func _run():
 	_check(str(ms_l.clusters[ms_cid].state) == "mastered", "2 unseen comprehensive passes after retained_7d reach mastered")
 	var rec_mastered := Portfolio.recalculate_cluster(ms_l, ms_cid)
 	_check(str(rec_mastered.current_effective_state) == "mastered", "recalculate_cluster must preserve mastered without shadowing")
+	_check(int(ms_l.clusters[ms_cid].earliest_retest_utc) == 0 and int(Portfolio.ensure_cluster_meta(ms_l, ms_cid).earliest_retest_utc) == 0, "12D:37 mastered cluster must clear earliest_retest_utc on both dicts")
+	var q_mastered := Portfolio.build_review_queue(ms_l, ms_t7 + 90 * DAY)
+	_check(int(q_mastered.total_due) == 0, "12D:37 mastered cluster must not stay in review queue")
+	_check(Portfolio.explain_why_not_tested(ms_l, ms_cid, ms_t7 + 90 * DAY).contains("已完成两轮长效抽检"), "12D:37 mastered cluster explainer must report completed followups")
+	var dr_mastered := Portfolio.record_spaced_event(ms_l, ms_cid, "delayed_retest", true, ms_t7 + 90 * DAY, {"item_id": "DR_M_BAD", "family_id": "FDM_BAD"})
+	_check(not bool(dr_mastered.ok) and str(ms_l.clusters[ms_cid].state) == "mastered", "12D:14 delayed_retest must reject mastered without demoting")
 	blind_ui.close_panel()
 	blind_ui.queue_free()
 	await process_frame
@@ -232,6 +238,17 @@ func _run():
 	Learning.record_evidence(d_l, {"cluster_id": d_cid2, "item_id": "DG3", "family_id": "DGF3", "variant_root": "V_DG3", "exposure": "blind_reserved", "independent": true, "is_retest": true}, BASE_UTC + 60 + 7 * DAY)
 	var dg_fu21: Dictionary = Portfolio.record_spaced_event(d_l, d_cid2, "followup_check", true, BASE_UTC + 60 + 28 * DAY, {"item_id": "DG4", "family_id": "DGF4", "variant_root": "V_DG4"})
 	_check(bool(dg_fu21.ok) and str(d_l.clusters[d_cid2].state) == "retained_21d", "followup_check after direct LearningEngine retained_7d must advance cleanly to retained_21d")
+	# 12D:14 / 契约22：delayed_retest 严格仅适用于 can_transfer，对 retained_21d 调用必须拒绝且绝不降级回 retained_7d
+	var dg_dr_bad: Dictionary = Portfolio.record_spaced_event(d_l, d_cid2, "delayed_retest", true, BASE_UTC + 60 + 70 * DAY, {"item_id": "DG_DR_BAD", "family_id": "DGF_DR_BAD"})
+	_check(not bool(dg_dr_bad.ok) and str(dg_dr_bad.get("reason", "")) == "already_retained_use_followup" and str(d_l.clusters[d_cid2].state) == "retained_21d", "delayed_retest on retained_21d must be rejected without demotion")
+	# 12D:37：已完成 retained_60d 后绝不残留在待复核队列、星图 due_ready 或误触发 needs_recheck
+	var d_q60 := Portfolio.build_review_queue(d_l, BASE_UTC + 60 + 120 * DAY)
+	var has_d_cid_in_q := str(d_q60.primary_invite.get("cluster_id", "")) == d_cid
+	for opt_i in d_q60.optional_queue:
+		if str(opt_i.get("cluster_id", "")) == d_cid:
+			has_d_cid_in_q = true
+	_check(not has_d_cid_in_q, "Completed retained_60d cluster must not appear in build_review_queue")
+	_check(Portfolio.explain_why_not_tested(d_l, d_cid, BASE_UTC + 60 + 120 * DAY).contains("已完成两轮长效抽检"), "Completed retained_60d cluster explainer must report completed followups")
 	if FileAccess.file_exists(b_dir.save_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(b_dir.save_path))
 	_check(Portfolio.explain_why_not_tested(ledger, cid_teach, BASE_UTC + 50 * DAY).contains("时间待确认"), "Explainer must mention time_unverified")

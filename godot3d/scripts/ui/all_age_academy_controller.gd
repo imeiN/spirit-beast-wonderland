@@ -8,6 +8,7 @@ const UiFontScript = preload("res://scripts/core/ui_font.gd")
 const SfxScript = preload("res://scripts/core/sfx_synth.gd")
 const ReadAloudScript = preload("res://scripts/core/read_aloud_bridge.gd")
 const LearningScript = preload("res://scripts/core/learning_engine.gd")
+const PortfolioScript = preload("res://scripts/core/portfolio_review_engine.gd")
 const AdaptiveScript = preload("res://scripts/core/adaptive_selector_engine.gd")
 const StudioScript = preload("res://scripts/core/studio_artifacts_engine.gd")
 const TieredScript = preload("res://scripts/core/tiered_voyage_engine.gd")
@@ -318,6 +319,8 @@ func _build_tab_adaptive():
 	var row_act := _hbox(16)
 	var b_slip := _btn("刚才手滑（豁免失误）", PAPER, INK, func():
 		var r := AdaptiveScript.revert_last_motor_slip(book, sel_cluster)
+		if book != null and book.profile().has("learning_ledger"):
+			PortfolioScript.recalculate_cluster(book.profile().learning_ledger, sel_cluster)
 		_save_now()
 		adapt_feedback = str(r.message)
 		switch_tab(0)

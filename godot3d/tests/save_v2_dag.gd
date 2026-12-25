@@ -248,10 +248,16 @@ func _initialize():
 	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "GS_T1", "family_id": "GF1", "variant_root": "V_GS1", "exposure": "blind_reserved", "independent": true}, t0)
 	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "GS_T2", "family_id": "GF2", "variant_root": "V_GS2", "exposure": "blind_reserved", "independent": true}, t0 + 60)
 	var t_gs7 := t0 + 60 + 7 * Learning.SECONDS_PER_DAY
-	# 到期盲测真实失败 -> 挂双处 needs_recheck，之后再看 full_solution -> retract_last_slip 绝不得回溯撤回旧失败
+	# 到期盲测真实失败 -> 挂双处 needs_recheck，随后若出现公开练习失败或第二次盲测失败并撤回后者，原有 needs_recheck 绝不可被误清！
 	var cm_gs: Dictionary = PortfolioMod.ensure_cluster_meta(sl_l, "MATH_GEOM_SHAPE")
 	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "GS_FAIL_OLD", "family_id": "GF3", "variant_root": "V_GS3", "exposure": "blind_reserved", "independent": false}, t_gs7)
 	assert(bool(sl_l.clusters["MATH_GEOM_SHAPE"].get("needs_recheck_transfer", false)) and "needs_recheck" in cm_gs.notes, "到期盲测失败须同步挂双处 needs_recheck")
+	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "GS_PUB_FAIL", "family_id": "GF3P", "variant_root": "V_GS3P", "exposure": "public_practice", "independent": false}, t_gs7 + 20)
+	var r_pub_retract := Learning.retract_last_slip(sl_l, "MATH_GEOM_SHAPE")
+	assert(bool(r_pub_retract.retracted) and bool(sl_l.clusters["MATH_GEOM_SHAPE"].get("needs_recheck_transfer", false)) and "needs_recheck" in cm_gs.notes, "撤回公开练习失手绝不得清空早先到期盲测失手挂上的 needs_recheck")
+	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "GS_FAIL_2", "family_id": "GF3B", "variant_root": "V_GS3B", "exposure": "blind_reserved", "independent": false}, t_gs7 + 40)
+	var r_second_fail_retract := Learning.retract_last_slip(sl_l, "MATH_GEOM_SHAPE")
+	assert(bool(r_second_fail_retract.retracted) and bool(sl_l.clusters["MATH_GEOM_SHAPE"].get("needs_recheck_transfer", false)) and "needs_recheck" in cm_gs.notes, "连续两次盲测失败仅撤回第二次时，第一次未解决的 needs_recheck 必须保留")
 	b_slip.record_evidence({"cluster_id": "MATH_GEOM_SHAPE", "item_id": "GS_FS", "family_id": "GF4", "variant_root": "V_GS4", "exposure": "blind_reserved", "independent": false, "hint_level": "full_solution"}, t_gs7 + 60)
 	var r_no_retract := Learning.retract_last_slip(sl_l, "MATH_GEOM_SHAPE")
 	assert(not bool(r_no_retract.retracted), "12B:37 最新记录为 full_solution 时绝不得跨越回溯撤回更早的失败")

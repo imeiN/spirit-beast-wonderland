@@ -138,7 +138,7 @@ static func ensure_cluster_meta_defaults(ledger: Dictionary, cluster_id: String,
 	var st: String = str(c_src.get("state", "unseen"))
 	var st_rank: int = _rank(st)
 	var sb: int = int(c_src.get("stable_utc", 0))
-	var c_due: int = int(c_src.get("earliest_retest_utc", 0))
+	var c_due: int = 0 if st_rank >= _rank("retained_60d") else int(c_src.get("earliest_retest_utc", 0))
 	var last_rec: int = maxi(prev_utc, int(c_src.get("last_activity_utc", 0)))
 	var def_f21: int = (sb + RETEST_DAYS_2 * SECONDS_PER_DAY) if sb > 0 else (c_due if st == "retained_7d" else 0)
 	var def_f60: int = (sb + RETEST_DAYS_3 * SECONDS_PER_DAY) if sb > 0 else 0
@@ -249,6 +249,8 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		c["time_unverified"] = true
 		var cm: Dictionary = ensure_cluster_meta_defaults(ledger, cluster_id, c, prev_act)
 		record_clock_rollback(cm, prev_act, now_utc, seq - 1)
+		meta_rec = cm
+		meta_notes = cm.get("notes", [])
 	elif not clock_bad:
 		c.last_activity_utc = maxi(int(c.get("last_activity_utc", 0)), now_utc)
 
@@ -265,11 +267,15 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		result.cluster_state = str(c.state)
 		return result
 
-	# 仅在正式考查中主动看完整解法时顺延 7 天冷却（绝不缩短既有的 21/60 天等待期）；轻提示不重置（契约 26）。失手/看解法不清除待复核书签。
+	# 仅在正式考查中主动看完整解法时顺延 7 天冷却（绝不缩短既有的 21/60 天等待期，且已完成 60d/mastered 不重启轮回）；轻提示不重置（契约 26）。失手/看解法不清除待复核书签。
 	if hint_level == "full_solution":
-		if _rank(str(c.state)) >= _rank("can_transfer"):
-			c.earliest_retest_utc = maxi(int(c.earliest_retest_utc), now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY)
-		if _rank(str(c.state)) < _rank("practiced"):
+		var fs_rank: int = _rank(str(c.state))
+		if fs_rank >= _rank("can_transfer") and fs_rank < _rank("retained_60d"):
+			var fs_due: int = maxi(maxi(int(c.earliest_retest_utc), int(meta_rec.get("earliest_retest_utc", 0))), now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY)
+			c.earliest_retest_utc = fs_due
+			if not meta_rec.is_empty():
+				meta_rec["earliest_retest_utc"] = fs_due
+		if fs_rank < _rank("practiced"):
 			c.state = "practiced"
 		result.rejected_reason = "full_solution_resets_cooldown"
 		result.cluster_state = str(c.state)
@@ -281,12 +287,16 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 	if not independent:
 		if _rank(str(c.state)) < _rank("practiced"):
 			c.state = "practiced"
-		# 12D 失手线：仅当已到复测/抽检窗口（now_utc >= earliest_retest_utc）的盲测失败，才挂待重迁标记要求换新情境再等 7 天；到期前轻提示练习不重置冷却（契约 26）
+		# 12D 失手线：仅当尚未完成 60d/mastered 且已到复测/抽检窗口的盲测失败，才挂待重迁标记要求换新情境再等 7 天；到期前轻提示练习不重置冷却（契约 26）
 		var eff_fail_due: int = maxi(int(c.earliest_retest_utc), int(meta_rec.get("earliest_retest_utc", 0)))
-		if is_blind and _rank(str(c.state)) >= _rank("can_transfer") and eff_fail_due > 0 and now_utc >= eff_fail_due:
+		var st_fail_rank: int = _rank(str(c.state))
+		if is_blind and st_fail_rank >= _rank("can_transfer") and st_fail_rank < _rank("retained_60d") and eff_fail_due > 0 and now_utc >= eff_fail_due:
+			entry["triggered_needs_recheck"] = true
 			c["needs_recheck_transfer"] = true
 			if not meta_rec.is_empty() and meta_rec.get("notes", null) is Array and not ("needs_recheck" in meta_rec.notes):
 				meta_rec.notes.append("needs_recheck")
+		else:
+			entry["triggered_needs_recheck"] = false
 		result.rejected_reason = "not_independent"
 		result.cluster_state = str(c.state)
 		return result
@@ -361,6 +371,12 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		else:
 			c.state = "retained_60d"
 			c.earliest_retest_utc = 0
+			if not meta_rec.is_empty():
+				meta_rec["earliest_retest_utc"] = 0
+				meta_rec["followup_stage"] = 2
+				meta_rec["current_effective_state"] = "retained_60d"
+				if _rank("retained_60d") > _rank(str(meta_rec.get("historical_peak_state", "unseen"))):
+					meta_rec["historical_peak_state"] = "retained_60d"
 	elif cur_rank >= _rank("retained_7d") and cur_rank < _rank("mastered") and bool(ev.get("comprehensive_verified", false)) and is_new_variant:
 		var comp_list: Array = c.get("comprehensive_passes", [])
 		if variant_root != "" and not (variant_root in comp_list):
@@ -368,6 +384,12 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		c["comprehensive_passes"] = comp_list
 		if comp_list.size() >= 2:
 			c.state = "mastered"
+			c.earliest_retest_utc = 0
+			if not meta_rec.is_empty():
+				meta_rec["earliest_retest_utc"] = 0
+				meta_rec["followup_stage"] = 2
+				meta_rec["current_effective_state"] = "mastered"
+				meta_rec["historical_peak_state"] = "mastered"
 	elif clock_bad and cur_rank >= _rank("can_transfer") and is_retest:
 		result.rejected_reason = "time_unverified"
 
@@ -394,8 +416,11 @@ static func refresh_review_bookmarks(ledger: Dictionary, now_utc: int = -1) -> A
 	return flagged
 
 static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Dictionary:
-	# 12B:37 / 12C:40 / 12D:35：仅允许撤销该能力簇「最新一条」未撤回、非争议、非正式解法/教学的失手记录，绝不跨越后续记录回溯篡改历史失败
+	# 12B:37 / 12C:40 / 12D:35：仅允许撤销该能力簇「最新一条」未撤回、非争议、非正式解法/教学的失手记录，绝不跨越后续记录回溯篡改历史失败；
+	# 且仅当被撤回的正是触发 needs_recheck 的那条失手且此前无未解决的旧失手时，才同步清除 needs_recheck 门控
 	var retracted := false
+	var retracted_idx := -1
+	var this_triggered_recheck := false
 	if ledger.has("evidence_log") and ledger.evidence_log is Array:
 		var log: Array = ledger.evidence_log
 		for i in range(log.size() - 1, -1, -1):
@@ -410,14 +435,30 @@ static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Diction
 				entry["retracted_motor_slip"] = true
 				entry["counts_as_attempt"] = false
 				retracted = true
+				retracted_idx = i
+				this_triggered_recheck = bool(entry.get("triggered_needs_recheck", false)) if entry.has("triggered_needs_recheck") else (str(entry.get("exposure", "")) == "blind_reserved")
 			break
-	if retracted:
-		if ledger.has("clusters") and ledger.clusters is Dictionary and ledger.clusters.has(cluster_id):
-			var c = ledger.clusters[cluster_id]
-			if c is Dictionary:
-				c["needs_recheck_transfer"] = false
-		if ledger.has("cluster_meta") and ledger.cluster_meta is Dictionary and ledger.cluster_meta.has(cluster_id):
-			var cm = ledger.cluster_meta[cluster_id]
-			if cm is Dictionary and cm.get("notes", null) is Array:
-				cm.notes.erase("needs_recheck")
+		if retracted and this_triggered_recheck:
+			var prior_unresolved := false
+			for j in range(retracted_idx - 1, -1, -1):
+				var prev = log[j]
+				if not (prev is Dictionary) or str(prev.get("cluster_id", "")) != cluster_id:
+					continue
+				if bool(prev.get("retracted_motor_slip", false)) or str(prev.get("dispute_kind", "")) == "accidental_touch":
+					continue
+				if bool(prev.get("independent", false)) and not bool(prev.get("disputed", false)) and str(prev.get("exposure", "")) == "blind_reserved":
+					break
+				var prev_trig: bool = bool(prev.get("triggered_needs_recheck", false)) if prev.has("triggered_needs_recheck") else (not bool(prev.get("independent", true)) and not bool(prev.get("disputed", false)) and str(prev.get("exposure", "")) == "blind_reserved")
+				if prev_trig:
+					prior_unresolved = true
+					break
+			if not prior_unresolved:
+				if ledger.has("clusters") and ledger.clusters is Dictionary and ledger.clusters.has(cluster_id):
+					var c = ledger.clusters[cluster_id]
+					if c is Dictionary:
+						c["needs_recheck_transfer"] = false
+				if ledger.has("cluster_meta") and ledger.cluster_meta is Dictionary and ledger.cluster_meta.has(cluster_id):
+					var cm = ledger.cluster_meta[cluster_id]
+					if cm is Dictionary and cm.get("notes", null) is Array:
+						cm.notes.erase("needs_recheck")
 	return {"ok": true, "retracted": retracted, "cluster_id": cluster_id}
