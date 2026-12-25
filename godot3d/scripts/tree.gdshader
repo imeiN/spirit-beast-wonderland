@@ -32,7 +32,7 @@ void fragment(){
 	// 仅对严格位于角色前方 1.5m 以外 (t<0.80) 且直接挡住镜头射线的高空枝叶做柔化，绝不触碰角色身旁/身后的树木与树干。
 	vec2 line=focus.xz-CAMERA_POSITION_WORLD.xz;
 	float t=dot(world.xz-CAMERA_POSITION_WORLD.xz,line)/max(.001,dot(line,line));
-	if(t>0.02 && t<0.80){
+	if(t>0.02 && t<0.80 && world.y>focus.y-.15){
 		vec3 axis=mix(CAMERA_POSITION_WORLD,focus,t);
 		float r_xz=length(world.xz-axis.xz);
 		float r_y=abs(world.y-axis.y);

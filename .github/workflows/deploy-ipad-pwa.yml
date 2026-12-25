@@ -17,6 +17,9 @@ concurrency:
 env:
   GODOT_VERSION: 4.8-stable
   GODOT_TEMPLATE_DIR: 4.8.stable
+  GODOT_LINUX_BIN: Godot_v4.8-stable_linux.x86_64
+  GODOT_SHA512_LINUX: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+  GODOT_SHA512_TEMPLATES: 1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307
 
 jobs:
   build-pwa:
@@ -32,30 +35,47 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/godot-web/Godot_v4.8-stable_linux.x86_64
-            ~/.local/share/godot/export_templates/4.8.stable/web_nothreads_release.zip
+            ~/godot-web/${{ env.GODOT_LINUX_BIN }}
+            ~/.local/share/godot/export_templates/${{ env.GODOT_TEMPLATE_DIR }}/web_nothreads_release.zip
           key: godot-web-${{ env.GODOT_VERSION }}-v1
 
       - name: Install Godot 4.8 Linux & Web export template
         if: steps.cache-godot-web.outputs.cache-hit != 'true'
         run: |
+          set -euo pipefail
           mkdir -p ~/godot-web "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}"
-          curl -fL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o /tmp/godot_linux.zip
+          curl -fL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/${GODOT_LINUX_BIN}.zip" -o /tmp/godot_linux.zip
+          echo "${GODOT_SHA512_LINUX}  /tmp/godot_linux.zip" | sha512sum -c -
           unzip -q -o /tmp/godot_linux.zip -d ~/godot-web
-          chmod +x ~/godot-web/Godot_v4.8-stable_linux.x86_64
+          chmod +x "$HOME/godot-web/${GODOT_LINUX_BIN}"
           rm -f /tmp/godot_linux.zip
 
           curl -fL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o /tmp/templates.tpz
+          echo "${GODOT_SHA512_TEMPLATES}  /tmp/templates.tpz" | sha512sum -c -
           unzip -q -o -j /tmp/templates.tpz "*web_nothreads_release.zip" -d "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}"
           rm -f /tmp/templates.tpz
 
-      - name: Export iPad Offline PWA (Web)
+      - name: Run Contract 24 & 3D Physics Headless Gates
         run: |
+          set -euo pipefail
+          GODOT="$HOME/godot-web/${GODOT_LINUX_BIN}"
+          "$GODOT" --headless --path godot3d --import
+          "$GODOT" --headless --path godot3d -s tests/physics_obstacles.gd 2>&1 | tee /tmp/test_phys.log
+          grep -q "PASS physics_obstacles" /tmp/test_phys.log
+          "$GODOT" --headless --path godot3d -s tests/perf_budget.gd 2>&1 | tee /tmp/test_perf.log
+          grep -q "PASS perf_budget" /tmp/test_perf.log
+
+      - name: Export iPad Offline PWA (Web) & Verify 8 MB Budget
+        run: |
+          set -euo pipefail
+          GODOT="$HOME/godot-web/${GODOT_LINUX_BIN}"
           mkdir -p godot3d/build
-          ~/godot-web/Godot_v4.8-stable_linux.x86_64 --headless --path godot3d --import || true
-          ~/godot-web/Godot_v4.8-stable_linux.x86_64 --headless --path godot3d --export-release "Web" build/index.html
+          "$GODOT" --headless --path godot3d --export-release "Web" build/index.html
           touch godot3d/build/.nojekyll
           ls -lh godot3d/build/index.pck
+          PCK_BYTES=$(stat -c%s godot3d/build/index.pck)
+          echo "index.pck size: ${PCK_BYTES} bytes (limit: 8388608)"
+          test "$PCK_BYTES" -le 8388608
           (cd godot3d/build && zip -q -r ../SpiritBeastWonderland-iPad-PWA.zip .)
 
       - name: Upload iPad PWA Zip Artifact

@@ -19,16 +19,16 @@ void vertex(){
 	vec2 delta=center.xz-focus.xz;
 	float along=dot(delta,dir);
 	float across=abs(dot(delta,vec2(-dir.y,dir.x)));
-	float in_front=smoothstep(.22,.55,along)*(1.-smoothstep(sight_len+.2,sight_len+1.5,along));
+	float in_front=smoothstep(.45,.82,along)*(1.-smoothstep(sight_len+.2,sight_len+1.5,along));
 	float foot_ray_y=mix(focus.y-1.35,CAMERA_POSITION_WORLD.y,clamp(along/sight_len,0.,1.));
 	float crosses_sight=1.-smoothstep(-.10,.55,foot_ray_y-(center.y+sy*.62));
-	fg_fade=in_front*(1.-smoothstep(.48*size+.50,.48*size+1.15,across))*smoothstep(.24,.45,size)*crosses_sight;
+	fg_fade=in_front*(1.-smoothstep(.38*size+.35,.38*size+.88,across))*smoothstep(.24,.45,size)*crosses_sight;
 	if(size<.26){
 		vec2 push=center.xz-focus.xz;
 		float dist=length(push);
 		float bend=1.-smoothstep(.25,.88,dist);
-		vec2 dir=dist>.001 ? push/dist : vec2(1.,0.);
-		VERTEX.xz+=dir*(top*.42*bend);
+		vec2 push_dir=dist>.001 ? push/dist : vec2(1.,0.);
+		VERTEX.xz+=push_dir*(top*.42*bend);
 		VERTEX.y-=.22*top*bend;
 	}
 	VERTEX.x+=.025*top*sin(TIME*1.32+pos.x*.64+pos.z);

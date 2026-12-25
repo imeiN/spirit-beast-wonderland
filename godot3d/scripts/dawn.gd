@@ -58,6 +58,13 @@ func unlocked(id):
 	var ctx=book_ref.dag_context() if book_ref else {"world_flags":flags}
 	return Dag.eval(rule,ctx)
 
+func unlock_snapshot()->Dictionary:
+	var ctx=book_ref.dag_context() if book_ref else {"world_flags":flags}
+	var snap:Dictionary={}
+	for id in Dag.DAWN_BRIDGE_RULES:
+		snap[id]=Dag.eval(Dag.DAWN_BRIDGE_RULES[id],ctx)
+	return snap
+
 func sync_bridge(id):
 	crossings[id].visible=unlocked(id)
 	obstructions[id].visible=not unlocked(id)
@@ -90,6 +97,19 @@ func message(p):
 		if not unlocked(id) and p.distance_to(hints[id])<8.:
 			return "找河狸修好木桥后再过河" if id=="main" else CLUES[id]
 	return ""
+
+func allows_point(p:Vector3,unlocked_cache:Dictionary={})->bool:
+	var main_ok:bool=bool(unlocked_cache["main"]) if unlocked_cache.has("main") else unlocked("main")
+	if p.x>land.terrain.stream(p.z)-.96 and not main_ok:
+		return false
+	for span in land.world.spans:
+		var a=land.end(span.a)
+		if p.distance_squared_to(a)>=7.0225: continue
+		var v=(land.end(span.b)-a).normalized()
+		var span_ok:bool=bool(unlocked_cache[span.island]) if unlocked_cache.has(span.island) else unlocked(span.island)
+		if (p-a).dot(v)>-.25 and not span_ok:
+			return false
+	return true
 
 func allows(p):
 	if p.x>land.terrain.stream(p.z)-.96 and not unlocked("main"):
@@ -163,6 +183,12 @@ func mine():
 	for i in 9: art.box(Vector3(0,.119,i*.53-1.23),1.48,.058,.216,Arch.BARK)
 	art.box(Vector3(0,1.46,-1.96),3.,3.,.24,Color("282137"))
 	art.box(Vector3(0,3.,-1.57),3.96,.424,.62,Arch.OAK)
+	# 矿洞两侧岩柱、支撑木柱与后方洞壁注册实心碰撞体，保持中央矿车轨道开放通行
+	land.add_solid_box(at+Vector3(-2.85,0.,-2.15),1.45,0.95,4.5,"mine_rock")
+	land.add_solid_box(at+Vector3(2.85,0.,-2.15),1.45,0.95,4.5,"mine_rock")
+	land.add_solid_box(at+Vector3(0.,0.,-2.02),1.55,0.22,3.2,"mine_wall")
+	for s in [-1,1]:
+		land.add_solid_cylinder(at+Vector3(s*1.49,0.,-1.58),0.24,3.4,"mine_post")
 	mesh_of(art,at)
 	mine_lights=mesh_of(lights,at)
 	var wheel=Arch.new(0)

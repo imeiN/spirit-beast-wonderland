@@ -35,8 +35,10 @@ func build_for_chapter(land, book, chap: int):
 	land_ref = land
 	chapter_idx = chap
 	_clear_all()
+	if land_ref != null and land_ref.has_method("clear_landmark_colliders"):
+		land_ref.clear_landmark_colliders()
 
-	# 1. 本章实体 3D 秘境入口门
+	# 1. 本章实体 3D 秘境入口门（逐个注册柱体碰撞，确保后续地标选点绝不重叠）
 	for spec in PORTAL_SPECS:
 		if int(spec.chapter) != chap:
 			continue
@@ -49,6 +51,7 @@ func build_for_chapter(land, book, chap: int):
 			"node": pnode.root,
 			"crystal": pnode.crystal
 		})
+		_register_portal_colliders(p)
 
 	# 2. 本章 3D 巡游野生灵兽（03C I01–I06）
 	for v in WildScript.WILD_VISITORS:
@@ -68,10 +71,11 @@ func build_for_chapter(land, book, chap: int):
 			"phase": float(wild_actors.size()) * 1.4
 		})
 
-	# 3. 第 0 章晨曦草甸实体 05F 风推花车木槽
+	# 3. 第 0 章晨曦草甸实体 05F 风推花车木槽（05F 契约：木槽中间可步行，仅 3 块挡木与花车本体实心阻挡）
 	if chap == 0:
 		flower_cart_world_pos = _pick_clear_spot(FLOWER_CART_POS)
 		flower_cart_node = _build_flower_cart_track_mesh(flower_cart_world_pos)
+		_register_flower_cart_colliders()
 
 	# 4. 动态成就城镇地标（CX01-CX12 / X06 设施 / 01B 门框木尺）
 	dynamic_root = Node3D.new()
@@ -79,18 +83,27 @@ func build_for_chapter(land, book, chap: int):
 	add_child(dynamic_root)
 	refresh_dynamic_landmarks(book)
 
+func _register_portal_colliders(pos_p: Vector3):
+	if land_ref == null or not land_ref.has_method("add_landmark_cylinder"):
+		return
+	land_ref.add_landmark_cylinder(pos_p + Vector3(-1.05, 0.0, 0.0), 0.28, 2.8, "portal_pillar")
+	land_ref.add_landmark_cylinder(pos_p + Vector3(1.05, 0.0, 0.0), 0.28, 2.8, "portal_pillar")
+
+func _register_flower_cart_colliders():
+	if flower_cart_node == null or land_ref == null or not land_ref.has_method("add_landmark_cylinder"):
+		return
+	# 05F 木槽底座高仅 0.12m、中间允许角色步入，仅 3 块挡木 (h=0.42m) 与花车本体 (h=0.65m) 具备实心碰撞
+	for off in [Vector3(-0.65, 0.0, 0.25), Vector3(0.55, 0.0, -0.45), Vector3(0.80, 0.0, 0.55)]:
+		land_ref.add_landmark_cylinder(flower_cart_world_pos + off, 0.22, 0.42, "flower_cart_stopper")
+	land_ref.add_landmark_cylinder(flower_cart_world_pos + Vector3(-0.75, 0.0, 0.78), 0.30, 0.65, "flower_cart")
+
 func _register_static_landmark_colliders():
 	if land_ref == null or not land_ref.has_method("clear_landmark_colliders"):
 		return
 	land_ref.clear_landmark_colliders()
-	# 秘境入口双石柱（留出中间通道便于走近星晶）
 	for p in portals:
-		var pos_p: Vector3 = p.pos
-		land_ref.add_landmark_cylinder(pos_p + Vector3(-1.05, 0.0, 0.0), 0.28, 2.8, "portal_pillar")
-		land_ref.add_landmark_cylinder(pos_p + Vector3(1.05, 0.0, 0.0), 0.28, 2.8, "portal_pillar")
-	# 05F 草甸 5×5 花车木槽（低矮外框 0.52m，可绕行亦可跳越）
-	if flower_cart_node != null:
-		land_ref.add_landmark_box(flower_cart_world_pos, 1.38, 1.38, 0.52, "flower_cart")
+		_register_portal_colliders(p.pos)
+	_register_flower_cart_colliders()
 
 func _clear_all():
 	for c in get_children():
@@ -128,7 +141,7 @@ func _pick_clear_spot(preferred: Vector3) -> Vector3:
 					break
 			if blocked:
 				continue
-			if land_ref.has_method("_hits_static_obstacle") and land_ref._hits_static_obstacle(cand, 0.0, 1.85):
+			if land_ref.has_method("hits_static_obstacle") and land_ref.hits_static_obstacle(cand, 0.0, 1.85):
 				continue
 			best = cand
 			best.y = land_ref.floor_height(best)
@@ -326,6 +339,9 @@ func tick(hero_pos: Vector3, hero_speed: float, dt: float, book):
 		var move_rate: float = 1.0 if r_motion else minf(1.0, dt * 3.0)
 		var next_p: Vector3 = cur_p.lerp(target_p, move_rate)
 		if land_ref != null:
+			if cur_p.distance_squared_to(next_p) > 0.0004 and land_ref.has_method("resolve_move"):
+				var wmv: Dictionary = land_ref.resolve_move(cur_p, next_p, 0.0, 0.34, true, false)
+				next_p = wmv.pos
 			next_p.y = land_ref.floor_height(next_p)
 		w.pos = next_p
 		var bob: float = 0.0 if r_motion else (sin(elapsed * 2.8 + float(w.phase)) * 0.06)

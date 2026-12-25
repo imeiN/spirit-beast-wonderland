@@ -3,15 +3,25 @@ name: Build iPad Native IPA (Godot 4.8 + Xcode)
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'godot3d/**'
+      - '.github/workflows/build-ipad-ipa.yml'
     tags: [ 'v*' ]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: build-ipad-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   GODOT_VERSION: 4.8-stable
   GODOT_TEMPLATE_DIR: 4.8.stable
+  GODOT_SHA512_MACOS_ARM64: 3df1db4f3b3ecfaf9d759166e3129881a3cf88e3c2ad9190cbd6d7831c42826aa13aa468e71d83c27368c6fabd0f5689b6902ce3ce350e60a04ac081ae8991b5
+  GODOT_SHA512_MACOS_X64: 17bfb243272f764d2b29e3748f102ea9a4115b8f2dd40d88b951415b996d158b70dd79f9df3236bab06084ae06123e5374b098a4f84e6b070904f17c9e9eb5f8
+  GODOT_SHA512_TEMPLATES: 1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307
 
 jobs:
   build-ipad-ipa:
@@ -37,32 +47,42 @@ jobs:
         with:
           path: |
             ~/godot-ci/Godot.app
-            ~/Library/Application Support/Godot/export_templates/4.8.stable/ios.zip
+            ~/Library/Application Support/Godot/export_templates/${{ env.GODOT_TEMPLATE_DIR }}/ios.zip
           key: godot-ios-${{ runner.arch }}-${{ env.GODOT_VERSION }}-v1
 
       - name: Install Godot 4.8 macOS & iOS export template
         if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
+          set -euo pipefail
           mkdir -p ~/godot-ci "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_DIR}"
-          MAC_ARCH=$( [ "$(uname -m)" = "arm64" ] && echo "arm64" || echo "x86_64" )
+          if [ "$(uname -m)" = "arm64" ]; then
+            MAC_ARCH="arm64"
+            GODOT_SHA="${GODOT_SHA512_MACOS_ARM64}"
+          else
+            MAC_ARCH="x86_64"
+            GODOT_SHA="${GODOT_SHA512_MACOS_X64}"
+          fi
           echo "Downloading Godot ${GODOT_VERSION} for macOS ${MAC_ARCH}..."
           curl -fL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.${MAC_ARCH}.zip" -o /tmp/godot.zip
+          echo "${GODOT_SHA}  /tmp/godot.zip" | shasum -a 512 -c -
           unzip -q -o /tmp/godot.zip -d ~/godot-ci
           rm -f /tmp/godot.zip
 
           curl -fL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o /tmp/templates.tpz
+          echo "${GODOT_SHA512_TEMPLATES}  /tmp/templates.tpz" | shasum -a 512 -c -
           unzip -q -o -j /tmp/templates.tpz "*ios.zip" -d "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_DIR}"
           rm -f /tmp/templates.tpz
           ls -lh "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_DIR}"
 
       - name: Import Godot project & export iOS Xcode project
         run: |
+          set -euo pipefail
           GODOT_BIN=$(find ~/godot-ci -maxdepth 4 -name "Godot" -type f | head -n 1)
           echo "Using Godot binary: $GODOT_BIN"
           "$GODOT_BIN" --version
           rm -rf godot3d/build/ios
           mkdir -p godot3d/build/ios
-          "$GODOT_BIN" --headless --path godot3d --import || true
+          "$GODOT_BIN" --headless --path godot3d --import
           "$GODOT_BIN" --headless --path godot3d --export-release "iOS" build/ios/SpiritBeastWonderland.ipa
           ls -la godot3d/build/ios
 

@@ -112,7 +112,6 @@ func setup(scene):
 	host.cam.position=Vector3(0,4.56,6.65)
 	host.cam.fov=54
 	host.cam.look_at(Vector3(0,1.03,-4.7))
-	material.set_shader_parameter("focus",host.cam.position)
 	material.set_shader_parameter("mist_color",Vector3(.084,.061,.161))
 	for i in 3: tiles.append(tunnel(i))
 	for i in 9: segments.append(instance(tiles[i%3],Vector3(0,0,(1-i)*LENGTH),self))

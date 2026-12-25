@@ -11,6 +11,8 @@ var solid_cyl_grid={}
 var solid_boxes=[]
 var landmark_cylinders=[]
 var landmark_boxes=[]
+var _last_hit_normal:Vector3=Vector3.ZERO
+var _acorn_spots:Array=[]
 var world:Dictionary
 var terrain
 var dawn
@@ -77,30 +79,32 @@ func floor_height(p:Vector3):
 		if p.distance_squared_to(a+v*t)<span.half*span.half: return Arch.deck(t,span.archY,.06)
 	return ground
 
+func _ray_circle_safe(focus:Vector3,ray:Vector2,ray_len:float,ray_len2:float,cx:float,cz:float,rad:float,safe:float)->float:
+	var delta=Vector2(cx-focus.x,cz-focus.z)
+	var t=delta.dot(ray)/ray_len2
+	var across=delta.distance_to(ray*t)
+	if t<=0. or across>rad: return safe
+	var front=t-sqrt(rad*rad-across*across)/ray_len
+	return minf(safe,maxf(.42,front-.045))
+
 func camera_distance(focus:Vector3,offset:Vector3):
 	var safe=1.
 	var ray=Vector2(offset.x,offset.z)
 	var ray_len2=maxf(0.0001,ray.length_squared())
 	var ray_len=sqrt(ray_len2)
 	for hut in terrain.huts:
-		var delta=Vector2(hut.x-focus.x,hut.z-focus.z)
-		var t=delta.dot(ray)/ray_len2
-		var across=delta.distance_to(ray*t)
-		if t<=0. or across>3.48: continue
-		var front=t-sqrt(3.48*3.48-across*across)/ray_len
-		safe=minf(safe,maxf(.42,front-.045))
-	# 高大实心建筑盒（集市摊棚等）同样由相机弹簧臂平滑避让，避免穿墙或挖洞擦除
-	for bx in landmark_boxes:
-		if float(bx.h)<1.5: continue
-		var cx=(float(bx.min_x)+float(bx.max_x))*.5
-		var cz=(float(bx.min_z)+float(bx.max_z))*.5
-		var rad=maxf(float(bx.max_x)-cx,float(bx.max_z)-cz)+.45
-		var delta=Vector2(cx-focus.x,cz-focus.z)
-		var t=delta.dot(ray)/ray_len2
-		var across=delta.distance_to(ray*t)
-		if t<=0. or across>rad: continue
-		var front=t-sqrt(rad*rad-across*across)/ray_len
-		safe=minf(safe,maxf(.42,front-.045))
+		safe=_ray_circle_safe(focus,ray,ray_len,ray_len2,hut.x,hut.z,3.48,safe)
+	# 高大实心建筑盒与石柱（矿洞岩壁、集市摊棚、秘境石柱等）由相机弹簧臂平滑避让，避免穿墙或挖洞擦除
+	for box_list in [solid_boxes,landmark_boxes]:
+		for bx in box_list:
+			if float(bx.h)<1.5 or str(bx.tag)=="cottage": continue
+			var cx=(float(bx.min_x)+float(bx.max_x))*.5
+			var cz=(float(bx.min_z)+float(bx.max_z))*.5
+			var rad=maxf(float(bx.max_x)-cx,float(bx.max_z)-cz)+.45
+			safe=_ray_circle_safe(focus,ray,ray_len,ray_len2,cx,cz,rad,safe)
+	for cy in landmark_cylinders:
+		if float(cy.h)<2.0: continue
+		safe=_ray_circle_safe(focus,ray,ray_len,ray_len2,float(cy.x),float(cy.z),float(cy.r)+.40,safe)
 	for i in range(1,11):
 		var t=i*.1
 		var at=focus+offset*t
@@ -149,36 +153,44 @@ func add_landmark_box(center:Vector3,half_x:float,half_z:float,h:float,tag:Strin
 		"h":h,"tag":tag
 	})
 
-func _push_out_box(p:Vector3,box:Dictionary,radius:float)->Dictionary:
+func _push_out_box(p:Vector3,box:Dictionary,radius:float)->Vector3:
 	var cx=clampf(p.x,float(box.min_x),float(box.max_x))
 	var cz=clampf(p.z,float(box.min_z),float(box.max_z))
 	var dx=p.x-cx
 	var dz=p.z-cz
 	var d2=dx*dx+dz*dz
 	if d2>=radius*radius:
-		return {"hit":false,"pos":p,"normal":Vector3.ZERO}
+		return Vector3.INF
 	if d2>0.000001:
 		var d=sqrt(d2)
 		var nx=dx/d
 		var nz=dz/d
-		return {"hit":true,"pos":Vector3(cx+nx*radius,0.,cz+nz*radius),"normal":Vector3(nx,0.,nz)}
+		_last_hit_normal=Vector3(nx,0.,nz)
+		return Vector3(cx+nx*radius,0.,cz+nz*radius)
 	var left_d=p.x-float(box.min_x)
 	var right_d=float(box.max_x)-p.x
 	var top_d=p.z-float(box.min_z)
 	var bot_d=float(box.max_z)-p.z
 	var m=minf(minf(left_d,right_d),minf(top_d,bot_d))
-	if m==left_d: return {"hit":true,"pos":Vector3(float(box.min_x)-radius,0.,p.z),"normal":Vector3(-1.,0.,0.)}
-	if m==right_d: return {"hit":true,"pos":Vector3(float(box.max_x)+radius,0.,p.z),"normal":Vector3(1.,0.,0.)}
-	if m==top_d: return {"hit":true,"pos":Vector3(p.x,0.,float(box.min_z)-radius),"normal":Vector3(0.,0.,-1.)}
-	return {"hit":true,"pos":Vector3(p.x,0.,float(box.max_z)+radius),"normal":Vector3(0.,0.,1.)}
+	if m==left_d:
+		_last_hit_normal=Vector3(-1.,0.,0.)
+		return Vector3(float(box.min_x)-radius,0.,p.z)
+	if m==right_d:
+		_last_hit_normal=Vector3(1.,0.,0.)
+		return Vector3(float(box.max_x)+radius,0.,p.z)
+	if m==top_d:
+		_last_hit_normal=Vector3(0.,0.,-1.)
+		return Vector3(p.x,0.,float(box.min_z)-radius)
+	_last_hit_normal=Vector3(0.,0.,1.)
+	return Vector3(p.x,0.,float(box.max_z)+radius)
 
-func _push_out_cyl(p:Vector3,ox:float,oz:float,orad:float,radius:float,move_dir:Vector3,allow_nudge:bool)->Dictionary:
+func _push_out_cyl(p:Vector3,ox:float,oz:float,orad:float,radius:float,move_dir:Vector3,allow_nudge:bool)->Vector3:
 	var min_d=orad+radius
 	var dx=p.x-ox
 	var dz=p.z-oz
 	var d2=dx*dx+dz*dz
 	if d2>=min_d*min_d:
-		return {"hit":false,"pos":p,"normal":Vector3.ZERO}
+		return Vector3.INF
 	var nx=0.
 	var nz=1.
 	if d2>0.000001:
@@ -193,35 +205,34 @@ func _push_out_cyl(p:Vector3,ox:float,oz:float,orad:float,radius:float,move_dir:
 	if allow_nudge and move_dir.length_squared()>0.0001:
 		var m2=move_dir.normalized()
 		if (m2.x*nx+m2.z*nz)<-0.30:
-			# 取与前进方向 m2 同向的切向量，保证沿柱面顺滑滑出、永不拉回中心震荡
+			# 取与前进方向 m2 同向的切向量，按单帧位移线性滑行（帧率无关）
 			var dot_t=-nz*m2.x+nx*m2.z
 			var sign_t=1. if dot_t>=0. else -1.
 			var tx=-nz*sign_t
 			var tz=nx*sign_t
-			var slip=minf(0.24,maxf(0.05,move_dir.length())*0.92)
+			var slip=minf(0.20,move_dir.length()*0.88)
 			out_p+=Vector3(tx,0.,tz)*slip
 			var rdx=out_p.x-ox
 			var rdz=out_p.z-oz
 			var rd=maxf(0.0001,sqrt(rdx*rdx+rdz*rdz))
 			out_p=Vector3(ox+(rdx/rd)*min_d,0.,oz+(rdz/rd)*min_d)
-	return {"hit":true,"pos":out_p,"normal":Vector3(nx,0.,nz)}
+	_last_hit_normal=Vector3(nx,0.,nz)
+	return out_p
 
-func _walkable_ground(p:Vector3)->bool:
-	return inside(p)!="" and (not dawn or dawn.allows(p))
+func _walkable_ground(p:Vector3,unlocked_cache:Dictionary={},emit_alert:bool=false)->bool:
+	if inside(p)=="": return false
+	if not dawn: return true
+	if emit_alert: return dawn.allows(p)
+	return dawn.allows_point(p,unlocked_cache)
 
-func _hits_static_obstacle(p:Vector3,altitude:float=0.,radius:float=HERO_RADIUS)->bool:
-	for bx in solid_boxes:
-		if altitude>=float(bx.h): continue
-		var cx=clampf(p.x,float(bx.min_x),float(bx.max_x))
-		var cz=clampf(p.z,float(bx.min_z),float(bx.max_z))
-		if (p.x-cx)*(p.x-cx)+(p.z-cz)*(p.z-cz)<radius*radius:
-			return true
-	for bx in landmark_boxes:
-		if altitude>=float(bx.h): continue
-		var cx=clampf(p.x,float(bx.min_x),float(bx.max_x))
-		var cz=clampf(p.z,float(bx.min_z),float(bx.max_z))
-		if (p.x-cx)*(p.x-cx)+(p.z-cz)*(p.z-cz)<radius*radius:
-			return true
+func hits_static_obstacle(p:Vector3,altitude:float=0.,radius:float=HERO_RADIUS)->bool:
+	for box_list in [solid_boxes,landmark_boxes]:
+		for bx in box_list:
+			if altitude>=float(bx.h): continue
+			var cx=clampf(p.x,float(bx.min_x),float(bx.max_x))
+			var cz=clampf(p.z,float(bx.min_z),float(bx.max_z))
+			if (p.x-cx)*(p.x-cx)+(p.z-cz)*(p.z-cz)<radius*radius:
+				return true
 	var ck0=_cyl_cell(p.x,p.z)
 	for dz in range(-1,2):
 		for dx in range(-1,2):
@@ -244,38 +255,31 @@ func _hits_static_obstacle(p:Vector3,altitude:float=0.,radius:float=HERO_RADIUS)
 	return false
 
 # 实体 3D 物理位移解算器：边界沿岸滑行 + 盒体/圆柱/动态居民灵兽迭代推离 + 跳跃越障
-func resolve_move(from:Vector3,desired:Vector3,altitude:float=0.,radius:float=HERO_RADIUS,allow_tangent_nudge:bool=false)->Dictionary:
+func resolve_move(from:Vector3,desired:Vector3,altitude:float=0.,radius:float=HERO_RADIUS,allow_tangent_nudge:bool=false,include_dynamic:bool=true)->Dictionary:
 	var target=Vector3(desired.x,0.,desired.z)
 	var start=Vector3(from.x,0.,from.z)
 	var move_dir=target-start
 	var hit=false
 	var hit_normal=Vector3.ZERO
-	if not _walkable_ground(target):
+	if not _walkable_ground(target,{},include_dynamic):
 		hit=true
 		var sx=Vector3(target.x,0.,start.z)
 		var sz=Vector3(start.x,0.,target.z)
-		if _walkable_ground(sx): target=sx
-		elif _walkable_ground(sz): target=sz
+		if _walkable_ground(sx,{},false): target=sx
+		elif _walkable_ground(sz,{},false): target=sz
 		else: return {"pos":start,"hit":true,"normal":-move_dir.normalized() if move_dir.length_squared()>0.0001 else Vector3.ZERO}
 	var resolved=target
 	for _pass in 3:
 		var moved=false
-		for bx in solid_boxes:
-			if altitude>=float(bx.h): continue
-			var rb=_push_out_box(resolved,bx,radius)
-			if bool(rb.hit):
-				resolved=rb.pos
-				hit=true
-				hit_normal=rb.normal
-				moved=true
-		for bx in landmark_boxes:
-			if altitude>=float(bx.h): continue
-			var rb2=_push_out_box(resolved,bx,radius)
-			if bool(rb2.hit):
-				resolved=rb2.pos
-				hit=true
-				hit_normal=rb2.normal
-				moved=true
+		for box_list in [solid_boxes,landmark_boxes]:
+			for bx in box_list:
+				if altitude>=float(bx.h): continue
+				var pushed=_push_out_box(resolved,bx,radius)
+				if pushed.is_finite():
+					resolved=pushed
+					hit=true
+					hit_normal=_last_hit_normal
+					moved=true
 		var ck_r=_cyl_cell(resolved.x,resolved.z)
 		for dz in range(-1,2):
 			for dx in range(-1,2):
@@ -283,61 +287,61 @@ func resolve_move(from:Vector3,desired:Vector3,altitude:float=0.,radius:float=HE
 				if bucket==null: continue
 				for cy in bucket:
 					if altitude>=float(cy.h): continue
-					var rc=_push_out_cyl(resolved,float(cy.x),float(cy.z),float(cy.r),radius,move_dir,allow_tangent_nudge)
-					if bool(rc.hit):
-						resolved=rc.pos
+					var pushed_c=_push_out_cyl(resolved,float(cy.x),float(cy.z),float(cy.r),radius,move_dir,allow_tangent_nudge)
+					if pushed_c.is_finite():
+						resolved=pushed_c
 						hit=true
-						hit_normal=rc.normal
+						hit_normal=_last_hit_normal
 						moved=true
 		for cy in landmark_cylinders:
 			if altitude>=float(cy.h): continue
-			var rc2=_push_out_cyl(resolved,float(cy.x),float(cy.z),float(cy.r),radius,move_dir,allow_tangent_nudge)
-			if bool(rc2.hit):
-				resolved=rc2.pos
+			var pushed_l=_push_out_cyl(resolved,float(cy.x),float(cy.z),float(cy.r),radius,move_dir,allow_tangent_nudge)
+			if pushed_l.is_finite():
+				resolved=pushed_l
 				hit=true
-				hit_normal=rc2.normal
+				hit_normal=_last_hit_normal
 				moved=true
 		# 动态实体：NPC、常驻居民、野生巡游灵兽（保持个人空间避免穿进身体）
-		if altitude<1.5:
+		if include_dynamic and altitude<1.5:
 			for npc in actors:
 				if npc==null or not is_instance_valid(npc) or not npc.visible: continue
 				var np:Vector3=npc.position
 				var nr=0.46 if npc.species=="boss" else 0.34
-				var rn=_push_out_cyl(resolved,np.x,np.z,nr,radius,move_dir,true)
-				if bool(rn.hit):
-					resolved=rn.pos
+				var pushed_n=_push_out_cyl(resolved,np.x,np.z,nr,radius,move_dir,true)
+				if pushed_n.is_finite():
+					resolved=pushed_n
 					hit=true
-					hit_normal=rn.normal
+					hit_normal=_last_hit_normal
 					moved=true
 			for local in residents:
 				if local==null or local.actor==null or not is_instance_valid(local.actor) or not local.actor.visible: continue
 				var lp:Vector3=local.actor.position
-				var rl=_push_out_cyl(resolved,lp.x,lp.z,0.34,radius,move_dir,true)
-				if bool(rl.hit):
-					resolved=rl.pos
+				var pushed_r=_push_out_cyl(resolved,lp.x,lp.z,0.34,radius,move_dir,true)
+				if pushed_r.is_finite():
+					resolved=pushed_r
 					hit=true
-					hit_normal=rl.normal
+					hit_normal=_last_hit_normal
 					moved=true
 			if world_landmarks_3d!=null and is_instance_valid(world_landmarks_3d):
 				for w in world_landmarks_3d.wild_actors:
 					var wp:Vector3=w.pos
-					var rw=_push_out_cyl(resolved,wp.x,wp.z,0.34,radius,move_dir,true)
-					if bool(rw.hit):
-						resolved=rw.pos
+					var pushed_w=_push_out_cyl(resolved,wp.x,wp.z,0.34,radius,move_dir,true)
+					if pushed_w.is_finite():
+						resolved=pushed_w
 						hit=true
-						hit_normal=rw.normal
+						hit_normal=_last_hit_normal
 						moved=true
 		if not moved:
 			break
-	if not _walkable_ground(resolved):
+	if not _walkable_ground(resolved,{},false):
 		return {"pos":start,"hit":true,"normal":hit_normal}
 	# 防窄缝夹穿：若推离后仍侵入静态实心体，且起点原本合法，则回退至起点绝不挤进树干或墙体
-	if hit and _hits_static_obstacle(resolved,altitude,radius*0.82) and not _hits_static_obstacle(start,altitude,radius*0.82):
+	if hit and hits_static_obstacle(resolved,altitude,radius*0.82) and not hits_static_obstacle(start,altitude,radius*0.82):
 		return {"pos":start,"hit":true,"normal":hit_normal}
 	return {"pos":resolved,"hit":hit,"normal":hit_normal}
 
 func can_step(a,b):
-	return _walkable_ground(b) and clear_line(a,b) and not _hits_static_obstacle(b,0.,HERO_RADIUS*0.85)
+	return _walkable_ground(b,{},false) and clear_line(a,b) and not hits_static_obstacle(b,0.,HERO_RADIUS*0.85)
 
 func route(start:Vector3,target:Vector3):
 	var path=[]
@@ -363,7 +367,7 @@ func route(start:Vector3,target:Vector3):
 			if dest==span.island and (path.is_empty() or path.back()!=end(span.b)):
 				path.append_array([end(span.a),end(span.b)])
 	path.append(target)
-	if walls.is_empty(): return path
+	if walls.is_empty(): return _refine_route_obstacles(start,path)
 	var result=[]
 	var start0=start
 	for stop in path:
@@ -414,7 +418,7 @@ func _stamp_cyl_on_grid(grid:AStarGrid2D,min_gx:int,min_gz:int,gw:int,gh:int,cel
 			if dx*dx+dz*dz<=r2:
 				grid.set_point_solid(Vector2i(gx,gz),true)
 
-func _segment_clear_of_obstacles(a:Vector3,b:Vector3,pad:float=HERO_RADIUS+0.08)->bool:
+func _segment_clear_of_obstacles(a:Vector3,b:Vector3,pad:float=HERO_RADIUS+0.08,unlocked_cache:Dictionary={})->bool:
 	if not clear_line(a,b): return false
 	var abx=b.x-a.x
 	var abz=b.z-a.z
@@ -424,12 +428,12 @@ func _segment_clear_of_obstacles(a:Vector3,b:Vector3,pad:float=HERO_RADIUS+0.08)
 	for i in range(1,steps):
 		var t=float(i)/float(steps)
 		var p=Vector3(a.x+abx*t,0.,a.z+abz*t)
-		if not _walkable_ground(p): return false
-		if _hits_static_obstacle(p,0.,pad): return false
+		if not _walkable_ground(p,unlocked_cache,false): return false
+		if hits_static_obstacle(p,0.,pad): return false
 	return true
 
-func _astar_detour_segment(sa:Vector3,sb:Vector3)->Array:
-	if _segment_clear_of_obstacles(sa,sb):
+func _astar_detour_segment(sa:Vector3,sb:Vector3,unlocked_cache:Dictionary={})->Array:
+	if _segment_clear_of_obstacles(sa,sb,HERO_RADIUS+0.08,unlocked_cache):
 		return [sb]
 	var min_x=floori(minf(sa.x,sb.x))-12
 	var max_x=ceili(maxf(sa.x,sb.x))+12
@@ -447,23 +451,21 @@ func _astar_detour_segment(sa:Vector3,sb:Vector3)->Array:
 	grid.cell_size=Vector2(cell,cell)
 	grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
-	# 1. 标记不可行走水域/锁桥边界（O(gw*gh) 纯几何点测）
+	# 1. 标记不可行走水域/锁桥边界（纯无副作用查询 + 预计算 DAG 解锁快照）
 	for gz in gh:
 		var wz=float(min_z)+float(gz)*cell
 		for gx in gw:
 			var wp=Vector3(float(min_x)+float(gx)*cell,0.,wz)
-			if not _walkable_ground(wp):
+			if not _walkable_ground(wp,unlocked_cache,false):
 				grid.set_point_solid(Vector2i(gx,gz),true)
 	# 2. 按每个障碍自身包围盒直接印章（O(N*r²)，比全格遍历快约千倍）
 	var obs_pad=HERO_RADIUS+0.18
-	for bx in solid_boxes:
-		_stamp_box_on_grid(grid,min_x,min_z,gw,gh,cell,bx,obs_pad)
-	for bx in landmark_boxes:
-		_stamp_box_on_grid(grid,min_x,min_z,gw,gh,cell,bx,obs_pad)
-	for cy in solid_cylinders:
-		_stamp_cyl_on_grid(grid,min_x,min_z,gw,gh,cell,float(cy.x),float(cy.z),float(cy.r)+obs_pad)
-	for cy in landmark_cylinders:
-		_stamp_cyl_on_grid(grid,min_x,min_z,gw,gh,cell,float(cy.x),float(cy.z),float(cy.r)+obs_pad)
+	for box_list in [solid_boxes,landmark_boxes]:
+		for bx in box_list:
+			_stamp_box_on_grid(grid,min_x,min_z,gw,gh,cell,bx,obs_pad)
+	for cyl_list in [solid_cylinders,landmark_cylinders]:
+		for cy in cyl_list:
+			_stamp_cyl_on_grid(grid,min_x,min_z,gw,gh,cell,float(cy.x),float(cy.z),float(cy.r)+obs_pad)
 	for npc in actors:
 		if npc!=null and is_instance_valid(npc) and npc.visible:
 			var nr=0.46 if npc.species=="boss" else 0.34
@@ -503,7 +505,7 @@ func _astar_detour_segment(sa:Vector3,sb:Vector3)->Array:
 	while cur_i<raw.size()-1:
 		var far_i=cur_i+1
 		for try_i in range(raw.size()-1,cur_i,-1):
-			if _segment_clear_of_obstacles(raw[cur_i],raw[try_i],HERO_RADIUS+0.04):
+			if _segment_clear_of_obstacles(raw[cur_i],raw[try_i],HERO_RADIUS+0.04,unlocked_cache):
 				far_i=try_i
 				break
 		smooth.append(raw[far_i])
@@ -512,10 +514,11 @@ func _astar_detour_segment(sa:Vector3,sb:Vector3)->Array:
 
 func _refine_route_obstacles(origin:Vector3,waypoints:Array)->Array:
 	if waypoints.is_empty(): return waypoints
+	var unlocked_cache:Dictionary=dawn.unlock_snapshot() if dawn else {}
 	var out:Array=[]
 	var cur=origin
 	for wp in waypoints:
-		var seg=_astar_detour_segment(cur,wp)
+		var seg=_astar_detour_segment(cur,wp,unlocked_cache)
 		out.append_array(seg)
 		cur=wp
 	return out
@@ -632,7 +635,6 @@ func tree(p:Vector3,h:float,variant=-1):
 	add_solid_cylinder(p,clampf(height*0.075,0.28,0.46),height,"tree")
 
 func set_focus(position_world:Vector3):
-	architecture.set_shader_parameter("focus",position_world)
 	canopy.set_shader_parameter("focus",position_world)
 	trees_material.set_shader_parameter("focus",position_world)
 
@@ -661,6 +663,7 @@ func scatter(center:Vector3,r:float):
 		if i<115: tree(p,h)
 		else:
 			if river_bank(p,1.): continue
+			if _acorn_spots.any(func(ap):return Vector2(ap.x-p.x,ap.z-p.z).length()<=1.35): continue
 			var sx=h*.31
 			var sy=h*.19
 			put("leaf",p,Vector3(sx,sy,h*.29),foliage[0])
@@ -710,6 +713,8 @@ func build(book):
 	grass=[Color("80bb62"),Color("c7b758"),Color("5fbe91")][int(book.state.chapter)]
 	foliage=[[Color("28846a"),Color("8fbe49"),Color("5aa74a")],[Color("d47352"),Color("ffca52"),Color("ed9356")],[Color("399e94"),Color("80dcb9"),Color("5bbec5")]][int(book.state.chapter)]
 	for i in book.ch.mainline.size(): sites.append(point(book.stage(i)))
+	_acorn_spots.clear()
+	for ac in book.ch.acorns: _acorn_spots.append(point(ac))
 	spawn=Vector3(-12,0,-21) if book.state.chapter==0 else Vector3(-10,0,9)
 	meadow.shader=preload("res://scripts/meadow.gdshader")
 	meadow.set_shader_parameter("start",Vector2(spawn.x,spawn.z))
@@ -870,8 +875,6 @@ func build(book):
 		var k=book.ch.id+"_"+str(i)
 		if book.state.collected.has(k): continue
 		var ap=point(book.ch.acorns[i])
-		# 确保灌木碰撞体不会覆盖橡果拾取点
-		solid_cylinders=solid_cylinders.filter(func(c):return str(c.tag)!="shrub" or Vector2(ap.x-float(c.x),ap.z-float(c.z)).length()>1.25)
 		var nut=prop(self,"ball",ap+Vector3.UP*(.58+floor_height(ap)),Vector3(.5,.58,.5),Color("f8af39"))
 		prop(nut,"log",Vector3.UP*.31,Vector3(1.07,.34,1.07),Color("935526"))
 		pickups[k]=nut

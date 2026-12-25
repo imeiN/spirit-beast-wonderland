@@ -59,7 +59,6 @@ func setup(scene):
 	host.cam.position=base.position+Vector3(0,4.54,7.25)
 	host.cam.look_at(base.position+Vector3.UP*.57)
 	host.land.set_focus(base.position+Vector3.UP*.86)
-	host.land.architecture.set_shader_parameter("focus",host.cam.position)
 	for actor in host.land.actors:
 		if actor.position.distance_to(base.position)<1.:
 			wildlife=actor

@@ -63,14 +63,18 @@ func _init(map,completed,npc,task,name_text,base):
 				for s in [-1,1]: prop.box(at+Vector3.RIGHT*s*.69,.081,.122,.326,Arch.AMBER)
 			var stack=Arch.new(0)
 			for j in 4: stack.box(Vector3(0,.06+.11*j,0),1.28,.105,.31,Arch.OAK if j%2 else Arch.PINE)
-			supply=model(stack,land,ground(stops[0]+Vector3.BACK*.64))
+			var stack_pos=stops[0]+Vector3.BACK*.64
+			supply=model(stack,land,ground(stack_pos))
+			land.add_solid_box(stack_pos,0.64,0.20,0.52,"beaver_supply")
 		"mechcoon":
 			stops=[base+Vector3(-1.15,0,-.12),base+Vector3(-1.15,0,.94)]
 			var cart=Node3D.new()
 			land.add_child(cart)
-			cart.position=ground(base+Vector3.BACK*.41)
+			var cart_pos=base+Vector3.BACK*.41
+			cart.position=ground(cart_pos)
 			cart.scale=Vector3.ONE*.79
 			preload("res://scripts/rail.gd").make_cart(cart,land.architecture,[])
+			land.add_solid_cylinder(cart_pos,0.52,1.05,"mine_cart")
 			prop.box(Vector3(0,.15,0),.119,.67,.116,Arch.ROCK)
 			prop.box(Vector3(0,-.07,0),.126,.29,.12,Arch.ROSE)
 			prop.face(Vector3(0,.46,0),.192,.119,Arch.IVORY)
@@ -82,7 +86,10 @@ func _init(map,completed,npc,task,name_text,base):
 			prop.rod(Vector3(.18,0,0),Vector3(.6,.22,0),.108,Arch.SEA)
 			prop.rod(Vector3(.553,.197,0),Vector3(.65,.252,0),.178,Arch.GOLD)
 			for i in 6: drops.append(land.prop(actor,"ball",Vector3.ZERO,Vector3(.059,.11,.059),Color("70e1ff")))
-			for point in stops: planter(ground(point+Vector3(.32,0,.64)))
+			for point in stops:
+				var pp=point+Vector3(.32,0,.64)
+				planter(ground(pp))
+				land.add_solid_box(pp,0.50,0.26,0.50,"planter")
 		"sheep":
 			stops=[base+Vector3(-3.22,0,.62),base+Vector3(-1.13,0,.62)]
 			prop.part("taper",Vector3.ZERO,Vector3(.82,.4,.69),Arch.OAK,Basis(Vector3.RIGHT,PI))
@@ -95,7 +102,9 @@ func _init(map,completed,npc,task,name_text,base):
 				var crate=Arch.new(0)
 				for i in 3: crate.box(Vector3(0,.084+i*.136,0),.89,.123,.62,Arch.PINE if i%2 else Arch.OAK)
 				for i in 7: crate.gem(Vector3(cos(i*2.4)*.33,.44+.055*(i%2),sin(i*2.4)*.21),.182,Arch.ROSE)
-				model(crate,land,ground(point+Vector3.BACK*.75))
+				var cp=point+Vector3.BACK*.75
+				model(crate,land,ground(cp))
+				land.add_solid_box(cp,0.45,0.32,0.52,"crate")
 	tool=model(prop,actor,Vector3.ZERO)
 	actor.position=ground(stops[0])
 	actor.rotation.y=work_angle()

@@ -85,7 +85,6 @@ func setup(scene):
 	host.cam.position=position+Vector3(0,4.82,9.)
 	host.cam.look_at(position+Vector3.UP*.81)
 	map.set_focus(position+Vector3.UP*.65)
-	map.architecture.set_shader_parameter("focus",host.cam.position)
 	var deck=Arch.new(0)
 	for i in 11:
 		deck.box(Vector3(0,-.25,(i-5)*.31),8.28,.25,.302,Arch.PINE if i%2 else Arch.OAK)

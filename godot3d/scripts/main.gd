@@ -1799,6 +1799,8 @@ func walk(dt):
 		altitude=maxf(0.,altitude+jump_speed*dt-7.5*dt*dt)
 		jump_speed-=dt*15.
 		if altitude==0:
+			var land_mv:Dictionary=land.resolve_move(pos,pos,0.0)
+			pos=land_mv.pos
 			speed=flight_velocity.length()
 			landing=.21
 			jump_speed=0.

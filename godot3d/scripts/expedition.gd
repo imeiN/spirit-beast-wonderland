@@ -67,7 +67,6 @@ func setup(scene):
 	host.cam.look_at(position)
 	host.land.set_focus(position)
 	style_mat.shader=preload("res://scripts/architecture.gdshader")
-	style_mat.set_shader_parameter("focus",host.cam.position)
 	var region=int(host.book.state.chapter)
 	var arch=Arch.new(region)
 	var base=[Color("246660"),Color("8d5142"),Color("345795")][region]

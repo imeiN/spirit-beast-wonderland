@@ -2,7 +2,6 @@ shader_type spatial;
 render_mode fog_disabled, ambient_light_disabled, specular_disabled;
 uniform float lamps;
 uniform vec3 day_tint=vec3(1.);
-uniform vec3 focus;
 uniform vec3 mist_color = vec3(.67,.84,.87);
 varying vec3 world;
 varying float haze;

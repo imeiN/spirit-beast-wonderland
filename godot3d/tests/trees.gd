@@ -44,7 +44,7 @@ func run():
 			for d in [1.1,4.,6.7]:
 				var raw_pos=g.land.tree_bases[i%2]-Vector3.BACK.rotated(Vector3.UP,g.yaw)*d
 				g.altitude=.71 if (i+chapter)%2==0 else 0.
-				if g.land._hits_static_obstacle(raw_pos,g.altitude,g.land.HERO_RADIUS*0.85):
+				if g.land.hits_static_obstacle(raw_pos,g.altitude,g.land.HERO_RADIUS*0.85):
 					continue
 				g.pos=raw_pos
 				g._process(.0)

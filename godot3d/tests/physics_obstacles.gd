@@ -65,7 +65,7 @@ func run():
 	var t_hit: Dictionary = land.resolve_move(tc + Vector3(3.5, 0.0, 0.0), tc, 0.0)
 	_check(bool(t_hit.hit) and t_hit.pos.distance_to(tc) >= float(tower_cyl.r) + land.HERO_RADIUS - 0.02, "Circular tower blocks penetration accurately")
 
-	# 3. 3D 秘境双石柱（柱体阻挡、中央门洞可通行） + 05F 花车木槽（地面阻挡、起跳可跃过）
+	# 3. 3D 秘境双石柱（柱体阻挡、中央门洞可通行） + 05F 花车木槽（05F 契约：木槽中间可步行，挡木地面阻挡且起跳可跃过）
 	var wl = land.world_landmarks_3d
 	_check(wl != null and not wl.portals.is_empty(), "WorldLandmarks3D portals built")
 	var portal0_3d: Vector3 = wl.portals[0].pos
@@ -78,10 +78,22 @@ func run():
 
 	var fc_3d: Vector3 = wl.flower_cart_world_pos
 	var fc := Vector3(fc_3d.x, 0.0, fc_3d.z)
-	var fc_ground: Dictionary = land.resolve_move(fc + Vector3(0.0, 0.0, 2.0), fc + Vector3(0.0, 0.0, 1.45), 0.0)
-	_check(bool(fc_ground.hit) and fc_ground.pos.z >= fc.z + 1.38 + land.HERO_RADIUS - 0.03, "05F flower-cart wooden frame blocks ground walk")
-	var fc_jump: Dictionary = land.resolve_move(fc + Vector3(0.0, 0.0, 2.0), fc, 0.65)
-	_check(not bool(fc_jump.hit) and fc_jump.pos.distance_to(fc) < 0.05, "Jumping (altitude=0.65 > 0.52) vaults cleanly over low 05F flower-cart frame")
+	var fc_center_walk: Dictionary = land.resolve_move(fc + Vector3(0.0, 0.0, 1.4), fc, 0.0)
+	_check(fc_center_walk.pos.distance_to(fc) < 0.15, "05F flower-cart wooden tray interior remains walkable per 05F spec")
+	var stopper: Vector3 = fc + Vector3(0.55, 0.0, -0.45)
+	var stop_ground: Dictionary = land.resolve_move(stopper + Vector3(0.0, 0.0, 1.0), stopper, 0.0)
+	_check(bool(stop_ground.hit) and stop_ground.pos.distance_to(stopper) >= 0.22 + land.HERO_RADIUS - 0.03, "05F raised wooden stopper blocks ground walk")
+	var stop_jump: Dictionary = land.resolve_move(stopper + Vector3(0.0, 0.0, 1.0), stopper, 0.55)
+	_check(not bool(stop_jump.hit) and stop_jump.pos.distance_to(stopper) < 0.05, "Jumping (altitude=0.55 > 0.42) vaults cleanly over low 05F wooden stopper")
+	# 跳落零速脱嵌校验：在低矮挡木正上方落地时必须被干净推至木块外侧
+	var land_eject: Dictionary = land.resolve_move(stopper, stopper, 0.0)
+	_check(bool(land_eject.hit) and land_eject.pos.distance_to(stopper) >= 0.22 + land.HERO_RADIUS - 0.03, "Landing directly over a low stopper ejects cleanly instead of trapping")
+
+	# 3B. 矿洞岩柱与常驻居民道具实心碰撞
+	var has_mine_rock: bool = land.solid_boxes.any(func(b): return str(b.tag) == "mine_rock")
+	var has_prop_col: bool = land.solid_boxes.any(func(b): return str(b.tag) in ["beaver_supply", "planter", "crate"])
+	_check(has_mine_rock, "Mine entrance rock spires have solid colliders")
+	_check(has_prop_col, "Resident timber/planter/crate props have solid colliders")
 
 	# 4. 动态居民/NPC 实体个人空间碰撞（不穿模进身体，且保持在 4.44m 交谈圈内）
 	var res0 = land.residents[0]
@@ -89,17 +101,20 @@ func run():
 	var npc_hit: Dictionary = land.resolve_move(rp + Vector3(0.0, 0.0, 1.5), rp, 0.0)
 	_check(bool(npc_hit.hit) and npc_hit.pos.distance_to(rp) >= 0.34 + land.HERO_RADIUS - 0.02, "Hero cannot walk inside villager body")
 
-	# 5. AStarGrid2D 自动避障寻路：从 site0 到 site1 绕开入口树篱，路径全段不穿障碍
+	# 5. AStarGrid2D 自动避障寻路：从 site0 到 site1 绕开入口树篱，且纯规划过程绝不触发锁桥弹窗副作用
+	land.dawn.alert = ""
+	land.dawn.alert_time = 0.0
 	var rt: Array = land.route(land.sites[0] + Vector3.BACK * 2.3, land.sites[1])
 	_check(rt.size() >= 2, "Route from site0 to site1 inserts obstacle detour waypoints")
+	_check(land.dawn.alert == "" and land.dawn.alert_time == 0.0, "A* route planning must NOT trigger phantom bridge-lock alert popups")
 
 	# 6. 三份 3D 着色器防擦除红线静态契约
 	var arch_sh := FileAccess.get_file_as_string("res://scripts/architecture.gdshader")
 	var tree_sh := FileAccess.get_file_as_string("res://scripts/tree.gdshader")
 	var can_sh := FileAccess.get_file_as_string("res://scripts/canopy.gdshader")
-	_check(not ("discard" in arch_sh), "architecture.gdshader must NOT discard/erase buildings, bridges, or portals")
-	_check(not ("near_base" in tree_sh) and not ("t<1.08" in tree_sh), "tree.gdshader must NOT erase nearby or behind-hero trees")
-	_check(not ("VERTEX.y-=.57" in can_sh), "canopy.gdshader must NOT crush nearby bushes underground")
+	_check(not ("discard" in arch_sh) and not ("uniform vec3 focus" in arch_sh), "architecture.gdshader must NOT discard/erase or keep dead focus uniform")
+	_check(not ("near_base" in tree_sh) and not ("t<1.08" in tree_sh) and ("world.y>focus.y" in tree_sh), "tree.gdshader must NOT erase nearby/lower trunks")
+	_check(not ("VERTEX.y-=.57" in can_sh) and ("push_dir" in can_sh), "canopy.gdshader must NOT crush bushes or shadow dir")
 
 	for suffix in ["", ".backup"]:
 		if FileAccess.file_exists(save + suffix):
