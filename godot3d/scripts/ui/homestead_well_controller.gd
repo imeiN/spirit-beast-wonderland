@@ -359,7 +359,7 @@ func _build_tab_wind_well():
 func _build_tab_homestead():
 	var chk: Dictionary = HomeScript.check_room_reachability(room_crates)
 	var vmap: Dictionary = chk.visited_map
-	left_box.add_child(_lbl("04A 6×5 屋子通路试摆（丙5/丁5 门必留空 · %s）" % ("✓全畅通" if bool(chk.all_reachable) else "✖有隔断"), INK, 17))
+	left_box.add_child(_lbl("04A 6×5 屋子通路试摆（丙5/丁5 门必留空 · %s）" % ("✓全畅通" if bool(chk.all_reachable) else "当前有隔断"), INK, 17))
 
 	var grid := GridContainer.new()
 	grid.columns = HomeScript.COLS
@@ -371,7 +371,7 @@ func _build_tab_homestead():
 		for c in HomeScript.COLS:
 			var rc := Vector2i(r, c)
 			var cname: String = HomeScript.cell_label(rc)
-			var txt := "%s\n%s" % [cname, "·" if vmap.has(rc) else "×"]
+			var txt := "%s\n%s" % [cname, "·" if vmap.has(rc) else "隔"]
 			var bg: Color = Color("e3efe6") if vmap.has(rc) else PAPER
 			var fg: Color = INK
 			if rc in HomeScript.DOORS:

@@ -260,7 +260,7 @@ func _build_tab_post_office():
 		var ev4: Dictionary = PostScript.evaluate_p04_cargo(sel_sp[0], sel_sp[1], 5, 4, 2)
 		can_deliver = unlocked and bool(ev4.valid) and bool(ev4.full_both)
 		verify_fail_hint = "当前装船一班 %d 格 / 二班 %d 格，未同时满足上限 5 格与二班载 2 格件！" % [int(ev4.shift1_load), int(ev4.shift2_load)]
-		right_box.add_child(_lbl("核验：一班 %d/5 · 二班 %d/5 · %s" % [int(ev4.shift1_load), int(ev4.shift2_load), "✓ 双满载合法" if can_deliver else "✗ 请调整分船"], SEA if can_deliver else CORAL, 16))
+		right_box.add_child(_lbl("核验：一班 %d/5 · 二班 %d/5 · %s" % [int(ev4.shift1_load), int(ev4.shift2_load), "已双满载可交付" if can_deliver else "当前分船尚需调整"], SEA if can_deliver else INK, 16))
 	elif selected_post_id == "P05":
 		var ev5: Dictionary = PostScript.evaluate_p05_dedup(["甲", "乙", "丙", "丁"], ["甲", "乙", "乙", "丁"])
 		var mrow := HBoxContainer.new()
@@ -319,7 +319,7 @@ func _build_tab_post_office():
 		var ev12: Dictionary = PostScript.simulate_p12_handover(p12_rules)
 		p12_exc_ready = bool(ev12.all_exceptions_ok)
 		can_deliver = unlocked and bool(ev12.normal_ok)
-		right_box.add_child(_lbl("交接复跑：%s" % ("✓ 常规 + 四类异常全部通过！" if p12_exc_ready else ("常规可行；未补异常条款：" + "、".join(PackedStringArray(ev12.missing_rules)))), SEA if p12_exc_ready else CORAL, 16))
+		right_box.add_child(_lbl("交接复跑：%s" % ("✓ 常规 + 四类异常全部通过！" if p12_exc_ready else ("常规可行；未补异常条款：" + "、".join(PackedStringArray(ev12.missing_rules)))), SEA if p12_exc_ready else INK, 16))
 
 	var act_row := HBoxContainer.new()
 	act_row.add_theme_constant_override("separation", 16)
@@ -487,7 +487,7 @@ func _build_tab_night_market():
 	if bool(sim.get("ok", false)):
 		left_box.add_child(_lbl("期末现金 %d 筹 · 净利 %d（按件复算 %d · 账平=%s）%s" % [
 			int(sim.end_cash), int(sim.final_profit), int(sim.reconciled_profit),
-			"✓" if bool(sim.balanced) else "✗",
+			"已平" if bool(sim.balanced) else "待核对",
 			" · 留寄存条" if bool(sim.pickup_slip) else ""
 		], SEA, 17))
 		for row in sim.ledger:

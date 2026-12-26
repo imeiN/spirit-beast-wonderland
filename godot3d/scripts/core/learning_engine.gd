@@ -168,6 +168,7 @@ static func ensure_cluster_meta_defaults(ledger: Dictionary, cluster_id: String,
 		"followup_stage": def_stage,
 		"last_recorded_utc": last_rec,
 		"notes": def_notes,
+		"disputed_requires_blind": false,
 		"merged_expired_checks": 0,
 		"clock_anomalies": []
 	}
@@ -215,22 +216,28 @@ static func is_effective_passing_evidence(e: Dictionary) -> bool:
 		and str(e.get("hint_level", "none")) != "full_solution" \
 		and not (str(e.get("behavior_id", "")) in ["self_practice", "targeted_teaching"])
 
-# 单源证据日志归一化助手：由 retract_last_slip 与 PortfolioReviewEngine.recalculate_cluster 共同调用，确保同构/争议/教学裁决零漂移
-static func normalize_evidence_entry(e: Dictionary, seen_blind: Dictionary) -> Dictionary:
+# 单源证据日志归一化助手：由 retract_last_slip 与 PortfolioReviewEngine.recalculate_cluster 共同调用，确保同构/争议/教学/曝光裁决零漂移
+static func normalize_evidence_entry(e: Dictionary, seen_blind: Dictionary, seen_public: Dictionary = {}) -> Dictionary:
 	var vr: String = str(e.get("variant_root", str(e.get("item_id", ""))))
 	var is_blind: bool = str(e.get("exposure", "")) == "blind_reserved"
 	var dkind: String = str(e.get("dispute_kind", ""))
 	if bool(e.get("rejected", false)):
-		return {"action": "skip", "added_root": false, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": false}
+		return {"action": "skip", "added_root": false, "added_pub": false, "is_new_pub": false, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": false}
 	var was_seen: bool = is_blind and vr != "" and seen_blind.has(vr)
 	var added_root: bool = is_blind and vr != "" and not was_seen
 	if added_root:
 		seen_blind[vr] = true
+	# 12B:13,37,43,48 / 12D:11,35：凡已曝光的非盲测题（含教学、复玩、手滑、误触、争议与预门控条目），单调记入 seen_public，防止已见旧题重入 5 题未见窗口
+	var was_seen_pub: bool = (not is_blind) and vr != "" and seen_public.has(vr)
+	var added_pub: bool = (not is_blind) and vr != "" and not was_seen_pub
+	if added_pub:
+		seen_public[vr] = true
+	var is_new_pub: bool = (not is_blind) and (vr == "" or not was_seen_pub)
 	if bool(e.get("retracted_motor_slip", false)) or dkind == "accidental_touch":
 		var inv_pass: bool = (dkind == "accidental_touch") and is_effective_passing_evidence(e)
-		return {"action": "skip", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": inv_pass}
+		return {"action": "skip", "added_root": added_root, "added_pub": added_pub, "is_new_pub": is_new_pub, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": inv_pass}
 	if bool(e.get("disputed", false)) and dkind == "":
-		return {"action": "pending_dispute", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": true}
+		return {"action": "pending_dispute", "added_root": added_root, "added_pub": added_pub, "is_new_pub": is_new_pub, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": true}
 	var eff_indep: bool = bool(e.get("independent", false))
 	var eff_hint: String = str(e.get("hint_level", "none"))
 	var beh: String = str(e.get("behavior_id", ""))
@@ -241,14 +248,16 @@ static func normalize_evidence_entry(e: Dictionary, seen_blind: Dictionary) -> D
 		eff_indep = true
 		eff_hint = "none"
 	if eff_hint == "full_solution" or beh == "targeted_teaching":
-		return {"action": "teaching", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "beh": beh, "sets_dispute_gate": (dkind == "adult_hinted") and is_effective_passing_evidence(e)}
+		return {"action": "teaching", "added_root": added_root, "added_pub": added_pub, "is_new_pub": is_new_pub, "vr": vr, "is_blind": is_blind, "dkind": dkind, "beh": beh, "sets_dispute_gate": (dkind == "adult_hinted") and is_effective_passing_evidence(e)}
 	# 12D:17,28：不看完整解法的自发复玩旧题不计新证据也不重启计时（若看了完整解法，已在上方按 teaching 处理）
 	if beh == "self_practice":
-		return {"action": "skip", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": false}
+		return {"action": "skip", "added_root": added_root, "added_pub": added_pub, "is_new_pub": is_new_pub, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": false}
 	var is_new_vr: bool = is_blind and vr != "" and (not was_seen) and (not bool(e.get("isomorphic_practice_only", false)))
 	return {
 		"action": "attempt",
 		"added_root": added_root,
+		"added_pub": added_pub,
+		"is_new_pub": is_new_pub,
 		"vr": vr,
 		"is_blind": is_blind,
 		"dkind": dkind,
@@ -272,32 +281,30 @@ static func is_public_window_independent(pub_window: Array) -> bool:
 				fams[wf] = true
 	return ok_cnt >= 4 and fams.size() >= 2
 
-# 单源追加非盲测公开窗口记录，供实时入账、手滑撤回与日志重放共用
-static func record_public_window_attempt(pub_window: Array, seen_items: Dictionary, item_key: String, passed: bool, family_id: String) -> Dictionary:
-	var is_new: bool = item_key == "" or not seen_items.has(item_key)
-	if item_key != "":
-		seen_items[item_key] = true
-	if is_new:
-		pub_window.append({"ok": passed, "fam": family_id if passed else ""})
-		if pub_window.size() > 5:
-			pub_window.pop_front()
-	return {"is_new": is_new, "ready": is_public_window_independent(pub_window)}
-
-# 实时同步能力簇的公开练习 5 题窗口（兼容未含该字段的旧存档字典）
-static func apply_live_public_window(c: Dictionary, item_key: String, passed: bool, family_id: String) -> bool:
-	var pub_window: Array = c.get("public_window", []) if c.get("public_window", null) is Array else []
+# 单调记录非盲测公开题曝光，返回本次是否为首次未见题（确保旧题永不重入 5 题独立窗口）
+static func mark_public_item_seen(c: Dictionary, item_key: String) -> bool:
 	var seen_arr: Array = c.get("public_items_seen", []) if c.get("public_items_seen", null) is Array else []
-	var seen_map := {}
-	for sk in seen_arr:
-		var s := str(sk)
-		if s != "":
-			seen_map[s] = true
-	var res: Dictionary = record_public_window_attempt(pub_window, seen_map, item_key, passed, family_id)
-	c["public_window"] = pub_window
-	if item_key != "" and not (item_key in seen_arr):
+	var is_new: bool = item_key == "" or not (item_key in seen_arr)
+	if item_key != "" and is_new:
 		seen_arr.append(item_key)
 	c["public_items_seen"] = seen_arr
-	return bool(res.ready)
+	return is_new
+
+# 单源追加非盲测公开窗口槽位（仅新题入窗并判定是否达成 5 题独立窗口）
+static func push_public_window_slot(pub_window: Array, is_new: bool, passed: bool, family_id: String) -> bool:
+	if not is_new:
+		return false
+	pub_window.append({"ok": passed, "fam": family_id if passed else ""})
+	if pub_window.size() > 5:
+		pub_window.pop_front()
+	return is_public_window_independent(pub_window)
+
+# 实时同步能力簇的公开练习 5 题窗口（兼容未含该字段的旧存档字典）
+static func apply_live_public_window(c: Dictionary, is_new: bool, passed: bool, family_id: String) -> bool:
+	var pub_window: Array = c.get("public_window", []) if c.get("public_window", null) is Array else []
+	var ready: bool = push_public_window_slot(pub_window, is_new, passed, family_id)
+	c["public_window"] = pub_window
+	return ready
 
 static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -1) -> Dictionary:
 	if now_utc < 0:
@@ -360,12 +367,15 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		meta_rec = cm
 		meta_notes = cm.get("notes", [])
 
-	# 契约 26 / 12B：凡已曝光的隔离盲测题（包括争议记录、失手或看完整解法），立即记入 variant_roots_seen 防止再次抽回同题
+	# 契约 26 / 12B：凡已曝光的隔离盲测题或公开题（包括争议、复玩、教学、失手或看完整解法），立即单调记入对应曝光集合防止重抽
 	var is_blind: bool = (exposure == "blind_reserved")
 	var is_new_variant: bool = variant_root != "" and not (variant_root in c.variant_roots_seen)
 	var is_new_family: bool = family_id != "" and not (family_id in c.families_seen)
 	if is_blind and is_new_variant:
 		c.variant_roots_seen.append(variant_root)
+	var is_new_pub: bool = false if is_blind else mark_public_item_seen(c, variant_root)
+	var pre_state: String = str(c.state)
+	var pre_peak: String = str(meta_rec.get("historical_peak_state", pre_state)) if not meta_rec.is_empty() else pre_state
 
 	# 12B/契约 26：被标为争议的证据暂停参与任何状态晋升认证，并同步挂起 disputed_pending 待新题核实（不污染 last_activity_utc/last_valid_transfer_utc）
 	if bool(ev.get("disputed", false)):
@@ -375,6 +385,7 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 			if not ("disputed_pending" in dn):
 				dn.append("disputed_pending")
 			cm_d["notes"] = dn
+			cm_d["disputed_requires_blind"] = bool(cm_d.get("disputed_requires_blind", false)) or is_blind
 			if not clock_bad:
 				cm_d["last_recorded_utc"] = maxi(int(cm_d.get("last_recorded_utc", 0)), now_utc)
 		result.rejected_reason = "disputed_evidence_paused"
@@ -395,11 +406,15 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		if fs_rank < _rank("practiced"):
 			c.state = "practiced"
 		# 12:34 / 12D:11：仅正式非盲测考查中请求解法占入 5 题独立窗口；纯教学与 self_practice 绝不混入
+		var pub_win_ready_t: bool = false
 		if not is_blind and not (behavior_id in ["targeted_teaching", "self_practice"]):
-			if apply_live_public_window(c, variant_root, false, "") and _rank(str(c.state)) < _rank("independent"):
+			pub_win_ready_t = apply_live_public_window(c, is_new_pub, false, "")
+			if pub_win_ready_t and _rank(str(c.state)) < _rank("independent"):
 				c.state = "independent"
 		# 先按早退前的 c.last_activity_utc / prev_act 初始化 cluster_meta（防止把本次教学时间误填成 last_valid_transfer_utc），再写入 last_targeted_teaching_utc
 		var cm_t: Dictionary = ensure_cluster_meta_defaults(ledger, cluster_id, c, prev_act)
+		if pub_win_ready_t and not bool(cm_t.get("disputed_requires_blind", false)) and cm_t.get("notes", null) is Array:
+			cm_t.notes.erase("disputed_pending")
 		cm_t["last_targeted_teaching_utc"] = maxi(int(cm_t.get("last_targeted_teaching_utc", 0)), now_utc)
 		var teach_anchor: int = maxi(int(cm_t.get("last_valid_transfer_utc", 0)), int(cm_t.get("last_targeted_teaching_utc", 0)))
 		if teach_anchor > 0 and ((fs_rank >= _rank("can_transfer") and fs_rank < _rank("retained_60d")) or ("needs_recheck" in cm_t.get("notes", [])) or bool(c.get("needs_recheck_transfer", false))):
@@ -420,11 +435,16 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		c.state = "exposed"
 
 	if not independent:
+		entry["pre_slip_state"] = pre_state
+		entry["pre_slip_peak"] = pre_peak
 		if _rank(str(c.state)) < _rank("practiced"):
 			c.state = "practiced"
 		if not is_blind:
-			if apply_live_public_window(c, variant_root, false, "") and _rank(str(c.state)) < _rank("independent"):
-				c.state = "independent"
+			if apply_live_public_window(c, is_new_pub, false, ""):
+				if _rank(str(c.state)) < _rank("independent"):
+					c.state = "independent"
+				if not meta_rec.is_empty() and not bool(meta_rec.get("disputed_requires_blind", false)) and meta_rec.get("notes", null) is Array:
+					meta_rec.notes.erase("disputed_pending")
 		# 12D 失手线：仅当尚未完成 60d/mastered 且已到复测/抽检窗口的盲测失败，才挂待重迁标记要求换新情境再等 7 天；到期前轻提示练习不重置冷却（契约 26）
 		var eff_fail_due: int = maxi(int(c.earliest_retest_utc), int(meta_rec.get("earliest_retest_utc", 0)))
 		var st_fail_rank: int = _rank(str(c.state))
@@ -449,8 +469,12 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 				c.recent_independent.pop_front()
 		if _rank(str(c.state)) < _rank("practiced"):
 			c.state = "practiced"
-		if apply_live_public_window(c, variant_root, true, family_id) and _rank(str(c.state)) < _rank("independent"):
-			c.state = "independent"
+		if apply_live_public_window(c, is_new_pub, true, family_id):
+			if _rank(str(c.state)) < _rank("independent"):
+				c.state = "independent"
+			# 12:73 / 12B:48：仅当争议来自公开题而非盲测题时，以新未见公开题重建 5 题独立窗口方可解除 disputed_pending
+			if not meta_rec.is_empty() and not bool(meta_rec.get("disputed_requires_blind", false)) and meta_rec.get("notes", null) is Array:
+				meta_rec.notes.erase("disputed_pending")
 		_sync_meta_state(meta_rec, c, now_utc, clock_bad)
 		result.rejected_reason = "public_item_cannot_certify"
 		result.cluster_state = str(c.state)
@@ -481,6 +505,8 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 	var had_disputed_pending: bool = ("disputed_pending" in meta_notes)
 	if had_disputed_pending and meta_rec.get("notes", null) is Array:
 		meta_rec.notes.erase("disputed_pending")
+	if not meta_rec.is_empty():
+		meta_rec["disputed_requires_blind"] = false
 
 	var cur_rank := _rank(str(c.state))
 	if cur_rank < _rank("independent"):
@@ -583,6 +609,7 @@ static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Diction
 	# 且仅当被撤回的正是触发 needs_recheck 的那条失手且此前无未解决的旧失手时，才同步清除 needs_recheck 门控
 	var retracted := false
 	var retracted_idx := -1
+	var retracted_entry: Dictionary = {}
 	var this_triggered_recheck := false
 	var retracted_is_blind := false
 	if ledger.has("evidence_log") and ledger.evidence_log is Array:
@@ -600,17 +627,19 @@ static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Diction
 				entry["counts_as_attempt"] = false
 				retracted = true
 				retracted_idx = i
+				retracted_entry = entry
 				retracted_is_blind = (str(entry.get("exposure", "")) == "blind_reserved")
 				this_triggered_recheck = bool(entry.get("triggered_needs_recheck", false)) if entry.has("triggered_needs_recheck") else retracted_is_blind
 			break
-		if retracted and (this_triggered_recheck or not retracted_is_blind):
-			# 复用单源 normalize_evidence_entry 与 record_public_window_attempt 顺序前向扫描，并与 recalculate_cluster 同步 dispute_gate_seq 门控
+		if retracted:
+			# 复用单源 normalize_evidence_entry 与 push_public_window_slot 顺序前向扫描，同步回滚手滑造成的误升态、幻影峰值与争议标记，并严格保持已曝光题单调只增
 			var prior_unresolved := false
 			var seen_blind := {}
+			var seen_pub := {}
 			var has_disputed_hint := false
+			var dispute_requires_blind := false
 			var dispute_gate_seq := 0
 			var rebuilt_pub_win: Array = []
-			var seen_pub := {}
 			var ever_reached_pub_indep := false
 			var has_valid_blind_pass := false
 			var has_effective_activity := false
@@ -618,11 +647,13 @@ static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Diction
 				var prev = log[j]
 				if not (prev is Dictionary) or str(prev.get("cluster_id", "")) != cluster_id:
 					continue
-				var norm: Dictionary = normalize_evidence_entry(prev, seen_blind)
+				var norm: Dictionary = normalize_evidence_entry(prev, seen_blind, seen_pub)
 				var act_p: String = str(norm.action)
 				var p_seq: int = int(prev.get("seq", j + 1))
 				if bool(norm.get("sets_dispute_gate", false)):
 					has_disputed_hint = true
+					if bool(norm.is_blind):
+						dispute_requires_blind = true
 					dispute_gate_seq = maxi(dispute_gate_seq, int(prev.get("dispute_filed_after_seq", p_seq)))
 				if act_p == "skip" or act_p == "pending_dispute":
 					continue
@@ -630,8 +661,10 @@ static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Diction
 					has_effective_activity = true
 					var gated_t: bool = (not bool(norm.get("sets_dispute_gate", false))) and has_disputed_hint and p_seq <= dispute_gate_seq
 					if not gated_t and not bool(norm.is_blind) and not (str(norm.get("beh", "")) in ["targeted_teaching", "self_practice"]):
-						if bool(record_public_window_attempt(rebuilt_pub_win, seen_pub, str(prev.get("variant_root", str(prev.get("item_id", "")))), false, "").ready):
+						if push_public_window_slot(rebuilt_pub_win, bool(norm.is_new_pub), false, ""):
 							ever_reached_pub_indep = true
+							if has_disputed_hint and not dispute_requires_blind:
+								has_disputed_hint = false
 					continue
 				if act_p != "attempt":
 					continue
@@ -642,15 +675,17 @@ static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Diction
 					if bool(norm.eff_indep):
 						if bool(norm.is_new_vr):
 							has_disputed_hint = false
+							dispute_requires_blind = false
 							prior_unresolved = false
 							has_valid_blind_pass = true
 					elif bool(prev.get("triggered_needs_recheck", false)) if prev.has("triggered_needs_recheck") else true:
 						prior_unresolved = true
 				else:
-					var p_key: String = str(prev.get("variant_root", str(prev.get("item_id", ""))))
 					var p_fam: String = str(prev.get("family_id", str(prev.get("item_id", ""))))
-					if bool(record_public_window_attempt(rebuilt_pub_win, seen_pub, p_key, bool(norm.eff_indep), p_fam).ready):
+					if push_public_window_slot(rebuilt_pub_win, bool(norm.is_new_pub), bool(norm.eff_indep), p_fam):
 						ever_reached_pub_indep = true
+						if has_disputed_hint and not dispute_requires_blind:
+							has_disputed_hint = false
 			var c_ref: Dictionary = ledger.clusters[cluster_id] if (ledger.has("clusters") and ledger.clusters is Dictionary and ledger.clusters.get(cluster_id, null) is Dictionary) else {}
 			var cm_ref: Dictionary = ledger.cluster_meta[cluster_id] if (ledger.has("cluster_meta") and ledger.cluster_meta is Dictionary and ledger.cluster_meta.get(cluster_id, null) is Dictionary) else {}
 			if this_triggered_recheck and not prior_unresolved:
@@ -660,12 +695,40 @@ static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Diction
 					cm_ref.notes.erase("needs_recheck")
 			if not retracted_is_blind and not c_ref.is_empty():
 				c_ref["public_window"] = rebuilt_pub_win
-				c_ref["public_items_seen"] = seen_pub.keys()
-				var cur_st: String = str(c_ref.get("state", "unseen"))
-				if cur_st == "independent" and not has_valid_blind_pass and not ever_reached_pub_indep:
-					c_ref["state"] = "practiced" if has_effective_activity else "unseen"
-				elif cur_st == "practiced" and not has_effective_activity:
-					c_ref["state"] = "unseen"
-				if not cm_ref.is_empty():
-					cm_ref["current_effective_state"] = str(c_ref["state"])
+				# 12B:37 / 12D:35：已看过的手滑题保留在 public_items_seen 中严禁抹去
+				var ret_vr: String = str(retracted_entry.get("variant_root", str(retracted_entry.get("item_id", ""))))
+				if ret_vr != "":
+					seen_pub[ret_vr] = true
+				var merged_pub: Array = []
+				var merged_pub_map := {}
+				for ex_pk in c_ref.get("public_items_seen", []):
+					var s_pk := str(ex_pk)
+					if s_pk != "" and not merged_pub_map.has(s_pk):
+						merged_pub_map[s_pk] = true
+						merged_pub.append(s_pk)
+				for rb_pk in seen_pub.keys():
+					var rs_pk := str(rb_pk)
+					if rs_pk != "" and not merged_pub_map.has(rs_pk):
+						merged_pub_map[rs_pk] = true
+						merged_pub.append(rs_pk)
+				c_ref["public_items_seen"] = merged_pub
+			if not c_ref.is_empty():
+				if retracted_entry.has("pre_slip_state"):
+					c_ref["state"] = str(retracted_entry["pre_slip_state"])
+				else:
+					var cur_st: String = str(c_ref.get("state", "unseen"))
+					if cur_st == "independent" and not has_valid_blind_pass and not ever_reached_pub_indep:
+						c_ref["state"] = "practiced" if has_effective_activity else "unseen"
+					elif cur_st == "practiced" and not has_effective_activity:
+						c_ref["state"] = "unseen"
+			if not cm_ref.is_empty():
+				cm_ref["current_effective_state"] = str(c_ref.get("state", "unseen"))
+				if retracted_entry.has("pre_slip_peak"):
+					cm_ref["historical_peak_state"] = str(retracted_entry["pre_slip_peak"])
+				cm_ref["disputed_requires_blind"] = has_disputed_hint and dispute_requires_blind
+				if cm_ref.get("notes", null) is Array:
+					if has_disputed_hint and not ("disputed_pending" in cm_ref.notes):
+						cm_ref.notes.append("disputed_pending")
+					elif not has_disputed_hint:
+						cm_ref.notes.erase("disputed_pending")
 	return {"ok": true, "retracted": retracted, "cluster_id": cluster_id}

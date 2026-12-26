@@ -188,6 +188,8 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 		"summary": summary_text
 	}
 
+	var is_new_pub_ev: bool = false if exposure == "blind_reserved" else Learning.mark_public_item_seen(c, variant_root)
+
 	# 12D:17,28：自发复玩旧题（不看完整解法）绝不重启 7 天计时，也不计作新认证证据；若主动回看完整解法，则落入下方教学处理
 	if action == "self_practice" and eff_hint_ev != "full_solution":
 		ledger.evidence_log.append(entry)
@@ -215,8 +217,11 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 		if _state_rank(str(c.state)) < _state_rank("practiced"):
 			c["state"] = "practiced"
 		if exposure != "blind_reserved" and not (action in ["targeted_teaching", "self_practice"]):
-			if Learning.apply_live_public_window(c, variant_root, false, "") and _state_rank(str(c.state)) < _state_rank("independent"):
-				c["state"] = "independent"
+			if Learning.apply_live_public_window(c, is_new_pub_ev, false, ""):
+				if _state_rank(str(c.state)) < _state_rank("independent"):
+					c["state"] = "independent"
+				if not bool(m.get("disputed_requires_blind", false)):
+					_remove_note(m, "disputed_pending")
 		_update_peaks(c, m)
 		return {
 			"ok": true,
@@ -250,6 +255,7 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 			c["last_activity_utc"] = maxi(int(c.get("last_activity_utc", 0)), now_utc)
 			var was_disputed: bool = ("disputed_pending" in m.notes)
 			_remove_note(m, "disputed_pending")
+			m["disputed_requires_blind"] = false
 			var was_recheck: bool = ("needs_recheck" in m.notes) or bool(c.get("needs_recheck_transfer", false))
 			var st_before: String = str(c.state)
 			if _state_rank(st_before) < _state_rank("independent"):
@@ -268,6 +274,8 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 					c["earliest_retest_utc"] = due_t
 			_update_peaks(c, m)
 		else:
+			entry["pre_slip_state"] = str(c.state)
+			entry["pre_slip_peak"] = str(m.get("historical_peak_state", str(c.state)))
 			if _state_rank(str(c.state)) < _state_rank("practiced"):
 				c["state"] = "practiced"
 			var tr_due: int = _effective_due(c, m)
@@ -333,6 +341,8 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 			c.variant_roots_seen.append(variant_root)
 		if not passed:
 			# 失手线：保留历史作品与最高态，挂附注「需要再看这一步」并要求先在新情境重新独立迁移再等 7 天，永不清空旧记录
+			entry["pre_slip_state"] = str(c.state)
+			entry["pre_slip_peak"] = str(m.get("historical_peak_state", str(c.state)))
 			entry["triggered_needs_recheck"] = true
 			_add_note(m, "needs_recheck")
 			c["needs_recheck_transfer"] = true
@@ -373,6 +383,8 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 		if base_fu <= 0 or now_utc < req_fu:
 			return {"ok": false, "seq": seq, "reason": "cooldown_not_elapsed", "remaining_sec": maxi(0, req_fu - now_utc), "state": str(c.state)}
 		if not passed:
+			entry["pre_slip_state"] = str(c.state)
+			entry["pre_slip_peak"] = str(m.get("historical_peak_state", str(c.state)))
 			entry["triggered_needs_recheck"] = true
 			ledger.evidence_log.append(entry)
 			if variant_root != "" and not (variant_root in c.variant_roots_seen):
@@ -493,6 +505,8 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 	var latest_e: Dictionary = _latest_cluster_entry(ledger, cluster_id)
 	if not latest_e.is_empty() and bool(latest_e.get("disputed", false)) and str(latest_e.get("dispute_kind", "")) == "":
 		_add_note(m, "disputed_pending")
+		if str(latest_e.get("exposure", "")) == "blind_reserved":
+			m["disputed_requires_blind"] = true
 		_update_peaks(c, m)
 		return {"ok": false, "reason": "disputed_evidence_paused", "mode": "disputed_blocked", "state": str(c.state)}
 	var clock_bad: bool = _check_clock_anomaly(m, now_utc, maxi(0, ledger.evidence_log.size() - 1), int(c.get("last_activity_utc", 0)))
@@ -527,6 +541,7 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 	var had_disputed: bool = prev_disputed_pending or ("disputed_pending" in m.notes)
 	# 12:73 / 12B:48：全新未见盲测题独立通过后解除早先争议暂缓标记
 	_remove_note(m, "disputed_pending")
+	m["disputed_requires_blind"] = false
 	# 时钟异常时绝不推进间隔留存态，并把 c.state 回滚到提交前的 eff_prev（防止 LearningEngine 在未知 meta 下提前晋升；不依赖时钟间隔的 mastered 不回滚）
 	if clock_bad or "time_unverified" in m.notes:
 		if _state_rank(eff_prev) >= _state_rank("can_transfer") and _state_rank(cur_st) > _state_rank(eff_prev) and cur_st != "mastered":
@@ -644,6 +659,7 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	var independent_blind_families := {}
 	var seen_roots := {}
 	var rebuilt_roots: Array = []
+	var rebuilt_public_seen: Array = []
 	var rebuilt_families: Array = []
 	var rebuilt_transfers: Array = []
 	var rebuilt_comp_passes: Array = []
@@ -651,6 +667,7 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	var seen_public_items := {}
 	var valid_indep_count: int = 0
 	var has_disputed_hint: bool = false
+	var dispute_requires_blind: bool = false
 	var dispute_gate_seq: int = 0
 	var last_blind_valid_utc: int = 0
 	var last_teach_utc: int = 0
@@ -679,14 +696,18 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	for e in ledger.evidence_log:
 		if not (e is Dictionary) or str(e.get("cluster_id", "")) != cluster_id:
 			continue
-		var norm: Dictionary = Learning.normalize_evidence_entry(e, seen_roots)
+		var norm: Dictionary = Learning.normalize_evidence_entry(e, seen_roots, seen_public_items)
 		var vr_e: String = str(norm.vr)
 		if bool(norm.added_root):
 			rebuilt_roots.append(vr_e)
+		if bool(norm.added_pub):
+			rebuilt_public_seen.append(vr_e)
 		var act_n: String = str(norm.action)
 		var e_seq: int = int(e.get("seq", 0))
 		if bool(norm.get("sets_dispute_gate", false)):
 			has_disputed_hint = true
+			if bool(norm.is_blind):
+				dispute_requires_blind = true
 			dispute_gate_seq = maxi(dispute_gate_seq, int(e.get("dispute_filed_after_seq", e_seq)))
 		if act_n == "skip" or act_n == "pending_dispute":
 			continue
@@ -706,10 +727,11 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			var t_beh: String = str(norm.get("beh", ""))
 			var gated_downstream_teach: bool = (not bool(norm.get("sets_dispute_gate", false))) and has_disputed_hint and e_seq <= dispute_gate_seq
 			if not gated_downstream_teach and not bool(norm.is_blind) and not (t_beh in ["targeted_teaching", "self_practice"]):
-				var t_pkey: String = str(e.get("variant_root", str(e.get("item_id", ""))))
-				var t_win: Dictionary = Learning.record_public_window_attempt(recent_public_window, seen_public_items, t_pkey, false, "")
-				if bool(t_win.ready) and _state_rank(eff_state) < _state_rank("independent"):
-					eff_state = "independent"
+				if Learning.push_public_window_slot(recent_public_window, bool(norm.is_new_pub), false, ""):
+					if _state_rank(eff_state) < _state_rank("independent"):
+						eff_state = "independent"
+					if has_disputed_hint and not dispute_requires_blind:
+						has_disputed_hint = false
 			continue
 
 		# 12B:41,48：争议提出之前已落盘的下游记录（含盲测与公开练习）仅保留已曝光根与历史作品，绝不清除争议暂缓、污染窗口或倒填认证
@@ -735,6 +757,7 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			# 12:27 / 12B:48 / 12D:14,40：争议提出后的全新未见盲测独立通过解除争议暂缓，且在 can_transfer 及以上时仅消费于复核迁移（单题单阶段）
 			var cleared_dispute_now: bool = has_disputed_hint
 			has_disputed_hint = false
+			dispute_requires_blind = false
 			var is_new_fam: bool = fam != "" and not independent_blind_families.has(fam)
 			if is_new_fam:
 				independent_blind_families[fam] = true
@@ -792,13 +815,15 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 		else:
 			if _state_rank(eff_state) < _state_rank("practiced"):
 				eff_state = "practiced"
-			var pub_key: String = str(e.get("variant_root", str(e.get("item_id", ""))))
-			var p_win: Dictionary = Learning.record_public_window_attempt(recent_public_window, seen_public_items, pub_key, eff_indep, fam)
-			if eff_indep and bool(p_win.is_new):
+			var is_new_p: bool = bool(norm.is_new_pub)
+			if eff_indep and is_new_p:
 				valid_indep_count += 1
-			# 12D:11 / 12:29,34：独立窗口必须满 5 道不同适级新题且至少 4 道成功并跨 >=2 题型族，不足 5 条继续收集
-			if bool(p_win.ready) and _state_rank(eff_state) < _state_rank("independent"):
-				eff_state = "independent"
+			# 12D:11 / 12:29,34 / 12B:48：独立窗口必须满 5 道不同适级未见新题且至少 4 道成功并跨 >=2 题型族；非盲测争议在重建窗口后解除暂缓
+			if Learning.push_public_window_slot(recent_public_window, is_new_p, eff_indep, fam):
+				if _state_rank(eff_state) < _state_rank("independent"):
+					eff_state = "independent"
+				if has_disputed_hint and not dispute_requires_blind:
+					has_disputed_hint = false
 
 	if _state_rank(eff_state) > _state_rank(old_peak):
 		old_peak = eff_state
@@ -816,7 +841,20 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	c["earliest_retest_utc"] = rep_due
 	c["needs_recheck_transfer"] = rep_needs_recheck
 	c["public_window"] = recent_public_window.duplicate(true)
-	c["public_items_seen"] = seen_public_items.keys()
+	# 12B:13,37,43,48 / 12D:35：public_items_seen 严格单调只增不减，保留已曝光、手滑、教学、复玩与争议前旧题
+	var merged_pub_seen: Array = []
+	var merged_pub_map := {}
+	for existing_pk in c.get("public_items_seen", []):
+		var spk := str(existing_pk)
+		if spk != "" and not merged_pub_map.has(spk):
+			merged_pub_map[spk] = true
+			merged_pub_seen.append(spk)
+	for rb_pk in rebuilt_public_seen:
+		var rspk := str(rb_pk)
+		if rspk != "" and not merged_pub_map.has(rspk):
+			merged_pub_map[rspk] = true
+			merged_pub_seen.append(rspk)
+	c["public_items_seen"] = merged_pub_seen
 	# 契约 26 §2 / 12C#4：variant_roots_seen 严格单调只增不减，保留退出曝光、同族拒收、错触与未决争议的已见盲测根
 	var merged_roots: Array = []
 	var merged_map := {}
@@ -838,6 +876,7 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 		_add_note(m, "needs_recheck")
 	else:
 		_remove_note(m, "needs_recheck")
+	m["disputed_requires_blind"] = has_disputed_hint and dispute_requires_blind
 	if has_disputed_hint:
 		_add_note(m, "disputed_pending")
 		if last_teach_utc > 0 and rep_due <= 0 and _state_rank(eff_state) >= _state_rank("can_transfer") and _state_rank(eff_state) < _state_rank("retained_60d"):

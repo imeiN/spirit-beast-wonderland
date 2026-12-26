@@ -367,10 +367,20 @@ func _run():
 	var cid_pub_ret := "CN_SENTENCE_LOGIC"
 	for rk in 4:
 		Learning.record_evidence(sp_l, {"cluster_id": cid_pub_ret, "item_id": "PR_%d" % rk, "family_id": "PRF_%d" % (rk % 2), "exposure": "public_practice", "independent": true}, BASE_UTC + rk * 30)
+	Portfolio.ensure_cluster_meta(sp_l, cid_pub_ret)
 	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_ret, "item_id": "PR_SLIP", "family_id": "PRF_0", "exposure": "public_practice", "independent": false}, BASE_UTC + 150)
 	_check(str(sp_l.clusters[cid_pub_ret].state) == "independent", "5th distinct item reaches independent live")
 	var r_pub_slip := Learning.retract_last_slip(sp_l, cid_pub_ret)
-	_check(bool(r_pub_slip.retracted) and str(sp_l.clusters[cid_pub_ret].state) == "practiced" and sp_l.clusters[cid_pub_ret].public_window.size() == 4, "Retracting 5th public slip rebuilds public_window and rolls live state back to practiced matching replay")
+	_check(bool(r_pub_slip.retracted) and str(sp_l.clusters[cid_pub_ret].state) == "practiced" and str(Portfolio.ensure_cluster_meta(sp_l, cid_pub_ret).historical_peak_state) == "practiced" and sp_l.clusters[cid_pub_ret].public_window.size() == 4, "Retracting 5th public slip rolls back live state AND phantom historical_peak_state to practiced matching replay")
+	# 12B:37 / 12D:35：已看过的手滑题 PR_SLIP 必须单调保留在 public_items_seen，重交不得顶替未见新题进入 5 题窗口
+	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_ret, "item_id": "PR_SLIP", "family_id": "PRF_1", "exposure": "public_practice", "independent": true}, BASE_UTC + 160)
+	_check(str(sp_l.clusters[cid_pub_ret].state) == "practiced" and str(Portfolio.recalculate_cluster(sp_l, cid_pub_ret).current_effective_state) == "practiced", "12D:35 Re-submitting retracted public slip must NOT count as unseen item in live or replay")
+	# 12C:41：盲测在 unseen 态手滑撤回必须同步回滚 state 与 historical_peak_state 至 unseen（与重放一致）
+	var cid_bl_slip := "MATH_PART_WHOLE"
+	Portfolio.ensure_cluster_meta(sp_l, cid_bl_slip)
+	Learning.record_evidence(sp_l, {"cluster_id": cid_bl_slip, "item_id": "BL_SLIP0", "variant_root": "V_BL_SLIP0", "family_id": "BLF0", "exposure": "blind_reserved", "independent": false}, BASE_UTC)
+	var r_bl_slip := Learning.retract_last_slip(sp_l, cid_bl_slip)
+	_check(bool(r_bl_slip.retracted) and str(sp_l.clusters[cid_bl_slip].state) == "unseen" and str(Portfolio.ensure_cluster_meta(sp_l, cid_bl_slip).historical_peak_state) == "unseen" and str(Portfolio.recalculate_cluster(sp_l, cid_bl_slip).current_effective_state) == "unseen", "12C:41 Retracting blind slip on unseen cluster must roll back live state and peak to unseen matching replay")
 	# 既已达成 independent 后再出现多题失败并撤回末次失手，不得误降级回 practiced
 	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_ret, "item_id": "PR_5_OK", "family_id": "PRF_1", "exposure": "public_practice", "independent": true}, BASE_UTC + 180)
 	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_ret, "item_id": "PR_F1", "family_id": "PRF_0", "exposure": "public_practice", "independent": false}, BASE_UTC + 210)
@@ -413,9 +423,19 @@ func _run():
 		Learning.record_evidence(sp_l, {"cluster_id": cid_pub_bf, "item_id": "PB_%d" % (pk + 2), "family_id": "PBF_%d" % (pk % 2), "exposure": "public_practice", "independent": true}, BASE_UTC + (pk + 1) * 60)
 	var rec_pub_bf := Portfolio.file_parent_dispute(sp_l, pb_disp_seq, "adult_hinted", "首次由大人代答")
 	_check(str(rec_pub_bf.recalculated.current_effective_state) == "practiced" and int(Portfolio.ensure_cluster_meta(sp_l, cid_pub_bf).last_targeted_teaching_utc) == BASE_UTC, "12B:41 Pre-dispute public entries must NOT backfill independent and replay must sync last_targeted_teaching_utc")
+	# 12B:13,48：已见过的争议前旧题 PB_2 与纯教学/自练旧题均不可顶替未见新题；用 4 道全新未见公开题补满 5 题独立窗口后，实时与重放均须解除公开争议暂缓
+	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_bf, "item_id": "PB_2", "family_id": "PBF_0", "exposure": "public_practice", "independent": true}, BASE_UTC + 550)
+	_check(str(sp_l.clusters[cid_pub_bf].state) == "practiced" and sp_l.clusters[cid_pub_bf].public_window.size() == 1, "12B:13 Already-seen pre-dispute public item PB_2 must NOT re-enter public_window")
 	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_bf, "item_id": "PB_POST_1", "family_id": "PBF_0", "exposure": "public_practice", "independent": true}, BASE_UTC + 600)
 	_check(str(sp_l.clusters[cid_pub_bf].state) == "practiced" and sp_l.clusters[cid_pub_bf].public_window.size() == 2, "12B:41 Live public attempt after dispute must use rebuilt public_window rather than stale pre-dispute items")
-	# 12B:47,53：对早先通过项标 accidental_touch 同样不得倒填争议前下游延迟复测
+	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_bf, "item_id": "PB_POST_2", "family_id": "PBF_1", "exposure": "public_practice", "independent": true}, BASE_UTC + 660)
+	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_bf, "item_id": "PB_POST_3", "family_id": "PBF_0", "exposure": "public_practice", "independent": true}, BASE_UTC + 720)
+	_check("disputed_pending" in Portfolio.ensure_cluster_meta(sp_l, cid_pub_bf).notes, "12B:48 Public dispute stays pending before 5-item window is rebuilt")
+	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_bf, "item_id": "PB_POST_4", "family_id": "PBF_1", "exposure": "public_practice", "independent": true}, BASE_UTC + 780)
+	_check(str(sp_l.clusters[cid_pub_bf].state) == "independent" and not ("disputed_pending" in Portfolio.ensure_cluster_meta(sp_l, cid_pub_bf).notes), "12:73/12B:48 Rebuilding 5-item unseen public window clears public-only disputed_pending live")
+	var rec_pub_rev := Portfolio.recalculate_cluster(sp_l, cid_pub_bf)
+	_check(str(rec_pub_rev.current_effective_state) == "independent" and not ("disputed_pending" in rec_pub_rev.notes), "12:73/12B:48 Replay matches live clearing public-only disputed_pending after unseen public window")
+	# 12B:47,53：对早先通过项标 accidental_touch 同样不得倒填争议前下游延迟复测，且盲测争议不可用公开练习解除
 	var cid_at := "EN_GRAMMAR_FRAME"
 	var at1 := Portfolio.record_spaced_event(sp_l, cid_at, "transfer", true, BASE_UTC, {"item_id": "AT1", "family_id": "ATF1", "variant_root": "V_AT1"})
 	var at2 := Portfolio.record_spaced_event(sp_l, cid_at, "transfer", true, BASE_UTC + 60, {"item_id": "AT2", "family_id": "ATF2", "variant_root": "V_AT2"})
@@ -423,6 +443,9 @@ func _run():
 	_check(bool(at1.ok) and bool(at2.ok) and bool(at3.ok) and str(sp_l.clusters[cid_at].state) == "retained_7d", "accidental_touch backfill setup reaches retained_7d")
 	var at_disp := Portfolio.file_parent_dispute(sp_l, int(at2.seq), "accidental_touch", "早先误触猜中")
 	_check(str(at_disp.recalculated.current_effective_state) == "independent" and "disputed_pending" in at_disp.recalculated.notes, "12B:47 accidental_touch on passing entry must NOT backfill pre-dispute delayed_retest")
+	for atk in 5:
+		Learning.record_evidence(sp_l, {"cluster_id": cid_at, "item_id": "AT_PUB_%d" % atk, "family_id": "ATPF_%d" % (atk % 2), "exposure": "public_practice", "independent": true}, BASE_UTC + 8 * DAY + (atk + 1) * 60)
+	_check("disputed_pending" in Portfolio.ensure_cluster_meta(sp_l, cid_at).notes and "disputed_pending" in Portfolio.recalculate_cluster(sp_l, cid_at).notes, "Contract 26: Blind dispute must NOT be cleared by public practice items")
 	_check(Portfolio.explain_why_not_tested(sp_l, cid_at, BASE_UTC + 9 * DAY).contains("复核"), "Disputed accidental_touch pass must pause explainer")
 	if FileAccess.file_exists(b_sp.save_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(b_sp.save_path))
