@@ -331,6 +331,24 @@ func _run():
 	# 12D:17：主动回看完整解法（full_solution）的 self_practice 按教学处理并顺延 7 日冷却；failed transfer 到期亦须与重放一致挂 needs_recheck
 	var sp_fs := Portfolio.record_spaced_event(sp_l, cid_sp, "self_practice", true, BASE_UTC + 1000, {"item_id": "SP_FS", "hint_level": "full_solution"})
 	_check(bool(sp_fs.ok) and bool(sp_fs.get("timer_restarted", false)) and str(sp_l.clusters[cid_sp].state) == "practiced", "12D:17 self_practice with full_solution must be treated as teaching")
+	_check(str(Portfolio.ensure_cluster_meta(sp_l, cid_sp).historical_peak_state) == "practiced", "12D:42 teaching must update historical_peak_state via _update_peaks")
+	# 12B:53 / 12D:28：对非证据的 self_practice 标 accidental_touch 绝不得触发下游盲测认证降级或误挂 disputed_pending
+	var cid_sp_at := "SCI_EARTH_ASTRO"
+	var sp_at_noop := Portfolio.record_spaced_event(sp_l, cid_sp_at, "self_practice", true, BASE_UTC, {"item_id": "SP_NOOP"})
+	Portfolio.record_spaced_event(sp_l, cid_sp_at, "transfer", true, BASE_UTC + 60, {"item_id": "EA1", "family_id": "EAF1", "variant_root": "V_EA1"})
+	Portfolio.record_spaced_event(sp_l, cid_sp_at, "transfer", true, BASE_UTC + 120, {"item_id": "EA2", "family_id": "EAF2", "variant_root": "V_EA2"})
+	Portfolio.record_spaced_event(sp_l, cid_sp_at, "delayed_retest", true, BASE_UTC + 120 + 8 * DAY, {"item_id": "EA3", "family_id": "EAF3", "variant_root": "V_EA3"})
+	var sp_at_disp := Portfolio.file_parent_dispute(sp_l, int(sp_at_noop.seq), "accidental_touch", "复玩误触")
+	_check(str(sp_at_disp.recalculated.current_effective_state) == "retained_7d" and not ("disputed_pending" in sp_at_disp.recalculated.notes), "accidental_touch on non-evidence self_practice must NEVER demote downstream retained_7d")
+	# 12:34：纯教学 targeted_teaching 绝不挤出 5 题独立窗口中的有效公开通过记录
+	var cid_win := "EN_SHORT_READ"
+	for wk in 3:
+		Learning.record_evidence(sp_l, {"cluster_id": cid_win, "item_id": "W_%d" % wk, "family_id": "WF_%d" % (wk % 2), "exposure": "public_practice", "independent": true}, BASE_UTC + wk * 60)
+	Learning.record_evidence(sp_l, {"cluster_id": cid_win, "item_id": "W_TEACH", "behavior_id": "targeted_teaching", "exposure": "public_practice", "independent": true}, BASE_UTC + 200)
+	_check(not bool(sp_l.evidence_log[-1].independent) and int(Portfolio.ensure_cluster_meta(sp_l, cid_win).last_targeted_teaching_utc) == BASE_UTC + 200, "Learning.record_evidence must normalize targeted_teaching independent=false and sync teaching timestamp")
+	Learning.record_evidence(sp_l, {"cluster_id": cid_win, "item_id": "W_4", "family_id": "WF_1", "exposure": "public_practice", "independent": true}, BASE_UTC + 300)
+	var rec_win := Portfolio.recalculate_cluster(sp_l, cid_win)
+	_check(str(rec_win.current_effective_state) == "independent", "12:34 Pure targeted_teaching must NOT evict valid passes from 5-item independent window")
 	var cid_tf := "SCI_MECH_ENERGY"
 	Portfolio.record_spaced_event(sp_l, cid_tf, "transfer", false, BASE_UTC, {"item_id": "TF_F0", "family_id": "TFF0", "variant_root": "V_TF0"})
 	_check(str(sp_l.clusters[cid_tf].state) == "practiced", "Failed transfer on unseen must advance to practiced matching replay")

@@ -196,6 +196,13 @@ static func _rank(state_name: String) -> int:
 	var idx := STATE_ORDER.find(state_name)
 	return idx if idx >= 0 else 0
 
+# 判定该日志是否真正作为有效通过证据（供 accidental_touch 争议门控在 file_parent_dispute 与 normalize_evidence_entry 两处共用）
+static func is_effective_passing_evidence(e: Dictionary) -> bool:
+	return bool(e.get("independent", false)) \
+		and not bool(e.get("isomorphic_practice_only", false)) \
+		and str(e.get("hint_level", "none")) != "full_solution" \
+		and not (str(e.get("behavior_id", "")) in ["self_practice", "targeted_teaching"])
+
 # 单源证据日志归一化助手：由 retract_last_slip 与 PortfolioReviewEngine.recalculate_cluster 共同调用，确保同构/争议/教学裁决零漂移
 static func normalize_evidence_entry(e: Dictionary, seen_blind: Dictionary) -> Dictionary:
 	var vr: String = str(e.get("variant_root", str(e.get("item_id", ""))))
@@ -208,7 +215,7 @@ static func normalize_evidence_entry(e: Dictionary, seen_blind: Dictionary) -> D
 	if added_root:
 		seen_blind[vr] = true
 	if bool(e.get("retracted_motor_slip", false)) or dkind == "accidental_touch":
-		var inv_pass: bool = (dkind == "accidental_touch") and bool(e.get("independent", false))
+		var inv_pass: bool = (dkind == "accidental_touch") and is_effective_passing_evidence(e)
 		return {"action": "skip", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": inv_pass}
 	if bool(e.get("disputed", false)) and dkind == "":
 		return {"action": "pending_dispute", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": true}
@@ -249,8 +256,11 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 	if cluster_id == "":
 		cluster_id = resolve_cluster(str(ev.get("topic_id", "")), str(ev.get("subject", "")))
 	var exposure := str(ev.get("exposure", ev.get("exposure_scope", "public_practice")))
-	var independent := bool(ev.get("independent", false))
+	var behavior_id := str(ev.get("behavior_id", ""))
 	var hint_level := str(ev.get("hint_level", "none")) # none | light | full_solution
+	var is_teaching_ev: bool = (hint_level == "full_solution" or behavior_id == "targeted_teaching")
+	var eff_hint_rec: String = "full_solution" if behavior_id == "targeted_teaching" else hint_level
+	var independent := bool(ev.get("independent", false)) and (not is_teaching_ev)
 	var item_id := str(ev.get("item_id", ""))
 	var family_id := str(ev.get("family_id", ""))
 	var variant_root := str(ev.get("variant_root", item_id))
@@ -260,13 +270,13 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		"seq": seq,
 		"utc": now_utc,
 		"cluster_id": cluster_id,
-		"behavior_id": str(ev.get("behavior_id", "")),
+		"behavior_id": behavior_id,
 		"item_id": item_id,
 		"family_id": family_id,
 		"variant_root": variant_root,
 		"exposure": exposure,
 		"independent": independent,
-		"hint_level": hint_level,
+		"hint_level": eff_hint_rec,
 		"disputed": bool(ev.get("disputed", false)),
 		"triggered_needs_recheck": false,
 		"isomorphic_practice_only": false,
@@ -319,21 +329,26 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		return result
 
 	# 12D:17,28 / 12:34：不看完整解法的自发复玩旧题不计新证据、不推进认证状态也不重启 7 日间隔（若看完整解法按下方教学规则处理）
-	if str(ev.get("behavior_id", "")) == "self_practice" and hint_level != "full_solution":
+	if behavior_id == "self_practice" and not is_teaching_ev:
 		result.rejected_reason = "self_practice_not_new_evidence"
 		result.cluster_state = str(c.state)
 		return result
 
-	# 仅在正式考查中主动看完整解法时顺延 7 天冷却（绝不缩短既有的 21/60 天等待期，且已完成 60d/mastered 不重启轮回）；轻提示不重置（契约 26）。失手/看解法不清除待复核书签。
-	if hint_level == "full_solution":
+	# 仅在正式考查中主动看完整解法或针对性教学时顺延 7 天冷却（绝不缩短既有的 21/60 天等待期，且已完成 60d/mastered 不重启轮回）；轻提示不重置（契约 26）。失手/看解法不清除待复核书签。
+	if is_teaching_ev:
 		var fs_rank: int = _rank(str(c.state))
-		if fs_rank >= _rank("can_transfer") and fs_rank < _rank("retained_60d"):
-			var fs_due: int = maxi(maxi(int(c.earliest_retest_utc), int(meta_rec.get("earliest_retest_utc", 0))), now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY)
-			c.earliest_retest_utc = fs_due
-			if not meta_rec.is_empty():
-				meta_rec["earliest_retest_utc"] = fs_due
 		if fs_rank < _rank("practiced"):
 			c.state = "practiced"
+		var cm_t: Dictionary = ensure_cluster_meta_defaults(ledger, cluster_id, c, prev_act)
+		cm_t["last_targeted_teaching_utc"] = maxi(int(cm_t.get("last_targeted_teaching_utc", 0)), now_utc)
+		var teach_anchor: int = maxi(int(cm_t.get("last_valid_transfer_utc", 0)), int(cm_t.get("last_targeted_teaching_utc", 0)))
+		if teach_anchor > 0 and ((fs_rank >= _rank("can_transfer") and fs_rank < _rank("retained_60d")) or ("needs_recheck" in cm_t.get("notes", [])) or bool(c.get("needs_recheck_transfer", false))):
+			var fs_due: int = maxi(maxi(int(c.earliest_retest_utc), int(cm_t.get("earliest_retest_utc", 0))), teach_anchor + RETEST_DAYS_1 * SECONDS_PER_DAY)
+			c.earliest_retest_utc = fs_due
+			cm_t["earliest_retest_utc"] = fs_due
+		cm_t["current_effective_state"] = str(c.state)
+		if _rank(str(c.state)) > _rank(str(cm_t.get("historical_peak_state", "unseen"))):
+			cm_t["historical_peak_state"] = str(c.state)
 		result.rejected_reason = "full_solution_resets_cooldown"
 		result.cluster_state = str(c.state)
 		return result

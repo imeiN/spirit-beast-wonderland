@@ -214,7 +214,7 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 			c["earliest_retest_utc"] = next_due
 		if _state_rank(str(c.state)) < _state_rank("practiced"):
 			c["state"] = "practiced"
-		m["current_effective_state"] = str(c.state)
+		_update_peaks(c, m)
 		return {
 			"ok": true,
 			"seq": seq,
@@ -614,7 +614,7 @@ static func file_parent_dispute(ledger: Dictionary, seq: int, kind: String, reas
 	target["disputed"] = true
 	target["dispute_kind"] = kind
 	target["dispute_reason"] = reason
-	if kind == "adult_hinted" or (kind == "accidental_touch" and bool(target.get("independent", false))):
+	if kind == "adult_hinted" or (kind == "accidental_touch" and Learning.is_effective_passing_evidence(target)):
 		target["dispute_filed_after_seq"] = filed_after_seq
 	else:
 		target.erase("dispute_filed_after_seq")
@@ -643,7 +643,6 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	var valid_indep_count: int = 0
 	var has_disputed_hint: bool = false
 	var dispute_gate_seq: int = 0
-	var last_valid_utc: int = 0
 	var last_blind_valid_utc: int = 0
 	var last_teach_utc: int = 0
 	var prev_ts: int = 0
@@ -692,11 +691,14 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			if _state_rank(eff_state) < _state_rank("practiced"):
 				eff_state = "practiced"
 			if (_state_rank(eff_state) >= _state_rank("can_transfer") and _state_rank(eff_state) < _state_rank("retained_60d")) or rep_needs_recheck:
-				var anc_h: int = maxi(last_valid_utc, last_teach_utc)
+				var anc_h: int = maxi(last_blind_valid_utc, last_teach_utc)
 				rep_due = maxi(rep_due, anc_h + RETEST_DELAY_DAYS * DAY_SEC)
-			recent_public_window.append({"ok": false, "fam": ""})
-			if recent_public_window.size() > 5:
-				recent_public_window.pop_front()
+			# 12:34：仅正式非盲测独立考查中请求解法占入 5 题独立窗口；纯教学（targeted_teaching）与 self_practice 回看讲解绝不混入或挤掉历史窗口
+			var t_beh: String = str(norm.get("beh", ""))
+			if not bool(norm.is_blind) and not (t_beh in ["targeted_teaching", "self_practice"]):
+				recent_public_window.append({"ok": false, "fam": ""})
+				if recent_public_window.size() > 5:
+					recent_public_window.pop_front()
 			continue
 
 		# 12B:41,48：争议提出之前已落盘的下游记录（含盲测与公开练习）仅保留已曝光根与历史作品，绝不清除争议暂缓、污染窗口或倒填认证
@@ -714,11 +716,10 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 				if _state_rank(eff_state) >= _state_rank("can_transfer") and _state_rank(eff_state) < _state_rank("retained_60d") and rep_due > 0 and ts >= rep_due:
 					rep_needs_recheck = true
 				continue
-			# 契约 26 §2：同构/重复 variant_root（含退出曝光/同族拒收后重交）硬拒绝，绝不计入 valid_indep_count、last_valid_utc 或推进任何认证状态
+			# 契约 26 §2：同构/重复 variant_root（含退出曝光/同族拒收后重交）硬拒绝，绝不计入 valid_indep_count、last_blind_valid_utc 或推进任何认证状态
 			if not is_new_vr:
 				continue
 			valid_indep_count += 1
-			last_valid_utc = maxi(last_valid_utc, ts)
 			last_blind_valid_utc = maxi(last_blind_valid_utc, ts)
 			# 12:27 / 12B:48 / 12D:14,40：争议提出后的全新未见盲测独立通过解除争议暂缓，且在 can_transfer 及以上时仅消费于复核迁移（单题单阶段）
 			var cleared_dispute_now: bool = has_disputed_hint
@@ -733,14 +734,14 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			if _state_rank(eff_state) < _state_rank("can_transfer"):
 				if independent_blind_families.size() >= 2:
 					eff_state = "can_transfer"
-					rep_due = maxi(last_valid_utc, last_teach_utc) + RETEST_DELAY_DAYS * DAY_SEC
+					rep_due = maxi(last_blind_valid_utc, last_teach_utc) + RETEST_DELAY_DAYS * DAY_SEC
 					promoted_retention = true
 				else:
 					eff_state = "independent"
 			elif rep_needs_recheck or cleared_dispute_now:
 				rep_needs_recheck = false
 				if _state_rank(eff_state) < _state_rank("retained_60d"):
-					rep_due = maxi(rep_due, maxi(last_valid_utc, last_teach_utc) + RETEST_DELAY_DAYS * DAY_SEC)
+					rep_due = maxi(rep_due, maxi(last_blind_valid_utc, last_teach_utc) + RETEST_DELAY_DAYS * DAY_SEC)
 				promoted_retention = true
 			elif eff_state == "can_transfer" and not clock_anomalous and rep_due > 0 and ts >= rep_due and beh != "transfer":
 				eff_state = "retained_7d"
@@ -780,7 +781,6 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 		else:
 			if eff_indep:
 				valid_indep_count += 1
-				last_valid_utc = maxi(last_valid_utc, ts)
 				recent_public_window.append({"ok": true, "fam": fam})
 			else:
 				recent_public_window.append({"ok": false, "fam": ""})
@@ -835,7 +835,7 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	if has_disputed_hint:
 		_add_note(m, "disputed_pending")
 		if last_teach_utc > 0 and rep_due <= 0 and _state_rank(eff_state) >= _state_rank("can_transfer") and _state_rank(eff_state) < _state_rank("retained_60d"):
-			var anchor: int = maxi(last_valid_utc, last_teach_utc)
+			var anchor: int = maxi(last_blind_valid_utc, last_teach_utc)
 			m["earliest_retest_utc"] = anchor + RETEST_DELAY_DAYS * DAY_SEC
 			c["earliest_retest_utc"] = int(m.earliest_retest_utc)
 	else:
