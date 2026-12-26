@@ -83,7 +83,8 @@ func _initialize():
 		"exposure": "public_story",
 		"independent": true
 	}, t0)
-	assert(not r_pub.accepted_for_certification and r_pub.cluster_state == "independent")
+	# 12:29 / 12D:11 / 12C:37：公开练习单题独立成功暂不整级上调为 independent（须满 5 道不同适级新题且 >=4/5 跨 >=2 题型族）
+	assert(not r_pub.accepted_for_certification and r_pub.cluster_state == "practiced")
 	# 契约 26：公开题严禁污染隔离盲测的 variant_roots_seen / families_seen
 	assert(not ("V_PUB_1" in b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].variant_roots_seen), "公开题不得污染盲测 variant_roots_seen")
 	assert(not ("FAM_A" in b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].families_seen), "公开题不得污染盲测 families_seen")

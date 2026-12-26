@@ -348,11 +348,36 @@ func _run():
 	var teach_seq_win: int = int(sp_l.evidence_log[-1].seq)
 	_check(not bool(sp_l.evidence_log[-1].independent) and int(Portfolio.ensure_cluster_meta(sp_l, cid_win).last_targeted_teaching_utc) == BASE_UTC + 200, "Learning.record_evidence must normalize targeted_teaching independent=false and sync teaching timestamp")
 	Learning.record_evidence(sp_l, {"cluster_id": cid_win, "item_id": "W_4", "family_id": "WF_1", "exposure": "public_practice", "independent": true}, BASE_UTC + 300)
+	_check(str(sp_l.clusters[cid_win].state) == "practiced" and str(Portfolio.ensure_cluster_meta(sp_l, cid_win).historical_peak_state) == "practiced", "12:29/12D:11 Live Learning.record_evidence must hold at practiced (and peak practiced) with <5 distinct public items")
 	var rec_win4 := Portfolio.recalculate_cluster(sp_l, cid_win)
 	_check(str(rec_win4.current_effective_state) == "practiced", "12D:11 Public window with <5 distinct items must stay practiced while collecting")
 	Learning.record_evidence(sp_l, {"cluster_id": cid_win, "item_id": "W_5", "family_id": "WF_0", "exposure": "public_practice", "independent": false}, BASE_UTC + 360)
+	_check(str(sp_l.clusters[cid_win].state) == "independent" and str(Portfolio.ensure_cluster_meta(sp_l, cid_win).historical_peak_state) == "independent", "12:29/12D:11 Live Learning.record_evidence must promote to independent once 5 distinct items reach >=4/5 across >=2 families")
 	var rec_win5 := Portfolio.recalculate_cluster(sp_l, cid_win)
 	_check(str(rec_win5.current_effective_state) == "independent", "12:34/12D:11 Pure targeted_teaching must NOT evict valid passes; 4/5 distinct passes across 2 families reaches independent")
+	# 同题重复 5 次或单一题型族 5 题均不得在实时路径越权升 independent；撤回导致窗口回退的公开失手须实时同步回 practiced
+	var cid_dup_pub := "MATH_COMBINATORICS"
+	for dk in 5:
+		Learning.record_evidence(sp_l, {"cluster_id": cid_dup_pub, "item_id": "DUP_SAME", "variant_root": "V_DUP_PUB", "family_id": "DF_%d" % (dk % 2), "exposure": "public_practice", "independent": true}, BASE_UTC + dk * 30)
+	_check(str(sp_l.clusters[cid_dup_pub].state) == "practiced", "12:34 Repeating same public variant_root must never promote live to independent")
+	var cid_1fam := "EN_DAILY_DIALOG"
+	for fk in 5:
+		Learning.record_evidence(sp_l, {"cluster_id": cid_1fam, "item_id": "OF_%d" % fk, "family_id": "ONLY_FAM", "exposure": "public_practice", "independent": true}, BASE_UTC + fk * 30)
+	_check(str(sp_l.clusters[cid_1fam].state) == "practiced", "12D:11 Five distinct public passes in only 1 family must hold live at practiced")
+	var cid_pub_ret := "CN_SENTENCE_LOGIC"
+	for rk in 4:
+		Learning.record_evidence(sp_l, {"cluster_id": cid_pub_ret, "item_id": "PR_%d" % rk, "family_id": "PRF_%d" % (rk % 2), "exposure": "public_practice", "independent": true}, BASE_UTC + rk * 30)
+	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_ret, "item_id": "PR_SLIP", "family_id": "PRF_0", "exposure": "public_practice", "independent": false}, BASE_UTC + 150)
+	_check(str(sp_l.clusters[cid_pub_ret].state) == "independent", "5th distinct item reaches independent live")
+	var r_pub_slip := Learning.retract_last_slip(sp_l, cid_pub_ret)
+	_check(bool(r_pub_slip.retracted) and str(sp_l.clusters[cid_pub_ret].state) == "practiced" and sp_l.clusters[cid_pub_ret].public_window.size() == 4, "Retracting 5th public slip rebuilds public_window and rolls live state back to practiced matching replay")
+	# 既已达成 independent 后再出现多题失败并撤回末次失手，不得误降级回 practiced
+	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_ret, "item_id": "PR_5_OK", "family_id": "PRF_1", "exposure": "public_practice", "independent": true}, BASE_UTC + 180)
+	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_ret, "item_id": "PR_F1", "family_id": "PRF_0", "exposure": "public_practice", "independent": false}, BASE_UTC + 210)
+	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_ret, "item_id": "PR_F2", "family_id": "PRF_0", "exposure": "public_practice", "independent": false}, BASE_UTC + 240)
+	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_ret, "item_id": "PR_F3", "family_id": "PRF_0", "exposure": "public_practice", "independent": false}, BASE_UTC + 270)
+	var r_pub_keep := Learning.retract_last_slip(sp_l, cid_pub_ret)
+	_check(bool(r_pub_keep.retracted) and str(sp_l.clusters[cid_pub_ret].state) == "independent", "Retracting later public slip must preserve previously earned independent state matching replay")
 	# 对原本就是 targeted_teaching 的条目追加 adult_hinted 争议绝不得触发下游门控降级
 	var ah_teach := Portfolio.file_parent_dispute(sp_l, teach_seq_win, "adult_hinted", "本来就是示范讲解")
 	_check(str(ah_teach.recalculated.current_effective_state) == "independent" and not ("disputed_pending" in ah_teach.recalculated.notes), "12B:47 adult_hinted on already-teaching entry must NOT gate downstream certifications")
@@ -388,6 +413,8 @@ func _run():
 		Learning.record_evidence(sp_l, {"cluster_id": cid_pub_bf, "item_id": "PB_%d" % (pk + 2), "family_id": "PBF_%d" % (pk % 2), "exposure": "public_practice", "independent": true}, BASE_UTC + (pk + 1) * 60)
 	var rec_pub_bf := Portfolio.file_parent_dispute(sp_l, pb_disp_seq, "adult_hinted", "首次由大人代答")
 	_check(str(rec_pub_bf.recalculated.current_effective_state) == "practiced" and int(Portfolio.ensure_cluster_meta(sp_l, cid_pub_bf).last_targeted_teaching_utc) == BASE_UTC, "12B:41 Pre-dispute public entries must NOT backfill independent and replay must sync last_targeted_teaching_utc")
+	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_bf, "item_id": "PB_POST_1", "family_id": "PBF_0", "exposure": "public_practice", "independent": true}, BASE_UTC + 600)
+	_check(str(sp_l.clusters[cid_pub_bf].state) == "practiced" and sp_l.clusters[cid_pub_bf].public_window.size() == 2, "12B:41 Live public attempt after dispute must use rebuilt public_window rather than stale pre-dispute items")
 	# 12B:47,53：对早先通过项标 accidental_touch 同样不得倒填争议前下游延迟复测
 	var cid_at := "EN_GRAMMAR_FRAME"
 	var at1 := Portfolio.record_spaced_event(sp_l, cid_at, "transfer", true, BASE_UTC, {"item_id": "AT1", "family_id": "ATF1", "variant_root": "V_AT1"})

@@ -214,6 +214,9 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 			c["earliest_retest_utc"] = next_due
 		if _state_rank(str(c.state)) < _state_rank("practiced"):
 			c["state"] = "practiced"
+		if exposure != "blind_reserved" and not (action in ["targeted_teaching", "self_practice"]):
+			if Learning.apply_live_public_window(c, variant_root, false, "") and _state_rank(str(c.state)) < _state_rank("independent"):
+				c["state"] = "independent"
 		_update_peaks(c, m)
 		return {
 			"ok": true,
@@ -704,12 +707,9 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			var gated_downstream_teach: bool = (not bool(norm.get("sets_dispute_gate", false))) and has_disputed_hint and e_seq <= dispute_gate_seq
 			if not gated_downstream_teach and not bool(norm.is_blind) and not (t_beh in ["targeted_teaching", "self_practice"]):
 				var t_pkey: String = str(e.get("variant_root", str(e.get("item_id", ""))))
-				if t_pkey == "" or not seen_public_items.has(t_pkey):
-					if t_pkey != "":
-						seen_public_items[t_pkey] = true
-					recent_public_window.append({"ok": false, "fam": ""})
-					if recent_public_window.size() > 5:
-						recent_public_window.pop_front()
+				var t_win: Dictionary = Learning.record_public_window_attempt(recent_public_window, seen_public_items, t_pkey, false, "")
+				if bool(t_win.ready) and _state_rank(eff_state) < _state_rank("independent"):
+					eff_state = "independent"
 			continue
 
 		# 12B:41,48：争议提出之前已落盘的下游记录（含盲测与公开练习）仅保留已曝光根与历史作品，绝不清除争议暂缓、污染窗口或倒填认证
@@ -793,25 +793,11 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			if _state_rank(eff_state) < _state_rank("practiced"):
 				eff_state = "practiced"
 			var pub_key: String = str(e.get("variant_root", str(e.get("item_id", ""))))
-			var is_new_pub: bool = pub_key == "" or not seen_public_items.has(pub_key)
-			if pub_key != "":
-				seen_public_items[pub_key] = true
-			if eff_indep and is_new_pub:
+			var p_win: Dictionary = Learning.record_public_window_attempt(recent_public_window, seen_public_items, pub_key, eff_indep, fam)
+			if eff_indep and bool(p_win.is_new):
 				valid_indep_count += 1
-				recent_public_window.append({"ok": true, "fam": fam})
-			elif not eff_indep and is_new_pub:
-				recent_public_window.append({"ok": false, "fam": ""})
-			if recent_public_window.size() > 5:
-				recent_public_window.pop_front()
-			var pub_ok_cnt: int = 0
-			var pub_fams := {}
-			for w in recent_public_window:
-				if bool(w.ok):
-					pub_ok_cnt += 1
-					if str(w.fam) != "":
-						pub_fams[str(w.fam)] = true
 			# 12D:11 / 12:29,34：独立窗口必须满 5 道不同适级新题且至少 4 道成功并跨 >=2 题型族，不足 5 条继续收集
-			if recent_public_window.size() >= 5 and pub_ok_cnt >= 4 and pub_fams.size() >= 2 and _state_rank(eff_state) < _state_rank("independent"):
+			if bool(p_win.ready) and _state_rank(eff_state) < _state_rank("independent"):
 				eff_state = "independent"
 
 	if _state_rank(eff_state) > _state_rank(old_peak):
@@ -829,6 +815,8 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	c["stable_utc"] = rep_stable
 	c["earliest_retest_utc"] = rep_due
 	c["needs_recheck_transfer"] = rep_needs_recheck
+	c["public_window"] = recent_public_window.duplicate(true)
+	c["public_items_seen"] = seen_public_items.keys()
 	# 契约 26 §2 / 12C#4：variant_roots_seen 严格单调只增不减，保留退出曝光、同族拒收、错触与未决争议的已见盲测根
 	var merged_roots: Array = []
 	var merged_map := {}
