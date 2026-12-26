@@ -133,6 +133,10 @@ static func _check_clock_anomaly(meta: Dictionary, now_utc: int, after_seq: int 
 static func _effective_due(c: Dictionary, m: Dictionary) -> int:
 	return maxi(int(m.get("earliest_retest_utc", 0)), int(c.get("earliest_retest_utc", 0)))
 
+static func _is_review_blocked(c: Dictionary, m: Dictionary) -> bool:
+	var notes: Array = m.get("notes", [])
+	return ("time_unverified" in notes) or ("disputed_pending" in notes) or ("needs_recheck" in notes) or bool(c.get("time_unverified", false)) or bool(c.get("needs_recheck_transfer", false))
+
 # 12D 四条演化线完整入口：
 # action: "transfer" | "self_practice" | "targeted_teaching" | "delayed_retest" | "followup_check"
 static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: String, passed: bool, now_utc: int, extra: Dictionary = {}) -> Dictionary:
@@ -822,8 +826,7 @@ static func build_review_queue(ledger: Dictionary, now_utc: int = -1) -> Diction
 		if c.is_empty():
 			continue
 		var m: Dictionary = ensure_cluster_meta(ledger, cid)
-		var notes: Array = m.get("notes", [])
-		if "time_unverified" in notes or "disputed_pending" in notes or "needs_recheck" in notes or bool(c.get("time_unverified", false)) or bool(c.get("needs_recheck_transfer", false)):
+		if _is_review_blocked(c, m):
 			continue
 		var st: String = str(c.get("state", "unseen"))
 		if st in ["retained_60d", "mastered"]:
@@ -922,7 +925,7 @@ static func get_star_map_summary(ledger: Dictionary, now_utc: int = -1) -> Dicti
 			peak = st
 		state_counts[st] = int(state_counts.get(st, 0)) + 1
 		var notes_sm: Array = m.get("notes", [])
-		var blocked_sm: bool = ("time_unverified" in notes_sm) or ("disputed_pending" in notes_sm) or ("needs_recheck" in notes_sm) or bool(c.get("time_unverified", false)) or bool(c.get("needs_recheck_transfer", false))
+		var blocked_sm: bool = _is_review_blocked(c, m)
 		var due: int = 0 if st in ["retained_60d", "mastered"] else _effective_due(c, m)
 		by_domain[dom].append({
 			"cluster_id": cid,

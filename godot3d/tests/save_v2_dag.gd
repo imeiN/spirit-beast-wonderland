@@ -278,9 +278,36 @@ func _initialize():
 	assert(bool(r_slip_ok.retracted) and not ("needs_recheck" in cm_gs.notes), "最新手滑撤回须同步清除 cluster_meta.notes 中的 needs_recheck（不被前期未触发 transfer 失败卡死）")
 	var r_slip_twice := Learning.retract_last_slip(sl_l, "MATH_GEOM_SHAPE")
 	assert(not bool(r_slip_twice.retracted), "连续二次调用 retract_last_slip 绝不得跨越已撤回记录继续篡改旧历史")
+	# 12D 教学线 + 契约26 同构防刷校验：
+	# (a) 先看 blind full_solution 再满 7 天手滑撤回，full_solution 不得误判为未解决失手阻断清 needs_recheck；
+	# (b) 到期盲测真实失败后仅重做同构旧 variant_root 通过，随后再失手并撤回后者时，早先真实失败的 needs_recheck 绝不可被误清！
+	var b_teach_slip := Book.new()
+	b_teach_slip.save_path = "user://test-save-v2-teach-slip.json"
+	b_teach_slip.select("fox")
+	var ts_l: Dictionary = b_teach_slip.profile().learning_ledger
+	var ts_cm: Dictionary = PortfolioMod.ensure_cluster_meta(ts_l, "MATH_MUL_DIV")
+	b_teach_slip.record_evidence({"cluster_id": "MATH_MUL_DIV", "item_id": "MD1", "family_id": "MDF1", "variant_root": "V_MD1", "exposure": "blind_reserved", "independent": true}, t0)
+	b_teach_slip.record_evidence({"cluster_id": "MATH_MUL_DIV", "item_id": "MD2", "family_id": "MDF2", "variant_root": "V_MD2", "exposure": "blind_reserved", "independent": true}, t0 + 60)
+	b_teach_slip.record_evidence({"cluster_id": "MATH_MUL_DIV", "item_id": "MD_FS", "family_id": "MDF3", "variant_root": "V_MD3", "exposure": "blind_reserved", "independent": false, "hint_level": "full_solution"}, t0 + 120)
+	var t_md7 := t0 + 120 + 7 * Learning.SECONDS_PER_DAY
+	b_teach_slip.record_evidence({"cluster_id": "MATH_MUL_DIV", "item_id": "MD_SLIP", "family_id": "MDF4", "variant_root": "V_MD4", "exposure": "blind_reserved", "independent": false}, t_md7)
+	assert("needs_recheck" in ts_cm.notes, "教学线满 7 天到期盲测失手须挂 needs_recheck")
+	var r_ts_ok := Learning.retract_last_slip(ts_l, "MATH_MUL_DIV")
+	assert(bool(r_ts_ok.retracted) and not ("needs_recheck" in ts_cm.notes) and not bool(ts_l.clusters["MATH_MUL_DIV"].get("needs_recheck_transfer", false)), "12D:35 教学线前置 full_solution 绝不得阻断后续手滑撤回清 needs_recheck")
+	# 同构旧 variant_root 盲测通过绝不可解除早先真实到期失败挂上的 needs_recheck
+	b_teach_slip.record_evidence({"cluster_id": "MATH_MUL_DIV", "item_id": "MD_REAL_FAIL", "family_id": "MDF5", "variant_root": "V_MD5", "exposure": "blind_reserved", "independent": false}, t_md7 + 60)
+	b_teach_slip.record_evidence({"cluster_id": "MATH_MUL_DIV", "item_id": "MD_ISO_PASS", "family_id": "MDF1", "variant_root": "V_MD1", "exposure": "blind_reserved", "independent": true}, t_md7 + 120)
+	b_teach_slip.record_evidence({"cluster_id": "MATH_MUL_DIV", "item_id": "MD_SLIP_2", "family_id": "MDF6", "variant_root": "V_MD6", "exposure": "blind_reserved", "independent": false}, t_md7 + 180)
+	var r_iso_keep := Learning.retract_last_slip(ts_l, "MATH_MUL_DIV")
+	assert(bool(r_iso_keep.retracted) and bool(ts_l.clusters["MATH_MUL_DIV"].get("needs_recheck_transfer", false)) and "needs_recheck" in ts_cm.notes, "契约26 同构重复 variant_root 通过不得解除早先真实失败的 needs_recheck")
+	_cleanup(b_teach_slip.save_path)
 	_cleanup(b_slip.save_path)
 	var flagged := Learning.refresh_review_bookmarks(b.profile().learning_ledger, t_ret21 + 50 * Learning.SECONDS_PER_DAY)
 	assert("MATH_MOD_CYCLE" in flagged and b.profile().learning_ledger.clusters["MATH_MOD_CYCLE"].state == "retained_21d")
+	# 时钟异常下不依赖时间间隔的 comprehensive_verified 实时路径须与重算一致晋升 mastered
+	b.record_evidence({"cluster_id": "MATH_MOD_CYCLE", "item_id": "MC_CLK1", "family_id": "FMCC1", "variant_root": "V_MCC1", "exposure": "blind_reserved", "independent": true, "comprehensive_verified": true}, t_retest + 70 * Learning.SECONDS_PER_DAY)
+	var r_clk_m := b.record_evidence({"cluster_id": "MATH_MOD_CYCLE", "item_id": "MC_CLK2", "family_id": "FMCC2", "variant_root": "V_MCC2", "exposure": "blind_reserved", "independent": true, "comprehensive_verified": true}, t_retest + 71 * Learning.SECONDS_PER_DAY)
+	assert(r_clk_m.cluster_state == "mastered", "时钟异常下两套未见综合评量须实时晋升 mastered 与重算保持一致")
 	assert(Learning.CORE_CLUSTERS.size() == 30, "主干能力簇总数应精确为 30")
 
 	# 6. .sbwsave.json 导出、防篡改校验与导入恢复

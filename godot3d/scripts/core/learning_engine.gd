@@ -225,6 +225,8 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		"independent": independent,
 		"hint_level": hint_level,
 		"disputed": bool(ev.get("disputed", false)),
+		"triggered_needs_recheck": false,
+		"isomorphic_practice_only": false,
 		"comprehensive_verified": bool(ev.get("comprehensive_verified", false))
 	}
 	ledger.evidence_log.append(entry)
@@ -324,6 +326,7 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 	if is_new_family and is_new_variant and item_id != "" and not (item_id in c.transfers_passed):
 		c.transfers_passed.append(item_id)
 	elif not is_new_variant:
+		entry["isomorphic_practice_only"] = true
 		result.rejected_reason = "isomorphic_variant_practice_only"
 
 	var cur_rank := _rank(str(c.state))
@@ -335,10 +338,12 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 	# 12D：严格按真实时间满 7/21/60 日（21/60 日自首次稳定通过 stable_utc 起算，遇时钟倒退绝不发证，失手后须重新独立迁移再等 7 天）；
 	# 专题精通 mastered 仅在稳定后经两套不同未见综合评量授予
 	var needs_retransfer: bool = bool(c.get("needs_recheck_transfer", false)) or ("needs_recheck" in meta_notes)
+	var consumed_for_retention: bool = false
 	if cur_rank < _rank("can_transfer") and c.transfers_passed.size() >= 2:
 		c.state = "can_transfer"
 		c.earliest_retest_utc = now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY
 		cur_rank = _rank("can_transfer")
+		consumed_for_retention = true
 	elif cur_rank >= _rank("can_transfer") and needs_retransfer and is_new_variant:
 		# 12D 失手线恢复：此次独立通过作为新情境重新迁移，按较晚时刻重新计 7 整日并同步清除双处 needs_recheck，不直接晋升留存态
 		c["needs_recheck_transfer"] = false
@@ -349,35 +354,30 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		if not meta_rec.is_empty():
 			meta_rec["earliest_retest_utc"] = recheck_due
 			meta_rec["last_valid_transfer_utc"] = maxi(int(meta_rec.get("last_valid_transfer_utc", 0)), now_utc)
-	elif cur_rank == _rank("can_transfer") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
-		if clock_bad:
-			result.rejected_reason = "time_unverified"
-		else:
-			c.state = "retained_7d"
-			c["stable_utc"] = now_utc
-			c.earliest_retest_utc = now_utc + RETEST_DAYS_2 * SECONDS_PER_DAY
-	elif cur_rank == _rank("retained_7d") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
-		if clock_bad:
-			result.rejected_reason = "time_unverified"
-		else:
-			c.state = "retained_21d"
-			var st_base: int = int(c.get("stable_utc", 0))
-			var sched_60: int = (st_base + RETEST_DAYS_3 * SECONDS_PER_DAY) if st_base > 0 else (now_utc + (RETEST_DAYS_3 - RETEST_DAYS_2) * SECONDS_PER_DAY)
-			# 12D 逾期合并护栏：若 21/60 日均已逾期，则本次合并为一次复核并将下一轮 60d 推至 now_utc + 60d，严禁同日连跳 retained_60d
-			c.earliest_retest_utc = (now_utc + RETEST_DAYS_3 * SECONDS_PER_DAY) if now_utc >= sched_60 else sched_60
-	elif cur_rank == _rank("retained_21d") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
-		if clock_bad:
-			result.rejected_reason = "time_unverified"
-		else:
-			c.state = "retained_60d"
-			c.earliest_retest_utc = 0
-			if not meta_rec.is_empty():
-				meta_rec["earliest_retest_utc"] = 0
-				meta_rec["followup_stage"] = 2
-				meta_rec["current_effective_state"] = "retained_60d"
-				if _rank("retained_60d") > _rank(str(meta_rec.get("historical_peak_state", "unseen"))):
-					meta_rec["historical_peak_state"] = "retained_60d"
-	elif cur_rank >= _rank("retained_7d") and cur_rank < _rank("mastered") and bool(ev.get("comprehensive_verified", false)) and is_new_variant:
+		consumed_for_retention = true
+	elif not clock_bad and cur_rank == _rank("can_transfer") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
+		c.state = "retained_7d"
+		c["stable_utc"] = now_utc
+		c.earliest_retest_utc = now_utc + RETEST_DAYS_2 * SECONDS_PER_DAY
+		consumed_for_retention = true
+	elif not clock_bad and cur_rank == _rank("retained_7d") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
+		c.state = "retained_21d"
+		var st_base: int = int(c.get("stable_utc", 0))
+		var sched_60: int = (st_base + RETEST_DAYS_3 * SECONDS_PER_DAY) if st_base > 0 else (now_utc + (RETEST_DAYS_3 - RETEST_DAYS_2) * SECONDS_PER_DAY)
+		# 12D 逾期合并护栏：若 21/60 日均已逾期，则本次合并为一次复核并将下一轮 60d 推至 now_utc + 60d，严禁同日连跳 retained_60d
+		c.earliest_retest_utc = (now_utc + RETEST_DAYS_3 * SECONDS_PER_DAY) if now_utc >= sched_60 else sched_60
+		consumed_for_retention = true
+	elif not clock_bad and cur_rank == _rank("retained_21d") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
+		c.state = "retained_60d"
+		c.earliest_retest_utc = 0
+		if not meta_rec.is_empty():
+			meta_rec["earliest_retest_utc"] = 0
+			meta_rec["followup_stage"] = 2
+			meta_rec["current_effective_state"] = "retained_60d"
+			if _rank("retained_60d") > _rank(str(meta_rec.get("historical_peak_state", "unseen"))):
+				meta_rec["historical_peak_state"] = "retained_60d"
+		consumed_for_retention = true
+	if not consumed_for_retention and cur_rank >= _rank("retained_7d") and cur_rank < _rank("mastered") and bool(ev.get("comprehensive_verified", false)) and is_new_variant:
 		var comp_list: Array = c.get("comprehensive_passes", [])
 		if variant_root != "" and not (variant_root in comp_list):
 			comp_list.append(variant_root)
@@ -390,7 +390,7 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 				meta_rec["followup_stage"] = 2
 				meta_rec["current_effective_state"] = "mastered"
 				meta_rec["historical_peak_state"] = "mastered"
-	elif clock_bad and cur_rank >= _rank("can_transfer") and is_retest:
+	elif not consumed_for_retention and clock_bad and cur_rank >= _rank("can_transfer") and (is_retest or (int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant)):
 		result.rejected_reason = "time_unverified"
 
 	result.cluster_state = str(c.state)
@@ -439,23 +439,42 @@ static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Diction
 				this_triggered_recheck = bool(entry.get("triggered_needs_recheck", false)) if entry.has("triggered_needs_recheck") else (str(entry.get("exposure", "")) == "blind_reserved")
 			break
 		if retracted and this_triggered_recheck:
+			# 按时间顺序正向扫描（与 PortfolioReviewEngine.recalculate_cluster 同构）：
+			# 跳过教学/完整解法/争议/错触/手滑；仅全新未见 variant_root 的盲测独立通过（含 equivalent_valid）可解除早先未解决的 needs_recheck
 			var prior_unresolved := false
-			for j in range(retracted_idx - 1, -1, -1):
+			var seen_blind := {}
+			for j in range(retracted_idx):
 				var prev = log[j]
 				if not (prev is Dictionary) or str(prev.get("cluster_id", "")) != cluster_id:
 					continue
+				if bool(prev.get("rejected", false)):
+					continue
+				var prev_vr: String = str(prev.get("variant_root", str(prev.get("item_id", ""))))
+				var prev_blind: bool = str(prev.get("exposure", "")) == "blind_reserved"
 				var prev_dkind: String = str(prev.get("dispute_kind", ""))
 				if bool(prev.get("retracted_motor_slip", false)) or prev_dkind == "accidental_touch":
+					if prev_blind and prev_vr != "":
+						seen_blind[prev_vr] = true
 					continue
-				if bool(prev.get("disputed", false)) and prev_dkind != "equivalent_valid":
+				if bool(prev.get("disputed", false)) and prev_dkind == "":
+					if prev_blind and prev_vr != "":
+						seen_blind[prev_vr] = true
 					continue
+				if str(prev.get("hint_level", "")) == "full_solution" or str(prev.get("behavior_id", "")) == "targeted_teaching" or prev_dkind == "adult_hinted":
+					if prev_blind and prev_vr != "":
+						seen_blind[prev_vr] = true
+					continue
+				if not prev_blind:
+					continue
+				var prev_new_vr: bool = prev_vr != "" and not seen_blind.has(prev_vr) and not bool(prev.get("isomorphic_practice_only", false))
+				if prev_vr != "":
+					seen_blind[prev_vr] = true
 				var prev_eff_indep: bool = bool(prev.get("independent", false)) or prev_dkind == "equivalent_valid"
-				if prev_eff_indep and str(prev.get("exposure", "")) == "blind_reserved":
-					break
-				var prev_trig: bool = bool(prev.get("triggered_needs_recheck", false)) if prev.has("triggered_needs_recheck") else (not prev_eff_indep and str(prev.get("exposure", "")) == "blind_reserved")
-				if prev_trig:
+				if prev_eff_indep:
+					if prev_new_vr:
+						prior_unresolved = false
+				elif bool(prev.get("triggered_needs_recheck", false)) if prev.has("triggered_needs_recheck") else true:
 					prior_unresolved = true
-					break
 			if not prior_unresolved:
 				if ledger.has("clusters") and ledger.clusters is Dictionary and ledger.clusters.has(cluster_id):
 					var c = ledger.clusters[cluster_id]
