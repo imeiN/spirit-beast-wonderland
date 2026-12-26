@@ -202,18 +202,16 @@ static func normalize_evidence_entry(e: Dictionary, seen_blind: Dictionary) -> D
 	var is_blind: bool = str(e.get("exposure", "")) == "blind_reserved"
 	var dkind: String = str(e.get("dispute_kind", ""))
 	if bool(e.get("rejected", false)):
-		return {"action": "skip", "added_root": false, "vr": vr, "is_blind": is_blind, "dkind": dkind, "invalidated_pass": false}
+		return {"action": "skip", "added_root": false, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": false}
 	var was_seen: bool = is_blind and vr != "" and seen_blind.has(vr)
 	var added_root: bool = is_blind and vr != "" and not was_seen
 	if added_root:
 		seen_blind[vr] = true
-	if str(e.get("behavior_id", "")) == "self_practice":
-		return {"action": "skip", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "invalidated_pass": false}
 	if bool(e.get("retracted_motor_slip", false)) or dkind == "accidental_touch":
 		var inv_pass: bool = (dkind == "accidental_touch") and bool(e.get("independent", false))
-		return {"action": "skip", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "invalidated_pass": inv_pass}
+		return {"action": "skip", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": inv_pass}
 	if bool(e.get("disputed", false)) and dkind == "":
-		return {"action": "pending_dispute", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind}
+		return {"action": "pending_dispute", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": true}
 	var eff_indep: bool = bool(e.get("independent", false))
 	var eff_hint: String = str(e.get("hint_level", "none"))
 	var beh: String = str(e.get("behavior_id", ""))
@@ -224,7 +222,10 @@ static func normalize_evidence_entry(e: Dictionary, seen_blind: Dictionary) -> D
 		eff_indep = true
 		eff_hint = "none"
 	if eff_hint == "full_solution" or beh == "targeted_teaching":
-		return {"action": "teaching", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "beh": beh}
+		return {"action": "teaching", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "beh": beh, "sets_dispute_gate": dkind == "adult_hinted"}
+	# 12D:17,28：不看完整解法的自发复玩旧题不计新证据也不重启计时（若看了完整解法，已在上方按 teaching 处理）
+	if beh == "self_practice":
+		return {"action": "skip", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": false}
 	var is_new_vr: bool = is_blind and vr != "" and (not was_seen) and (not bool(e.get("isomorphic_practice_only", false)))
 	return {
 		"action": "attempt",
@@ -234,7 +235,8 @@ static func normalize_evidence_entry(e: Dictionary, seen_blind: Dictionary) -> D
 		"dkind": dkind,
 		"eff_indep": eff_indep,
 		"is_new_vr": is_new_vr,
-		"beh": beh
+		"beh": beh,
+		"sets_dispute_gate": false
 	}
 
 static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -1) -> Dictionary:
@@ -316,8 +318,8 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		result.cluster_state = str(c.state)
 		return result
 
-	# 12D:17,28 / 12:34：自发复玩旧题不计新证据、不推进认证状态也不重启 7 日间隔
-	if str(ev.get("behavior_id", "")) == "self_practice":
+	# 12D:17,28 / 12:34：不看完整解法的自发复玩旧题不计新证据、不推进认证状态也不重启 7 日间隔（若看完整解法按下方教学规则处理）
+	if str(ev.get("behavior_id", "")) == "self_practice" and hint_level != "full_solution":
 		result.rejected_reason = "self_practice_not_new_evidence"
 		result.cluster_state = str(c.state)
 		return result
@@ -518,22 +520,10 @@ static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Diction
 					continue
 				var norm: Dictionary = normalize_evidence_entry(prev, seen_blind)
 				var p_seq: int = int(prev.get("seq", j + 1))
-				var act_p: String = str(norm.action)
-				if act_p == "skip":
-					if bool(norm.get("invalidated_pass", false)):
-						has_disputed_hint = true
-						dispute_gate_seq = maxi(dispute_gate_seq, int(prev.get("dispute_filed_after_seq", p_seq)))
-					continue
-				if act_p == "pending_dispute":
+				if bool(norm.get("sets_dispute_gate", false)):
 					has_disputed_hint = true
 					dispute_gate_seq = maxi(dispute_gate_seq, int(prev.get("dispute_filed_after_seq", p_seq)))
-					continue
-				if act_p == "teaching":
-					if str(norm.dkind) == "adult_hinted":
-						has_disputed_hint = true
-						dispute_gate_seq = maxi(dispute_gate_seq, int(prev.get("dispute_filed_after_seq", p_seq)))
-					continue
-				if act_p != "attempt" or not bool(norm.is_blind):
+				if str(norm.action) != "attempt" or not bool(norm.is_blind):
 					continue
 				if has_disputed_hint and p_seq <= dispute_gate_seq:
 					continue

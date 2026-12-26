@@ -328,6 +328,26 @@ func _run():
 		Portfolio.record_spaced_event(sp_l, cid_sp, "self_practice", true, BASE_UTC + k * 60, {"item_id": "SP_%d" % k, "family_id": "SPF_%d" % k})
 	var rec_sp := Portfolio.recalculate_cluster(sp_l, cid_sp)
 	_check(str(rec_sp.current_effective_state) == "unseen" and int(rec_sp.valid_independent_count) == 0, "12D:28 self_practice must NEVER promote unseen or count toward valid_independent_count on replay")
+	# 12D:17：主动回看完整解法（full_solution）的 self_practice 按教学处理并顺延 7 日冷却；failed transfer 到期亦须与重放一致挂 needs_recheck
+	var sp_fs := Portfolio.record_spaced_event(sp_l, cid_sp, "self_practice", true, BASE_UTC + 1000, {"item_id": "SP_FS", "hint_level": "full_solution"})
+	_check(bool(sp_fs.ok) and bool(sp_fs.get("timer_restarted", false)) and str(sp_l.clusters[cid_sp].state) == "practiced", "12D:17 self_practice with full_solution must be treated as teaching")
+	var cid_tf := "SCI_MECH_ENERGY"
+	Portfolio.record_spaced_event(sp_l, cid_tf, "transfer", false, BASE_UTC, {"item_id": "TF_F0", "family_id": "TFF0", "variant_root": "V_TF0"})
+	_check(str(sp_l.clusters[cid_tf].state) == "practiced", "Failed transfer on unseen must advance to practiced matching replay")
+	Portfolio.record_spaced_event(sp_l, cid_tf, "transfer", true, BASE_UTC + 60, {"item_id": "TF_1", "family_id": "TFF1", "variant_root": "V_TF1"})
+	Portfolio.record_spaced_event(sp_l, cid_tf, "transfer", true, BASE_UTC + 120, {"item_id": "TF_2", "family_id": "TFF2", "variant_root": "V_TF2"})
+	Portfolio.record_spaced_event(sp_l, cid_tf, "transfer", false, BASE_UTC + 120 + 8 * DAY, {"item_id": "TF_DUE_FAIL", "family_id": "TFF3", "variant_root": "V_TF3"})
+	_check("needs_recheck" in Portfolio.ensure_cluster_meta(sp_l, cid_tf).notes and bool(sp_l.clusters[cid_tf].get("needs_recheck_transfer", false)), "Due failed transfer must set needs_recheck live matching replay")
+	var r_tf_slip := Learning.retract_last_slip(sp_l, cid_tf)
+	_check(bool(r_tf_slip.retracted) and not ("needs_recheck" in Portfolio.ensure_cluster_meta(sp_l, cid_tf).notes), "Retracting due failed transfer clears needs_recheck cleanly")
+	# 12B:41,48：争议前下游公开练习记录同样受 dispute_gate_seq 隔离，不得倒填 independent；recalculate_cluster 须同步回写 last_targeted_teaching_utc/last_valid_transfer_utc
+	var cid_pub_bf := "CN_EXPRESSION_NARRATIVE"
+	Learning.record_evidence(sp_l, {"cluster_id": cid_pub_bf, "item_id": "PB1", "family_id": "PBF1", "exposure": "public_practice", "independent": true}, BASE_UTC)
+	var pb_disp_seq: int = int(sp_l.evidence_log[-1].seq)
+	for pk in 4:
+		Learning.record_evidence(sp_l, {"cluster_id": cid_pub_bf, "item_id": "PB_%d" % (pk + 2), "family_id": "PBF_%d" % (pk % 2), "exposure": "public_practice", "independent": true}, BASE_UTC + (pk + 1) * 60)
+	var rec_pub_bf := Portfolio.file_parent_dispute(sp_l, pb_disp_seq, "adult_hinted", "首次由大人代答")
+	_check(str(rec_pub_bf.recalculated.current_effective_state) == "practiced" and int(Portfolio.ensure_cluster_meta(sp_l, cid_pub_bf).last_targeted_teaching_utc) == BASE_UTC, "12B:41 Pre-dispute public entries must NOT backfill independent and replay must sync last_targeted_teaching_utc")
 	# 12B:47,53：对早先通过项标 accidental_touch 同样不得倒填争议前下游延迟复测
 	var cid_at := "EN_GRAMMAR_FRAME"
 	var at1 := Portfolio.record_spaced_event(sp_l, cid_at, "transfer", true, BASE_UTC, {"item_id": "AT1", "family_id": "ATF1", "variant_root": "V_AT1"})
