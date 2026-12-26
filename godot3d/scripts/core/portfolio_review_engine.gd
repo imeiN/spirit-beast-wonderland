@@ -217,11 +217,7 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 		if _state_rank(str(c.state)) < _state_rank("practiced"):
 			c["state"] = "practiced"
 		if exposure != "blind_reserved" and not (action in ["targeted_teaching", "self_practice"]):
-			if Learning.apply_live_public_window(c, is_new_pub_ev, false, ""):
-				if _state_rank(str(c.state)) < _state_rank("independent"):
-					c["state"] = "independent"
-				if not bool(m.get("disputed_requires_blind", false)):
-					_remove_note(m, "disputed_pending")
+			Learning.apply_live_public_window(c, m, is_new_pub_ev, false, "")
 		_update_peaks(c, m)
 		return {
 			"ok": true,
@@ -274,8 +270,6 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 					c["earliest_retest_utc"] = due_t
 			_update_peaks(c, m)
 		else:
-			entry["pre_slip_state"] = str(c.state)
-			entry["pre_slip_peak"] = str(m.get("historical_peak_state", str(c.state)))
 			if _state_rank(str(c.state)) < _state_rank("practiced"):
 				c["state"] = "practiced"
 			var tr_due: int = _effective_due(c, m)
@@ -341,8 +335,6 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 			c.variant_roots_seen.append(variant_root)
 		if not passed:
 			# 失手线：保留历史作品与最高态，挂附注「需要再看这一步」并要求先在新情境重新独立迁移再等 7 天，永不清空旧记录
-			entry["pre_slip_state"] = str(c.state)
-			entry["pre_slip_peak"] = str(m.get("historical_peak_state", str(c.state)))
 			entry["triggered_needs_recheck"] = true
 			_add_note(m, "needs_recheck")
 			c["needs_recheck_transfer"] = true
@@ -383,8 +375,6 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 		if base_fu <= 0 or now_utc < req_fu:
 			return {"ok": false, "seq": seq, "reason": "cooldown_not_elapsed", "remaining_sec": maxi(0, req_fu - now_utc), "state": str(c.state)}
 		if not passed:
-			entry["pre_slip_state"] = str(c.state)
-			entry["pre_slip_peak"] = str(m.get("historical_peak_state", str(c.state)))
 			entry["triggered_needs_recheck"] = true
 			ledger.evidence_log.append(entry)
 			if variant_root != "" and not (variant_root in c.variant_roots_seen):
@@ -723,15 +713,12 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			if (_state_rank(eff_state) >= _state_rank("can_transfer") and _state_rank(eff_state) < _state_rank("retained_60d")) or rep_needs_recheck:
 				var anc_h: int = maxi(last_blind_valid_utc, last_teach_utc)
 				rep_due = maxi(rep_due, anc_h + RETEST_DELAY_DAYS * DAY_SEC)
-			# 12:34 / 12B:47,53：仅正式非盲测独立考查中请求解法（且非争议前下游被隔离记录）占入 5 题独立窗口；纯教学与 self_practice 绝不混入
+			# 12:34,75 / 12B:47,48,53：仅正式非盲测独立考查中请求解法（且非争议前下游被隔离记录）占入 5 题独立窗口；教学/求助/争议条目本身绝不解除 disputed_pending，争议暂缓期亦不晋升 independent
 			var t_beh: String = str(norm.get("beh", ""))
 			var gated_downstream_teach: bool = (not bool(norm.get("sets_dispute_gate", false))) and has_disputed_hint and e_seq <= dispute_gate_seq
 			if not gated_downstream_teach and not bool(norm.is_blind) and not (t_beh in ["targeted_teaching", "self_practice"]):
-				if Learning.push_public_window_slot(recent_public_window, bool(norm.is_new_pub), false, ""):
-					if _state_rank(eff_state) < _state_rank("independent"):
-						eff_state = "independent"
-					if has_disputed_hint and not dispute_requires_blind:
-						has_disputed_hint = false
+				if Learning.push_public_window_slot(recent_public_window, bool(norm.is_new_pub), false, "") and not has_disputed_hint and _state_rank(eff_state) < _state_rank("independent"):
+					eff_state = "independent"
 			continue
 
 		# 12B:41,48：争议提出之前已落盘的下游记录（含盲测与公开练习）仅保留已曝光根与历史作品，绝不清除争议暂缓、污染窗口或倒填认证
@@ -818,12 +805,12 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			var is_new_p: bool = bool(norm.is_new_pub)
 			if eff_indep and is_new_p:
 				valid_indep_count += 1
-			# 12D:11 / 12:29,34 / 12B:48：独立窗口必须满 5 道不同适级未见新题且至少 4 道成功并跨 >=2 题型族；非盲测争议在重建窗口后解除暂缓
+			# 12D:11 / 12:29,34,75 / 12B:48：满 5 道不同适级未见新题且 >=4/5 跨 >=2 题型族；争议暂缓期确认前绝不给新认证，仅全新未见独立通过项可解除公开争议
 			if Learning.push_public_window_slot(recent_public_window, is_new_p, eff_indep, fam):
-				if _state_rank(eff_state) < _state_rank("independent"):
-					eff_state = "independent"
-				if has_disputed_hint and not dispute_requires_blind:
+				if has_disputed_hint and eff_indep and not dispute_requires_blind:
 					has_disputed_hint = false
+				if not has_disputed_hint and _state_rank(eff_state) < _state_rank("independent"):
+					eff_state = "independent"
 
 	if _state_rank(eff_state) > _state_rank(old_peak):
 		old_peak = eff_state
@@ -841,34 +828,9 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	c["earliest_retest_utc"] = rep_due
 	c["needs_recheck_transfer"] = rep_needs_recheck
 	c["public_window"] = recent_public_window.duplicate(true)
-	# 12B:13,37,43,48 / 12D:35：public_items_seen 严格单调只增不减，保留已曝光、手滑、教学、复玩与争议前旧题
-	var merged_pub_seen: Array = []
-	var merged_pub_map := {}
-	for existing_pk in c.get("public_items_seen", []):
-		var spk := str(existing_pk)
-		if spk != "" and not merged_pub_map.has(spk):
-			merged_pub_map[spk] = true
-			merged_pub_seen.append(spk)
-	for rb_pk in rebuilt_public_seen:
-		var rspk := str(rb_pk)
-		if rspk != "" and not merged_pub_map.has(rspk):
-			merged_pub_map[rspk] = true
-			merged_pub_seen.append(rspk)
-	c["public_items_seen"] = merged_pub_seen
-	# 契约 26 §2 / 12C#4：variant_roots_seen 严格单调只增不减，保留退出曝光、同族拒收、错触与未决争议的已见盲测根
-	var merged_roots: Array = []
-	var merged_map := {}
-	for existing_vr in c.get("variant_roots_seen", []):
-		var sv := str(existing_vr)
-		if sv != "" and not merged_map.has(sv):
-			merged_map[sv] = true
-			merged_roots.append(sv)
-	for rb_vr in rebuilt_roots:
-		var rsv := str(rb_vr)
-		if rsv != "" and not merged_map.has(rsv):
-			merged_map[rsv] = true
-			merged_roots.append(rsv)
-	c["variant_roots_seen"] = merged_roots
+	# 12B:13,37,43,48 / 12D:35 / 契约 26 §2：曝光集合严格单调只增不减
+	c["public_items_seen"] = Learning.merge_unique_strings(c.get("public_items_seen", []), rebuilt_public_seen)
+	c["variant_roots_seen"] = Learning.merge_unique_strings(c.get("variant_roots_seen", []), rebuilt_roots)
 	c["families_seen"] = rebuilt_families
 	c["transfers_passed"] = rebuilt_transfers
 	c["comprehensive_passes"] = rebuilt_comp_passes

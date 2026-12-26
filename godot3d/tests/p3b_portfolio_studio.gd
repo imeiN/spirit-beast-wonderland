@@ -435,6 +435,41 @@ func _run():
 	_check(str(sp_l.clusters[cid_pub_bf].state) == "independent" and not ("disputed_pending" in Portfolio.ensure_cluster_meta(sp_l, cid_pub_bf).notes), "12:73/12B:48 Rebuilding 5-item unseen public window clears public-only disputed_pending live")
 	var rec_pub_rev := Portfolio.recalculate_cluster(sp_l, cid_pub_bf)
 	_check(str(rec_pub_rev.current_effective_state) == "independent" and not ("disputed_pending" in rec_pub_rev.notes), "12:73/12B:48 Replay matches live clearing public-only disputed_pending after unseen public window")
+	# 12:75 / 12B:53：对第 5 题公开通过标 adult_hinted 绝不得在争议条目本身自解除 disputed_pending 或放行下游盲测；且争议后失败/full_solution 均不得解除争议或晋升 independent
+	var cid_p5_self := "MATH_MUL_DIV"
+	for pk5 in 5:
+		Learning.record_evidence(sp_l, {"cluster_id": cid_p5_self, "item_id": "MD_P%d" % pk5, "family_id": "MDF_%d" % (pk5 % 2), "exposure": "public_practice", "independent": true}, BASE_UTC + pk5 * 30)
+	var md_p5_seq: int = int(sp_l.evidence_log[-1].seq)
+	Portfolio.record_spaced_event(sp_l, cid_p5_self, "transfer", true, BASE_UTC + 300, {"item_id": "MD_B1", "family_id": "MDBF1", "variant_root": "V_MDB1"})
+	Portfolio.record_spaced_event(sp_l, cid_p5_self, "transfer", true, BASE_UTC + 360, {"item_id": "MD_B2", "family_id": "MDBF2", "variant_root": "V_MDB2"})
+	var md_disp := Portfolio.file_parent_dispute(sp_l, md_p5_seq, "adult_hinted", "第5题有人提示")
+	_check(str(md_disp.recalculated.current_effective_state) == "practiced" and "disputed_pending" in md_disp.recalculated.notes, "12B:53 adult_hinted on 5th public pass must NOT self-clear disputed_pending or ungate downstream blind transfers")
+	# 4 题通过 + 第 5 题争议后，失败作答与 full_solution 均不得解除争议或晋升 independent；须待全新未见独立通过项才解除
+	var cid_np_clr := "SCI_CONTROL_VAR"
+	for nck in 4:
+		Learning.record_evidence(sp_l, {"cluster_id": cid_np_clr, "item_id": "NC_P%d" % nck, "family_id": "NCF_%d" % (nck % 2), "exposure": "public_practice", "independent": true}, BASE_UTC + nck * 30)
+	Learning.record_evidence(sp_l, {"cluster_id": cid_np_clr, "item_id": "NC_D5", "family_id": "NCF_0", "exposure": "public_practice", "independent": true, "disputed": true}, BASE_UTC + 200)
+	Learning.record_evidence(sp_l, {"cluster_id": cid_np_clr, "item_id": "NC_FAIL6", "family_id": "NCF_1", "exposure": "public_practice", "independent": false}, BASE_UTC + 260)
+	_check(str(sp_l.clusters[cid_np_clr].state) == "practiced" and "disputed_pending" in Portfolio.ensure_cluster_meta(sp_l, cid_np_clr).notes, "12:75 Failed public attempt must NOT clear disputed_pending or promote independent live")
+	var rec_nc_fail := Portfolio.recalculate_cluster(sp_l, cid_np_clr)
+	_check(str(rec_nc_fail.current_effective_state) == "practiced" and "disputed_pending" in rec_nc_fail.notes, "12:75 Failed public attempt must NOT clear disputed_pending or promote independent on replay")
+	Learning.record_evidence(sp_l, {"cluster_id": cid_np_clr, "item_id": "NC_FS7", "family_id": "NCF_0", "exposure": "public_practice", "independent": false, "hint_level": "full_solution"}, BASE_UTC + 320)
+	_check(str(sp_l.clusters[cid_np_clr].state) == "practiced" and "disputed_pending" in Portfolio.ensure_cluster_meta(sp_l, cid_np_clr).notes and "disputed_pending" in Portfolio.recalculate_cluster(sp_l, cid_np_clr).notes, "12:75 full_solution must NOT clear disputed_pending or promote independent")
+	# 12B:47,53：手滑与撤回之间若插入家长争议（降级 adult_hinted 或升级 equivalent_valid），撤回手滑绝不得以陈旧快照覆盖争议重算结果
+	var cid_iv_down := "MATH_GEOM_SHAPE"
+	var ivd1 := Portfolio.record_spaced_event(sp_l, cid_iv_down, "transfer", true, BASE_UTC, {"item_id": "IVD1", "family_id": "IVDF1", "variant_root": "V_IVD1"})
+	var ivd2 := Portfolio.record_spaced_event(sp_l, cid_iv_down, "transfer", true, BASE_UTC + 60, {"item_id": "IVD2", "family_id": "IVDF2", "variant_root": "V_IVD2"})
+	Portfolio.record_spaced_event(sp_l, cid_iv_down, "transfer", false, BASE_UTC + 120, {"item_id": "IVD_SLIP", "family_id": "IVDF3", "variant_root": "V_IVD3"})
+	Portfolio.file_parent_dispute(sp_l, int(ivd2.seq), "adult_hinted", "中途争议降级")
+	Learning.retract_last_slip(sp_l, cid_iv_down)
+	_check(str(sp_l.clusters[cid_iv_down].state) == "independent" and str(Portfolio.ensure_cluster_meta(sp_l, cid_iv_down).historical_peak_state) == "can_transfer" and "disputed_pending" in Portfolio.ensure_cluster_meta(sp_l, cid_iv_down).notes, "12B:47 retract_last_slip must NOT clobber intervening adult_hinted demotion")
+	var cid_iv_up := "MATH_PARITY_INVARIANT"
+	Portfolio.record_spaced_event(sp_l, cid_iv_up, "transfer", true, BASE_UTC, {"item_id": "IVU1", "family_id": "IVUF1", "variant_root": "V_IVU1"})
+	var ivu2 := Portfolio.record_spaced_event(sp_l, cid_iv_up, "transfer", false, BASE_UTC + 60, {"item_id": "IVU2", "family_id": "IVUF2", "variant_root": "V_IVU2"})
+	Portfolio.record_spaced_event(sp_l, cid_iv_up, "transfer", false, BASE_UTC + 120, {"item_id": "IVU_SLIP", "family_id": "IVUF3", "variant_root": "V_IVU3"})
+	Portfolio.file_parent_dispute(sp_l, int(ivu2.seq), "equivalent_valid", "中途争议等价通过")
+	Learning.retract_last_slip(sp_l, cid_iv_up)
+	_check(str(sp_l.clusters[cid_iv_up].state) == "can_transfer" and str(Portfolio.ensure_cluster_meta(sp_l, cid_iv_up).historical_peak_state) == "can_transfer", "12B:47 retract_last_slip must NOT clobber intervening equivalent_valid promotion")
 	# 12B:47,53：对早先通过项标 accidental_touch 同样不得倒填争议前下游延迟复测，且盲测争议不可用公开练习解除
 	var cid_at := "EN_GRAMMAR_FRAME"
 	var at1 := Portfolio.record_spaced_event(sp_l, cid_at, "transfer", true, BASE_UTC, {"item_id": "AT1", "family_id": "ATF1", "variant_root": "V_AT1"})
