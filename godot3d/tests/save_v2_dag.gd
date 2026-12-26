@@ -117,7 +117,19 @@ func _initialize():
 		"exposure": "blind_reserved",
 		"independent": true
 	}, t0 + 20)
-	assert(r_iso.rejected_reason == "isomorphic_variant_practice_only" and r_iso.cluster_state == "independent")
+	assert(not r_iso.accepted_for_certification and r_iso.rejected_reason == "isomorphic_variant_practice_only" and r_iso.cluster_state == "independent")
+	# 契约26 / 12C:31-32：已曝光但未独立通过的 variant_root 同构重交绝不可清除待复核书签或晋升 independent
+	var b_iso_bm := Book.new()
+	b_iso_bm.save_path = "user://test-save-v2-isobm.json"
+	b_iso_bm.select("fox")
+	var ibm_l: Dictionary = b_iso_bm.profile().learning_ledger
+	var ibm_c: Dictionary = Learning.ensure_cluster(ibm_l, "MATH_FRACTION_RATIO")
+	ibm_c["state"] = "practiced"
+	ibm_c["needs_review_bookmark"] = true
+	ibm_c["variant_roots_seen"] = ["V_SEEN_ON_EXIT"]
+	var r_iso_bm := Learning.record_evidence(ibm_l, {"cluster_id": "MATH_FRACTION_RATIO", "item_id": "FR_DUP", "family_id": "FRF1", "variant_root": "V_SEEN_ON_EXIT", "exposure": "blind_reserved", "independent": true}, t0)
+	assert(not r_iso_bm.accepted_for_certification and r_iso_bm.rejected_reason == "isomorphic_variant_practice_only" and r_iso_bm.cluster_state == "practiced" and bool(ibm_c.needs_review_bookmark), "契约26 同构重复题绝不得置 accepted_for_certification、清待复核书签或晋升 independent")
+	_cleanup(b_iso_bm.save_path)
 	# 不同题型族 + 不同 variant_root -> 晋升 can_transfer 并设定 7 天后复测窗
 	var r_res2 := b.record_evidence({
 		"cluster_id": "MATH_MOD_CYCLE",

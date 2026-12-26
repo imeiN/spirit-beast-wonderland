@@ -305,6 +305,29 @@ func _run():
 		if str(opt_d.get("cluster_id", "")) == cid_disp:
 			found_disp_due = true
 	_check(found_disp_due, "12:73 Cluster recovered from dispute must resume normal review scheduling after 7d")
+	# 12B:41,48 + 12:27 + 12D:14,40：
+	# (a) 对早期 seq 提起 adult_hinted 时，争议提出前已落盘的下游 delayed_retest/followup_check 绝不可清除 disputed_pending 或倒填认证；
+	# (b) 争议提出后在 can_transfer 状态下的新未见盲测仅消费于解除争议并顺延 7 日，绝不同题直跳 retained_7d！
+	var cid_backfill := "MATH_SEQUENCE_PATTERN"
+	var bf1 := Portfolio.record_spaced_event(ledger, cid_backfill, "transfer", true, d9, {"item_id": "SQ1", "family_id": "SQF1", "variant_root": "V_SQ1"})
+	var bf2 := Portfolio.record_spaced_event(ledger, cid_backfill, "transfer", true, d9 + 60, {"item_id": "SQ2", "family_id": "SQF2", "variant_root": "V_SQ2"})
+	var bf3 := Portfolio.record_spaced_event(ledger, cid_backfill, "delayed_retest", true, d9 + 8 * DAY, {"item_id": "SQ3", "family_id": "SQF3", "variant_root": "V_SQ3"})
+	var bf4 := Portfolio.record_spaced_event(ledger, cid_backfill, "followup_check", true, d9 + 30 * DAY, {"item_id": "SQ4", "family_id": "SQF4", "variant_root": "V_SQ4"})
+	_check(bool(bf1.ok) and bool(bf2.ok) and bool(bf3.ok) and bool(bf4.ok) and str(ledger.clusters[cid_backfill].state) == "retained_21d", "Backfill setup reaches retained_21d")
+	var bf_disp := Portfolio.file_parent_dispute(ledger, int(bf2.seq), "adult_hinted", "早期迁移由大人提示")
+	_check(str(bf_disp.recalculated.current_effective_state) == "independent" and "disputed_pending" in bf_disp.recalculated.notes, "12B:41 Pre-dispute downstream entries must NOT wipe disputed_pending or backfill can_transfer/retained_7d")
+	# 单题单阶段：can_transfer 带着 disputed_pending 时，到期后的一次新未见盲测只能解除争议并顺延 7 日，绝不同题晋升 retained_7d
+	var cid_1stage := "LOG_CODING_VERIFY"
+	Portfolio.record_spaced_event(ledger, cid_1stage, "transfer", true, d9, {"item_id": "CV1", "family_id": "CVF1", "variant_root": "V_CV1"})
+	Portfolio.record_spaced_event(ledger, cid_1stage, "transfer", true, d9 + 60, {"item_id": "CV2", "family_id": "CVF2", "variant_root": "V_CV2"})
+	Learning.record_evidence(ledger, {"cluster_id": cid_1stage, "item_id": "CV_DISP", "family_id": "CVF_D", "variant_root": "V_CVD", "exposure": "blind_reserved", "independent": true, "disputed": true}, d9 + 120)
+	_check("disputed_pending" in Portfolio.ensure_cluster_meta(ledger, cid_1stage).notes, "Pending dispute attaches disputed_pending on can_transfer")
+	var cv_prev_due: int = int(ledger.clusters[cid_1stage].earliest_retest_utc)
+	var r_cv_live := Learning.record_evidence(ledger, {"cluster_id": cid_1stage, "item_id": "CV3", "family_id": "CVF3", "variant_root": "V_CV3", "exposure": "blind_reserved", "independent": true, "is_retest": true}, d9 + 10 * DAY)
+	var r_cv_sync := Portfolio.sync_from_blind_submission(ledger, cid_1stage, true, "none", d9 + 10 * DAY, "can_transfer", cv_prev_due, false, true)
+	_check(str(r_cv_live.cluster_state) == "can_transfer" and str(r_cv_sync.state) == "can_transfer" and not ("disputed_pending" in Portfolio.ensure_cluster_meta(ledger, cid_1stage).notes), "12:27/12D:40 Single unseen pass clears disputed_pending without simultaneously promoting retained_7d")
+	var rec_cv := Portfolio.recalculate_cluster(ledger, cid_1stage)
+	_check(str(rec_cv.current_effective_state) == "can_transfer" and not ("disputed_pending" in rec_cv.notes), "12:27 Replay matches live single-stage dispute recovery")
 
 	# ========== 3. 05E 四封现成纸袋精确验证与盲试对比 ==========
 	var bag1: Dictionary = Pattern.solve_all_tilings(Pattern.PAPER_BAGS[0].windows, [], 64)
@@ -386,7 +409,7 @@ func _run():
 	_check(bool(imp.ok), "Backup import round-trip must pass SHA-256")
 	_check(b2.profile().portfolio_studio.pattern_studio.saved_patterns.size() == 1, "Saved pattern survives backup round-trip")
 	_check(b2.profile().portfolio_studio.wishbook.entries.has("WB_G5_STU"), "Wishbook entries survive backup round-trip")
-	_check(b2.profile().learning_ledger.disputes.size() == 3, "Disputes survive backup round-trip")
+	_check(b2.profile().learning_ledger.disputes.size() == 4, "Disputes survive backup round-trip")
 
 	# 独立清空学习档案：保留徽章与伙伴，仅清学习证据
 	var clr: Dictionary = Portfolio.clear_learning_records_only(b2, BASE_UTC + 86 * DAY)

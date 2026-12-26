@@ -242,17 +242,18 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 				c.transfers_passed.append(item_id)
 			m["last_valid_transfer_utc"] = maxi(int(m.last_valid_transfer_utc), now_utc)
 			c["last_activity_utc"] = maxi(int(c.get("last_activity_utc", 0)), now_utc)
+			var was_disputed: bool = ("disputed_pending" in m.notes)
 			_remove_note(m, "disputed_pending")
 			var was_recheck: bool = ("needs_recheck" in m.notes) or bool(c.get("needs_recheck_transfer", false))
 			var st_before: String = str(c.state)
 			var entering_can_transfer: bool = _state_rank(st_before) < _state_rank("can_transfer") and c.transfers_passed.size() >= 2
-			if entering_can_transfer or was_recheck:
-				if _state_rank(st_before) < _state_rank("can_transfer"):
+			if entering_can_transfer or was_recheck or was_disputed:
+				if _state_rank(st_before) < _state_rank("can_transfer") and c.transfers_passed.size() >= 2:
 					c["state"] = "can_transfer"
 				if was_recheck:
 					_remove_note(m, "needs_recheck")
 					c["needs_recheck_transfer"] = false
-				if _state_rank(str(c.state)) < _state_rank("retained_60d"):
+				if _state_rank(str(c.state)) >= _state_rank("can_transfer") and _state_rank(str(c.state)) < _state_rank("retained_60d"):
 					var anchor_t: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
 					var due_t: int = maxi(_effective_due(c, m), anchor_t + RETEST_DELAY_DAYS * DAY_SEC)
 					m["earliest_retest_utc"] = due_t
@@ -453,7 +454,7 @@ static func _update_peaks(c: Dictionary, m: Dictionary):
 	m["current_effective_state"] = cur
 
 # 由隔离盲测控制器提交后同步 12D 间隔复测元数据（复用共享状态推进，不重复写入 evidence_log）
-static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, passed: bool, hint_level: String = "none", now_utc: int = -1, prev_state: String = "", prev_earliest: int = -1, prev_needs_recheck: bool = false) -> Dictionary:
+static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, passed: bool, hint_level: String = "none", now_utc: int = -1, prev_state: String = "", prev_earliest: int = -1, prev_needs_recheck: bool = false, prev_disputed_pending: bool = false) -> Dictionary:
 	ensure_portfolio_fields(ledger)
 	if not Learning.CORE_CLUSTERS.has(cluster_id):
 		return {"ok": false, "reason": "unknown_cluster"}
@@ -474,6 +475,11 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 		m = Learning.ensure_cluster_meta_defaults(ledger, cluster_id, pre_snap, int(c.get("last_activity_utc", 0)))
 	else:
 		m = ensure_cluster_meta(ledger, cluster_id)
+	var latest_e: Dictionary = _latest_cluster_entry(ledger, cluster_id)
+	if not latest_e.is_empty() and bool(latest_e.get("disputed", false)) and str(latest_e.get("dispute_kind", "")) == "":
+		_add_note(m, "disputed_pending")
+		_update_peaks(c, m)
+		return {"ok": false, "reason": "disputed_evidence_paused", "mode": "disputed_blocked", "state": str(c.state)}
 	var clock_bad: bool = _check_clock_anomaly(m, now_utc, maxi(0, ledger.evidence_log.size() - 1), int(c.get("last_activity_utc", 0)))
 	if hint_level == "full_solution":
 		m["last_targeted_teaching_utc"] = maxi(int(m.last_targeted_teaching_utc), now_utc)
@@ -499,15 +505,11 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 					last_ev["triggered_needs_recheck"] = true
 		_update_peaks(c, m)
 		return {"ok": true, "mode": "failed_check", "state": str(c.state)}
-	# 契约 26 §2 / 12B：若刚刚记录的盲测项为同构重复 variant_root 或待定争议，严禁越权绕过 LearningEngine 清除 needs_recheck 或晋升留存态
-	var latest_e: Dictionary = _latest_cluster_entry(ledger, cluster_id)
-	if not latest_e.is_empty():
-		if bool(latest_e.get("disputed", false)) and str(latest_e.get("dispute_kind", "")) == "":
-			_update_peaks(c, m)
-			return {"ok": false, "reason": "disputed_evidence_paused", "mode": "disputed_blocked", "state": str(c.state)}
-		if bool(latest_e.get("isomorphic_practice_only", false)):
-			_update_peaks(c, m)
-			return {"ok": false, "reason": "isomorphic_variant_practice_only", "mode": "isomorphic_blocked", "state": str(c.state)}
+	# 契约 26 §2：若刚刚记录的盲测项为同构重复 variant_root，严禁越权绕过 LearningEngine 清除 needs_recheck/disputed_pending 或晋升留存态
+	if not latest_e.is_empty() and bool(latest_e.get("isomorphic_practice_only", false)):
+		_update_peaks(c, m)
+		return {"ok": false, "reason": "isomorphic_variant_practice_only", "mode": "isomorphic_blocked", "state": str(c.state)}
+	var had_disputed: bool = prev_disputed_pending or ("disputed_pending" in m.notes)
 	# 12:73 / 12B:48：全新未见盲测题独立通过后解除早先争议暂缓标记
 	_remove_note(m, "disputed_pending")
 	# 时钟异常时绝不推进间隔留存态，并把 c.state 回滚到提交前的 eff_prev（防止 LearningEngine 在未知 meta 下提前晋升；不依赖时钟间隔的 mastered 不回滚）
@@ -516,26 +518,28 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 			c["state"] = eff_prev
 			if earliest > 0:
 				c["earliest_retest_utc"] = earliest
-		if cur_st == "mastered":
+		if cur_st == "mastered" and not had_disputed and not (prev_needs_recheck or "needs_recheck" in m.notes):
 			_backfill_followup_meta(c, m, "mastered", 0)
 			_update_peaks(c, m)
 			return {"ok": true, "mode": "mastered_verified", "state": "mastered"}
 		_update_peaks(c, m)
 		return {"ok": false, "reason": "time_unverified", "mode": "clock_blocked", "state": str(c.state)}
-	# 12D 失手线恢复：若带 needs_recheck 附注，本次独立通过作为重新迁移并顺延 7 天等待，禁止立即直跳 retained_*
-	if (prev_needs_recheck or "needs_recheck" in m.notes) and _state_rank(eff_prev) >= _state_rank("can_transfer"):
+	# 12D:14,40 / 12:27：失手线恢复或争议后新题复核，本轮仅消费于复核迁移并顺延 7 天等待，绝不同题直跳 retained_* 或 mastered
+	if (prev_needs_recheck or "needs_recheck" in m.notes or had_disputed) and _state_rank(eff_prev) >= _state_rank("can_transfer"):
 		_remove_note(m, "needs_recheck")
 		c["needs_recheck_transfer"] = false
 		if _state_rank(cur_st) > _state_rank(eff_prev):
 			c["state"] = eff_prev
 		m["last_valid_transfer_utc"] = maxi(int(m.last_valid_transfer_utc), now_utc)
-		var anc_rec: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
-		var cur_due_r: int = maxi(int(m.earliest_retest_utc), int(c.get("earliest_retest_utc", 0)))
-		var due_rec: int = maxi(cur_due_r, anc_rec + RETEST_DELAY_DAYS * DAY_SEC)
-		m["earliest_retest_utc"] = due_rec
-		c["earliest_retest_utc"] = due_rec
+		if _state_rank(str(c.state)) < _state_rank("retained_60d"):
+			var anc_rec: int = maxi(int(m.last_valid_transfer_utc), int(m.last_targeted_teaching_utc))
+			var cur_due_r: int = maxi(int(m.earliest_retest_utc), int(c.get("earliest_retest_utc", 0)))
+			var due_rec: int = maxi(cur_due_r, anc_rec + RETEST_DELAY_DAYS * DAY_SEC)
+			m["earliest_retest_utc"] = due_rec
+			c["earliest_retest_utc"] = due_rec
 		_update_peaks(c, m)
-		return {"ok": true, "mode": "recheck_transfer_rescheduled", "state": str(c.state)}
+		var rec_mode: String = "dispute_reverified_rescheduled" if (had_disputed and not (prev_needs_recheck or "needs_recheck" in m.notes)) else "recheck_transfer_rescheduled"
+		return {"ok": true, "mode": rec_mode, "state": str(c.state)}
 	# 12D:39 / 契约22：若本轮综合评量已达成 mastered，立即收束退场，绝不落入 retained_7d/21d 抽检分支被误降级
 	if cur_st == "mastered":
 		_backfill_followup_meta(c, m, "mastered", 0)
@@ -581,12 +585,16 @@ static func file_parent_dispute(ledger: Dictionary, seq: int, kind: String, reas
 		return {"ok": false, "reason": "seq_not_found"}
 
 	var cid: String = str(target.get("cluster_id", ""))
+	var filed_after_seq: int = seq
+	if ledger.evidence_log is Array and not ledger.evidence_log.is_empty() and ledger.evidence_log[-1] is Dictionary:
+		filed_after_seq = maxi(seq, int(ledger.evidence_log[-1].get("seq", ledger.evidence_log.size())))
 	var dispute_rec := {
 		"seq": seq,
 		"cluster_id": cid,
 		"kind": kind,
 		"reason": reason,
 		"filed_utc": now_utc,
+		"filed_after_seq": filed_after_seq,
 		"original_utc": int(target.get("utc", 0)),
 		"original_independent": bool(target.get("independent", false))
 	}
@@ -594,6 +602,10 @@ static func file_parent_dispute(ledger: Dictionary, seq: int, kind: String, reas
 	target["disputed"] = true
 	target["dispute_kind"] = kind
 	target["dispute_reason"] = reason
+	if kind == "adult_hinted":
+		target["dispute_filed_after_seq"] = filed_after_seq
+	else:
+		target.erase("dispute_filed_after_seq")
 
 	var recalc: Dictionary = recalculate_cluster(ledger, cid)
 	return {"ok": true, "dispute": dispute_rec, "recalculated": recalc}
@@ -618,6 +630,7 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	var recent_public_window: Array = []
 	var valid_indep_count: int = 0
 	var has_disputed_hint: bool = false
+	var dispute_gate_seq: int = 0
 	var last_valid_utc: int = 0
 	var last_teach_utc: int = 0
 	var prev_ts: int = 0
@@ -652,11 +665,12 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 		var act_n: String = str(norm.action)
 		if act_n == "skip":
 			continue
+		var e_seq: int = int(e.get("seq", 0))
 		if act_n == "pending_dispute":
 			has_disputed_hint = true
+			dispute_gate_seq = maxi(dispute_gate_seq, int(e.get("dispute_filed_after_seq", e_seq)))
 			continue
 		var ts: int = int(e.get("utc", 0))
-		var e_seq: int = int(e.get("seq", 0))
 		if (earliest_anom_seq >= 0 and e_seq > earliest_anom_seq) or (prev_ts > 0 and ts > 0 and ts < prev_ts) or (earliest_anom_seq < 0 and earliest_anom_prev > 0 and ts > earliest_anom_prev):
 			clock_anomalous = true
 		elif ts > prev_ts:
@@ -664,6 +678,7 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 		if act_n == "teaching":
 			if str(norm.dkind) == "adult_hinted":
 				has_disputed_hint = true
+				dispute_gate_seq = maxi(dispute_gate_seq, int(e.get("dispute_filed_after_seq", e_seq)))
 			last_teach_utc = maxi(last_teach_utc, ts)
 			if _state_rank(eff_state) < _state_rank("practiced"):
 				eff_state = "practiced"
@@ -680,6 +695,9 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 		var fam: String = str(e.get("family_id", str(e.get("item_id", ""))))
 		var it_id: String = str(e.get("item_id", ""))
 		if bool(norm.is_blind):
+			# 12B:41,48：争议提出之前已落盘的下游盲测仅保留已曝光根与历史作品，绝不清除争议暂缓或倒填首答/认证
+			if has_disputed_hint and e_seq <= dispute_gate_seq:
+				continue
 			var is_new_vr: bool = bool(norm.is_new_vr)
 			if not eff_indep:
 				if _state_rank(eff_state) < _state_rank("practiced"):
@@ -692,7 +710,8 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			# 契约 26 §2：同构/重复 variant_root（含退出曝光/同族拒收后重交）绝不推进任何认证状态
 			if not is_new_vr:
 				continue
-			# 12:73 / 12B:48：全新未见盲测题独立通过后解除早先争议暂缓，恢复正常复习排程
+			# 12:27 / 12B:48 / 12D:14,40：争议提出后的全新未见盲测独立通过解除争议暂缓，且在 can_transfer 及以上时仅消费于复核迁移（单题单阶段）
+			var cleared_dispute_now: bool = has_disputed_hint
 			has_disputed_hint = false
 			var is_new_fam: bool = fam != "" and not independent_blind_families.has(fam)
 			if is_new_fam:
@@ -705,11 +724,13 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 				if independent_blind_families.size() >= 2:
 					eff_state = "can_transfer"
 					rep_due = maxi(last_valid_utc, last_teach_utc) + RETEST_DELAY_DAYS * DAY_SEC
+					promoted_retention = true
 				else:
 					eff_state = "independent"
-			elif rep_needs_recheck:
+			elif rep_needs_recheck or cleared_dispute_now:
 				rep_needs_recheck = false
-				rep_due = maxi(rep_due, maxi(last_valid_utc, last_teach_utc) + RETEST_DELAY_DAYS * DAY_SEC)
+				if _state_rank(eff_state) < _state_rank("retained_60d"):
+					rep_due = maxi(rep_due, maxi(last_valid_utc, last_teach_utc) + RETEST_DELAY_DAYS * DAY_SEC)
 				promoted_retention = true
 			elif eff_state == "can_transfer" and not clock_anomalous and rep_due > 0 and ts >= rep_due and beh != "transfer":
 				eff_state = "retained_7d"

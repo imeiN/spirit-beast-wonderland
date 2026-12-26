@@ -347,33 +347,43 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		result.cluster_state = str(c.state)
 		return result
 
-	# 独立通过后才清除待复核书签
-	c.needs_review_bookmark = false
-
-	if item_id != "" and not (item_id in c.recent_independent):
-		c.recent_independent.append(item_id)
-		if c.recent_independent.size() > 8:
-			c.recent_independent.pop_front()
-
 	# 公开练习 / 剧情题：严禁污染隔离盲测 variant_roots_seen / families_seen，严禁越权授予盲测认证
 	if not is_blind:
+		c.needs_review_bookmark = false
+		if item_id != "" and not (item_id in c.recent_independent):
+			c.recent_independent.append(item_id)
+			if c.recent_independent.size() > 8:
+				c.recent_independent.pop_front()
 		if _rank(str(c.state)) < _rank("independent"):
 			c.state = "independent"
 		result.rejected_reason = "public_item_cannot_certify"
 		result.cluster_state = str(c.state)
 		return result
 
+	# 契约 26 §2 / 12C:31-32：同构重复 variant_root（含退出曝光/先前失手重交）硬拒绝认证，不清除待复核书签、不晋升 independent、不解除争议
+	if not is_new_variant:
+		entry["isomorphic_practice_only"] = true
+		result.accepted_for_certification = false
+		result.rejected_reason = "isomorphic_variant_practice_only"
+		result.cluster_state = str(c.state)
+		return result
+
+	# 全新未见盲测题独立通过后才清除待复核书签并记入独立认证轨迹
+	c.needs_review_bookmark = false
+	if item_id != "" and not (item_id in c.recent_independent):
+		c.recent_independent.append(item_id)
+		if c.recent_independent.size() > 8:
+			c.recent_independent.pop_front()
+
 	# 隔离盲测题（blind_reserved）：同构防刷，仅全新 variant_root + 新 family_id 可计为跨族迁移
-	if is_new_family and is_new_variant:
+	if is_new_family:
 		c.families_seen.append(family_id)
 	result.accepted_for_certification = true
-	if is_new_family and is_new_variant and item_id != "" and not (item_id in c.transfers_passed):
+	if is_new_family and item_id != "" and not (item_id in c.transfers_passed):
 		c.transfers_passed.append(item_id)
-	elif not is_new_variant:
-		entry["isomorphic_practice_only"] = true
-		result.rejected_reason = "isomorphic_variant_practice_only"
-	# 12:73 / 12B:48：全新未见盲测题独立通过后解除早先争议暂缓标记，恢复正常复核排程
-	if is_new_variant and meta_rec.get("notes", null) is Array:
+
+	var had_disputed_pending: bool = ("disputed_pending" in meta_notes)
+	if had_disputed_pending and meta_rec.get("notes", null) is Array:
 		meta_rec.notes.erase("disputed_pending")
 
 	var cur_rank := _rank(str(c.state))
@@ -382,24 +392,26 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		cur_rank = _rank("independent")
 
 	# 至少 2 个不同 variant_root 且不同 family_id 的盲测独立通过 -> can_transfer；
-	# 12D：严格按真实时间满 7/21/60 日（21/60 日自首次稳定通过 stable_utc 起算，遇时钟倒退绝不发证，失手后须重新独立迁移再等 7 天）；
+	# 12D：严格按真实时间满 7/21/60 日（21/60 日自首次稳定通过 stable_utc 起算，遇时钟倒退绝不发证，失手/争议复核后须重新独立迁移再等 7 天，单题单阶段）；
 	# 专题精通 mastered 仅在稳定后经两套不同未见综合评量授予
 	var needs_retransfer: bool = bool(c.get("needs_recheck_transfer", false)) or ("needs_recheck" in meta_notes)
 	var consumed_for_retention: bool = false
 	if cur_rank < _rank("can_transfer") and c.transfers_passed.size() >= 2:
 		c.state = "can_transfer"
-		c.earliest_retest_utc = now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY
+		c.earliest_retest_utc = maxi(int(c.earliest_retest_utc), now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY)
 		cur_rank = _rank("can_transfer")
 		consumed_for_retention = true
-	elif cur_rank >= _rank("can_transfer") and needs_retransfer and is_new_variant:
-		# 12D 失手线恢复：此次独立通过作为新情境重新迁移，按较晚时刻重新计 7 整日并同步清除双处 needs_recheck，不直接晋升留存态
+	elif cur_rank >= _rank("can_transfer") and (needs_retransfer or had_disputed_pending):
+		# 12D:14,40 / 12:27：失手线恢复或争议后新题复核，本轮仅消费于复核迁移并按较晚时刻顺延 7 整日（已完成 60d/mastered 不重开计时），绝不同题晋升留存态或 mastered
 		c["needs_recheck_transfer"] = false
 		if meta_rec.get("notes", null) is Array:
 			meta_rec.notes.erase("needs_recheck")
-		var recheck_due: int = maxi(maxi(int(c.earliest_retest_utc), int(meta_rec.get("earliest_retest_utc", 0))), now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY)
-		c.earliest_retest_utc = recheck_due
+		if cur_rank < _rank("retained_60d"):
+			var recheck_due: int = maxi(maxi(int(c.earliest_retest_utc), int(meta_rec.get("earliest_retest_utc", 0))), now_utc + RETEST_DAYS_1 * SECONDS_PER_DAY)
+			c.earliest_retest_utc = recheck_due
+			if not meta_rec.is_empty():
+				meta_rec["earliest_retest_utc"] = recheck_due
 		if not meta_rec.is_empty():
-			meta_rec["earliest_retest_utc"] = recheck_due
 			meta_rec["last_valid_transfer_utc"] = maxi(int(meta_rec.get("last_valid_transfer_utc", 0)), now_utc)
 		consumed_for_retention = true
 	elif not clock_bad and cur_rank == _rank("can_transfer") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
