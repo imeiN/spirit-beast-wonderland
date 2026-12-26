@@ -196,6 +196,44 @@ static func _rank(state_name: String) -> int:
 	var idx := STATE_ORDER.find(state_name)
 	return idx if idx >= 0 else 0
 
+# 单源证据日志归一化助手：由 retract_last_slip 与 PortfolioReviewEngine.recalculate_cluster 共同调用，确保同构/争议/教学裁决零漂移
+static func normalize_evidence_entry(e: Dictionary, seen_blind: Dictionary) -> Dictionary:
+	var vr: String = str(e.get("variant_root", str(e.get("item_id", ""))))
+	var is_blind: bool = str(e.get("exposure", "")) == "blind_reserved"
+	var dkind: String = str(e.get("dispute_kind", ""))
+	if bool(e.get("rejected", false)):
+		return {"action": "skip", "added_root": false, "vr": vr, "is_blind": is_blind, "dkind": dkind}
+	var was_seen: bool = is_blind and vr != "" and seen_blind.has(vr)
+	var added_root: bool = is_blind and vr != "" and not was_seen
+	if added_root:
+		seen_blind[vr] = true
+	if bool(e.get("retracted_motor_slip", false)) or dkind == "accidental_touch":
+		return {"action": "skip", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind}
+	if bool(e.get("disputed", false)) and dkind == "":
+		return {"action": "pending_dispute", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind}
+	var eff_indep: bool = bool(e.get("independent", false))
+	var eff_hint: String = str(e.get("hint_level", "none"))
+	var beh: String = str(e.get("behavior_id", ""))
+	if dkind == "adult_hinted":
+		eff_indep = false
+		eff_hint = "full_solution"
+	elif dkind == "equivalent_valid":
+		eff_indep = true
+		eff_hint = "none"
+	if eff_hint == "full_solution" or beh == "targeted_teaching":
+		return {"action": "teaching", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "beh": beh}
+	var is_new_vr: bool = is_blind and vr != "" and (not was_seen) and (not bool(e.get("isomorphic_practice_only", false)))
+	return {
+		"action": "attempt",
+		"added_root": added_root,
+		"vr": vr,
+		"is_blind": is_blind,
+		"dkind": dkind,
+		"eff_indep": eff_indep,
+		"is_new_vr": is_new_vr,
+		"beh": beh
+	}
+
 static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -1) -> Dictionary:
 	if now_utc < 0:
 		now_utc = int(Time.get_unix_time_from_system())
@@ -263,8 +301,14 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 	if is_blind and is_new_variant:
 		c.variant_roots_seen.append(variant_root)
 
-	# 12B/契约 26：被标为争议的证据暂停参与任何状态晋升认证
+	# 12B/契约 26：被标为争议的证据暂停参与任何状态晋升认证，并同步挂起 disputed_pending 待新题核实
 	if bool(ev.get("disputed", false)):
+		if str(ev.get("dispute_kind", "")) == "":
+			var cm_d: Dictionary = ensure_cluster_meta_defaults(ledger, cluster_id, c, prev_act)
+			var dn: Array = cm_d.get("notes", [])
+			if not ("disputed_pending" in dn):
+				dn.append("disputed_pending")
+			cm_d["notes"] = dn
 		result.rejected_reason = "disputed_evidence_paused"
 		result.cluster_state = str(c.state)
 		return result
@@ -328,6 +372,9 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 	elif not is_new_variant:
 		entry["isomorphic_practice_only"] = true
 		result.rejected_reason = "isomorphic_variant_practice_only"
+	# 12:73 / 12B:48：全新未见盲测题独立通过后解除早先争议暂缓标记，恢复正常复核排程
+	if is_new_variant and meta_rec.get("notes", null) is Array:
+		meta_rec.notes.erase("disputed_pending")
 
 	var cur_rank := _rank(str(c.state))
 	if cur_rank < _rank("independent"):
@@ -439,39 +486,18 @@ static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Diction
 				this_triggered_recheck = bool(entry.get("triggered_needs_recheck", false)) if entry.has("triggered_needs_recheck") else (str(entry.get("exposure", "")) == "blind_reserved")
 			break
 		if retracted and this_triggered_recheck:
-			# 按时间顺序正向扫描（与 PortfolioReviewEngine.recalculate_cluster 同构）：
-			# 跳过教学/完整解法/争议/错触/手滑；仅全新未见 variant_root 的盲测独立通过（含 equivalent_valid）可解除早先未解决的 needs_recheck
+			# 复用单源 normalize_evidence_entry 顺序前向扫描，与 PortfolioReviewEngine.recalculate_cluster 100% 同构
 			var prior_unresolved := false
 			var seen_blind := {}
 			for j in range(retracted_idx):
 				var prev = log[j]
 				if not (prev is Dictionary) or str(prev.get("cluster_id", "")) != cluster_id:
 					continue
-				if bool(prev.get("rejected", false)):
+				var norm: Dictionary = normalize_evidence_entry(prev, seen_blind)
+				if str(norm.action) != "attempt" or not bool(norm.is_blind):
 					continue
-				var prev_vr: String = str(prev.get("variant_root", str(prev.get("item_id", ""))))
-				var prev_blind: bool = str(prev.get("exposure", "")) == "blind_reserved"
-				var prev_dkind: String = str(prev.get("dispute_kind", ""))
-				if bool(prev.get("retracted_motor_slip", false)) or prev_dkind == "accidental_touch":
-					if prev_blind and prev_vr != "":
-						seen_blind[prev_vr] = true
-					continue
-				if bool(prev.get("disputed", false)) and prev_dkind == "":
-					if prev_blind and prev_vr != "":
-						seen_blind[prev_vr] = true
-					continue
-				if str(prev.get("hint_level", "")) == "full_solution" or str(prev.get("behavior_id", "")) == "targeted_teaching" or prev_dkind == "adult_hinted":
-					if prev_blind and prev_vr != "":
-						seen_blind[prev_vr] = true
-					continue
-				if not prev_blind:
-					continue
-				var prev_new_vr: bool = prev_vr != "" and not seen_blind.has(prev_vr) and not bool(prev.get("isomorphic_practice_only", false))
-				if prev_vr != "":
-					seen_blind[prev_vr] = true
-				var prev_eff_indep: bool = bool(prev.get("independent", false)) or prev_dkind == "equivalent_valid"
-				if prev_eff_indep:
-					if prev_new_vr:
+				if bool(norm.eff_indep):
+					if bool(norm.is_new_vr):
 						prior_unresolved = false
 				elif bool(prev.get("triggered_needs_recheck", false)) if prev.has("triggered_needs_recheck") else true:
 					prior_unresolved = true

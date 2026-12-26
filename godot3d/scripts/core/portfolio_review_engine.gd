@@ -137,6 +137,15 @@ static func _is_review_blocked(c: Dictionary, m: Dictionary) -> bool:
 	var notes: Array = m.get("notes", [])
 	return ("time_unverified" in notes) or ("disputed_pending" in notes) or ("needs_recheck" in notes) or bool(c.get("time_unverified", false)) or bool(c.get("needs_recheck_transfer", false))
 
+static func _latest_cluster_entry(ledger: Dictionary, cluster_id: String) -> Dictionary:
+	if ledger.get("evidence_log", null) is Array:
+		var log: Array = ledger.evidence_log
+		for i in range(log.size() - 1, -1, -1):
+			var e = log[i]
+			if e is Dictionary and str(e.get("cluster_id", "")) == cluster_id:
+				return e
+	return {}
+
 # 12D 四条演化线完整入口：
 # action: "transfer" | "self_practice" | "targeted_teaching" | "delayed_retest" | "followup_check"
 static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: String, passed: bool, now_utc: int, extra: Dictionary = {}) -> Dictionary:
@@ -233,6 +242,7 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 				c.transfers_passed.append(item_id)
 			m["last_valid_transfer_utc"] = maxi(int(m.last_valid_transfer_utc), now_utc)
 			c["last_activity_utc"] = maxi(int(c.get("last_activity_utc", 0)), now_utc)
+			_remove_note(m, "disputed_pending")
 			var was_recheck: bool = ("needs_recheck" in m.notes) or bool(c.get("needs_recheck_transfer", false))
 			var st_before: String = str(c.state)
 			var entering_can_transfer: bool = _state_rank(st_before) < _state_rank("can_transfer") and c.transfers_passed.size() >= 2
@@ -274,6 +284,14 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 				"ok": false,
 				"seq": seq,
 				"reason": "time_unverified",
+				"state": str(c.state),
+				"notes": m.notes.duplicate()
+			}
+		if "disputed_pending" in m.notes:
+			return {
+				"ok": false,
+				"seq": seq,
+				"reason": "disputed_pending",
 				"state": str(c.state),
 				"notes": m.notes.duplicate()
 			}
@@ -325,6 +343,8 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 	if action == "followup_check":
 		if clock_bad or "time_unverified" in m.notes:
 			return {"ok": false, "seq": seq, "reason": "time_unverified", "state": str(c.state)}
+		if "disputed_pending" in m.notes:
+			return {"ok": false, "seq": seq, "reason": "disputed_pending", "state": str(c.state), "notes": m.notes.duplicate()}
 		if "needs_recheck" in m.notes or bool(c.get("needs_recheck_transfer", false)):
 			return {"ok": false, "seq": seq, "reason": "needs_fresh_transfer_first", "state": str(c.state), "notes": m.notes.duplicate()}
 		var gate_fu: int = _effective_due(c, m)
@@ -479,6 +499,17 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 					last_ev["triggered_needs_recheck"] = true
 		_update_peaks(c, m)
 		return {"ok": true, "mode": "failed_check", "state": str(c.state)}
+	# 契约 26 §2 / 12B：若刚刚记录的盲测项为同构重复 variant_root 或待定争议，严禁越权绕过 LearningEngine 清除 needs_recheck 或晋升留存态
+	var latest_e: Dictionary = _latest_cluster_entry(ledger, cluster_id)
+	if not latest_e.is_empty():
+		if bool(latest_e.get("disputed", false)) and str(latest_e.get("dispute_kind", "")) == "":
+			_update_peaks(c, m)
+			return {"ok": false, "reason": "disputed_evidence_paused", "mode": "disputed_blocked", "state": str(c.state)}
+		if bool(latest_e.get("isomorphic_practice_only", false)):
+			_update_peaks(c, m)
+			return {"ok": false, "reason": "isomorphic_variant_practice_only", "mode": "isomorphic_blocked", "state": str(c.state)}
+	# 12:73 / 12B:48：全新未见盲测题独立通过后解除早先争议暂缓标记
+	_remove_note(m, "disputed_pending")
 	# 时钟异常时绝不推进间隔留存态，并把 c.state 回滚到提交前的 eff_prev（防止 LearningEngine 在未知 meta 下提前晋升；不依赖时钟间隔的 mastered 不回滚）
 	if clock_bad or "time_unverified" in m.notes:
 		if _state_rank(eff_prev) >= _state_rank("can_transfer") and _state_rank(cur_st) > _state_rank(eff_prev) and cur_st != "mastered":
@@ -610,55 +641,29 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	var rep_stage: int = 0
 	var rep_needs_recheck: bool = false
 
-	# 12B/12C/契约26: 按时间顺序重放非错触/非手滑日志，同步防同构刷题、防时钟倒退并重建 transfers_passed/families_seen/mastered
+	# 12B/12C/契约26: 复用单源 Learning.normalize_evidence_entry 顺序重放日志，同步防同构刷题、防时钟倒退、解除已核实争议并重建认证字段
 	for e in ledger.evidence_log:
 		if not (e is Dictionary) or str(e.get("cluster_id", "")) != cluster_id:
 			continue
-		if bool(e.get("rejected", false)):
+		var norm: Dictionary = Learning.normalize_evidence_entry(e, seen_roots)
+		var vr_e: String = str(norm.vr)
+		if bool(norm.added_root):
+			rebuilt_roots.append(vr_e)
+		var act_n: String = str(norm.action)
+		if act_n == "skip":
 			continue
-		var vr_e: String = str(e.get("variant_root", str(e.get("item_id", ""))))
-		var is_blind_e: bool = str(e.get("exposure", "")) == "blind_reserved"
-		if bool(e.get("retracted_motor_slip", false)):
-			# 12D §抽检后怎么处理#2：手滑撤销不计失败、不触发 7 天等待，但已曝光盲测题仍记入 variant_roots_seen 改投未见替补
-			if is_blind_e and vr_e != "" and not seen_roots.has(vr_e):
-				seen_roots[vr_e] = true
-				rebuilt_roots.append(vr_e)
+		if act_n == "pending_dispute":
+			has_disputed_hint = true
 			continue
-		var dkind: String = str(e.get("dispute_kind", ""))
 		var ts: int = int(e.get("utc", 0))
-		if dkind == "accidental_touch":
-			# 设备错触：不计作学科失败，也不计作任何认证/复测成功；若已曝光盲测题仍保留其 variant_root（12B:48）
-			if is_blind_e and vr_e != "" and not seen_roots.has(vr_e):
-				seen_roots[vr_e] = true
-				rebuilt_roots.append(vr_e)
-			continue
-		if bool(e.get("disputed", false)) and dkind == "":
-			# 未决争议记录暂停参与认证晋升，已曝光盲测题仍保留其 variant_root（契约 26）
-			if is_blind_e and vr_e != "" and not seen_roots.has(vr_e):
-				seen_roots[vr_e] = true
-				rebuilt_roots.append(vr_e)
-			continue
 		var e_seq: int = int(e.get("seq", 0))
 		if (earliest_anom_seq >= 0 and e_seq > earliest_anom_seq) or (prev_ts > 0 and ts > 0 and ts < prev_ts) or (earliest_anom_seq < 0 and earliest_anom_prev > 0 and ts > earliest_anom_prev):
 			clock_anomalous = true
 		elif ts > prev_ts:
 			prev_ts = ts
-		var beh: String = str(e.get("behavior_id", ""))
-		var eff_indep: bool = bool(e.get("independent", false))
-		var eff_hint: String = str(e.get("hint_level", "none"))
-		if dkind == "adult_hinted":
-			eff_indep = false
-			eff_hint = "full_solution"
-			has_disputed_hint = true
-		elif dkind == "equivalent_valid":
-			eff_indep = true
-			if eff_hint == "full_solution":
-				eff_hint = "none"
-
-		if eff_hint == "full_solution" or beh == "targeted_teaching":
-			if str(e.get("exposure", "")) == "blind_reserved" and vr_e != "" and not seen_roots.has(vr_e):
-				seen_roots[vr_e] = true
-				rebuilt_roots.append(vr_e)
+		if act_n == "teaching":
+			if str(norm.dkind) == "adult_hinted":
+				has_disputed_hint = true
 			last_teach_utc = maxi(last_teach_utc, ts)
 			if _state_rank(eff_state) < _state_rank("practiced"):
 				eff_state = "practiced"
@@ -670,13 +675,12 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 				recent_public_window.pop_front()
 			continue
 
+		var beh: String = str(norm.beh)
+		var eff_indep: bool = bool(norm.eff_indep)
 		var fam: String = str(e.get("family_id", str(e.get("item_id", ""))))
 		var it_id: String = str(e.get("item_id", ""))
-		if str(e.get("exposure", "")) == "blind_reserved":
-			var is_new_vr: bool = vr_e != "" and not seen_roots.has(vr_e)
-			if is_new_vr:
-				seen_roots[vr_e] = true
-				rebuilt_roots.append(vr_e)
+		if bool(norm.is_blind):
+			var is_new_vr: bool = bool(norm.is_new_vr)
 			if not eff_indep:
 				if _state_rank(eff_state) < _state_rank("practiced"):
 					eff_state = "practiced"
@@ -685,9 +689,11 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 				continue
 			valid_indep_count += 1
 			last_valid_utc = maxi(last_valid_utc, ts)
-			# 契约 26 §2：同构/重复 variant_root 绝不推进任何认证状态
+			# 契约 26 §2：同构/重复 variant_root（含退出曝光/同族拒收后重交）绝不推进任何认证状态
 			if not is_new_vr:
 				continue
+			# 12:73 / 12B:48：全新未见盲测题独立通过后解除早先争议暂缓，恢复正常复习排程
+			has_disputed_hint = false
 			var is_new_fam: bool = fam != "" and not independent_blind_families.has(fam)
 			if is_new_fam:
 				independent_blind_families[fam] = true

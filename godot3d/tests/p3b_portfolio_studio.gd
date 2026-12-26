@@ -292,6 +292,19 @@ func _run():
 	# 设备错触不计失败
 	var disp_touch := Portfolio.file_parent_dispute(ledger, int(dt1.seq), "accidental_touch", "手滑误触")
 	_check(bool(disp_touch.ok), "Accidental touch dispute works")
+	# 12:73 / 12B:48：争议暂缓后，用全新未见盲测题独立重新核实必须解除 disputed_pending 并恢复正常 7 日复测排程（不永久死锁）
+	var r_disp_re1 := Portfolio.record_spaced_event(ledger, cid_disp, "transfer", true, d12 + 2 * DAY, {"item_id": "L3", "family_id": "LF3", "variant_root": "V_L3"})
+	var r_disp_re2 := Portfolio.record_spaced_event(ledger, cid_disp, "transfer", true, d12 + 3 * DAY, {"item_id": "L4", "family_id": "LF4", "variant_root": "V_L4"})
+	_check(bool(r_disp_re1.ok) and bool(r_disp_re2.ok) and str(r_disp_re2.state) == "can_transfer", "Fresh unseen transfers after dispute restore can_transfer")
+	_check(not ("disputed_pending" in Portfolio.ensure_cluster_meta(ledger, cid_disp).notes), "12:73 Fresh unseen blind pass clears disputed_pending live")
+	var rec_disp_recovered := Portfolio.recalculate_cluster(ledger, cid_disp)
+	_check(not ("disputed_pending" in rec_disp_recovered.notes) and str(rec_disp_recovered.current_effective_state) == "can_transfer", "12:73 Replay clears disputed_pending after subsequent fresh unseen blind pass")
+	var q_disp_resumed := Portfolio.build_review_queue(ledger, d12 + 12 * DAY)
+	var found_disp_due := str(q_disp_resumed.primary_invite.get("cluster_id", "")) == cid_disp
+	for opt_d in q_disp_resumed.optional_queue:
+		if str(opt_d.get("cluster_id", "")) == cid_disp:
+			found_disp_due = true
+	_check(found_disp_due, "12:73 Cluster recovered from dispute must resume normal review scheduling after 7d")
 
 	# ========== 3. 05E 四封现成纸袋精确验证与盲试对比 ==========
 	var bag1: Dictionary = Pattern.solve_all_tilings(Pattern.PAPER_BAGS[0].windows, [], 64)
