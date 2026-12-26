@@ -294,6 +294,7 @@ func _run():
 	_check(bool(disp_touch.ok), "Accidental touch dispute works")
 	# 12:73 / 12B:48：争议暂缓后，用全新未见盲测题独立重新核实必须解除 disputed_pending 并恢复正常 7 日复测排程（不永久死锁）
 	var r_disp_re1 := Portfolio.record_spaced_event(ledger, cid_disp, "transfer", true, d12 + 2 * DAY, {"item_id": "L3", "family_id": "LF3", "variant_root": "V_L3"})
+	_check(bool(r_disp_re1.ok) and str(r_disp_re1.state) == "independent", "First unseen transfer clearing disputed_pending from practiced must advance to independent")
 	var r_disp_re2 := Portfolio.record_spaced_event(ledger, cid_disp, "transfer", true, d12 + 3 * DAY, {"item_id": "L4", "family_id": "LF4", "variant_root": "V_L4"})
 	_check(bool(r_disp_re1.ok) and bool(r_disp_re2.ok) and str(r_disp_re2.state) == "can_transfer", "Fresh unseen transfers after dispute restore can_transfer")
 	_check(not ("disputed_pending" in Portfolio.ensure_cluster_meta(ledger, cid_disp).notes), "12:73 Fresh unseen blind pass clears disputed_pending live")
@@ -316,6 +317,28 @@ func _run():
 	_check(bool(bf1.ok) and bool(bf2.ok) and bool(bf3.ok) and bool(bf4.ok) and str(ledger.clusters[cid_backfill].state) == "retained_21d", "Backfill setup reaches retained_21d")
 	var bf_disp := Portfolio.file_parent_dispute(ledger, int(bf2.seq), "adult_hinted", "早期迁移由大人提示")
 	_check(str(bf_disp.recalculated.current_effective_state) == "independent" and "disputed_pending" in bf_disp.recalculated.notes, "12B:41 Pre-dispute downstream entries must NOT wipe disputed_pending or backfill can_transfer/retained_7d")
+	_check(int(ledger.clusters[cid_backfill].earliest_retest_utc) == 0, "12D:12 Pre-can_transfer disputed cluster must NOT arm earliest_retest_utc")
+	# 12D:17,28：self_practice 绝不计入有效独立证据、不推进状态、不推迟冷却
+	var b_sp := Book.new()
+	b_sp.save_path = "user://p3b-self-prac-%d.json" % OS.get_process_id()
+	b_sp.select("fox")
+	var sp_l: Dictionary = b_sp.profile().learning_ledger
+	var cid_sp := "CN_VOCAB_NUANCE"
+	for k in 5:
+		Portfolio.record_spaced_event(sp_l, cid_sp, "self_practice", true, BASE_UTC + k * 60, {"item_id": "SP_%d" % k, "family_id": "SPF_%d" % k})
+	var rec_sp := Portfolio.recalculate_cluster(sp_l, cid_sp)
+	_check(str(rec_sp.current_effective_state) == "unseen" and int(rec_sp.valid_independent_count) == 0, "12D:28 self_practice must NEVER promote unseen or count toward valid_independent_count on replay")
+	# 12B:47,53：对早先通过项标 accidental_touch 同样不得倒填争议前下游延迟复测
+	var cid_at := "EN_GRAMMAR_FRAME"
+	var at1 := Portfolio.record_spaced_event(sp_l, cid_at, "transfer", true, BASE_UTC, {"item_id": "AT1", "family_id": "ATF1", "variant_root": "V_AT1"})
+	var at2 := Portfolio.record_spaced_event(sp_l, cid_at, "transfer", true, BASE_UTC + 60, {"item_id": "AT2", "family_id": "ATF2", "variant_root": "V_AT2"})
+	var at3 := Portfolio.record_spaced_event(sp_l, cid_at, "delayed_retest", true, BASE_UTC + 8 * DAY, {"item_id": "AT3", "family_id": "ATF3", "variant_root": "V_AT3"})
+	_check(bool(at1.ok) and bool(at2.ok) and bool(at3.ok) and str(sp_l.clusters[cid_at].state) == "retained_7d", "accidental_touch backfill setup reaches retained_7d")
+	var at_disp := Portfolio.file_parent_dispute(sp_l, int(at2.seq), "accidental_touch", "早先误触猜中")
+	_check(str(at_disp.recalculated.current_effective_state) == "independent" and "disputed_pending" in at_disp.recalculated.notes, "12B:47 accidental_touch on passing entry must NOT backfill pre-dispute delayed_retest")
+	_check(Portfolio.explain_why_not_tested(sp_l, cid_at, BASE_UTC + 9 * DAY).contains("复核"), "Disputed accidental_touch pass must pause explainer")
+	if FileAccess.file_exists(b_sp.save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(b_sp.save_path))
 	# 单题单阶段：can_transfer 带着 disputed_pending 时，到期后的一次新未见盲测只能解除争议并顺延 7 日，绝不同题晋升 retained_7d
 	var cid_1stage := "LOG_CODING_VERIFY"
 	Portfolio.record_spaced_event(ledger, cid_1stage, "transfer", true, d9, {"item_id": "CV1", "family_id": "CVF1", "variant_root": "V_CV1"})

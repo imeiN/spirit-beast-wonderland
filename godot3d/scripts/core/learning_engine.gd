@@ -202,13 +202,16 @@ static func normalize_evidence_entry(e: Dictionary, seen_blind: Dictionary) -> D
 	var is_blind: bool = str(e.get("exposure", "")) == "blind_reserved"
 	var dkind: String = str(e.get("dispute_kind", ""))
 	if bool(e.get("rejected", false)):
-		return {"action": "skip", "added_root": false, "vr": vr, "is_blind": is_blind, "dkind": dkind}
+		return {"action": "skip", "added_root": false, "vr": vr, "is_blind": is_blind, "dkind": dkind, "invalidated_pass": false}
 	var was_seen: bool = is_blind and vr != "" and seen_blind.has(vr)
 	var added_root: bool = is_blind and vr != "" and not was_seen
 	if added_root:
 		seen_blind[vr] = true
+	if str(e.get("behavior_id", "")) == "self_practice":
+		return {"action": "skip", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "invalidated_pass": false}
 	if bool(e.get("retracted_motor_slip", false)) or dkind == "accidental_touch":
-		return {"action": "skip", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind}
+		var inv_pass: bool = (dkind == "accidental_touch") and bool(e.get("independent", false))
+		return {"action": "skip", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "invalidated_pass": inv_pass}
 	if bool(e.get("disputed", false)) and dkind == "":
 		return {"action": "pending_dispute", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind}
 	var eff_indep: bool = bool(e.get("independent", false))
@@ -310,6 +313,12 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 				dn.append("disputed_pending")
 			cm_d["notes"] = dn
 		result.rejected_reason = "disputed_evidence_paused"
+		result.cluster_state = str(c.state)
+		return result
+
+	# 12D:17,28 / 12:34：自发复玩旧题不计新证据、不推进认证状态也不重启 7 日间隔
+	if str(ev.get("behavior_id", "")) == "self_practice":
+		result.rejected_reason = "self_practice_not_new_evidence"
 		result.cluster_state = str(c.state)
 		return result
 
@@ -498,18 +507,39 @@ static func retract_last_slip(ledger: Dictionary, cluster_id: String) -> Diction
 				this_triggered_recheck = bool(entry.get("triggered_needs_recheck", false)) if entry.has("triggered_needs_recheck") else (str(entry.get("exposure", "")) == "blind_reserved")
 			break
 		if retracted and this_triggered_recheck:
-			# 复用单源 normalize_evidence_entry 顺序前向扫描，与 PortfolioReviewEngine.recalculate_cluster 100% 同构
+			# 复用单源 normalize_evidence_entry 顺序前向扫描，并与 PortfolioReviewEngine.recalculate_cluster 同步 dispute_gate_seq 门控
 			var prior_unresolved := false
 			var seen_blind := {}
+			var has_disputed_hint := false
+			var dispute_gate_seq := 0
 			for j in range(retracted_idx):
 				var prev = log[j]
 				if not (prev is Dictionary) or str(prev.get("cluster_id", "")) != cluster_id:
 					continue
 				var norm: Dictionary = normalize_evidence_entry(prev, seen_blind)
-				if str(norm.action) != "attempt" or not bool(norm.is_blind):
+				var p_seq: int = int(prev.get("seq", j + 1))
+				var act_p: String = str(norm.action)
+				if act_p == "skip":
+					if bool(norm.get("invalidated_pass", false)):
+						has_disputed_hint = true
+						dispute_gate_seq = maxi(dispute_gate_seq, int(prev.get("dispute_filed_after_seq", p_seq)))
+					continue
+				if act_p == "pending_dispute":
+					has_disputed_hint = true
+					dispute_gate_seq = maxi(dispute_gate_seq, int(prev.get("dispute_filed_after_seq", p_seq)))
+					continue
+				if act_p == "teaching":
+					if str(norm.dkind) == "adult_hinted":
+						has_disputed_hint = true
+						dispute_gate_seq = maxi(dispute_gate_seq, int(prev.get("dispute_filed_after_seq", p_seq)))
+					continue
+				if act_p != "attempt" or not bool(norm.is_blind):
+					continue
+				if has_disputed_hint and p_seq <= dispute_gate_seq:
 					continue
 				if bool(norm.eff_indep):
 					if bool(norm.is_new_vr):
+						has_disputed_hint = false
 						prior_unresolved = false
 				elif bool(prev.get("triggered_needs_recheck", false)) if prev.has("triggered_needs_recheck") else true:
 					prior_unresolved = true

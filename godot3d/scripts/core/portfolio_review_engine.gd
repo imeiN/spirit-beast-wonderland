@@ -246,9 +246,11 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 			_remove_note(m, "disputed_pending")
 			var was_recheck: bool = ("needs_recheck" in m.notes) or bool(c.get("needs_recheck_transfer", false))
 			var st_before: String = str(c.state)
+			if _state_rank(st_before) < _state_rank("independent"):
+				c["state"] = "independent"
 			var entering_can_transfer: bool = _state_rank(st_before) < _state_rank("can_transfer") and c.transfers_passed.size() >= 2
 			if entering_can_transfer or was_recheck or was_disputed:
-				if _state_rank(st_before) < _state_rank("can_transfer") and c.transfers_passed.size() >= 2:
+				if entering_can_transfer:
 					c["state"] = "can_transfer"
 				if was_recheck:
 					_remove_note(m, "needs_recheck")
@@ -258,8 +260,6 @@ static func record_spaced_event(ledger: Dictionary, cluster_id: String, action: 
 					var due_t: int = maxi(_effective_due(c, m), anchor_t + RETEST_DELAY_DAYS * DAY_SEC)
 					m["earliest_retest_utc"] = due_t
 					c["earliest_retest_utc"] = due_t
-			elif _state_rank(st_before) < _state_rank("independent"):
-				c["state"] = "independent"
 			_update_peaks(c, m)
 		else:
 			ledger.evidence_log.append(entry)
@@ -602,7 +602,7 @@ static func file_parent_dispute(ledger: Dictionary, seq: int, kind: String, reas
 	target["disputed"] = true
 	target["dispute_kind"] = kind
 	target["dispute_reason"] = reason
-	if kind == "adult_hinted":
+	if kind == "adult_hinted" or (kind == "accidental_touch" and bool(target.get("independent", false))):
 		target["dispute_filed_after_seq"] = filed_after_seq
 	else:
 		target.erase("dispute_filed_after_seq")
@@ -663,9 +663,12 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 		if bool(norm.added_root):
 			rebuilt_roots.append(vr_e)
 		var act_n: String = str(norm.action)
-		if act_n == "skip":
-			continue
 		var e_seq: int = int(e.get("seq", 0))
+		if act_n == "skip":
+			if bool(norm.get("invalidated_pass", false)):
+				has_disputed_hint = true
+				dispute_gate_seq = maxi(dispute_gate_seq, int(e.get("dispute_filed_after_seq", e_seq)))
+			continue
 		if act_n == "pending_dispute":
 			has_disputed_hint = true
 			dispute_gate_seq = maxi(dispute_gate_seq, int(e.get("dispute_filed_after_seq", e_seq)))
@@ -705,11 +708,11 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 				if _state_rank(eff_state) >= _state_rank("can_transfer") and _state_rank(eff_state) < _state_rank("retained_60d") and rep_due > 0 and ts >= rep_due:
 					rep_needs_recheck = true
 				continue
-			valid_indep_count += 1
-			last_valid_utc = maxi(last_valid_utc, ts)
-			# 契约 26 §2：同构/重复 variant_root（含退出曝光/同族拒收后重交）绝不推进任何认证状态
+			# 契约 26 §2：同构/重复 variant_root（含退出曝光/同族拒收后重交）硬拒绝，绝不计入 valid_indep_count、last_valid_utc 或推进任何认证状态
 			if not is_new_vr:
 				continue
+			valid_indep_count += 1
+			last_valid_utc = maxi(last_valid_utc, ts)
 			# 12:27 / 12B:48 / 12D:14,40：争议提出后的全新未见盲测独立通过解除争议暂缓，且在 can_transfer 及以上时仅消费于复核迁移（单题单阶段）
 			var cleared_dispute_now: bool = has_disputed_hint
 			has_disputed_hint = false
@@ -822,7 +825,7 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 		_remove_note(m, "needs_recheck")
 	if has_disputed_hint:
 		_add_note(m, "disputed_pending")
-		if last_teach_utc > 0 and rep_due <= 0 and _state_rank(eff_state) < _state_rank("retained_60d"):
+		if last_teach_utc > 0 and rep_due <= 0 and _state_rank(eff_state) >= _state_rank("can_transfer") and _state_rank(eff_state) < _state_rank("retained_60d"):
 			var anchor: int = maxi(last_valid_utc, last_teach_utc)
 			m["earliest_retest_utc"] = anchor + RETEST_DELAY_DAYS * DAY_SEC
 			c["earliest_retest_utc"] = int(m.earliest_retest_utc)
@@ -920,16 +923,17 @@ static func explain_why_not_tested(ledger: Dictionary, cluster_id: String, now_u
 		return "「%s」已完成两轮长效抽检，无需反复刷题，等以后复杂作品自然带出这个方法即可。" % label
 	if "needs_recheck" in notes or bool(c.get("needs_recheck_transfer", false)):
 		return "「%s」上次复核遇到卡壳（需要再看这一步），暂不发间隔复测邀请；先在新情境独立展示一次，再隔 7 整日复核。" % label
-	var due: int = _effective_due(c, m)
-	if due > now_utc:
-		var remain_h: int = int(ceil(float(due - now_utc) / 3600.0))
-		var remain_d: int = remain_h / 24
-		var rem_h_part: int = remain_h % 24
-		if int(m.get("last_targeted_teaching_utc", 0)) >= int(m.get("last_valid_transfer_utc", 0)) and int(m.get("last_targeted_teaching_utc", 0)) > 0:
-			return "这个方法你刚一起看过完整演示，我们留足间隔再试（还差约 %d 天 %d 小时），下次不看图也能自己想出来吗？" % [remain_d, rem_h_part]
-		return "「%s」已经在两个新情境里用过啦！再隔约 %d 天 %d 小时满整日后，我会带一张没见过的新委托来请你试。" % [label, remain_d, rem_h_part]
-	if due > 0 and now_utc >= due:
-		return "「%s」已经满足间隔，今天随时可以从手册里接一次新的未见复测，也可以今天先跳过，不影响任何冒险或称号。" % label
+	if _state_rank(st) >= _state_rank("can_transfer"):
+		var due: int = _effective_due(c, m)
+		if due > now_utc:
+			var remain_h: int = int(ceil(float(due - now_utc) / 3600.0))
+			var remain_d: int = remain_h / 24
+			var rem_h_part: int = remain_h % 24
+			if int(m.get("last_targeted_teaching_utc", 0)) >= int(m.get("last_valid_transfer_utc", 0)) and int(m.get("last_targeted_teaching_utc", 0)) > 0:
+				return "这个方法你刚一起看过完整演示，我们留足间隔再试（还差约 %d 天 %d 小时），下次不看图也能自己想出来吗？" % [remain_d, rem_h_part]
+			return "「%s」已经在两个新情境里用过啦！再隔约 %d 天 %d 小时满整日后，我会带一张没见过的新委托来请你试。" % [label, remain_d, rem_h_part]
+		if due > 0 and now_utc >= due:
+			return "「%s」已经满足间隔，今天随时可以从手册里接一次新的未见复测，也可以今天先跳过，不影响任何冒险或称号。" % label
 	return "「%s」目前处在「%s」阶段，还可以先在不同情境里多试两次独立迁移。" % [label, str(STATE_LABELS.get(st, st))]
 
 # 12B: 30 核心能力簇星图总览（五大学科分组）
