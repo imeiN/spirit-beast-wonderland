@@ -196,6 +196,16 @@ static func _rank(state_name: String) -> int:
 	var idx := STATE_ORDER.find(state_name)
 	return idx if idx >= 0 else 0
 
+static func _sync_meta_state(meta_rec: Dictionary, c: Dictionary, now_utc: int, clock_bad: bool) -> void:
+	if meta_rec.is_empty():
+		return
+	var st: String = str(c.get("state", "unseen"))
+	meta_rec["current_effective_state"] = st
+	if _rank(st) > _rank(str(meta_rec.get("historical_peak_state", "unseen"))):
+		meta_rec["historical_peak_state"] = st
+	if not clock_bad:
+		meta_rec["last_recorded_utc"] = maxi(int(meta_rec.get("last_recorded_utc", 0)), now_utc)
+
 # 判定该日志是否真正作为有效通过证据（供 accidental_touch 争议门控在 file_parent_dispute 与 normalize_evidence_entry 两处共用）
 static func is_effective_passing_evidence(e: Dictionary) -> bool:
 	return bool(e.get("independent", false)) \
@@ -229,7 +239,7 @@ static func normalize_evidence_entry(e: Dictionary, seen_blind: Dictionary) -> D
 		eff_indep = true
 		eff_hint = "none"
 	if eff_hint == "full_solution" or beh == "targeted_teaching":
-		return {"action": "teaching", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "beh": beh, "sets_dispute_gate": dkind == "adult_hinted"}
+		return {"action": "teaching", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "beh": beh, "sets_dispute_gate": (dkind == "adult_hinted") and is_effective_passing_evidence(e)}
 	# 12D:17,28：不看完整解法的自发复玩旧题不计新证据也不重启计时（若看了完整解法，已在上方按 teaching 处理）
 	if beh == "self_practice":
 		return {"action": "skip", "added_root": added_root, "vr": vr, "is_blind": is_blind, "dkind": dkind, "sets_dispute_gate": false}
@@ -306,8 +316,6 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		record_clock_rollback(cm, prev_act, now_utc, seq - 1)
 		meta_rec = cm
 		meta_notes = cm.get("notes", [])
-	elif not clock_bad:
-		c.last_activity_utc = maxi(int(c.get("last_activity_utc", 0)), now_utc)
 
 	# 契约 26 / 12B：凡已曝光的隔离盲测题（包括争议记录、失手或看完整解法），立即记入 variant_roots_seen 防止再次抽回同题
 	var is_blind: bool = (exposure == "blind_reserved")
@@ -316,7 +324,7 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 	if is_blind and is_new_variant:
 		c.variant_roots_seen.append(variant_root)
 
-	# 12B/契约 26：被标为争议的证据暂停参与任何状态晋升认证，并同步挂起 disputed_pending 待新题核实
+	# 12B/契约 26：被标为争议的证据暂停参与任何状态晋升认证，并同步挂起 disputed_pending 待新题核实（不污染 last_activity_utc/last_valid_transfer_utc）
 	if bool(ev.get("disputed", false)):
 		if str(ev.get("dispute_kind", "")) == "":
 			var cm_d: Dictionary = ensure_cluster_meta_defaults(ledger, cluster_id, c, prev_act)
@@ -324,12 +332,16 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 			if not ("disputed_pending" in dn):
 				dn.append("disputed_pending")
 			cm_d["notes"] = dn
+			if not clock_bad:
+				cm_d["last_recorded_utc"] = maxi(int(cm_d.get("last_recorded_utc", 0)), now_utc)
 		result.rejected_reason = "disputed_evidence_paused"
 		result.cluster_state = str(c.state)
 		return result
 
-	# 12D:17,28 / 12:34：不看完整解法的自发复玩旧题不计新证据、不推进认证状态也不重启 7 日间隔（若看完整解法按下方教学规则处理）
+	# 12D:17,28 / 12:34：不看完整解法的自发复玩旧题不计新证据、不推进认证状态、不污染 last_activity_utc 也不重启 7 日间隔（若看完整解法按下方教学规则处理）
 	if behavior_id == "self_practice" and not is_teaching_ev:
+		if not meta_rec.is_empty() and not clock_bad:
+			meta_rec["last_recorded_utc"] = maxi(int(meta_rec.get("last_recorded_utc", 0)), now_utc)
 		result.rejected_reason = "self_practice_not_new_evidence"
 		result.cluster_state = str(c.state)
 		return result
@@ -339,6 +351,7 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		var fs_rank: int = _rank(str(c.state))
 		if fs_rank < _rank("practiced"):
 			c.state = "practiced"
+		# 先按早退前的 c.last_activity_utc / prev_act 初始化 cluster_meta（防止把本次教学时间误填成 last_valid_transfer_utc），再写入 last_targeted_teaching_utc
 		var cm_t: Dictionary = ensure_cluster_meta_defaults(ledger, cluster_id, c, prev_act)
 		cm_t["last_targeted_teaching_utc"] = maxi(int(cm_t.get("last_targeted_teaching_utc", 0)), now_utc)
 		var teach_anchor: int = maxi(int(cm_t.get("last_valid_transfer_utc", 0)), int(cm_t.get("last_targeted_teaching_utc", 0)))
@@ -346,12 +359,15 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 			var fs_due: int = maxi(maxi(int(c.earliest_retest_utc), int(cm_t.get("earliest_retest_utc", 0))), teach_anchor + RETEST_DAYS_1 * SECONDS_PER_DAY)
 			c.earliest_retest_utc = fs_due
 			cm_t["earliest_retest_utc"] = fs_due
-		cm_t["current_effective_state"] = str(c.state)
-		if _rank(str(c.state)) > _rank(str(cm_t.get("historical_peak_state", "unseen"))):
-			cm_t["historical_peak_state"] = str(c.state)
+		if not clock_bad:
+			c.last_activity_utc = maxi(int(c.get("last_activity_utc", 0)), now_utc)
+		_sync_meta_state(cm_t, c, now_utc, clock_bad)
 		result.rejected_reason = "full_solution_resets_cooldown"
 		result.cluster_state = str(c.state)
 		return result
+
+	if not clock_bad:
+		c.last_activity_utc = maxi(int(c.get("last_activity_utc", 0)), now_utc)
 
 	if _rank(str(c.state)) < _rank("exposed"):
 		c.state = "exposed"
@@ -369,6 +385,7 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 				meta_rec.notes.append("needs_recheck")
 		else:
 			entry["triggered_needs_recheck"] = false
+		_sync_meta_state(meta_rec, c, now_utc, clock_bad)
 		result.rejected_reason = "not_independent"
 		result.cluster_state = str(c.state)
 		return result
@@ -382,6 +399,7 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 				c.recent_independent.pop_front()
 		if _rank(str(c.state)) < _rank("independent"):
 			c.state = "independent"
+		_sync_meta_state(meta_rec, c, now_utc, clock_bad)
 		result.rejected_reason = "public_item_cannot_certify"
 		result.cluster_state = str(c.state)
 		return result
@@ -444,6 +462,11 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		c.state = "retained_7d"
 		c["stable_utc"] = now_utc
 		c.earliest_retest_utc = now_utc + RETEST_DAYS_2 * SECONDS_PER_DAY
+		if not meta_rec.is_empty():
+			meta_rec["stable_utc"] = now_utc
+			meta_rec["followup_21d_utc"] = now_utc + RETEST_DAYS_2 * SECONDS_PER_DAY
+			meta_rec["followup_60d_utc"] = now_utc + RETEST_DAYS_3 * SECONDS_PER_DAY
+			meta_rec["followup_stage"] = 0
 		consumed_for_retention = true
 	elif not clock_bad and cur_rank == _rank("retained_7d") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
 		c.state = "retained_21d"
@@ -451,6 +474,9 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		var sched_60: int = (st_base + RETEST_DAYS_3 * SECONDS_PER_DAY) if st_base > 0 else (now_utc + (RETEST_DAYS_3 - RETEST_DAYS_2) * SECONDS_PER_DAY)
 		# 12D 逾期合并护栏：若 21/60 日均已逾期，则本次合并为一次复核并将下一轮 60d 推至 now_utc + 60d，严禁同日连跳 retained_60d
 		c.earliest_retest_utc = (now_utc + RETEST_DAYS_3 * SECONDS_PER_DAY) if now_utc >= sched_60 else sched_60
+		if not meta_rec.is_empty():
+			meta_rec["followup_stage"] = 1
+			meta_rec["followup_60d_utc"] = int(c.earliest_retest_utc)
 		consumed_for_retention = true
 	elif not clock_bad and cur_rank == _rank("retained_21d") and int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant:
 		c.state = "retained_60d"
@@ -458,9 +484,6 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 		if not meta_rec.is_empty():
 			meta_rec["earliest_retest_utc"] = 0
 			meta_rec["followup_stage"] = 2
-			meta_rec["current_effective_state"] = "retained_60d"
-			if _rank("retained_60d") > _rank(str(meta_rec.get("historical_peak_state", "unseen"))):
-				meta_rec["historical_peak_state"] = "retained_60d"
 		consumed_for_retention = true
 	if not consumed_for_retention and cur_rank >= _rank("retained_7d") and cur_rank < _rank("mastered") and bool(ev.get("comprehensive_verified", false)) and is_new_variant:
 		var comp_list: Array = c.get("comprehensive_passes", [])
@@ -473,10 +496,13 @@ static func record_evidence(ledger: Dictionary, ev: Dictionary, now_utc: int = -
 			if not meta_rec.is_empty():
 				meta_rec["earliest_retest_utc"] = 0
 				meta_rec["followup_stage"] = 2
-				meta_rec["current_effective_state"] = "mastered"
-				meta_rec["historical_peak_state"] = "mastered"
 	elif not consumed_for_retention and clock_bad and cur_rank >= _rank("can_transfer") and (is_retest or (int(c.earliest_retest_utc) > 0 and now_utc >= int(c.earliest_retest_utc) and is_new_variant)):
 		result.rejected_reason = "time_unverified"
+
+	if not meta_rec.is_empty():
+		meta_rec["last_valid_transfer_utc"] = maxi(int(meta_rec.get("last_valid_transfer_utc", 0)), now_utc)
+		meta_rec["earliest_retest_utc"] = int(c.earliest_retest_utc)
+		_sync_meta_state(meta_rec, c, now_utc, clock_bad)
 
 	result.cluster_state = str(c.state)
 	return result

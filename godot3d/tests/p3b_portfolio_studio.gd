@@ -340,15 +340,37 @@ func _run():
 	Portfolio.record_spaced_event(sp_l, cid_sp_at, "delayed_retest", true, BASE_UTC + 120 + 8 * DAY, {"item_id": "EA3", "family_id": "EAF3", "variant_root": "V_EA3"})
 	var sp_at_disp := Portfolio.file_parent_dispute(sp_l, int(sp_at_noop.seq), "accidental_touch", "复玩误触")
 	_check(str(sp_at_disp.recalculated.current_effective_state) == "retained_7d" and not ("disputed_pending" in sp_at_disp.recalculated.notes), "accidental_touch on non-evidence self_practice must NEVER demote downstream retained_7d")
-	# 12:34：纯教学 targeted_teaching 绝不挤出 5 题独立窗口中的有效公开通过记录
+	# 12:34 / 12D:11：纯教学 targeted_teaching 绝不挤出 5 题独立窗口，且窗口须满 5 道不同新题才晋升 independent；adult_hinted 标在原本就是教学的条目上绝不得降级下游认证
 	var cid_win := "EN_SHORT_READ"
 	for wk in 3:
 		Learning.record_evidence(sp_l, {"cluster_id": cid_win, "item_id": "W_%d" % wk, "family_id": "WF_%d" % (wk % 2), "exposure": "public_practice", "independent": true}, BASE_UTC + wk * 60)
 	Learning.record_evidence(sp_l, {"cluster_id": cid_win, "item_id": "W_TEACH", "behavior_id": "targeted_teaching", "exposure": "public_practice", "independent": true}, BASE_UTC + 200)
+	var teach_seq_win: int = int(sp_l.evidence_log[-1].seq)
 	_check(not bool(sp_l.evidence_log[-1].independent) and int(Portfolio.ensure_cluster_meta(sp_l, cid_win).last_targeted_teaching_utc) == BASE_UTC + 200, "Learning.record_evidence must normalize targeted_teaching independent=false and sync teaching timestamp")
 	Learning.record_evidence(sp_l, {"cluster_id": cid_win, "item_id": "W_4", "family_id": "WF_1", "exposure": "public_practice", "independent": true}, BASE_UTC + 300)
-	var rec_win := Portfolio.recalculate_cluster(sp_l, cid_win)
-	_check(str(rec_win.current_effective_state) == "independent", "12:34 Pure targeted_teaching must NOT evict valid passes from 5-item independent window")
+	var rec_win4 := Portfolio.recalculate_cluster(sp_l, cid_win)
+	_check(str(rec_win4.current_effective_state) == "practiced", "12D:11 Public window with <5 distinct items must stay practiced while collecting")
+	Learning.record_evidence(sp_l, {"cluster_id": cid_win, "item_id": "W_5", "family_id": "WF_0", "exposure": "public_practice", "independent": false}, BASE_UTC + 360)
+	var rec_win5 := Portfolio.recalculate_cluster(sp_l, cid_win)
+	_check(str(rec_win5.current_effective_state) == "independent", "12:34/12D:11 Pure targeted_teaching must NOT evict valid passes; 4/5 distinct passes across 2 families reaches independent")
+	# 对原本就是 targeted_teaching 的条目追加 adult_hinted 争议绝不得触发下游门控降级
+	var ah_teach := Portfolio.file_parent_dispute(sp_l, teach_seq_win, "adult_hinted", "本来就是示范讲解")
+	_check(str(ah_teach.recalculated.current_effective_state) == "independent" and not ("disputed_pending" in ah_teach.recalculated.notes), "12B:47 adult_hinted on already-teaching entry must NOT gate downstream certifications")
+	# 12:27：仅含普通公开失败记录时重放须为 practiced（而非 unseen）
+	var cid_pf := "CN_CHAR_STRUCTURE"
+	Learning.record_evidence(sp_l, {"cluster_id": cid_pf, "item_id": "PF_1", "family_id": "PFF1", "exposure": "public_practice", "independent": false}, BASE_UTC)
+	var rec_pf := Portfolio.recalculate_cluster(sp_l, cid_pf)
+	_check(str(rec_pf.current_effective_state) == "practiced", "12:27 Failed public attempt must replay as practiced, not unseen")
+	# 12B:42 / 12D:42：equivalent_valid 升级 eff_state 后，historical_peak_state 必须同步抬升；且教学后通过盲测须同步更新 cluster_meta.last_valid_transfer_utc 与 peak
+	var cid_eqp := "EN_PHONICS_VOCAB"
+	Learning.record_evidence(sp_l, {"cluster_id": cid_eqp, "item_id": "EQ_T0", "behavior_id": "targeted_teaching", "exposure": "public_practice", "independent": false}, BASE_UTC)
+	Learning.record_evidence(sp_l, {"cluster_id": cid_eqp, "item_id": "EQ_B1", "family_id": "EQF1", "variant_root": "V_EQ1", "exposure": "blind_reserved", "independent": true}, BASE_UTC + 100)
+	Learning.record_evidence(sp_l, {"cluster_id": cid_eqp, "item_id": "EQ_B2", "family_id": "EQF2", "variant_root": "V_EQ2", "exposure": "blind_reserved", "independent": false}, BASE_UTC + 200)
+	var eqp_seq: int = int(sp_l.evidence_log[-1].seq)
+	var eqp_res := Portfolio.file_parent_dispute(sp_l, eqp_seq, "equivalent_valid", "等价拼读方法正确")
+	_check(str(eqp_res.recalculated.current_effective_state) == "can_transfer" and str(eqp_res.recalculated.historical_peak_state) == "can_transfer", "12D:42 equivalent_valid upgrading state must also raise historical_peak_state")
+	_check(int(Portfolio.ensure_cluster_meta(sp_l, cid_eqp).last_valid_transfer_utc) == BASE_UTC + 200, "12D:52 blind transfer after teaching must update last_valid_transfer_utc above teaching")
+	_check(not Portfolio.explain_why_not_tested(sp_l, cid_eqp, BASE_UTC + 300).contains("完整演示"), "12D:52 explainer after newer blind transfer must not falsely blame older teaching")
 	var cid_tf := "SCI_MECH_ENERGY"
 	Portfolio.record_spaced_event(sp_l, cid_tf, "transfer", false, BASE_UTC, {"item_id": "TF_F0", "family_id": "TFF0", "variant_root": "V_TF0"})
 	_check(str(sp_l.clusters[cid_tf].state) == "practiced", "Failed transfer on unseen must advance to practiced matching replay")

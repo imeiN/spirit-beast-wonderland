@@ -562,8 +562,13 @@ static func sync_from_blind_submission(ledger: Dictionary, cluster_id: String, p
 		_promote_to_retained_7d(c, m, now_utc)
 		return {"ok": true, "mode": "delayed_retest_passed", "state": str(c.state)}
 	if eff_prev in ["retained_7d", "retained_21d"]:
-		# 若 LearningEngine 此前未同步 m.followup_*，或刚在同次提交中先行把 m.followup_stage 推进到下一档，均按提交前状态 eff_prev 精确对齐后再走共享抽检推进
+		# 若 LearningEngine 此前未同步 m.followup_*，或刚在同次提交中先行把 m.followup_stage/60d 推进到下一档，均按提交前状态 eff_prev 精确对齐后再走共享抽检推进
 		_backfill_followup_meta(c, m, eff_prev, earliest)
+		if eff_prev == "retained_7d" and int(c.get("stable_utc", 0)) > 0:
+			var sb_r7: int = int(c.get("stable_utc", 0))
+			m["stable_utc"] = sb_r7
+			m["followup_21d_utc"] = sb_r7 + FOLLOWUP_1_DAYS * DAY_SEC
+			m["followup_60d_utc"] = sb_r7 + FOLLOWUP_2_DAYS * DAY_SEC
 		m["followup_stage"] = 0 if eff_prev == "retained_7d" else 1
 		var f_sync: Dictionary = _apply_followup_pass(c, m, now_utc, earliest)
 		if bool(f_sync.get("ok", false)):
@@ -614,7 +619,7 @@ static func file_parent_dispute(ledger: Dictionary, seq: int, kind: String, reas
 	target["disputed"] = true
 	target["dispute_kind"] = kind
 	target["dispute_reason"] = reason
-	if kind == "adult_hinted" or (kind == "accidental_touch" and Learning.is_effective_passing_evidence(target)):
+	if kind in ["adult_hinted", "accidental_touch"] and Learning.is_effective_passing_evidence(target):
 		target["dispute_filed_after_seq"] = filed_after_seq
 	else:
 		target.erase("dispute_filed_after_seq")
@@ -640,6 +645,7 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 	var rebuilt_transfers: Array = []
 	var rebuilt_comp_passes: Array = []
 	var recent_public_window: Array = []
+	var seen_public_items := {}
 	var valid_indep_count: int = 0
 	var has_disputed_hint: bool = false
 	var dispute_gate_seq: int = 0
@@ -693,12 +699,17 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 			if (_state_rank(eff_state) >= _state_rank("can_transfer") and _state_rank(eff_state) < _state_rank("retained_60d")) or rep_needs_recheck:
 				var anc_h: int = maxi(last_blind_valid_utc, last_teach_utc)
 				rep_due = maxi(rep_due, anc_h + RETEST_DELAY_DAYS * DAY_SEC)
-			# 12:34：仅正式非盲测独立考查中请求解法占入 5 题独立窗口；纯教学（targeted_teaching）与 self_practice 回看讲解绝不混入或挤掉历史窗口
+			# 12:34 / 12B:47,53：仅正式非盲测独立考查中请求解法（且非争议前下游被隔离记录）占入 5 题独立窗口；纯教学与 self_practice 绝不混入
 			var t_beh: String = str(norm.get("beh", ""))
-			if not bool(norm.is_blind) and not (t_beh in ["targeted_teaching", "self_practice"]):
-				recent_public_window.append({"ok": false, "fam": ""})
-				if recent_public_window.size() > 5:
-					recent_public_window.pop_front()
+			var gated_downstream_teach: bool = (not bool(norm.get("sets_dispute_gate", false))) and has_disputed_hint and e_seq <= dispute_gate_seq
+			if not gated_downstream_teach and not bool(norm.is_blind) and not (t_beh in ["targeted_teaching", "self_practice"]):
+				var t_pkey: String = str(e.get("variant_root", str(e.get("item_id", ""))))
+				if t_pkey == "" or not seen_public_items.has(t_pkey):
+					if t_pkey != "":
+						seen_public_items[t_pkey] = true
+					recent_public_window.append({"ok": false, "fam": ""})
+					if recent_public_window.size() > 5:
+						recent_public_window.pop_front()
 			continue
 
 		# 12B:41,48：争议提出之前已落盘的下游记录（含盲测与公开练习）仅保留已曝光根与历史作品，绝不清除争议暂缓、污染窗口或倒填认证
@@ -779,15 +790,19 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 					rep_stage = 2
 					rep_due = 0
 		else:
-			if eff_indep:
+			if _state_rank(eff_state) < _state_rank("practiced"):
+				eff_state = "practiced"
+			var pub_key: String = str(e.get("variant_root", str(e.get("item_id", ""))))
+			var is_new_pub: bool = pub_key == "" or not seen_public_items.has(pub_key)
+			if pub_key != "":
+				seen_public_items[pub_key] = true
+			if eff_indep and is_new_pub:
 				valid_indep_count += 1
 				recent_public_window.append({"ok": true, "fam": fam})
-			else:
+			elif not eff_indep and is_new_pub:
 				recent_public_window.append({"ok": false, "fam": ""})
 			if recent_public_window.size() > 5:
 				recent_public_window.pop_front()
-			if _state_rank(eff_state) < _state_rank("practiced") and (valid_indep_count > 0 or last_teach_utc > 0):
-				eff_state = "practiced"
 			var pub_ok_cnt: int = 0
 			var pub_fams := {}
 			for w in recent_public_window:
@@ -795,9 +810,12 @@ static func recalculate_cluster(ledger: Dictionary, cluster_id: String) -> Dicti
 					pub_ok_cnt += 1
 					if str(w.fam) != "":
 						pub_fams[str(w.fam)] = true
-			if pub_ok_cnt >= 4 and pub_fams.size() >= 2 and _state_rank(eff_state) < _state_rank("independent"):
+			# 12D:11 / 12:29,34：独立窗口必须满 5 道不同适级新题且至少 4 道成功并跨 >=2 题型族，不足 5 条继续收集
+			if recent_public_window.size() >= 5 and pub_ok_cnt >= 4 and pub_fams.size() >= 2 and _state_rank(eff_state) < _state_rank("independent"):
 				eff_state = "independent"
 
+	if _state_rank(eff_state) > _state_rank(old_peak):
+		old_peak = eff_state
 	m["historical_peak_state"] = old_peak
 	m["current_effective_state"] = eff_state
 	m["last_valid_transfer_utc"] = last_blind_valid_utc
